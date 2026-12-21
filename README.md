@@ -10,6 +10,7 @@ An interactive, single-file web guide for exploring the Warhammer 40,000 Black L
 4. **Tier List:** Curated community-favorite books and omnibuses organized into S, A, B, and Watchlist tiers with track and starter filters.
 5. **Galaxy Map:** Interactive SVG Star Chart mapping all 296 works across 24 canonical worlds and sectors, complete with zoom/pan, faction homeworld notes, and a slide-over Planet & Sector Details drawer.
 
+- **Faction Deep-Dive & Starter Vibes:** Switch between **By Faction** (12 iconic factions with recommended first reads, core arcs, related omnibuses, Galaxy Map worlds, rival factions, and one-click chronology filtering) and **By Vibe** (6 quick mood picks).
 - **Light & Dark Themes:** Toggle seamlessly between Dark and Light modes from the header.
 - **Bilingual (`EN / 简体中文`):** Switch the entire UI, all 296 book descriptions, 18 omnibuses, 5 reading paths, Tier List, and Galaxy Map between English and Simplified Chinese — with bilingual search across both languages.
 - **Local Reading Tracker:** Your `My Shelf` reading statuses and theme/language preferences are saved locally in your browser via `localStorage` (no backend or account required).

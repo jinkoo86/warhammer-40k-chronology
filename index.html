@@ -896,6 +896,34 @@
       border-color: var(--primary);
       background: var(--card);
     }
+    .faction-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 10px 12px;
+      min-height: 78px;
+      min-width: 0;
+      border-radius: 14px;
+      text-align: left;
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .faction-card:hover {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+    .faction-card.is-active {
+      border-color: var(--primary);
+      background: var(--card);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 26%, transparent);
+    }
+    .faction-step-card {
+      min-height: 44px;
+    }
     .shelf-pill {
       display: inline-flex;
       align-items: center;
@@ -1312,7 +1340,11 @@
       #map-tl-next,
       #map-zoom-out-btn,
       #map-zoom-in-btn,
-      #search-clear-btn {
+      #search-clear-btn,
+      #dismiss-start-banner-btn,
+      #clear-faction-btn,
+      #open-faction-guide-btn,
+      .starter-mode-btn {
         min-width: 44px;
         min-height: 44px;
       }
@@ -1521,6 +1553,24 @@
       </button>
     </div>
 
+    <!-- Active Faction Deep-Dive Filter Banner (hidden by default) -->
+    <div id="active-faction-banner" class="hidden bg-[var(--card)] border border-[var(--primary)] rounded-xl px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
+        <span id="active-faction-dot" class="inline-block w-2 h-2 rounded-full shrink-0 bg-[var(--primary)]"></span>
+        <span id="active-faction-label" class="font-semibold text-[var(--foreground)]">Active Faction Focus:</span>
+        <span id="active-faction-name" class="font-medium text-[var(--foreground)]"></span>
+        <span id="active-faction-count" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="open-faction-guide-btn" class="ui-btn-secondary">
+          Open Guide
+        </button>
+        <button type="button" id="clear-faction-btn" class="ui-btn-ghost">
+          Clear faction
+        </button>
+      </div>
+    </div>
+
     <!-- Main Workspace: Reflows cleanly on desktop when right Liquid Glass panel opens -->
     <div id="workspace-shell" class="workspace-shell">
     <main id="main-content" tabindex="-1" class="flex-1 min-w-0 w-full">
@@ -1613,22 +1663,28 @@
           </span>
         </div>
 
-        <!-- Dismissible "New to 40k? Pick a Starting Vibe" Onboarding Banner -->
+        <!-- Dismissible "New to 40k? Pick a Starting Vibe / Faction Deep-Dive" Onboarding Banner -->
         <section id="start-here-banner" class="ui-panel p-4 sm:p-5 space-y-3" aria-label="Recommended starting points for newcomers">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
             <div class="space-y-1 min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold" style="color: var(--warning);">★ New to Warhammer 40,000?</span>
-                <h2 class="text-sm sm:text-base font-bold text-[var(--foreground)]">Pick a starting vibe — no 50-book homework required</h2>
+                <span id="start-here-kicker" class="text-xs font-bold" style="color: var(--warning);">★ New to Warhammer 40,000?</span>
+                <h2 id="start-here-title" class="text-sm sm:text-base font-bold text-[var(--foreground)]">Pick a faction to dive into — or start by vibe</h2>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)] prose-measure">
-                40k is a setting first, not one strict series. Click a mood below to jump straight to the best first book.
+              <p id="start-here-desc" class="text-xs text-[var(--muted-foreground)] prose-measure">
+                Choose any faction below to open its full reading dossier: recommended first book, core arc, omnibuses, key worlds, and rival factions.
               </p>
             </div>
-            <button type="button" id="dismiss-start-banner-btn" aria-label="Dismiss starting guide"
-              class="shrink-0 inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition-colors">
-              Dismiss ×
-            </button>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div id="starter-mode-toggle" class="ui-seg-group shrink-0" role="group" aria-label="Starter discovery mode">
+                <button type="button" data-starter-mode="faction" class="starter-mode-btn ui-seg-btn is-active" aria-pressed="true">By Faction</button>
+                <button type="button" data-starter-mode="vibe" class="starter-mode-btn ui-seg-btn" aria-pressed="false">By Vibe</button>
+              </div>
+              <button type="button" id="dismiss-start-banner-btn" aria-label="Dismiss starting guide"
+                class="shrink-0 inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition-colors">
+                Dismiss ×
+              </button>
+            </div>
           </div>
           <div id="start-here-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2"></div>
         </section>
@@ -6583,6 +6639,493 @@
       { id: 'soul-hunter', vibe: 'Villain POV', hook: 'Anti-hero Chaos renegades', color: 'var(--chart-6)' }
     ];
 
+    const FACTION_GUIDES = [
+      {
+        "id": "ultramarines",
+        "name": "Ultramarines",
+        "zhName": "极限战士",
+        "vibe": "Statesmen & Titans",
+        "zhVibe": "战略家与帝国中流砥柱",
+        "tagline": "Tactical nobility, empire-building, and Guilliman’s burden across 10,000 years.",
+        "zhTagline": "跨越一万年的战术典范、奥特拉玛治国之道与基里曼的重担。",
+        "overview": "The poster-child XIII Legion are far richer on the page than their reputation: pragmatic empire-builders wrestling with grief, civil duty, and holding a fractured galaxy together.",
+        "zhOverview": "第十三军团绝非刻板印象中的“模板蓝莓”：他们是务实的帝国缔造者，在悲痛、职责与维系支离破碎的银河之间艰难前行。",
+        "color": "var(--primary)",
+        "startId": "know-no-fear",
+        "coreArc": [
+          "first-heretic",
+          "know-no-fear",
+          "betrayer",
+          "nightbringer",
+          "warriors-of-ultramar",
+          "avenging-son",
+          "dark-imperium",
+          "plague-war",
+          "godblight"
+        ],
+        "omniIds": [
+          "omni-dawn-of-fire"
+        ],
+        "worldIds": [
+          "macragge",
+          "terra"
+        ],
+        "rivals": [
+          "chaos",
+          "blood-angels",
+          "necrons",
+          "custodes-terra"
+        ],
+        "regex": /ultramarine|guilliman|ventris/i
+      },
+      {
+        "id": "blood-angels",
+        "name": "Blood Angels",
+        "zhName": "圣血天使",
+        "vibe": "Tragic Nobility",
+        "zhVibe": "悲剧崇高与嗜血诅咒",
+        "tagline": "Angelic warriors fighting the Red Thirst and the grief of Sanguinius.",
+        "zhTagline": "在红渴与圣吉列斯陨落之痛中奋战不息的带翼天使战士。",
+        "overview": "Masters of art and slaughter alike, the IX Legion bear the twin curses of the Red Thirst and Black Rage — making every heroic stand a quiet battle against their own monsters.",
+        "zhOverview": "第九军团兼具艺术优雅与雷霆杀戮，身负红渴与黑怒的双重诅咒——每一次英勇坚守，都是与体内心魔的生死博弈。",
+        "color": "var(--chart-4)",
+        "startId": "dante",
+        "coreArc": [
+          "echoes-of-eternity",
+          "end-and-the-death",
+          "deus-encarmine",
+          "dante",
+          "devastation-of-baal",
+          "astorath-angel-of-mercy",
+          "darkness-in-the-blood"
+        ],
+        "omniIds": [
+          "omni-lords-of-blood"
+        ],
+        "worldIds": [
+          "baal",
+          "terra"
+        ],
+        "rivals": [
+          "ultramarines",
+          "chaos",
+          "dark-angels",
+          "orks"
+        ],
+        "regex": /blood angel|dante|sanguini|astorath|flesh tearer/i
+      },
+      {
+        "id": "dark-angels",
+        "name": "Dark Angels",
+        "zhName": "暗黑天使",
+        "vibe": "Gothic Secrets",
+        "zhVibe": "哥特秘辛与赎罪骑士",
+        "tagline": "Arthurian knights hunting the Fallen and welcoming their returned Primarch.",
+        "zhTagline": "追猎堕天使、并在第41千年迎回基因原体的古老骑士修会。",
+        "overview": "The First Legion guard a ten-thousand-year shame inside monastic space fortresses. Expect knightly paranoia, layered conspiracies, and Lion El’Jonson’s gripping modern return.",
+        "zhOverview": "第一军团在修道院般的太空要塞中隐匿着跨越万年的羞耻与秘密，充斥着骑士偏执、层层阴谋，以及莱恩·艾尔庄森震撼的现代回归。",
+        "color": "var(--chart-2)",
+        "startId": "lion-son-of-forest",
+        "coreArc": [
+          "angels-of-darkness",
+          "the-purging-of-kadillus",
+          "ravenwing",
+          "master-of-sanctity",
+          "the-unforgiven",
+          "war-of-secrets",
+          "lazarus-enmitys-edge",
+          "lion-son-of-forest"
+        ],
+        "omniIds": [],
+        "worldIds": [
+          "caliban",
+          "nihilus-veil"
+        ],
+        "rivals": [
+          "space-wolves",
+          "blood-angels",
+          "chaos",
+          "custodes-terra"
+        ],
+        "regex": /dark angel|fallen|lion\b|cypher/i
+      },
+      {
+        "id": "space-wolves",
+        "name": "Space Wolves",
+        "zhName": "太空野狼",
+        "vibe": "Mythic Sagas",
+        "zhVibe": "北欧史诗与孤狼誓约",
+        "tagline": "Frost-born berserkers, loyal brotherhoods, and the Emperor’s executioners.",
+        "zhTagline": "霜雪与长啸中铸就的兄弟情谊，帝国最致命的“刽子手”军团。",
+        "overview": "Far more cunning than their howling facade suggests, the Vlka Fenryka blend Viking saga warmth with grim ruthlessness against traitors, witches, and alien tyrants.",
+        "zhOverview": "芬里斯之狼远比表面咆哮的狂战士更加狡黠深沉；他们将北欧萨迦的炽热温情与对叛徒、巫师及异形暴君的冷酷铁血融为一体。",
+        "color": "var(--chart-3)",
+        "startId": "space-wolf",
+        "coreArc": [
+          "thousand-sons",
+          "prospero-burns",
+          "emperors-gift",
+          "space-wolf",
+          "ragnars-claw",
+          "grey-hunter",
+          "the-wolftime",
+          "ghazghkull-thraka-prophet"
+        ],
+        "omniIds": [
+          "omni-hh-prospero"
+        ],
+        "worldIds": [
+          "fenris",
+          "prospero",
+          "armageddon"
+        ],
+        "rivals": [
+          "dark-angels",
+          "inquisition",
+          "chaos",
+          "orks"
+        ],
+        "regex": /space wolv|fenris|ragnar|logan/i
+      },
+      {
+        "id": "custodes-terra",
+        "name": "Custodes & Terra",
+        "zhName": "禁军与泰拉",
+        "vibe": "Palace Intrigue",
+        "zhVibe": "皇宫暗涌与黄金王座",
+        "tagline": "Immortal guardians, High Lord politics, and rot beneath the Golden Throne.",
+        "zhTagline": "不朽黄金守卫、高领主权谋与黄金王座下的深沉腐朽。",
+        "overview": "Stand inside the walls of Holy Terra: from the Emperor’s earliest conspiracies in 30k to claustrophobic modern thrillers set in the shadow of a dying palace.",
+        "zhOverview": "走入神圣泰拉的巍峨高墙：从30K时期帝国初创的隐秘权谋，到现代在衰朽皇宫阴影下窒息感十足的政治惊悚剧。",
+        "color": "var(--warning)",
+        "startId": "carrion-throne",
+        "coreArc": [
+          "valdor",
+          "last-church",
+          "master-of-mankind",
+          "end-and-the-death",
+          "carrion-throne",
+          "emperors-legion",
+          "the-gate-of-bones",
+          "regents-shadow",
+          "hollow-dark-city"
+        ],
+        "omniIds": [
+          "omni-vaults-of-terra"
+        ],
+        "worldIds": [
+          "terra"
+        ],
+        "rivals": [
+          "inquisition",
+          "ultramarines",
+          "chaos",
+          "mechanicus"
+        ],
+        "regex": /custodes|sisters of silence|malcador|golden throne|valdor|high lords|administratum/i
+      },
+      {
+        "id": "inquisition",
+        "name": "Inquisition",
+        "zhName": "审判庭",
+        "vibe": "Noir Detective",
+        "zhVibe": "黑色侦探与异端猎杀",
+        "tagline": "Crime thrillers, secret cults, and the slippery slope from puritan to radical.",
+        "zhTagline": "硬核犯罪悬疑、地下邪教阴谋，以及清教徒滑向激进派的悲剧。",
+        "overview": "The best window into everyday Imperial life — hive cities, nobles, psykers, and forbidden relics — led by unforgettable investigators slowly broken by the galaxy they defend.",
+        "zhOverview": "窥见帝国普通市民日常的最佳窗口——巢都、贵族、灵能者与禁忌圣物交织，看极具魅力的调查官们在守护银河的路上被黑暗逐步侵蚀。",
+        "color": "var(--chart-1)",
+        "startId": "xenos",
+        "coreArc": [
+          "xenos",
+          "malleus",
+          "hereticus",
+          "ravenor",
+          "ravenor-returned",
+          "ravenor-rogue",
+          "magos",
+          "bequin",
+          "emperors-gift"
+        ],
+        "omniIds": [
+          "omni-eisenhorn",
+          "omni-ravenor",
+          "omni-vaults-of-terra"
+        ],
+        "worldIds": [
+          "scarus",
+          "terra",
+          "hydraphur"
+        ],
+        "rivals": [
+          "custodes-terra",
+          "space-wolves",
+          "chaos",
+          "astra-militarum"
+        ],
+        "regex": /inquisition|inquisitor|eisenhorn|ravenor|grey knight|ordo|bequin|deathwatch/i
+      },
+      {
+        "id": "astra-militarum",
+        "name": "Astra Militarum",
+        "zhName": "星界军",
+        "vibe": "Mud & Grit",
+        "zhVibe": "凡人血肉与战壕铁律",
+        "tagline": "Ordinary soldiers holding back monsters with flashlights, grit, and gallows humor.",
+        "zhTagline": "普通凡人士兵凭激光枪、坚韧意志与黑色幽默直面无尽梦魇。",
+        "overview": "No transhuman armor — just men and women facing gods and horrors. Home to Black Library’s most beloved classics: Band-of-Brothers squads, dark comedy satire, and doomed sieges.",
+        "zhOverview": "没有超人基因与动力甲——只有以血肉之躯对抗神明与恐怖的普通男女。这里汇聚了黑图书馆最具口碑的群像战争经典与黑色幽默讽刺。",
+        "color": "var(--chart-5)",
+        "startId": "first-and-only",
+        "coreArc": [
+          "first-and-only",
+          "ghostmaker",
+          "necropolis",
+          "for-the-emperor",
+          "angel-of-fire",
+          "imperial-creed",
+          "fall-of-cadia"
+        ],
+        "omniIds": [
+          "omni-gaunts-founding",
+          "omni-cain-hero",
+          "omni-yarrick",
+          "omni-armageddon"
+        ],
+        "worldIds": [
+          "sabbat",
+          "cadia",
+          "perlia",
+          "armageddon"
+        ],
+        "rivals": [
+          "orks",
+          "chaos",
+          "inquisition",
+          "mechanicus"
+        ],
+        "regex": /astra militarum|imperial guard|gaunt|cain|yarrick|krieg|cadia|catachan|valhall|tanith|macharius|tallarn|mordian|steel legion|commissar|regiment|elysian|militarum|tempestus/i
+      },
+      {
+        "id": "chaos",
+        "name": "Chaos Legions",
+        "zhName": "混沌军团",
+        "vibe": "Villain Tragedy",
+        "zhVibe": "反派悲剧与漫长战争",
+        "tagline": "Bitter veterans, dark pacts, and the grand civil war that shattered humanity.",
+        "zhTagline": "愤世嫉俗的远古叛军、黑暗契约，以及撕裂人类黄金时代的大内战。",
+        "overview": "Some of 40k’s most human writing belongs to the Traitors. Trace the Long War from Horus’s idealistic rise to Abaddon’s Black Legion and the brutal survival of the Night Lords.",
+        "zhOverview": "40K最富人性深度的文学作品往往属于叛徒一方。从荷鲁斯充满理想主义的崛起，到阿巴顿铸就黑色军团、以及午夜领主在恐惧之眼边缘的残酷求生。",
+        "color": "var(--chart-6)",
+        "startId": "talon-of-horus",
+        "coreArc": [
+          "horus-rising",
+          "first-heretic",
+          "thousand-sons",
+          "betrayer",
+          "talon-of-horus",
+          "black-legion",
+          "soul-hunter",
+          "blood-reaver",
+          "void-stalker",
+          "lords-of-silence"
+        ],
+        "omniIds": [
+          "omni-night-lords",
+          "omni-hh-crusade",
+          "omni-hh-prospero"
+        ],
+        "worldIds": [
+          "eye-of-terror",
+          "isstvan",
+          "maelstrom",
+          "cadia"
+        ],
+        "rivals": [
+          "ultramarines",
+          "custodes-terra",
+          "blood-angels",
+          "aeldari"
+        ],
+        "regex": /chaos|black legion|word bearer|world eater|death guard|thousand son|night lord|iron warrior|emperor's children|alpha legion|khorne|nurgle|tzeentch|slaanesh|traitor|daemon|abaddon|blood pact|fabius bile|sons of horus|luna wolves|red corsair|heretic|dark mechanicum/i
+      },
+      {
+        "id": "orks",
+        "name": "Orks",
+        "zhName": "欧克蛮人",
+        "vibe": "Chaotic Fun",
+        "zhVibe": "狂野欢乐与绿皮风暴",
+        "tagline": "Anarchic sci-fi brawls, booming Waaagh! energy, and surprising existential dread.",
+        "zhTagline": "荒诞狂野的科幻乱斗、震天响的Waaagh!呐喊，以及令人窒息的绿潮压迫。",
+        "overview": "Orks are hilarious from their own perspective and terrifying from everyone else’s — ranging from madcap capers like Brutal Kunnin’ to galaxy-shaking wars on Armageddon and Ullanor.",
+        "zhOverview": "从绿皮自身视角看荒诞爆笑，从人类视角看却宛如灭世梦魇——题材横跨疯狂喜剧《残暴狡猾》到震撼银河的乌兰诺与阿玛吉多顿绞肉战。",
+        "color": "var(--chart-2)",
+        "startId": "brutal-kunnin",
+        "coreArc": [
+          "i-am-slaughter",
+          "helsreach",
+          "brutal-kunnin",
+          "ghazghkull-thraka-prophet",
+          "warboss",
+          "da-big-dakka"
+        ],
+        "omniIds": [
+          "omni-green-tide",
+          "omni-armageddon",
+          "omni-yarrick",
+          "omni-beast-arises"
+        ],
+        "worldIds": [
+          "armageddon",
+          "ullanor"
+        ],
+        "rivals": [
+          "astra-militarum",
+          "space-wolves",
+          "mechanicus",
+          "aeldari"
+        ],
+        "regex": /ork|waaagh|ghazghkull|greenskin|beast|bad moon/i
+      },
+      {
+        "id": "necrons",
+        "name": "Necrons",
+        "zhName": "太空死灵",
+        "vibe": "Immortal Satire",
+        "zhVibe": "不朽宿敌与亡朝哀歌",
+        "tagline": "Ancient undying aristocrats juggling millennia-long feuds and hollow souls.",
+        "zhTagline": "在跨越千年的荒诞争斗与空洞灵魂哀思中苏醒的远古金属贵族。",
+        "overview": "The galaxy’s sharpest comedy and bleakest Gothic tragedy coexist in the Necron dynasties — from Trazyn and Orikan’s petty museum war to Oltyx’s crumbling kingdom.",
+        "zhOverview": "银河系最辛辣的冷幽默与最冰冷的哥特悲剧并存于太空死灵王朝：既有塔拉辛与奥里坎荒诞的千年收藏家争端，也有奥尔蒂克斯王朝倾颓的沉痛史诗。",
+        "color": "var(--chart-3)",
+        "startId": "infinite-and-divine",
+        "coreArc": [
+          "infinite-and-divine",
+          "twice-dead-king",
+          "twice-dead-king-reign",
+          "dead-men-walking",
+          "nightbringer",
+          "hammer-and-anvil"
+        ],
+        "omniIds": [
+          "omni-twice-dead-king"
+        ],
+        "worldIds": [
+          "pariah-nexus",
+          "macragge"
+        ],
+        "rivals": [
+          "mechanicus",
+          "ultramarines",
+          "aeldari",
+          "chaos"
+        ],
+        "regex": /necron|trazyn|orikan|szarekh|dynasty|flayer|tomb/i
+      },
+      {
+        "id": "aeldari",
+        "name": "Aeldari & Drukhari",
+        "zhName": "艾达与黑暗灵族",
+        "vibe": "Dying Myth",
+        "zhVibe": "垂暮神话与暗影迷城",
+        "tagline": "Fading craftworlds, doomed prophecies, and ruthless Webway schemers.",
+        "zhTagline": "夕阳般的方舟世界、注定沉沦的预言，以及科摩罗网道中的残忍权谋。",
+        "overview": "Explore both faces of the ancient Eldar: disciplined Craftworld exiles wrestling with prophecy and Ynnead, and decadent Drukhari predators ruling Commorragh’s nightmare spires.",
+        "zhOverview": "同时探访古老灵族的一体两面：一边是在预言与死神觉醒中苦苦挣扎的方舟世界流亡者，另一边是盘踞科摩罗梦魇尖塔的堕落黑暗灵族掠食者。",
+        "color": "var(--chart-6)",
+        "startId": "path-of-warrior",
+        "coreArc": [
+          "path-of-warrior",
+          "path-of-the-seer",
+          "path-of-the-outcast",
+          "path-of-the-renegade",
+          "ghost-warrior",
+          "wild-rider"
+        ],
+        "omniIds": [
+          "omni-path-eldar"
+        ],
+        "worldIds": [
+          "alaitoc",
+          "commorragh"
+        ],
+        "rivals": [
+          "chaos",
+          "necrons",
+          "orks",
+          "inquisition"
+        ],
+        "regex": /aeldari|eldar|drukhari|dark eldar|craftworld|alaitoc|ynnari|harlequin|commorragh|asuryani|corsair/i
+      },
+      {
+        "id": "mechanicus",
+        "name": "Adeptus Mechanicus",
+        "zhName": "机械修会",
+        "vibe": "Weird Science",
+        "zhVibe": "机械神教与奇异科学",
+        "tagline": "Cyborg priests, walking city-Titans, and forgotten dark-age tech.",
+        "zhTagline": "半机械神父、行走的城市级泰坦巨神，以及黑暗科技时代的禁忌遗物。",
+        "overview": "Where religion and engineering fuse into rusted awe. Dive into Titan warfare, perilous voyages beyond the galaxy’s edge, and Belisarius Cawl’s dangerously ambitious mind.",
+        "zhOverview": "信仰与工程在铁锈与机油中熔铸为令人敬畏的奇观：踏入泰坦军团对决、横跨银河边缘的险恶远征，以及贝利撒留·考尔那危险而狂傲的头脑。",
+        "color": "var(--warning)",
+        "startId": "titanicus",
+        "coreArc": [
+          "titanicus",
+          "forges-of-mars",
+          "lords-of-mars",
+          "gods-of-mars",
+          "master-of-mankind",
+          "cawl-great-work"
+        ],
+        "omniIds": [
+          "omni-forges-mars"
+        ],
+        "worldIds": [
+          "terra",
+          "pariah-nexus",
+          "armageddon"
+        ],
+        "rivals": [
+          "necrons",
+          "orks",
+          "custodes-terra",
+          "chaos"
+        ],
+        "regex": /mechanicus|mars|titan|skitarii|cawl|tech-priest|forge world|legio\b/i
+      }
+    ];
+    const FACTION_GUIDE_MAP = Object.fromEntries(FACTION_GUIDES.map(fg => [fg.id, fg]));
+
+    function tFactionGuide(fg) {
+      if (!fg) return { name: '', vibe: '', tagline: '', overview: '' };
+      if (isZh()) {
+        return {
+          name: fg.zhName || fg.name,
+          vibe: fg.zhVibe || fg.vibe,
+          tagline: fg.zhTagline || fg.tagline,
+          overview: fg.zhOverview || fg.overview
+        };
+      }
+      return { name: fg.name, vibe: fg.vibe, tagline: fg.tagline, overview: fg.overview };
+    }
+
+    function bookMatchesFactionGuide(b, fg) {
+      if (!b || !fg) return true;
+      if (b.id === fg.startId || fg.coreArc.includes(b.id)) return true;
+      return fg.regex.test((b.factions || []).join(' '));
+    }
+
+    function getFactionGuideBooks(fg) {
+      if (!fg) return [];
+      return BOOKS.filter(b => bookMatchesFactionGuide(b, fg)).sort((a, b) => a.order - b.order);
+    }
+
+    function bookMatchesActiveFaction(b) {
+      if (!state.activeFactionGuideId) return true;
+      const fg = FACTION_GUIDE_MAP[state.activeFactionGuideId];
+      return !fg || bookMatchesFactionGuide(b, fg);
+    }
+
     // =========================================================================
     // 4B. SIMPLIFIED CHINESE (简体中文) FULL CATALOG & UI TRANSLATION LAYER
     // =========================================================================
@@ -6811,6 +7354,10 @@
       setText('#active-path-banner span.font-semibold', zh ? '当前阅读路线：' : 'Active Reading Path:');
       setText('#clear-path-btn', zh ? '清除路线' : 'Clear path');
 
+      setText('#active-faction-label', zh ? '当前深挖阵营：' : 'Active Faction Focus:');
+      setText('#open-faction-guide-btn', zh ? '查看导览' : 'Open Guide');
+      setText('#clear-faction-btn', zh ? '清除阵营' : 'Clear faction');
+
       const jumpSpan = document.querySelector('#track-jump-bar > span');
       if (jumpSpan) jumpSpan.textContent = zh ? '快速跳转：' : 'Jump to:';
       setText('#jump-omni-btn', zh ? '合集版本' : 'Omnibus Editions');
@@ -6836,9 +7383,10 @@
       }
       setText('#graph-legend-bar > span.ml-auto', zh ? '悬停或点击任意卡片即可动态展示其关联' : 'Hover or click any card to animate its links');
 
-      setText('#start-here-banner span.font-bold', zh ? '★ 初次接触战锤40,000？' : '★ New to Warhammer 40,000?');
-      setText('#start-here-banner h2', zh ? '按兴趣选一本入门书 —— 无需先补完50本前置长篇' : 'Pick a starting vibe — no 50-book homework required');
-      setText('#start-here-banner p', zh ? '40K更像是一个宏大的共享世界观舞台，而非单一顺序连载。点击下方任意题材，直达公认最佳首本读物。' : '40k is a setting first, not one strict series. Click a mood below to jump straight to the best first book.');
+      syncStartHereBannerCopy();
+      setText('.starter-mode-btn[data-starter-mode="faction"]', zh ? '按阵营深挖' : 'By Faction');
+      setText('.starter-mode-btn[data-starter-mode="vibe"]', zh ? '按阅读风格' : 'By Vibe');
+      setAttr('#starter-mode-toggle', 'aria-label', zh ? '新手入门切换模式' : 'Starter discovery mode');
       setText('#dismiss-start-banner-btn', zh ? '收起 ×' : 'Dismiss ×');
 
       setText('#omnibus-shelf h2', zh ? '合集与全集版本' : 'Omnibus Editions');
@@ -7050,6 +7598,11 @@
       showMapLabels: true,
       readingStatus: {},
       hideStartBanner: false,
+      starterMode: 'faction',
+      selectedFactionGuideId: null,
+      activeFactionGuideId: null,
+      factionBackId: null,
+      factionShowAllBooks: false,
       showConnections: true,
       showSequel: true,
       showLore: true,
@@ -7148,6 +7701,59 @@
       return copy.sort((a, b) => a.order - b.order);
     }
 
+    function syncStartHereBannerCopy() {
+      const zh = isZh();
+      const isFactionMode = state.starterMode !== 'vibe';
+      const kicker = document.getElementById('start-here-kicker');
+      const title = document.getElementById('start-here-title');
+      const desc = document.getElementById('start-here-desc');
+      if (kicker) kicker.textContent = zh ? '★ 初次接触战锤40,000？' : '★ New to Warhammer 40,000?';
+      if (title) {
+        title.textContent = isFactionMode
+          ? (zh ? '选择感兴趣的阵营，开启专属深挖阅读路线' : 'Pick a faction to dive into — or start by vibe')
+          : (zh ? '按兴趣选一本入门书 —— 无需先补完50本前置长篇' : 'Pick a starting vibe — no 50-book homework required');
+      }
+      if (desc) {
+        desc.textContent = isFactionMode
+          ? (zh
+            ? '点击任意阵营卡片即可打开完整档案：推荐入门首本、核心阅读顺序、相关合集、星图关键世界与宿敌阵营。'
+            : 'Choose any faction below to open its full reading dossier: recommended first book, core arc, omnibuses, key worlds, and rival factions.')
+          : (zh
+            ? '40K更像是一个宏大的共享世界观舞台，而非单一顺序连载。点击下方任意题材，直达公认最佳首本读物。'
+            : '40k is a setting first, not one strict series. Click a mood below to jump straight to the best first book.');
+      }
+      document.querySelectorAll('.starter-mode-btn').forEach(btn => {
+        const act = btn.dataset.starterMode === (isFactionMode ? 'faction' : 'vibe');
+        btn.classList.toggle('is-active', act);
+        btn.setAttribute('aria-pressed', String(act));
+      });
+    }
+
+    function openFactionGuide(factionId, opts) {
+      const fg = FACTION_GUIDE_MAP[factionId];
+      if (!fg) return;
+      const allowToggle = opts && opts.toggle;
+      if (allowToggle && state.drawerOpen && !state.selectedId && !state.pinnedOmniId && state.selectedFactionGuideId === factionId) {
+        closeDetailDrawer();
+        return;
+      }
+      state.selectedFactionGuideId = factionId;
+      state.selectedId = null;
+      state.pinnedOmniId = null;
+      state.focusedGraphId = null;
+      state.activePathId = null;
+      state.factionBackId = null;
+      state.planetBackId = null;
+      state.factionShowAllBooks = false;
+      state.drawerOpen = true;
+      lastDrawerKey = null;
+      renderStartHereBanner(false);
+      openDetailDrawer();
+      applyHighlightClasses();
+      if (state.activeTab === 'tiers') renderTierList();
+      if (state.activeTab === 'map') renderGalaxyMap();
+    }
+
     function renderStartHereBanner(forceRebuild) {
       const banner = document.getElementById('start-here-banner');
       const grid = document.getElementById('start-here-grid');
@@ -7157,42 +7763,95 @@
       const hidden = Boolean(state.hideStartBanner);
       banner.classList.toggle('hidden', hidden);
       if (restoreBtn) restoreBtn.classList.toggle('hidden', !hidden);
+      syncStartHereBannerCopy();
 
-      if (forceRebuild || grid.dataset.builtLang !== state.lang) {
-        grid.innerHTML = STARTER_VIBES.map(v => {
-          const bk = BOOK_MAP[v.id];
-          if (!bk) return '';
-          const tv = tVibe(v);
-          const cleanTitle = tBookTitle(bk, true);
-          return `
-            <button type="button" data-starter-book="${escapeHtml(bk.id)}" class="mood-card">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold leading-tight" style="color: ${v.color};">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${v.color};"></span>
-                ${escapeHtml(tv.vibe)}
-              </span>
-              <span class="text-xs font-semibold text-[var(--foreground)] leading-snug line-clamp-1 w-full">${escapeHtml(cleanTitle)}</span>
-              <span class="text-xs text-[var(--muted-foreground)] leading-tight line-clamp-1 w-full">${escapeHtml(tv.hook)}</span>
-            </button>
-          `;
-        }).join('');
+      const modeKey = state.starterMode === 'vibe' ? 'vibe' : 'faction';
+      const activeKey = `${modeKey}:${state.lang}:${state.activeFactionGuideId || ''}`;
+      grid.className = modeKey === 'faction'
+        ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2';
+
+      if (forceRebuild || grid.dataset.builtKey !== activeKey) {
+        if (modeKey === 'faction') {
+          grid.innerHTML = FACTION_GUIDES.map(fg => {
+            const tf = tFactionGuide(fg);
+            const totalWorks = getFactionGuideBooks(fg).length;
+            const omniCnt = fg.omniIds.length;
+            const isSel = state.selectedFactionGuideId === fg.id && state.drawerOpen && !state.selectedId && !state.pinnedOmniId;
+            const isFilt = state.activeFactionGuideId === fg.id;
+            const countText = omniCnt
+              ? ui(`${totalWorks} works · ${omniCnt} omni`, `${totalWorks} 部 · ${omniCnt} 合集`)
+              : ui(`${totalWorks} works`, `${totalWorks} 部`);
+            return `
+              <button type="button" data-faction-guide="${escapeHtml(fg.id)}" aria-pressed="${isSel}" class="faction-card${isSel || isFilt ? ' is-active' : ''}">
+                <div class="w-full space-y-1 min-w-0">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold leading-tight w-full min-w-0">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${fg.color};"></span>
+                    <span class="truncate text-[var(--foreground)]">${escapeHtml(tf.name)}</span>
+                  </span>
+                  <span class="block text-xs text-[var(--muted-foreground)] leading-tight line-clamp-1 w-full">${escapeHtml(tf.vibe)}</span>
+                </div>
+                <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-full flex items-center justify-between gap-1">
+                  <span class="truncate">${escapeHtml(countText)}</span>
+                  ${isFilt ? `<span class="shrink-0 font-sans font-semibold" style="color: var(--primary);">${ui('Filtered', '已筛选')}</span>` : '<span class="shrink-0 opacity-70">→</span>'}
+                </span>
+              </button>
+            `;
+          }).join('');
+          grid.querySelectorAll('[data-faction-guide]').forEach(btn => {
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              openFactionGuide(btn.dataset.factionGuide, { toggle: true });
+            });
+          });
+        } else {
+          grid.innerHTML = STARTER_VIBES.map(v => {
+            const bk = BOOK_MAP[v.id];
+            if (!bk) return '';
+            const tv = tVibe(v);
+            const cleanTitle = tBookTitle(bk, true);
+            return `
+              <button type="button" data-starter-book="${escapeHtml(bk.id)}" class="mood-card">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold leading-tight" style="color: ${v.color};">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background: ${v.color};"></span>
+                  ${escapeHtml(tv.vibe)}
+                </span>
+                <span class="text-xs font-semibold text-[var(--foreground)] leading-snug line-clamp-1 w-full">${escapeHtml(cleanTitle)}</span>
+                <span class="text-xs text-[var(--muted-foreground)] leading-tight line-clamp-1 w-full">${escapeHtml(tv.hook)}</span>
+              </button>
+            `;
+          }).join('');
+          grid.querySelectorAll('[data-starter-book]').forEach(btn => {
+            btn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              const bid = btn.dataset.starterBook;
+              state.selectedId = bid;
+              state.selectedFactionGuideId = null;
+              state.factionBackId = null;
+              state.focusedGraphId = bid;
+              state.pinnedOmniId = null;
+              state.activePathId = null;
+              state.activeFactionGuideId = null;
+              if (state.shelfFilter && state.shelfFilter !== 'all') state.shelfFilter = 'all';
+              if (state.era !== 'all' && BOOK_MAP[bid] && BOOK_MAP[bid].era !== state.era) state.era = 'all';
+              if (state.track !== 'all' && BOOK_MAP[bid] && BOOK_MAP[bid].track !== state.track) state.track = 'all';
+              if (state.activeTab !== 'graph') switchTab('graph');
+              openDetailDrawer();
+              updateAllViews();
+              requestAnimationFrame(() => scrollToBookInGraph(bid));
+            });
+          });
+        }
         grid.dataset.built = '1';
         grid.dataset.builtLang = state.lang;
-        grid.querySelectorAll('[data-starter-book]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            const bid = btn.dataset.starterBook;
-            state.selectedId = bid;
-            state.focusedGraphId = bid;
-            state.pinnedOmniId = null;
-            state.activePathId = null;
-            if (state.shelfFilter && state.shelfFilter !== 'all') state.shelfFilter = 'all';
-            if (state.era !== 'all' && BOOK_MAP[bid] && BOOK_MAP[bid].era !== state.era) state.era = 'all';
-            if (state.track !== 'all' && BOOK_MAP[bid] && BOOK_MAP[bid].track !== state.track) state.track = 'all';
-            if (state.activeTab !== 'graph') switchTab('graph');
-            openDetailDrawer();
-            updateAllViews();
-            requestAnimationFrame(() => scrollToBookInGraph(bid));
-          });
+        grid.dataset.builtKey = activeKey;
+      } else if (modeKey === 'faction') {
+        grid.querySelectorAll('[data-faction-guide]').forEach(btn => {
+          const fid = btn.dataset.factionGuide;
+          const isSel = state.selectedFactionGuideId === fid && state.drawerOpen && !state.selectedId && !state.pinnedOmniId;
+          const isFilt = state.activeFactionGuideId === fid;
+          btn.setAttribute('aria-pressed', String(isSel));
+          btn.classList.toggle('is-active', isSel || isFilt);
         });
       }
     }
@@ -7283,6 +7942,7 @@
     function getFilteredBooks() {
       const q = normalizeSearchText(state.search);
       return BOOKS.filter(b => {
+        if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
         if (state.track !== 'all') {
           const matchesPrimary = b.track === state.track;
@@ -9624,6 +10284,7 @@
             return false;
           }
         }
+        if (!bookMatchesActiveFaction(b)) return false;
         if (state.track !== 'all') {
           const matchesPrimary = b.track === state.track;
           const matchesSecondary = b.secondaryTracks && b.secondaryTracks.includes(state.track);
@@ -10521,6 +11182,7 @@
         { key: 'read', label: ui('✓ Read', '✓ 已读') }
       ];
       const backPlanet = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
+      const backFaction = !backPlanet && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispTitle = tBookTitle(b);
       return `
         <div class="space-y-4">
@@ -10528,7 +11190,11 @@
             <button type="button" data-back-to-planet="${escapeHtml(backPlanet.id)}" class="inspector-back-planet inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tLoc(backPlanet, 'name'))}
             </button>
-          ` : ''}
+          ` : (backFaction ? `
+            <button type="button" data-back-to-faction="${escapeHtml(backFaction.id)}" class="inspector-back-faction inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+              ← ${ui('Back to ', '返回 ')}${escapeHtml(tFactionGuide(backFaction).name)}
+            </button>
+          ` : '')}
           ${art.src ? `
             <div class="space-y-2">
               <img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" class="w-full h-36 object-cover rounded-xl" />
@@ -10692,6 +11358,7 @@
       const wantInOmni = o.bookIds.filter(bid => getReadingStatus(bid) === 'want').length;
       const pctRead = o.bookIds.length ? Math.round((readInOmni / o.bookIds.length) * 100) : 0;
       const backPlanetOmni = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
+      const backFactionOmni = !backPlanetOmni && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispOmniTitle = tOmniTitle(o);
       return `
         <div class="space-y-4">
@@ -10699,7 +11366,11 @@
             <button type="button" data-back-to-planet="${escapeHtml(backPlanetOmni.id)}" class="inspector-back-planet inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tLoc(backPlanetOmni, 'name'))}
             </button>
-          ` : ''}
+          ` : (backFactionOmni ? `
+            <button type="button" data-back-to-faction="${escapeHtml(backFactionOmni.id)}" class="inspector-back-faction inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+              ← ${ui('Back to ', '返回 ')}${escapeHtml(tFactionGuide(backFactionOmni).name)}
+            </button>
+          ` : '')}
           ${oArt.src ? `
             <div class="space-y-2">
               <img src="${oArt.src}" alt="${escapeHtml(dispCap)}" width="360" height="144" class="w-full h-36 object-cover rounded-xl" />
@@ -10796,6 +11467,185 @@
       `;
     }
 
+    function buildFactionGuideInspectorHtml(factionId) {
+      const fg = FACTION_GUIDE_MAP[factionId];
+      if (!fg) return buildInspectorEmptyHtml();
+      const tf = tFactionGuide(fg);
+      const allWorks = getFactionGuideBooks(fg);
+      const readCount = allWorks.filter(b => getReadingStatus(b.id) === 'read').length;
+      const pctRead = allWorks.length ? Math.round((readCount / allWorks.length) * 100) : 0;
+      const isFiltered = state.activeFactionGuideId === fg.id;
+      const startBook = BOOK_MAP[fg.startId];
+      const coreBooks = fg.coreArc.map(id => BOOK_MAP[id]).filter(Boolean);
+      const coreSet = new Set([fg.startId, ...fg.coreArc]);
+      const extraWorks = allWorks.filter(b => !coreSet.has(b.id));
+      const shownExtra = state.factionShowAllBooks ? extraWorks : extraWorks.slice(0, 6);
+      const omnis = fg.omniIds.map(id => OMNI_MAP[id]).filter(Boolean);
+      const worlds = fg.worldIds.map(id => GALAXY_LOC_MAP[id]).filter(Boolean);
+      const rivals = fg.rivals.map(id => FACTION_GUIDE_MAP[id]).filter(Boolean);
+
+      return `
+        <div class="space-y-4">
+          <!-- Identity -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
+              <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
+                <span class="w-2 h-2 rounded-full" style="background: ${fg.color};"></span>
+                ${ui('Faction Deep-Dive', '阵营深度导览')}
+              </span>
+              <span>·</span>
+              <span class="font-mono tabular-nums">${ui(`${allWorks.length} works`, `共 ${allWorks.length} 部作品`)}</span>
+            </div>
+            <h2 class="text-lg font-bold text-[var(--foreground)] leading-snug">${escapeHtml(tf.name)}</h2>
+            ${isZh() && tf.name !== fg.name ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(fg.name)}</div>` : ''}
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, ${fg.color} 18%, transparent); color: var(--foreground);">
+                ${escapeHtml(tf.vibe)}
+              </span>
+              ${isFiltered ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary);">${ui('Filter Active', '已启用筛选')}</span>` : ''}
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">${escapeHtml(tf.tagline)}</p>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(tf.overview)}</p>
+          </div>
+
+          <!-- Progress + Primary CTA -->
+          <div class="bg-[var(--content)] rounded-lg p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-[var(--foreground)]">${ui('Reading Progress', '阅读进度')}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${readCount} / ${allWorks.length} ${ui('read', '已读')}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pctRead}%; background: var(--chart-2);"></div>
+            </div>
+            <button type="button" id="faction-apply-filter-btn" data-faction-filter="${escapeHtml(fg.id)}" class="${isFiltered ? 'ui-btn-secondary' : 'ui-btn-primary'} w-full">
+              ${isFiltered
+                ? ui(`✓ Filtering ${tf.name} · Clear Filter`, `✓ 正在筛选${tf.name} · 清除筛选`)
+                : ui(`Filter Chronology to ${tf.name} (${allWorks.length})`, `仅看${tf.name}相关作品（${allWorks.length}）`)}
+            </button>
+          </div>
+
+          <!-- Step 1: Start Here -->
+          ${startBook ? `
+            <div class="space-y-2">
+              <div class="ui-section-label"><span style="color: var(--warning);">★</span> ${ui('Start Here — Best First Read', '新手首选 · 最佳第一本')}</div>
+              <button type="button" data-faction-book="${escapeHtml(startBook.id)}" class="faction-step-card w-full text-left px-3.5 py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] cursor-pointer transition-colors space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-[var(--foreground)] flex flex-wrap items-center gap-1.5">
+                      <span>${escapeHtml(tBookTitle(startBook))}</span>
+                      ${renderStatusChipHtml(startBook.id)}
+                    </div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(startBook.author)} · <span class="font-mono tabular-nums">${escapeHtml(startBook.pubYear)}</span> · ${escapeHtml(tFormat(getBookFormat(startBook)))}</div>
+                  </div>
+                  <span class="text-xs text-[var(--primary)] font-semibold shrink-0">${ui('Inspect →', '详情 →')}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] leading-snug line-clamp-2">${escapeHtml(tBookField(startBook, 'keyEvent'))}</div>
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Step 2: Core In-Depth Reading Order -->
+          <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+            <div class="ui-section-label">${ui(`Core Reading Order (${coreBooks.length})`, `核心深挖阅读顺序（${coreBooks.length}）`)}</div>
+            <div class="space-y-1.5">
+              ${coreBooks.map((bk, idx) => `
+                <button type="button" data-faction-book="${escapeHtml(bk.id)}" class="faction-step-card w-full text-left px-3 py-2 rounded-lg bg-[var(--content)] border border-transparent hover:border-[var(--primary)] cursor-pointer flex items-center justify-between gap-2 transition-colors">
+                  <div class="flex items-start gap-2.5 min-w-0">
+                    <span class="w-5 h-5 rounded-full text-xs font-mono tabular-nums font-bold flex items-center justify-center shrink-0 bg-[var(--card)] text-[var(--foreground)] mt-0.5">${idx + 1}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-semibold text-[var(--foreground)] flex flex-wrap items-center gap-1.5">
+                        <span>${escapeHtml(tBookTitle(bk))}</span>
+                        ${bk.id === fg.startId ? `<span style="color: var(--warning);">★</span>` : ''}
+                        ${renderStatusChipHtml(bk.id)}
+                      </div>
+                      <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}</div>
+                    </div>
+                  </div>
+                  <span class="text-xs text-[var(--primary)] font-semibold shrink-0">→</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Step 3: Related Omnibuses -->
+          <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+            <div class="ui-section-label">${ui(`Related Omnibuses (${omnis.length})`, `相关合集版本（${omnis.length}）`)}</div>
+            ${omnis.length
+              ? `<div class="space-y-2">${omnis.map(o => `
+                  <button type="button" data-faction-omni="${escapeHtml(o.id)}" class="faction-step-card w-full text-left px-3.5 py-2.5 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--chart-6)] cursor-pointer space-y-1 transition-colors">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</span>
+                      <span class="font-semibold shrink-0" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>
+                    </div>
+                    <div class="text-[var(--muted-foreground)] font-mono tabular-nums">${escapeHtml(o.pubYear)} · ${ui(`${o.bookIds.length} works`, `共 ${o.bookIds.length} 部`)}</div>
+                  </button>
+                `).join('')}</div>`
+              : `<div class="text-xs text-[var(--muted-foreground)]">${ui('No faction-wide English omnibus yet — start with the individual novels above.', '暂无该阵营英文通刊合集，建议从上方核心单行本入手。')}</div>`
+            }
+          </div>
+
+          <!-- Step 4: Key Worlds on the Galaxy Map -->
+          ${worlds.length ? `
+            <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+              <div class="ui-section-label">${ui('Key Worlds on the Galaxy Map', '星图关键世界')}</div>
+              <div class="flex flex-wrap gap-2">
+                ${worlds.map(loc => `
+                  <button type="button" data-faction-world="${escapeHtml(loc.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${loc.color};"></span>
+                    <span>${escapeHtml(tLoc(loc, 'short'))}</span>
+                    <span class="text-[var(--primary)]">→</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Step 5: All Related Works -->
+          ${extraWorks.length ? `
+            <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+              <div class="flex items-center justify-between gap-2">
+                <div class="ui-section-label">${ui(`More Related Works (${extraWorks.length})`, `更多相关作品（${extraWorks.length}）`)}</div>
+                ${extraWorks.length > 6 ? `
+                  <button type="button" id="faction-toggle-all-books" class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+                    ${state.factionShowAllBooks ? ui('Show fewer', '收起') : ui(`Show all ${extraWorks.length}`, `展开全部 ${extraWorks.length}`)}
+                  </button>
+                ` : ''}
+              </div>
+              <div class="space-y-1.5">
+                ${shownExtra.map(bk => `
+                  <button type="button" data-faction-book="${escapeHtml(bk.id)}" class="w-full text-left px-3 py-2 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--primary)] cursor-pointer flex items-center justify-between gap-2 transition-colors">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-[var(--foreground)] truncate flex items-center gap-1.5">
+                        <span class="truncate">${escapeHtml(tBookTitle(bk))}</span>
+                        ${renderStatusChipHtml(bk.id)}
+                      </div>
+                      <div class="text-[var(--muted-foreground)] truncate">${escapeHtml(tFormat(getBookFormat(bk)))} · ${escapeHtml(bk.inUniverseDate)} · ${escapeHtml(bk.pubYear)}</div>
+                    </div>
+                    <span class="text-[var(--muted-foreground)] shrink-0">→</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Step 6: Rival & Allied Factions -->
+          ${rivals.length ? `
+            <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+              <div class="ui-section-label">${ui('Explore Rival &amp; Allied Factions', '探索相关与宿敌阵营')}</div>
+              <div class="flex flex-wrap gap-2">
+                ${rivals.map(rf => `
+                  <button type="button" data-jump-faction="${escapeHtml(rf.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${rf.color};"></span>
+                    <span>${escapeHtml(tFactionGuide(rf).name)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function bindInspectorEvents(rootEl) {
       rootEl.querySelectorAll('.inspector-jump-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10819,6 +11669,89 @@
           renderInspector();
           syncDrawerDom();
           renderGalaxyMap();
+        });
+      });
+
+      rootEl.querySelectorAll('.inspector-back-faction').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openFactionGuide(btn.dataset.backToFaction, { toggle: false });
+        });
+      });
+
+      const applyFactionBtn = rootEl.querySelector('#faction-apply-filter-btn');
+      if (applyFactionBtn) {
+        applyFactionBtn.addEventListener('click', () => {
+          const fid = applyFactionBtn.dataset.factionFilter;
+          state.activeFactionGuideId = state.activeFactionGuideId === fid ? null : fid;
+          if (state.activeFactionGuideId) {
+            state.activePathId = null;
+            state.track = 'all';
+            state.era = 'all';
+            const eraEl = document.getElementById('era-select');
+            if (eraEl) eraEl.value = 'all';
+          }
+          lastDrawerKey = null;
+          renderStartHereBanner(false);
+          updateAllViews();
+        });
+      }
+
+      const toggleFactionAllBtn = rootEl.querySelector('#faction-toggle-all-books');
+      if (toggleFactionAllBtn) {
+        toggleFactionAllBtn.addEventListener('click', () => {
+          state.factionShowAllBooks = !state.factionShowAllBooks;
+          lastDrawerKey = null;
+          renderInspector();
+        });
+      }
+
+      rootEl.querySelectorAll('[data-faction-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.factionBackId = state.selectedFactionGuideId;
+          state.planetBackId = null;
+          state.selectedId = btn.dataset.factionBook;
+          state.pinnedOmniId = null;
+          state.focusedGraphId = state.activeTab === 'graph' ? state.selectedId : null;
+          lastDrawerKey = null;
+          openDetailDrawer();
+          updateAllViews();
+        });
+      });
+
+      rootEl.querySelectorAll('[data-faction-omni]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.factionBackId = state.selectedFactionGuideId;
+          state.planetBackId = null;
+          state.pinnedOmniId = btn.dataset.factionOmni;
+          state.selectedId = null;
+          lastDrawerKey = null;
+          openDetailDrawer();
+        });
+      });
+
+      rootEl.querySelectorAll('[data-faction-world]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wid = btn.dataset.factionWorld;
+          state.selectedFactionGuideId = null;
+          state.factionBackId = null;
+          state.selectedId = null;
+          state.pinnedOmniId = null;
+          state.selectedMapLocId = wid;
+          state.planetDrawerTab = 'overview';
+          state.planetBackId = null;
+          state.drawerOpen = true;
+          lastDrawerKey = null;
+          switchTab('map');
+          renderStartHereBanner(false);
+          renderGalaxyMap();
+          renderInspector();
+          syncDrawerDom();
+        });
+      });
+
+      rootEl.querySelectorAll('[data-jump-faction]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openFactionGuide(btn.dataset.jumpFaction, { toggle: false });
         });
       });
 
@@ -11100,34 +12033,46 @@
       if (!contentEl) return;
 
       const isOmni = Boolean(state.pinnedOmniId && OMNI_MAP[state.pinnedOmniId]);
-      const isPlanet = Boolean(!isOmni && !state.selectedId && state.activeTab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]);
+      const isBook = Boolean(!isOmni && state.selectedId && BOOK_MAP[state.selectedId]);
+      const isFaction = Boolean(!isOmni && !isBook && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId]);
+      const isPlanet = Boolean(!isOmni && !isBook && !isFaction && state.activeTab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]);
+      const backKey = (state.planetBackId || '') + ':' + (state.factionBackId || '');
+      const readKey = getReadingCounts().read;
       const curKey = isOmni
-        ? 'omni:' + state.pinnedOmniId + ':back:' + (state.planetBackId || '') + ':' + state.lang
-        : (state.selectedId
-          ? 'book:' + state.selectedId + ':back:' + (state.planetBackId || '') + ':' + state.lang
-          : (isPlanet
-            ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
-            : 'empty:' + state.lang));
+        ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.lang
+        : (isBook
+          ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.lang
+          : (isFaction
+            ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${readKey}:${state.lang}`
+            : (isPlanet
+              ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
+              : 'empty:' + state.lang)));
 
       if (titleEl) {
         titleEl.textContent = curKey.startsWith('empty')
           ? ui('Overview & Quick Start', '总览与快速开始')
-          : (isOmni ? ui('Omnibus Edition', '合集版本详情') : (isPlanet ? ui('World & Sector Details', '世界与星区详情') : ui('Book & Lore Details', '书目与设定详情')));
+          : (isOmni
+            ? ui('Omnibus Edition', '合集版本详情')
+            : (isFaction
+              ? ui('Faction Deep-Dive', '阵营深度导览')
+              : (isPlanet ? ui('World & Sector Details', '世界与星区详情') : ui('Book & Lore Details', '书目与设定详情'))));
       }
       if (closeBtn) {
         // Always show X button in overlay modes (Horizontal Graph & Galaxy Map) and mobile, hide only when docked empty overview is shown
         const isOverlayMode = (state.activeTab === 'graph' && state.layoutMode === 'horizontal') || state.activeTab === 'map';
-        const hideXOnDesktop = !isOverlayMode && curKey === 'empty';
+        const hideXOnDesktop = !isOverlayMode && curKey.startsWith('empty');
         closeBtn.classList.toggle('lg:invisible', hideXOnDesktop);
       }
 
-      const html = curKey === 'empty'
+      const html = curKey.startsWith('empty')
         ? buildInspectorEmptyHtml()
         : (isOmni
           ? buildOmniInspectorHtml(OMNI_MAP[state.pinnedOmniId])
-          : (isPlanet
-            ? buildPlanetInspectorHtml(state.selectedMapLocId)
-            : buildInspectorHtml(BOOK_MAP[state.selectedId])));
+          : (isFaction
+            ? buildFactionGuideInspectorHtml(state.selectedFactionGuideId)
+            : (isPlanet
+              ? buildPlanetInspectorHtml(state.selectedMapLocId)
+              : buildInspectorHtml(BOOK_MAP[state.selectedId]))));
       if (curKey !== lastDrawerKey) {
         contentEl.innerHTML = `<div class="inspector-fade">${html}</div>`;
         contentEl.scrollTop = 0;
@@ -11162,10 +12107,14 @@
 
     function closeDetailDrawer() {
       const hadOmni = Boolean(state.pinnedOmniId);
-      const hadAnything = state.drawerOpen || state.selectedId || state.pinnedOmniId || state.focusedGraphId || state.activePathId || state.selectedMapLocId;
+      const hadFaction = Boolean(state.selectedFactionGuideId);
+      const hadAnything = state.drawerOpen || state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.selectedMapLocId;
       state.drawerOpen = false;
       state.selectedId = null;
       state.pinnedOmniId = null;
+      state.selectedFactionGuideId = null;
+      state.factionBackId = null;
+      state.factionShowAllBooks = false;
       state.focusedGraphId = null;
       state.activePathId = null;
       state.hoveredBookId = null;
@@ -11178,6 +12127,7 @@
       }
       renderInspector();
       syncDrawerDom();
+      if (hadFaction) renderStartHereBanner(false);
       if (hadOmni) {
         if (state.layoutMode === 'horizontal') renderHorizontalNodeGraph();
         else renderFactionTracks();
@@ -11198,6 +12148,8 @@
       const hadOmni = Boolean(state.pinnedOmniId);
       state.selectedId = bookId;
       state.pinnedOmniId = null;
+      state.selectedFactionGuideId = null;
+      state.factionBackId = null;
       state.focusedGraphId = state.activeTab === 'graph' ? bookId : null;
       openDetailDrawer();
       if (hadOmni) {
@@ -11217,6 +12169,8 @@
       }
       state.pinnedOmniId = omniId;
       state.selectedId = null;
+      state.selectedFactionGuideId = null;
+      state.factionBackId = null;
       state.focusedGraphId = null;
       state.activePathId = null;
       state.hoveredBookId = null;
@@ -11341,7 +12295,7 @@
 
       // Highlight reset button only when filters or focus are active
       const allFormatsSelected = !state.formats || state.formats.size === ALL_FORMATS.length;
-      const hasAnyFilter = Boolean(rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.shelfFilter && state.shelfFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
+      const hasAnyFilter = Boolean(rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.shelfFilter && state.shelfFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.classList.toggle('is-active', hasAnyFilter);
@@ -11355,6 +12309,25 @@
         banner.classList.remove('hidden');
       } else {
         banner.classList.add('hidden');
+      }
+
+      // Active faction deep-dive filter banner
+      const fBanner = document.getElementById('active-faction-banner');
+      if (fBanner) {
+        const fg = state.activeFactionGuideId ? FACTION_GUIDE_MAP[state.activeFactionGuideId] : null;
+        if (fg) {
+          const tf = tFactionGuide(fg);
+          const dot = document.getElementById('active-faction-dot');
+          if (dot) dot.style.background = fg.color;
+          document.getElementById('active-faction-name').textContent = tf.name;
+          const totalInFg = getFactionGuideBooks(fg).length;
+          document.getElementById('active-faction-count').textContent = isZh()
+            ? `· 显示 ${filtered.length} / 阵营共 ${totalInFg} 部`
+            : `· ${filtered.length} shown of ${totalInFg} works`;
+          fBanner.classList.remove('hidden');
+        } else {
+          fBanner.classList.add('hidden');
+        }
       }
 
       // Live Search Jump Strip
@@ -11410,6 +12383,7 @@
       if (!container) return;
       const q = normalizeSearchText(state.search);
       const baseFiltered = BOOKS.filter(b => {
+        if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
         if (state.track !== 'all') {
           const matchesPrimary = b.track === state.track;
@@ -11475,6 +12449,7 @@
       const allActive = state.track === 'all';
       const q = normalizeSearchText(state.search);
       const baseFiltered = BOOKS.filter(b => {
+        if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
         if (!state.formats.has(getBookFormat(b))) return false;
         if (state.entryOnly && !b.entryPoint) return false;
@@ -11523,6 +12498,7 @@
     }
 
     function updateAllViews() {
+      renderStartHereBanner(false);
       updateStats();
       renderGraph();
       renderTable();
@@ -11538,8 +12514,22 @@
     function init() {
       // Populate Era dropdown & load saved personal reading progress / onboarding preference
       loadSavedReadingStatus();
-      try { state.hideStartBanner = localStorage.getItem('w40k_hide_start') === '1'; } catch (e) {}
-      renderStartHereBanner();
+      try {
+        state.hideStartBanner = localStorage.getItem('w40k_hide_start') === '1';
+        const savedStarterMode = localStorage.getItem('w40k_starter_mode');
+        if (savedStarterMode === 'vibe' || savedStarterMode === 'faction') state.starterMode = savedStarterMode;
+      } catch (e) {}
+      document.querySelectorAll('.starter-mode-btn').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const nextMode = btn.dataset.starterMode === 'vibe' ? 'vibe' : 'faction';
+          state.starterMode = nextMode;
+          try { localStorage.setItem('w40k_starter_mode', nextMode); } catch (e) {}
+          renderStartHereBanner(true);
+          scheduleDrawConnections();
+        });
+      });
+      renderStartHereBanner(true);
 
       const dismissStartBtn = document.getElementById('dismiss-start-banner-btn');
       const showStartBtn = document.getElementById('show-start-banner-btn');
@@ -11771,8 +12761,13 @@
         state.selectedId = null;
         state.focusedGraphId = null;
         state.activePathId = null;
+        state.activeFactionGuideId = null;
+        state.selectedFactionGuideId = null;
+        state.factionBackId = null;
+        state.factionShowAllBooks = false;
         state.pinnedOmniId = null;
         document.getElementById('search-input').value = '';
+        renderStartHereBanner(false);
         eraSelect.value = 'all';
         if (sortSelect) sortSelect.value = 'chronological';
         document.getElementById('entry-only-toggle').checked = false;
@@ -11788,6 +12783,20 @@
         applyHighlightClasses();
         updateStats();
       });
+      const clearFactionBtn = document.getElementById('clear-faction-btn');
+      if (clearFactionBtn) {
+        clearFactionBtn.addEventListener('click', () => {
+          state.activeFactionGuideId = null;
+          renderStartHereBanner(false);
+          updateAllViews();
+        });
+      }
+      const openFactionGuideBtn = document.getElementById('open-faction-guide-btn');
+      if (openFactionGuideBtn) {
+        openFactionGuideBtn.addEventListener('click', () => {
+          if (state.activeFactionGuideId) openFactionGuide(state.activeFactionGuideId, { toggle: false });
+        });
+      }
 
       // Sortable table headers
       document.querySelectorAll('.sort-th').forEach(th => {
@@ -11812,8 +12821,8 @@
         // Always close table overflow popovers on outside click
         document.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
         // If user clicked blank space (not inside drawer, cards, rows, or interactive controls), close drawer/highlight
-        const clickedInteractive = ev.target.closest('#detail-drawer, #map-timeline-bar, .book-card, .omni-card, .tier-card, .map-node-group, .map-book-card, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
-        if (!clickedInteractive && (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId))) {
+        const clickedInteractive = ev.target.closest('#detail-drawer, #map-timeline-bar, #active-faction-banner, #starter-mode-toggle, .faction-card, .mood-card, .book-card, .omni-card, .tier-card, .map-node-group, .map-book-card, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
+        if (!clickedInteractive && (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.selectedFactionGuideId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId))) {
           closeDetailDrawer();
         }
       });
@@ -11822,7 +12831,7 @@
       document.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape') {
           document.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
-          if (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId)) {
+          if (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.selectedFactionGuideId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId)) {
             closeDetailDrawer();
           }
         }
