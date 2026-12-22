@@ -1699,6 +1699,231 @@
       }
     }
 
+    /* Major Shifts V2: Domino Chain, Spoiler-Shield, Reading Bridges & State of the Galaxy (M42) */
+    .domino-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px;
+    }
+    .domino-node {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+    .domino-node:hover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      transform: translateY(-1px);
+    }
+    .domino-arrow {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .spoiler-shield-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--content) 80%, transparent);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .spoiler-shield-btn:hover {
+      border-color: var(--warning);
+    }
+    .spoiler-shield-btn.is-active {
+      border-color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning) 24%, transparent);
+    }
+    .spoiler-wrap {
+      position: relative;
+      border-radius: 10px;
+    }
+    .spoiler-wrap.spoiler-shielded {
+      cursor: pointer;
+    }
+    .spoiler-wrap.spoiler-shielded .spoiler-content {
+      filter: blur(6px);
+      user-select: none;
+      pointer-events: none;
+    }
+    .spoiler-content {
+      transition: filter 0.18s ease;
+    }
+    .spoiler-overlay-btn {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--background) 24%, transparent);
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+    .spoiler-overlay-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--background) 55%, transparent);
+    }
+    .spoiler-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--shift-accent, var(--warning)) 14%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--shift-accent, var(--warning)) 35%, transparent);
+      transition: filter 0.18s ease;
+    }
+    .spoiler-pill.is-blurred {
+      filter: blur(5px);
+      user-select: none;
+      cursor: pointer;
+    }
+    .shift-bridge {
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: color-mix(in srgb, var(--content) 65%, transparent);
+      overflow: hidden;
+    }
+    .shift-bridge > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+      user-select: none;
+    }
+    .shift-bridge > summary::-webkit-details-marker {
+      display: none;
+    }
+    .shift-bridge > summary .bridge-chev {
+      transition: transform 0.18s ease;
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+    .shift-bridge[open] > summary .bridge-chev {
+      transform: rotate(180deg);
+    }
+    .shift-bridge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0 14px 14px;
+    }
+    .shift-bridge-tier {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      border: 1px solid var(--card-border);
+    }
+    .power-card,
+    .mystery-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--card) 74%, transparent);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.15s ease;
+    }
+    .power-card:hover,
+    .mystery-card:hover {
+      border-color: color-mix(in srgb, var(--status-accent, var(--primary)) 45%, transparent);
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--status-accent, var(--primary)) 16%, transparent);
+      border: 1px solid color-mix(in srgb, var(--status-accent, var(--primary)) 42%, transparent);
+    }
+    .retcon-details > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+    }
+    .retcon-details > summary::-webkit-details-marker {
+      display: none;
+    }
+    .retcon-details > summary .retcon-chev {
+      transition: transform 0.18s ease;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+    .retcon-details[open] > summary .retcon-chev {
+      transform: rotate(180deg);
+    }
+    @media (max-width: 767px) {
+      .shift-bridge-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 639px) {
+      .domino-node,
+      .spoiler-shield-btn,
+      .power-filter-btn {
+        min-height: 44px;
+      }
+    }
+
     /* Skip Link & Mobile Touch Targets (WCAG 2.5.5 / 2.5.8) */
     .skip-link {
       position: fixed;
@@ -10057,6 +10282,11 @@
       mapPanY: 0,
       showMapLabels: true,
       shiftsCategory: 'all',
+      shiftsMode: 'timeline',
+      spoilerShield: false,
+      revealedSpoilers: new Set(),
+      powerGroupFilter: 'all',
+      powerStatusFilter: 'all',
       readingStatus: {},
       hideStartBanner: false,
       starterMode: 'faction',
@@ -10273,6 +10503,7 @@
       if (params.book && BOOK_MAP[params.book]) sp.set('book', params.book);
       if (params.omni && OMNI_MAP[params.omni]) sp.set('omni', params.omni);
       if (params.world && GALAXY_LOC_MAP[params.world]) sp.set('world', params.world);
+      if (tab === 'shifts' && params.mode === 'state') sp.set('mode', 'state');
       const q = sp.toString();
       return (q ? '?' + q : '') + '#' + tab;
     }
@@ -10515,120 +10746,39 @@
       });
     }
 
+    function getPowerStatusAccent(statusKey) {
+      if (statusKey === 'sanctus' || statusKey === 'active') return 'var(--primary)';
+      if (statusKey === 'nihilus' || statusKey === 'partial') return 'var(--chart-2)';
+      if (statusKey === 'daemon') return 'var(--chart-4)';
+      if (statusKey === 'missing') return 'var(--warning)';
+      if (statusKey === 'mystery') return 'var(--chart-6)';
+      return 'var(--muted-foreground)';
+    }
+
     function renderMajorShifts() {
       const root = document.getElementById('view-shifts');
       if (!root) return;
-      const data = MAJOR_SHIFTS_DATA || { categories: [], shifts: [], nonShifts: [] };
+      const data = MAJOR_SHIFTS_DATA || {};
       const cats = data.categories || [];
+      const dominoChain = data.dominoChain || [];
       const allShifts = (data.shifts || []).slice().sort((a, b) => a.order - b.order);
       const nonShifts = data.nonShifts || [];
+      const pm = data.powerMatrix || { primarchs: [], movers: [] };
+      const mysteries = data.mysteries || [];
+      const retcons = data.retcons || [];
+      const mode = state.shiftsMode === 'state' ? 'state' : 'timeline';
       const activeCat = state.shiftsCategory || 'all';
-      const visibleShifts = activeCat === 'all'
-        ? allShifts
-        : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(activeCat));
+      const shieldOn = Boolean(state.spoilerShield);
       const zh = isZh();
+
+      const isRevealed = (key) => !shieldOn || (state.revealedSpoilers && state.revealedSpoilers.has(key));
 
       const catCount = (cid) => cid === 'all'
         ? allShifts.length
         : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(cid)).length;
 
-      const filterBtnsHtml = cats.map(c => {
-        const isAct = activeCat === c.id;
-        const cnt = catCount(c.id);
-        return `
-          <button type="button" role="tab" aria-selected="${isAct}" data-shift-cat="${escapeHtml(c.id)}"
-            class="shift-filter-btn ui-seg-btn shrink-0 px-3 ${isAct ? 'is-active' : ''}">
-            <span>${escapeHtml(zh ? c.zhLabel : c.label)}</span>
-            <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cnt}</span>
-          </button>
-        `;
-      }).join('');
-
-      const cardsHtml = visibleShifts.map(s => {
-        const eraTxt = zh ? s.zhEraLabel : s.eraLabel;
-        const titleTxt = zh ? s.zhTitle : s.title;
-        const tierTxt = zh ? s.zhImpactTier : s.impactTier;
-        const summaryTxt = zh ? s.zhSummary : s.summary;
-        const beforeTxt = zh ? s.zhBefore : s.before;
-        const afterTxt = zh ? s.zhAfter : s.after;
-        const figsHtml = (s.figures || []).map(f =>
-          `<span class="shift-figure-chip">${escapeHtml(zh ? f.zh : f.en)}</span>`
-        ).join('');
-        const jumpsHtml = (s.jumps || []).map((j, idx) => {
-          const jLabel = zh ? j.zhLabel : j.label;
-          const destHint = j.view === 'map'
-            ? ui('Map', '星图')
-            : (j.view === 'table' ? ui('Table', '表格') : ui('Graph', '图谱'));
-          return `
-            <button type="button" data-shift-jump="${escapeHtml(s.id)}:${idx}" class="shift-jump-btn ui-btn-secondary text-xs">
-              <span>${escapeHtml(jLabel)}</span>
-              <span class="text-[11px] font-mono opacity-75">· ${escapeHtml(destHint)} →</span>
-            </button>
-          `;
-        }).join('');
-
-        return `
-          <article class="shift-item" style="--shift-accent: ${s.accent};">
-            <span class="shift-node-dot" aria-hidden="true"></span>
-            <div class="shift-card space-y-4">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex flex-wrap items-center gap-2 text-xs">
-                  <span class="px-2.5 py-0.5 rounded-full font-mono font-bold tabular-nums bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(s.realWorldDate)}</span>
-                  <span class="font-medium text-[var(--muted-foreground)]">${escapeHtml(eraTxt)}</span>
-                </div>
-                <span class="shift-tier-badge">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${s.accent};"></span>
-                  ${escapeHtml(tierTxt)}
-                </span>
-              </div>
-
-              <div class="space-y-2">
-                <h3 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">${escapeHtml(titleTxt)}</h3>
-                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(summaryTxt)}</p>
-              </div>
-
-              <div class="shift-compare-grid">
-                <div class="shift-compare-before space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Before', '剧变之前')}</div>
-                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(beforeTxt)}</p>
-                </div>
-                <div class="shift-compare-after space-y-1">
-                  <div class="text-[11px] font-bold uppercase tracking-wider" style="color: ${s.accent};">→ ${ui('After', '剧变之后')}</div>
-                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(afterTxt)}</p>
-                </div>
-              </div>
-
-              <div class="space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Key Figures & Factions', '关键人物与阵营')}</div>
-                <div class="flex flex-wrap gap-1.5">${figsHtml}</div>
-              </div>
-
-              ${jumpsHtml ? `
-                <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">${ui('Jump to Books / Map:', '直达书目 / 星图：')}</span>
-                  ${jumpsHtml}
-                </div>
-              ` : ''}
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      const nonShiftRowsHtml = nonShifts.map(ns => `
-        <tr>
-          <td>
-            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? ns.zhCampaign : ns.campaign)}</div>
-            <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${escapeHtml(ns.year)}</div>
-          </td>
-          <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? ns.zhApparentStakes : ns.apparentStakes)}</td>
-          <td class="text-[var(--foreground)]">${escapeHtml(zh ? ns.zhOutcome : ns.outcome)}</td>
-          <td>
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(zh ? ns.zhVerdict : ns.verdict)}</span>
-          </td>
-        </tr>
-      `).join('');
-
-      root.innerHTML = `
+      // Shared header + 2-mode pill toggle + Spoiler-Shield toggle
+      const headerHtml = `
         <div class="ui-panel p-5 sm:p-6 space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
             <div class="space-y-2 prose-measure">
@@ -10636,72 +10786,580 @@
                 <span>${ui('Structural Lore Archive · 1993 – 2026', '结构剧变档案 · 1993 – 2026')}</span>
               </div>
               <h2 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-                ${ui('Major Shifts — Structural Shifts & Special Lore Events', '重大剧变 — 宇宙结构重构与里程碑事件')}
+                ${ui('Major Shifts — Structural Shifts & M42 Power Board', '重大剧变 — 宇宙结构重构与 M42 银河现势')}
               </h2>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                 ${ui(
-                  'Warhammer 40,000 publishes dozens of warzones every decade, but only a handful permanently redraw the galactic map, leadership, or faction identity. Use this timeline to separate genuine structural shifts from localized or status-quo campaigns, then jump straight into the matching books or star chart.',
-                  '战锤 40,000 每十年都会推出数十场战役，但真正永久重绘银河版图、改变领导格局或重塑阵营身份的结构性剧变屈指可数。借助本时间线区分真正的宇宙转折点与局部沙盒战役，并一键跳转至对应书目或星图。'
+                  'Separate permanent status-quo-breaking shifts from localized campaigns, trace how M31–M42 events triggered each other, or inspect the live M42 power board.',
+                  '区分真正永久重绘银河格局的重大剧变与局部战役，追踪 M31 至 M42 的连锁多米诺效应，或速览当前 M42 银河势力与未解谜团。'
                 )}
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
-              <span class="px-3 py-1.5 rounded-full font-mono tabular-nums font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">
-                ${zh ? `${allShifts.length} 项结构剧变` : `${allShifts.length} Structural Shifts`}
-              </span>
-              <span class="px-3 py-1.5 rounded-full font-mono tabular-nums font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
-                ${zh ? `${nonShifts.length} 项非剧变对照` : `${nonShifts.length} Non-Shifts Contrasted`}
-              </span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" id="shifts-spoiler-btn" aria-pressed="${shieldOn}" class="spoiler-shield-btn${shieldOn ? ' is-active' : ''}" title="${ui('Blur end-state outcomes & M42 twists (click any blurred block to reveal)', '模糊隐藏结局与 M42 剧透（点击任意模糊区块即可单独揭晓）')}">
+                <span aria-hidden="true">🛡</span>
+                <span>${shieldOn ? ui('Spoiler-Shield: ON', '剧透护盾：已开启') : ui('Hide M42 Twists', '隐藏 M42 剧透')}</span>
+              </button>
             </div>
           </div>
 
-          <div class="shifts-filter-strip pt-2 border-t border-[var(--card-border)]" role="tablist" aria-label="${ui('Filter structural shifts', '筛选重大剧变分类')}">
-            <div class="ui-seg-group shrink-0">
-              ${filterBtnsHtml}
+          ${shieldOn ? `
+            <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl text-xs" style="background: color-mix(in srgb, var(--warning) 12%, var(--content)); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); color: var(--foreground);">
+              <span class="font-semibold" style="color: var(--warning);">🛡 ${ui('Spoiler-Shield Active:', '剧透护盾生效中：')}</span>
+              <span class="text-[var(--muted-foreground)]">${ui('End-state outcomes and M42 twists are blurred. Click any blurred card to reveal it individually.', '结局与 M42 关键反转已模糊隐藏，点击任意模糊区块即可单独查看。')}</span>
             </div>
-          </div>
-        </div>
+          ` : ''}
 
-        <div class="shifts-timeline" role="list" aria-label="${ui('Chronological structural shifts timeline', '重大结构剧变时间线')}">
-          ${cardsHtml}
-        </div>
-
-        <div class="ui-panel p-5 sm:p-6 space-y-4">
-          <div class="space-y-1 prose-measure">
-            <div class="ui-section-label">${ui('Why These Aren’t Listed Above', '为何未列入上方剧变')}</div>
-            <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
-              ${ui('Notable Non-Shifts — Famous Campaigns That Stayed Local or Reset', '著名非剧变战役 — 局部沙盒或回归现状的代表')}
-            </h3>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              ${ui(
-                'Huge marketing pushes do not always equal permanent lore change. These well-known events looked galaxy-shaking at release, yet ultimately reset, stayed regional, or were overwritten later.',
-                '声势浩大的战役宣传并不等同于永久性的宇宙格局改变。以下知名事件在发售时看似惊天动地，但最终被覆盖、局限于局部战区或基本回归原状。'
-              )}
-            </p>
-          </div>
-          <div class="nonshifts-table-wrap">
-            <table class="nonshifts-table">
-              <colgroup>
-                <col style="width: 22%;" />
-                <col style="width: 28%;" />
-                <col style="width: 34%;" />
-                <col style="width: 16%;" />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th>${ui('Campaign & Year', '战役与年份')}</th>
-                  <th>${ui('Apparent Stakes (At Launch)', '当时宣传格局')}</th>
-                  <th>${ui('Actual Outcome', '实际结果')}</th>
-                  <th>${ui('Classification', '归类')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${nonShiftRowsHtml}
-              </tbody>
-            </table>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
+            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts mode', '重大剧变视图模式')}">
+              <button type="button" role="tab" id="shifts-mode-timeline" data-shifts-mode="timeline" aria-selected="${mode === 'timeline'}" class="ui-seg-btn px-3 ${mode === 'timeline' ? 'is-active' : ''}">
+                ${ui('Timeline & Bridges', '剧变时间线与阅读桥接')}
+              </button>
+              <button type="button" role="tab" id="shifts-mode-state" data-shifts-mode="state" aria-selected="${mode === 'state'}" class="ui-seg-btn px-3 ${mode === 'state' ? 'is-active' : ''}">
+                ${ui('State of the Galaxy (M42)', '银河现势总览 (M42)')}
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1 rounded-full font-mono tabular-nums font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">
+                ${mode === 'timeline'
+                  ? (zh ? `${allShifts.length} 项结构剧变 · ${nonShifts.length} 项非剧变` : `${allShifts.length} Shifts · ${nonShifts.length} Non-Shifts`)
+                  : (zh ? `${pm.primarchs.length} 位原体 · ${pm.movers.length} 位推手 · ${mysteries.length} 项谜团` : `${pm.primarchs.length} Primarchs · ${pm.movers.length} Movers · ${mysteries.length} Mysteries`)}
+              </span>
+            </div>
           </div>
         </div>
       `;
+
+      let bodyHtml = '';
+
+      if (mode === 'timeline') {
+        const visibleShifts = activeCat === 'all'
+          ? allShifts
+          : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(activeCat));
+
+        const dominoHtml = dominoChain.map((d, idx) => `
+          <button type="button" data-domino-id="${escapeHtml(d.id)}" class="domino-node">
+            <span class="font-mono text-[11px] opacity-65">${idx + 1}</span>
+            <span>${escapeHtml(zh ? d.zhLabel : d.label)}</span>
+          </button>
+          ${idx < dominoChain.length - 1 ? '<span class="domino-arrow" aria-hidden="true">→</span>' : ''}
+        `).join('');
+
+        const filterBtnsHtml = cats.map(c => {
+          const isAct = activeCat === c.id;
+          const cnt = catCount(c.id);
+          return `
+            <button type="button" role="tab" aria-selected="${isAct}" data-shift-cat="${escapeHtml(c.id)}"
+              class="shift-filter-btn ui-seg-btn shrink-0 px-3 ${isAct ? 'is-active' : ''}">
+              <span>${escapeHtml(zh ? c.zhLabel : c.label)}</span>
+              <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cnt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const cardsHtml = visibleShifts.map(s => {
+          const cardKey = 'shift:' + s.id;
+          const rev = isRevealed(cardKey);
+          const eraTxt = zh ? s.zhEraLabel : s.eraLabel;
+          const titleTxt = zh ? s.zhTitle : s.title;
+          const tierTxt = zh ? s.zhImpactTier : s.impactTier;
+          const summaryTxt = zh ? s.zhSummary : s.summary;
+          const beforeTxt = zh ? s.zhBefore : s.before;
+          const afterTxt = zh ? s.zhAfter : s.after;
+          const twistHtml = (s.twistPills || []).map(tp =>
+            `<span class="spoiler-pill${rev ? '' : ' is-blurred'}"${rev ? '' : ` data-reveal-spoiler="${escapeHtml(cardKey)}" title="${escapeHtml(ui('Click to reveal twist', '点击查看剧透'))}"`}>${escapeHtml(zh ? tp.zh : tp.en)}</span>`
+          ).join('');
+          const figsHtml = (s.figures || []).map(f =>
+            `<span class="shift-figure-chip">${escapeHtml(zh ? f.zh : f.en)}</span>`
+          ).join('');
+
+          const br = s.bridge || {};
+          const bridgeTiers = [
+            { tag: ui('1-Book Shortcut', '1 本速通'), item: br.shortcut },
+            { tag: ui('Core Arc', '核心路线'), item: br.coreArc },
+            { tag: ui('Full Era', '完整纪元'), item: br.fullEra }
+          ].filter(x => x.item);
+
+          const bridgeHtml = bridgeTiers.length ? `
+            <details class="shift-bridge" data-bridge-shift="${escapeHtml(s.id)}">
+              <summary>
+                <span class="inline-flex items-center gap-2">
+                  <span style="color: ${s.accent};">▸</span>
+                  <span>${ui('Minimum Reading Bridge', '最小阅读桥接')}</span>
+                  <span class="hidden sm:inline text-[11px] font-normal text-[var(--muted-foreground)]">(${ui('1-Book Shortcut · Core Arc · Full Era', '单本速通 · 核心路线 · 完整纪元')})</span>
+                </span>
+                <span class="bridge-chev" aria-hidden="true">▼</span>
+              </summary>
+              <div class="shift-bridge-grid">
+                ${bridgeTiers.map((bt, tIdx) => {
+                  const it = bt.item;
+                  const destHint = it.jump.view === 'map'
+                    ? ui('Map', '星图')
+                    : (it.jump.view === 'table' ? ui('Table', '表格') : ui('Graph', '图谱'));
+                  return `
+                    <div class="shift-bridge-tier">
+                      <div class="space-y-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider" style="color: ${s.accent};">${escapeHtml(bt.tag)}</div>
+                        <div class="text-xs font-bold text-[var(--foreground)]">${escapeHtml(zh ? it.zhLabel : it.label)}</div>
+                        <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(zh ? it.zhNote : it.note)}</p>
+                      </div>
+                      <button type="button" data-bridge-jump="${escapeHtml(s.id)}:${tIdx}" class="shift-jump-btn ui-btn-secondary text-xs w-full justify-between">
+                        <span>${ui('Open in', '打开')} ${escapeHtml(destHint)}</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${br.mapJump ? `
+                <div class="px-3.5 pb-3.5">
+                  <button type="button" data-bridge-map="${escapeHtml(s.id)}" class="shift-jump-btn ui-btn-ghost text-xs">
+                    <span>✦ ${escapeHtml(zh ? br.mapJump.zhLabel : br.mapJump.label)}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              ` : ''}
+            </details>
+          ` : '';
+
+          const jumpsHtml = (s.jumps || []).map((j, idx) => {
+            const jLabel = zh ? j.zhLabel : j.label;
+            const destHint = j.view === 'map'
+              ? ui('Map', '星图')
+              : (j.view === 'table' ? ui('Table', '表格') : ui('Graph', '图谱'));
+            return `
+              <button type="button" data-shift-jump="${escapeHtml(s.id)}:${idx}" class="shift-jump-btn ui-btn-secondary text-xs">
+                <span>${escapeHtml(jLabel)}</span>
+                <span class="text-[11px] font-mono opacity-75">· ${escapeHtml(destHint)} →</span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article id="shift-card-${escapeHtml(s.id)}" class="shift-item" style="--shift-accent: ${s.accent};">
+              <span class="shift-node-dot" aria-hidden="true"></span>
+              <div class="shift-card space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-0.5 rounded-full font-mono font-bold tabular-nums bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(s.realWorldDate)}</span>
+                    <span class="font-medium text-[var(--muted-foreground)]">${escapeHtml(eraTxt)}</span>
+                  </div>
+                  <span class="shift-tier-badge">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${s.accent};"></span>
+                    ${escapeHtml(tierTxt)}
+                  </span>
+                </div>
+
+                <div class="space-y-2">
+                  <h3 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">${escapeHtml(titleTxt)}</h3>
+                  <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(summaryTxt)}</p>
+                  ${twistHtml ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${twistHtml}</div>` : ''}
+                </div>
+
+                <div class="shift-compare-grid">
+                  <div class="shift-compare-before space-y-1">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Before', '剧变之前')}</div>
+                    <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(beforeTxt)}</p>
+                  </div>
+                  <div class="shift-compare-after space-y-1">
+                    <div class="text-[11px] font-bold uppercase tracking-wider" style="color: ${s.accent};">→ ${ui('After', '剧变之后')}</div>
+                    <div class="spoiler-wrap${rev ? '' : ' spoiler-shielded'}" data-spoiler-key="${escapeHtml(cardKey)}">
+                      <p class="spoiler-content text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(afterTxt)}</p>
+                      ${rev ? '' : `
+                        <button type="button" data-reveal-spoiler="${escapeHtml(cardKey)}" class="spoiler-overlay-btn" aria-label="${escapeHtml(ui('Reveal end-state outcome for ' + titleTxt, '显示 ' + titleTxt + ' 的剧透结局'))}">
+                          <span class="spoiler-overlay-pill">👁 ${ui('Click to reveal twist', '点击查看剧透')}</span>
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+
+                ${bridgeHtml}
+
+                <div class="space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Key Figures & Factions', '关键人物与阵营')}</div>
+                  <div class="flex flex-wrap gap-1.5">${figsHtml}</div>
+                </div>
+
+                ${jumpsHtml ? `
+                  <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">${ui('Quick Jump:', '快捷直达：')}</span>
+                    ${jumpsHtml}
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        const nonShiftRowsHtml = nonShifts.map(ns => `
+          <tr>
+            <td>
+              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? ns.zhCampaign : ns.campaign)}</div>
+              <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${escapeHtml(ns.year)}</div>
+            </td>
+            <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? ns.zhApparentStakes : ns.apparentStakes)}</td>
+            <td class="text-[var(--foreground)]">${escapeHtml(zh ? ns.zhOutcome : ns.outcome)}</td>
+            <td>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(zh ? ns.zhVerdict : ns.verdict)}</span>
+            </td>
+          </tr>
+        `).join('');
+
+        bodyHtml = `
+          <div class="ui-panel p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="ui-section-label">${ui('Domino Effect Chain · Click any milestone to jump', '多米诺连锁链 · 点击节点直达对应剧变')}</span>
+            </div>
+            <div class="domino-strip" role="navigation" aria-label="${ui('Causal chain of major Warhammer 40k shifts', '重大剧变因果链')}">
+              ${dominoHtml}
+            </div>
+            <div class="shifts-filter-strip pt-2 border-t border-[var(--card-border)]" role="tablist" aria-label="${ui('Filter structural shifts', '筛选重大剧变分类')}">
+              <div class="ui-seg-group shrink-0">
+                ${filterBtnsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="shifts-timeline" role="list" aria-label="${ui('Chronological structural shifts timeline', '重大结构剧变时间线')}">
+            ${cardsHtml}
+          </div>
+
+          <div class="ui-panel p-5 sm:p-6 space-y-4">
+            <div class="space-y-1 prose-measure">
+              <div class="ui-section-label">${ui('Why These Aren’t Listed Above', '为何未列入上方剧变')}</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+                ${ui('Notable Non-Shifts — Famous Campaigns That Stayed Local or Reset', '著名非剧变战役 — 局部沙盒或回归现状的代表')}
+              </h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                ${ui(
+                  'Huge marketing pushes do not always equal permanent lore change. These well-known events looked galaxy-shaking at release, yet ultimately reset, stayed regional, or were overwritten later.',
+                  '声势浩大的战役宣传并不等同于永久性的宇宙格局改变。以下知名事件在发售时看似惊天动地，但最终被覆盖、局限于局部战区或基本回归原状。'
+                )}
+              </p>
+            </div>
+            <div class="nonshifts-table-wrap">
+              <table class="nonshifts-table">
+                <colgroup>
+                  <col style="width: 22%;" />
+                  <col style="width: 28%;" />
+                  <col style="width: 34%;" />
+                  <col style="width: 16%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>${ui('Campaign & Year', '战役与年份')}</th>
+                    <th>${ui('Apparent Stakes (At Launch)', '当时宣传格局')}</th>
+                    <th>${ui('Actual Outcome', '实际结果')}</th>
+                    <th>${ui('Classification', '归类')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${nonShiftRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        // MODE 2: STATE OF THE GALAXY (M42)
+        const pGroup = state.powerGroupFilter || 'all';
+        const pStatus = state.powerStatusFilter || 'all';
+        const loyalists = (pm.primarchs || []).filter(p => p.group === 'loyalist');
+        const traitors = (pm.primarchs || []).filter(p => p.group === 'traitor');
+        const movers = pm.movers || [];
+
+        const matchesStatus = (item) => {
+          if (pStatus === 'all') return true;
+          if (pStatus === 'active') return item.statusKey === 'sanctus' || item.statusKey === 'nihilus' || item.statusKey === 'active' || item.statusKey === 'mystery';
+          return item.statusKey === pStatus;
+        };
+
+        const renderPowerCard = (item, kindPrefix) => {
+          const accent = getPowerStatusAccent(item.statusKey);
+          const cardKey = kindPrefix + ':' + item.id;
+          const blurThis = Boolean(item.spoiler) && !isRevealed(cardKey);
+          const jumpsHtml = (item.jumps || []).map((j, idx) => `
+            <button type="button" data-power-jump="${escapeHtml(kindPrefix)}:${escapeHtml(item.id)}:${idx}" class="shift-jump-btn ui-btn-ghost text-xs px-2.5 py-1">
+              <span>${escapeHtml(zh ? j.zhLabel : j.label)}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          `).join('');
+
+          return `
+            <div class="power-card" style="--status-accent: ${accent};">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? item.zhName : item.name)}</h4>
+                    <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(zh ? item.zhFaction : item.faction)}</div>
+                  </div>
+                  <span class="status-pill${blurThis ? ' spoiler-pill is-blurred' : ''}"${blurThis ? ` data-reveal-spoiler="${escapeHtml(cardKey)}"` : ''}>
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${accent};"></span>
+                    ${escapeHtml(zh ? item.zhStatus : item.status)}
+                  </span>
+                </div>
+                <div class="spoiler-wrap${blurThis ? ' spoiler-shielded' : ''}">
+                  <p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? item.zhNote : item.note)}</p>
+                  ${blurThis ? `
+                    <button type="button" data-reveal-spoiler="${escapeHtml(cardKey)}" class="spoiler-overlay-btn">
+                      <span class="spoiler-overlay-pill">👁 ${ui('Reveal M42 status', '查看 M42 现况')}</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              ${jumpsHtml ? `<div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap gap-1.5">${jumpsHtml}</div>` : ''}
+            </div>
+          `;
+        };
+
+        const sections = [];
+        if (pGroup === 'all' || pGroup === 'loyalist') {
+          const list = loyalists.filter(matchesStatus);
+          sections.push({
+            title: ui('Loyalist Primarchs', '忠诚派基因原体'),
+            count: list.length,
+            html: list.map(p => renderPowerCard(p, 'primarch')).join('')
+          });
+        }
+        if (pGroup === 'all' || pGroup === 'traitor') {
+          const list = traitors.filter(matchesStatus);
+          sections.push({
+            title: ui('Traitor Primarchs', '叛乱派基因原体'),
+            count: list.length,
+            html: list.map(p => renderPowerCard(p, 'primarch')).join('')
+          });
+        }
+        if (pGroup === 'all' || pGroup === 'movers') {
+          const list = movers.filter(matchesStatus);
+          sections.push({
+            title: ui('Key Non-Primarch Movers', '非原体核心推手'),
+            count: list.length,
+            html: list.map(m => renderPowerCard(m, 'mover')).join('')
+          });
+        }
+
+        const powerGroups = [
+          { id: 'all', label: ui('All', '全部'), cnt: loyalists.length + traitors.length + movers.length },
+          { id: 'loyalist', label: ui('Loyalist Primarchs', '忠诚原体'), cnt: loyalists.length },
+          { id: 'traitor', label: ui('Traitor Primarchs', '叛乱原体'), cnt: traitors.length },
+          { id: 'movers', label: ui('Non-Primarch Movers', '核心推手'), cnt: movers.length }
+        ];
+        const statusFilters = [
+          { id: 'all', label: ui('All Statuses', '全部状态') },
+          { id: 'active', label: ui('Active / Mystery', '活跃 / 谜团') },
+          { id: 'daemon', label: ui('Daemon Ascendant', '升魔原体') },
+          { id: 'missing', label: ui('Missing / Myth', '失踪 / 传说') },
+          { id: 'dead', label: ui('Dead', '已陨落') }
+        ];
+
+        const mysteriesHtml = mysteries.map(my => {
+          const accent = getPowerStatusAccent(my.statusKey);
+          const cardKey = 'mystery:' + my.id;
+          const blurThis = !isRevealed(cardKey);
+          return `
+            <div class="mystery-card" style="--status-accent: ${accent};">
+              <div class="space-y-2">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <h4 class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? my.zhTitle : my.title)}</h4>
+                  <span class="status-pill">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${accent};"></span>
+                    ${escapeHtml(zh ? my.zhStatus : my.status)}
+                  </span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? my.zhSummary : my.summary)}</p>
+                <div class="spoiler-wrap${blurThis ? ' spoiler-shielded' : ''}">
+                  <p class="spoiler-content text-xs text-[var(--foreground)] leading-relaxed p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">${escapeHtml(zh ? my.zhSpoilerNote : my.spoilerNote)}</p>
+                  ${blurThis ? `
+                    <button type="button" data-reveal-spoiler="${escapeHtml(cardKey)}" class="spoiler-overlay-btn">
+                      <span class="spoiler-overlay-pill">👁 ${ui('Reveal twist detail', '点击查看线索剧透')}</span>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+              ${my.jump ? `
+                <div class="pt-2 border-t border-[var(--card-border)]">
+                  <button type="button" data-mystery-jump="${escapeHtml(my.id)}" class="shift-jump-btn ui-btn-secondary text-xs">
+                    <span>${escapeHtml(zh ? my.jump.zhLabel : my.jump.label)}</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        const retconRowsHtml = retcons.map(rc => `
+          <tr>
+            <td>
+              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? rc.zhTopic : rc.topic)}</div>
+              <div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${escapeHtml(rc.eraTag)}</div>
+            </td>
+            <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? rc.zhOldLore : rc.oldLore)}</td>
+            <td class="text-[var(--foreground)]">${escapeHtml(zh ? rc.zhCurrentCanon : rc.currentCanon)}</td>
+            <td>
+              ${rc.jump ? `
+                <button type="button" data-retcon-jump="${escapeHtml(rc.id)}" class="shift-jump-btn ui-btn-secondary text-xs">
+                  <span>${escapeHtml(zh ? rc.jump.zhLabel : rc.jump.label)} →</span>
+                </button>
+              ` : ''}
+            </td>
+          </tr>
+        `).join('');
+
+        bodyHtml = `
+          <div class="ui-panel p-5 sm:p-6 space-y-5">
+            <div class="space-y-3">
+              <div class="space-y-1 prose-measure">
+                <div class="ui-section-label">${ui('M42 Power Matrix', 'M42 银河权力矩阵')}</div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Primarchs & Key Galactic Movers', '基因原体与非原体核心推手')}</h3>
+              </div>
+              <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter power matrix group', '筛选权力矩阵阵营组')}">
+                <div class="ui-seg-group shrink-0">
+                  ${powerGroups.map(g => `
+                    <button type="button" role="tab" aria-selected="${pGroup === g.id}" data-power-group="${g.id}" class="power-filter-btn ui-seg-btn shrink-0 px-3 ${pGroup === g.id ? 'is-active' : ''}">
+                      <span>${escapeHtml(g.label)}</span>
+                      <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${g.cnt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${statusFilters.map(sf => `
+                  <button type="button" data-power-status="${sf.id}" aria-pressed="${pStatus === sf.id}" class="power-filter-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer border transition-colors ${pStatus === sf.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+                    ${escapeHtml(sf.label)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${sections.map(sec => `
+              <div class="space-y-3 pt-2 border-t border-[var(--card-border)]">
+                <div class="flex items-center justify-between gap-2">
+                  <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(sec.title)}</h4>
+                  <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${sec.count}</span>
+                </div>
+                ${sec.count ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${sec.html}</div>`
+                  : `<div class="py-4 text-center text-xs text-[var(--muted-foreground)]">${ui('No figures match the selected status filter.', '当前状态筛选下暂无匹配人物。')}</div>`}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="ui-panel p-5 sm:p-6 space-y-4">
+            <div class="space-y-1 prose-measure">
+              <div class="ui-section-label">${ui('Open Plotlines · M42', '未解悬念 · M42')}</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Unresolved Mysteries & Open Threads', '未解谜团与悬而未决的主线')}</h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                ${ui('Major narrative Chekhov’s guns currently active, stalled, or only partially paid off across Black Library and campaign lore.', '黑图书馆小说与战役书中目前仍在推进、长期悬置或仅部分兑现的六大核心伏笔。')}
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${mysteriesHtml}
+            </div>
+          </div>
+
+          <details id="shifts-retcon-details" class="ui-panel p-5 sm:p-6 retcon-details">
+            <summary>
+              <div class="space-y-0.5">
+                <div class="ui-section-label">${ui('Canon vs. Overwritten', '现行正史 vs. 旧版设定')}</div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Major Retcons Comparison Table', '重大吃书与设定更迭对照表')} <span class="font-mono text-xs font-semibold text-[var(--muted-foreground)]">(${retcons.length})</span></h3>
+              </div>
+              <span class="retcon-chev" aria-hidden="true">▼</span>
+            </summary>
+            <div class="pt-4">
+              <div class="nonshifts-table-wrap">
+                <table class="nonshifts-table">
+                  <colgroup>
+                    <col style="width: 22%;" />
+                    <col style="width: 29%;" />
+                    <col style="width: 33%;" />
+                    <col style="width: 16%;" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>${ui('Topic & Era', '主题与跨度')}</th>
+                      <th>${ui('Old Lore (Overwritten)', '旧版设定（已覆盖）')}</th>
+                      <th>${ui('Current Canon', '现行正史')}</th>
+                      <th>${ui('Explore', '跳转')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${retconRowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        `;
+      }
+
+      root.innerHTML = headerHtml + bodyHtml;
+
+      // Wire Spoiler-Shield toggle
+      const shieldBtn = document.getElementById('shifts-spoiler-btn');
+      if (shieldBtn) {
+        shieldBtn.addEventListener('click', () => {
+          state.spoilerShield = !state.spoilerShield;
+          if (state.spoilerShield) state.revealedSpoilers = new Set();
+          try { localStorage.setItem('w40k_spoiler_shield', state.spoilerShield ? '1' : '0'); } catch (e) {}
+          renderMajorShifts();
+        });
+      }
+
+      // Wire per-card Spoiler reveal (in-place without scroll jump)
+      root.querySelectorAll('[data-reveal-spoiler]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const key = btn.dataset.revealSpoiler;
+          if (!key) return;
+          if (!state.revealedSpoilers) state.revealedSpoilers = new Set();
+          state.revealedSpoilers.add(key);
+          const scrollY = window.scrollY;
+          renderMajorShifts();
+          window.scrollTo({ top: scrollY, behavior: 'auto' });
+        });
+      });
+
+      // Wire 2-mode pill toggle
+      root.querySelectorAll('[data-shifts-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.shiftsMode === 'state' ? 'state' : 'timeline';
+          if (state.shiftsMode === nextMode) return;
+          state.shiftsMode = nextMode;
+          pushAppUrl({ tab: 'shifts', mode: nextMode === 'state' ? 'state' : undefined });
+          renderMajorShifts();
+        });
+      });
+
+      // Wire Mode 1 controls
+      const dominoMap = Object.fromEntries(dominoChain.map(d => [d.id, d]));
+      root.querySelectorAll('[data-domino-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = dominoMap[btn.dataset.dominoId];
+          if (!d) return;
+          const needsReset = state.shiftsCategory !== 'all' && !document.getElementById('shift-card-' + d.targetShiftId);
+          if (needsReset) {
+            state.shiftsCategory = 'all';
+            renderMajorShifts();
+          }
+          requestAnimationFrame(() => {
+            const targetEl = document.getElementById('shift-card-' + d.targetShiftId);
+            if (targetEl) {
+              if (d.openBridge) {
+                const det = targetEl.querySelector('details.shift-bridge');
+                if (det) det.open = true;
+              }
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              const cardBox = targetEl.querySelector('.shift-card') || targetEl;
+              pulseElement(cardBox);
+            }
+            if (d.alsoPulseShiftId) {
+              const extraEl = document.getElementById('shift-card-' + d.alsoPulseShiftId);
+              if (extraEl) pulseElement(extraEl.querySelector('.shift-card') || extraEl);
+            }
+          });
+        });
+      });
 
       root.querySelectorAll('[data-shift-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10719,6 +11377,67 @@
           if (j) navigateFromShiftJump(j);
         });
       });
+
+      root.querySelectorAll('[data-bridge-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parts = (btn.dataset.bridgeJump || '').split(':');
+          const s = shiftMap[parts[0]];
+          if (!s || !s.bridge) return;
+          const tiers = [s.bridge.shortcut, s.bridge.coreArc, s.bridge.fullEra].filter(Boolean);
+          const item = tiers[Number(parts[1])];
+          if (item && item.jump) navigateFromShiftJump(item.jump);
+        });
+      });
+
+      root.querySelectorAll('[data-bridge-map]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = shiftMap[btn.dataset.bridgeMap];
+          if (s && s.bridge && s.bridge.mapJump && s.bridge.mapJump.jump) {
+            navigateFromShiftJump(s.bridge.mapJump.jump);
+          }
+        });
+      });
+
+      // Wire Mode 2 controls
+      root.querySelectorAll('[data-power-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.powerGroupFilter = btn.dataset.powerGroup || 'all';
+          renderMajorShifts();
+        });
+      });
+      root.querySelectorAll('[data-power-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.powerStatusFilter = btn.dataset.powerStatus || 'all';
+          renderMajorShifts();
+        });
+      });
+
+      const primarchMap = Object.fromEntries((pm.primarchs || []).map(p => [p.id, p]));
+      const moverMap = Object.fromEntries((pm.movers || []).map(m => [m.id, m]));
+      root.querySelectorAll('[data-power-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parts = (btn.dataset.powerJump || '').split(':');
+          const rec = parts[0] === 'primarch' ? primarchMap[parts[1]] : moverMap[parts[1]];
+          const j = rec && rec.jumps && rec.jumps[Number(parts[2])];
+          if (j) navigateFromShiftJump(j);
+        });
+      });
+
+      const mysteryMap = Object.fromEntries(mysteries.map(m => [m.id, m]));
+      root.querySelectorAll('[data-mystery-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const my = mysteryMap[btn.dataset.mysteryJump];
+          if (my && my.jump) navigateFromShiftJump(my.jump);
+        });
+      });
+
+      const retconMap = Object.fromEntries(retcons.map(r => [r.id, r]));
+      root.querySelectorAll('[data-retcon-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rc = retconMap[btn.dataset.retconJump];
+          if (rc && rc.jump) navigateFromShiftJump(rc.jump);
+        });
+      });
     }
 
     function applyUrlState() {
@@ -10733,6 +11452,11 @@
       const omni = sp.get('omni') || '';
       const era = sp.get('era') || '';
       const world = sp.get('world') || '';
+      const modeParam = (sp.get('mode') || '').toLowerCase();
+
+      if (tab === 'shifts') {
+        state.shiftsMode = modeParam === 'state' ? 'state' : 'timeline';
+      }
 
       if (tab === 'primer') {
         if (!faction) state.activeFactionGuideId = null;
@@ -15920,6 +16644,7 @@
       loadSavedReadingStatus();
       try {
         state.hideStartBanner = localStorage.getItem('w40k_hide_start') === '1';
+        state.spoilerShield = localStorage.getItem('w40k_spoiler_shield') === '1';
         const savedStarterMode = localStorage.getItem('w40k_starter_mode');
         if (savedStarterMode === 'vibe' || savedStarterMode === 'faction') state.starterMode = savedStarterMode;
       } catch (e) {}
