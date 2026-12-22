@@ -1693,24 +1693,87 @@
       display: inline-flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 2px;
-      font-family: var(--colophon-font-mono);
+      gap: 4px;
+      padding: 4px 0 2px;
       font-size: var(--colophon-font-size);
       letter-spacing: var(--colophon-tracking);
       font-variant-numeric: tabular-nums;
       color: var(--colophon-fg);
-      line-height: 1.45;
+      line-height: 1.4;
     }
     @media (min-width: 640px) {
-      .site-colophon-credit { align-items: flex-end; }
+      .site-colophon-credit {
+        align-items: flex-end;
+        padding: 2px 0 2px 20px;
+        border-left: 1px solid var(--colophon-border);
+      }
+    }
+    .site-colophon-credit-row {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     .site-colophon-prefix {
-      color: var(--colophon-fg);
+      font-size: 11px;
       font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--colophon-fg);
     }
     .site-colophon-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
       color: var(--colophon-fg-strong);
+    }
+    .site-colophon-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--colophon-font-mono);
+      font-size: 11px;
       font-weight: 600;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--colophon-fg-strong);
+      padding-left: 8px;
+      margin-left: 2px;
+      border-left: 1px solid var(--colophon-border);
+    }
+    .site-colophon-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--chart-2);
+      flex-shrink: 0;
+    }
+    .site-colophon-meta {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-family: var(--colophon-font-mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--colophon-fg);
+    }
+    .site-colophon-repo {
+      color: var(--colophon-fg);
+      text-decoration: none;
+      border-bottom: 1px solid color-mix(in srgb, var(--colophon-fg) 40%, transparent);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .site-colophon-repo:hover,
+    .site-colophon-repo:focus-visible {
+      color: var(--colophon-link);
+      border-bottom-color: var(--colophon-link);
+    }
+    .site-colophon-repo:focus-visible {
+      outline: 2px solid var(--colophon-link);
+      outline-offset: 2px;
+      border-radius: 2px;
     }
     .site-colophon-sep {
       color: var(--colophon-fg);
@@ -2940,10 +3003,20 @@
           </p>
         </div>
         <div id="footer-credit-mount" class="shrink-0 sm:text-right">
-          <span class="site-colophon-credit" data-component="FooterCredit" aria-label="Designed &amp; built by JIN, version 0.02, 2026, catalog ID W40K-ATL-01">
-            <span><span class="site-colophon-prefix">Designed &amp; built by</span> <span class="site-colophon-name">JIN</span></span>
-            <span>v0.02 · © 2026 · W40K-ATL-01</span>
-          </span>
+          <div class="site-colophon-credit" data-component="FooterCredit" aria-label="Designed and built by JIN, version 0.03, 2026, catalog ID W40K-ATL-01">
+            <div class="site-colophon-credit-row">
+              <span class="site-colophon-prefix">Crafted by</span>
+              <span class="site-colophon-name">JIN</span>
+              <span class="site-colophon-ver"><span class="site-colophon-dot" aria-hidden="true"></span>v0.03</span>
+            </div>
+            <div class="site-colophon-meta">
+              <span>© 2026</span>
+              <span class="site-colophon-sep" aria-hidden="true">·</span>
+              <span>W40K-ATL-01</span>
+              <span class="site-colophon-sep" aria-hidden="true">·</span>
+              <a href="https://github.com/jinkoo86/warhammer-40k-chronology" target="_blank" rel="noopener noreferrer" class="site-colophon-repo">Source ↗</a>
+            </div>
+          </div>
         </div>
       </div>
     </footer>
@@ -3821,7 +3894,7 @@
       if (sliderSpans[0]) sliderSpans[0].textContent = zh ? '全部 · M30' : 'All · M30';
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.02 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.03 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
@@ -11137,13 +11210,16 @@
     // 11. SITE COLOPHON & ARCHITECTURAL CREDIT COMPONENT
     // =========================================================================
     const COLOPHON_CREDIT = {
-      label: 'Designed & built by',
-      zhLabel: '设计与开发：',
+      label: 'Crafted by',
+      zhLabel: '设计与开发',
       name: 'JIN',
       href: null,                      // Optional: internal path or external https:// URL
-      version: 'v0.02',
+      version: 'v0.03',
       year: '© 2026',
-      refId: 'W40K-ATL-01'             // Internal atlas edition ID (Warhammer 40K Atlas 01)
+      refId: 'W40K-ATL-01',            // Internal atlas edition ID (Warhammer 40K Atlas 01)
+      repoUrl: 'https://github.com/jinkoo86/warhammer-40k-chronology',
+      repoLabel: 'Source ↗',
+      zhRepoLabel: '源码 ↗'
     };
 
     function isExternalHref(href) {
@@ -11152,25 +11228,35 @@
 
     function FooterCredit(props = {}) {
       const zh = typeof isZh === 'function' && isZh();
-      const label = String((zh && props.zhLabel) ? props.zhLabel : (props.label || 'Designed & built by')).trim();
+      const label = String((zh && props.zhLabel) ? props.zhLabel : (props.label || 'Crafted by')).trim();
       const name = String(props.name || '').trim() || 'JIN';
       const href = typeof props.href === 'string' && props.href.trim() ? props.href.trim() : null;
       const version = props.version ? String(props.version).trim() : '';
       const year = props.year ? String(props.year).trim() : '';
       const refId = props.refId ? String(props.refId).trim() : '';
+      const repoUrl = typeof props.repoUrl === 'string' && props.repoUrl.trim() ? props.repoUrl.trim() : null;
+      const repoLabel = String((zh && props.zhRepoLabel) ? props.zhRepoLabel : (props.repoLabel || 'Source ↗')).trim();
       const ext = isExternalHref(href);
 
       const nameNode = href
-        ? `<a href="${escapeHtml(href)}" class="site-colophon-link font-semibold"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(name)}</a>`
+        ? `<a href="${escapeHtml(href)}" class="site-colophon-name site-colophon-repo"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(name)}</a>`
         : `<span class="site-colophon-name">${escapeHtml(name)}</span>`;
 
-      const metaParts = [version, year, refId].filter(Boolean);
-      const metaHtml = metaParts.length
-        ? `<span>${escapeHtml(metaParts.join(' · '))}</span>`
+      const verNode = version
+        ? `<span class="site-colophon-ver"><span class="site-colophon-dot" aria-hidden="true"></span>${escapeHtml(version)}</span>`
         : '';
 
-      const aria = `${label} ${name}${metaParts.length ? ', ' + metaParts.join(', ') : ''}`;
-      return `<span class="site-colophon-credit" data-component="FooterCredit" aria-label="${escapeHtml(aria)}"><span><span class="site-colophon-prefix">${escapeHtml(label)}</span> ${nameNode}</span>${metaHtml}</span>`;
+      const metaParts = [year, refId].filter(Boolean).map(p => `<span>${escapeHtml(p)}</span>`);
+      if (repoUrl) {
+        metaParts.push(`<a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" class="site-colophon-repo">${escapeHtml(repoLabel)}</a>`);
+      }
+      const sep = `<span class="site-colophon-sep" aria-hidden="true">·</span>`;
+      const metaHtml = metaParts.length
+        ? `<div class="site-colophon-meta">${metaParts.join(sep)}</div>`
+        : '';
+
+      const ariaParts = [label + ' ' + name, version, year, refId].filter(Boolean);
+      return `<div class="site-colophon-credit" data-component="FooterCredit" aria-label="${escapeHtml(ariaParts.join(', '))}"><div class="site-colophon-credit-row"><span class="site-colophon-prefix">${escapeHtml(label)}</span>${nameNode}${verNode}</div>${metaHtml}</div>`;
     }
 
     function renderFooterCredit(overrides) {
