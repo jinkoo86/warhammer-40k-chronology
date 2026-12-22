@@ -794,6 +794,49 @@
       opacity: 0.42;
     }
 
+    /* Starter Faction & Vibe Glow Animation (vertical .book-card & horizontal .horiz-node) */
+    @keyframes starterBookGlow {
+      0%, 100% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--foreground) 24%, transparent),
+          0 0 0 2px color-mix(in srgb, var(--glow-color, var(--primary)) 82%, transparent),
+          0 0 14px 2px color-mix(in srgb, var(--glow-color, var(--primary)) 40%, transparent);
+      }
+      50% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--foreground) 32%, transparent),
+          0 0 0 3.5px color-mix(in srgb, var(--glow-color, var(--primary)) 96%, transparent),
+          0 0 28px 6px color-mix(in srgb, var(--glow-color, var(--primary)) 58%, transparent);
+      }
+    }
+    @keyframes starterBookGlowPrimary {
+      0%, 100% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--foreground) 30%, transparent),
+          0 0 0 2.5px var(--glow-color, var(--primary)),
+          0 0 18px 3px color-mix(in srgb, var(--glow-color, var(--primary)) 56%, transparent);
+      }
+      50% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--foreground) 38%, transparent),
+          0 0 0 4.5px var(--glow-color, var(--primary)),
+          0 0 36px 8px color-mix(in srgb, var(--glow-color, var(--primary)) 76%, transparent);
+      }
+    }
+    .book-card.is-starter-glow,
+    .horiz-node.is-starter-glow {
+      position: relative;
+      z-index: 3;
+      border-style: solid;
+      border-color: var(--glow-color, var(--primary)) !important;
+      animation: starterBookGlow 2.1s ease-in-out infinite;
+    }
+    .book-card.is-starter-glow-primary,
+    .horiz-node.is-starter-glow-primary {
+      z-index: 4;
+      animation: starterBookGlowPrimary 1.85s ease-in-out infinite;
+    }
+
     /* Interactive Connection UX — hover/select-only animated transit curves */
     @keyframes connFlow {
       from { stroke-dashoffset: 0; }
@@ -1117,6 +1160,15 @@
         animation: none;
         outline: 2px solid var(--primary);
         outline-offset: 2px;
+      }
+      .book-card.is-starter-glow,
+      .horiz-node.is-starter-glow,
+      .book-card.is-starter-glow-primary,
+      .horiz-node.is-starter-glow-primary {
+        animation: none;
+        box-shadow:
+          0 0 0 2.5px var(--glow-color, var(--primary)),
+          0 0 16px 2px color-mix(in srgb, var(--glow-color, var(--primary)) 45%, transparent);
       }
     }
     .shelf-pill {
@@ -9837,6 +9889,7 @@
       factionGuideSearch: '',
       selectedFactionGuideId: null,
       activeFactionGuideId: null,
+      activeVibeGlowId: null,
       factionBackId: null,
       factionShowAllBooks: false,
       showConnections: true,
@@ -10120,6 +10173,7 @@
       state.activeFactionGuideId = (o.faction && FACTION_GUIDE_MAP[o.faction]) ? o.faction : null;
       state.activePathId = (o.path && READING_PATHS.some(p => p.id === o.path)) ? o.path : null;
       state.pinnedOmniId = (o.omni && OMNI_MAP[o.omni]) ? o.omni : null;
+      state.activeVibeGlowId = (o.vibe && BOOK_MAP[o.vibe]) ? o.vibe : null;
 
       const targetBookId = (o.book && BOOK_MAP[o.book]) ? o.book : ((o.vibe && BOOK_MAP[o.vibe]) ? o.vibe : null);
 
@@ -10185,11 +10239,18 @@
           }
         } else if (state.activeFactionGuideId) {
           const fg = FACTION_GUIDE_MAP[state.activeFactionGuideId];
-          const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
-          if (firstTrack) {
-            const rect = firstTrack.getBoundingClientRect();
-            window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
-            pulseElement(firstTrack);
+          const startCard = fg && document.querySelector(`[data-book-card="${fg.startId}"]`);
+          const coreCard = fg && !startCard && (fg.coreArc || []).map(cid => document.querySelector(`[data-book-card="${cid}"]`)).find(Boolean);
+          const targetCard = startCard || coreCard;
+          if (targetCard) {
+            scrollToBookInGraph(targetCard.dataset.bookCard, true);
+          } else {
+            const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
+            if (firstTrack) {
+              const rect = firstTrack.getBoundingClientRect();
+              window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
+              pulseElement(firstTrack);
+            }
           }
           if (fg) pulseElement(document.querySelector(`[data-faction-guide="${fg.id}"]`));
         }
@@ -10211,6 +10272,7 @@
         if (!faction) state.activeFactionGuideId = null;
         if (!pathId) state.activePathId = null;
         state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
         state.selectedId = null;
         state.pinnedOmniId = null;
         state.focusedGraphId = null;
@@ -10243,6 +10305,7 @@
 
       state.activeFactionGuideId = null;
       state.selectedFactionGuideId = null;
+      state.activeVibeGlowId = null;
       state.activePathId = null;
       state.selectedId = null;
       state.pinnedOmniId = null;
@@ -10466,6 +10529,7 @@
       state.selectedId = null;
       state.pinnedOmniId = null;
       state.focusedGraphId = null;
+      state.activeVibeGlowId = null;
       state.activePathId = null;
       state.factionBackId = null;
       state.planetBackId = null;
@@ -11201,6 +11265,9 @@
       };
       const activeOmniId = state.hoveredOmniId || (!state.hoveredBookId ? state.pinnedOmniId : null);
       const activeBookId = !activeOmniId ? (state.hoveredBookId || (!state.activePathId ? state.focusedGraphId : null)) : null;
+      const activeFactionGlowId = (!activeOmniId && !state.hoveredBookId && !state.activePathId && !state.focusedGraphId && state.drawerOpen && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId])
+        ? state.selectedFactionGuideId
+        : null;
 
       const omniCards = document.querySelectorAll('[data-omni-card]');
       const bookCards = document.querySelectorAll('[data-book-card]');
@@ -11211,7 +11278,8 @@
         el.setAttribute('aria-pressed', 'false');
       });
       bookCards.forEach(el => {
-        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed');
+        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary');
+        el.style.removeProperty('--glow-color');
         el.setAttribute('aria-pressed', 'false');
       });
       hideEdgeTooltip();
@@ -11241,6 +11309,38 @@
         setStatusBar(
           `${state.hoveredOmniId ? ui('Previewing', '预览合集') : ui('Selected', '已选中')}: ${tOmniTitle(omni)} (${isZh() ? `${omni.bookIds.length} 部` : `${omni.bookIds.length} ${omni.bookIds.length === 1 ? 'work' : 'works'}`})`,
           omni.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)',
+          true
+        );
+      } else if (activeFactionGlowId) {
+        const fg = FACTION_GUIDE_MAP[activeFactionGlowId];
+        const fgBooks = getFactionGuideBooks(fg);
+        const allSet = new Set(fgBooks.map(b => b.id));
+        const coreSet = new Set([fg.startId, ...(fg.coreArc || [])].filter(Boolean));
+        const omniSet = new Set(fg.omniIds || []);
+        const glowColor = fg.color || 'var(--primary)';
+
+        omniCards.forEach(el => {
+          const oid = el.dataset.omniCard;
+          if (state.showOmniLinks && omniSet.has(oid)) el.classList.add('is-selected');
+          else el.classList.add('is-dimmed');
+        });
+        bookCards.forEach(el => {
+          const bid = el.dataset.bookCard;
+          if (allSet.has(bid)) {
+            el.style.setProperty('--glow-color', glowColor);
+            el.classList.add('is-starter-glow');
+            if (coreSet.has(bid)) el.classList.add('is-starter-glow-primary');
+            if (bid === fg.startId) el.setAttribute('aria-pressed', 'true');
+          } else {
+            el.classList.add('is-dimmed');
+          }
+        });
+        const tf = tFactionGuide(fg);
+        setStatusBar(
+          isZh()
+            ? `高亮：${tf.name} · 核心 ${coreSet.size} / 共 ${allSet.size} 部`
+            : `Glowing: ${tf.name} · ${coreSet.size} core · ${allSet.size} ${allSet.size === 1 ? 'work' : 'works'}`,
+          glowColor,
           true
         );
       } else if (state.activePathId && !state.hoveredBookId) {
@@ -11280,6 +11380,11 @@
           if (bid === activeBookId) {
             el.classList.add(isSelectedFocus ? 'is-selected' : 'is-edge-hover');
             if (isSelectedFocus) el.setAttribute('aria-pressed', 'true');
+            if (isSelectedFocus && state.activeVibeGlowId === bid) {
+              const vibeObj = STARTER_VIBES.find(v => v.id === bid);
+              el.style.setProperty('--glow-color', (vibeObj && vibeObj.color) || 'var(--primary)');
+              el.classList.add('is-starter-glow', 'is-starter-glow-primary');
+            }
           } else if (upstreamIds.has(bid)) {
             el.classList.add('is-related-upstream');
           } else if (downstreamIds.has(bid)) {
@@ -11349,7 +11454,7 @@
       }
 
       if (clearBtn) {
-        const canClear = Boolean(state.focusedGraphId || state.pinnedOmniId || state.activePathId);
+        const canClear = Boolean(state.focusedGraphId || state.pinnedOmniId || state.activePathId || activeFactionGlowId || state.activeVibeGlowId);
         clearBtn.classList.toggle('invisible', !canClear);
         clearBtn.classList.toggle('pointer-events-none', !canClear);
         clearBtn.setAttribute('aria-hidden', String(!canClear));
@@ -14885,6 +14990,7 @@
       state.selectedId = null;
       state.pinnedOmniId = null;
       state.selectedFactionGuideId = null;
+      state.activeVibeGlowId = null;
       state.factionBackId = null;
       state.factionShowAllBooks = false;
       state.focusedGraphId = null;
@@ -14926,6 +15032,7 @@
       state.pinnedOmniId = null;
       state.selectedFactionGuideId = null;
       state.factionBackId = null;
+      if (state.activeVibeGlowId !== bookId) state.activeVibeGlowId = null;
       state.focusedGraphId = state.activeTab === 'graph' ? bookId : null;
       openDetailDrawer();
       if (hadOmni) {
@@ -14946,6 +15053,7 @@
       state.pinnedOmniId = omniId;
       state.selectedId = null;
       state.selectedFactionGuideId = null;
+      state.activeVibeGlowId = null;
       state.factionBackId = null;
       state.focusedGraphId = null;
       state.activePathId = null;
@@ -15551,6 +15659,7 @@
         state.activePathId = null;
         state.activeFactionGuideId = null;
         state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
         state.factionBackId = null;
         state.factionShowAllBooks = false;
         state.pinnedOmniId = null;
