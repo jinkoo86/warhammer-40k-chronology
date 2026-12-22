@@ -10650,19 +10650,7 @@
           }
         } else if (state.activeFactionGuideId) {
           const fg = FACTION_GUIDE_MAP[state.activeFactionGuideId];
-          const startCard = fg && document.querySelector(`[data-book-card="${fg.startId}"]`);
-          const coreCard = fg && !startCard && (fg.coreArc || []).map(cid => document.querySelector(`[data-book-card="${cid}"]`)).find(Boolean);
-          const targetCard = startCard || coreCard;
-          if (targetCard) {
-            scrollToBookInGraph(targetCard.dataset.bookCard, true);
-          } else {
-            const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
-            if (firstTrack) {
-              const rect = firstTrack.getBoundingClientRect();
-              window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
-              pulseElement(firstTrack);
-            }
-          }
+          scrollToFilteredFactionBooks(state.activeFactionGuideId, { instant: true });
           if (fg) pulseElement(document.querySelector(`[data-faction-guide="${fg.id}"]`));
         } else if (state.era !== 'all') {
           const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
@@ -12499,8 +12487,10 @@
       };
       const activeOmniId = state.hoveredOmniId || (!state.hoveredBookId ? state.pinnedOmniId : null);
       const activeBookId = !activeOmniId ? (state.hoveredBookId || (!state.activePathId ? state.focusedGraphId : null)) : null;
-      const activeFactionGlowId = (!activeOmniId && !state.hoveredBookId && !state.activePathId && !state.focusedGraphId && state.drawerOpen && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId])
-        ? state.selectedFactionGuideId
+      const activeFactionGlowId = (!activeOmniId && !state.hoveredBookId && !state.activePathId && !state.focusedGraphId)
+        ? ((state.drawerOpen && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId])
+          ? state.selectedFactionGuideId
+          : (state.activeFactionGuideId && FACTION_GUIDE_MAP[state.activeFactionGuideId] ? state.activeFactionGuideId : null))
         : null;
 
       const omniCards = document.querySelectorAll('[data-omni-card]');
@@ -15814,19 +15804,45 @@
 
       const applyFactionBtn = rootEl.querySelector('#faction-apply-filter-btn');
       if (applyFactionBtn) {
-        applyFactionBtn.addEventListener('click', () => {
+        applyFactionBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
           const fid = applyFactionBtn.dataset.factionFilter;
-          state.activeFactionGuideId = state.activeFactionGuideId === fid ? null : fid;
-          if (state.activeFactionGuideId) {
+          const activating = state.activeFactionGuideId !== fid;
+          state.activeFactionGuideId = activating ? fid : null;
+          if (activating) {
             state.activePathId = null;
+            state.pinnedOmniId = null;
+            state.search = '';
+            const searchEl = document.getElementById('search-input');
+            if (searchEl) searchEl.value = '';
             state.track = 'all';
             state.era = 'all';
             const eraEl = document.getElementById('era-select');
             if (eraEl) eraEl.value = 'all';
+            state.entryOnly = false;
+            const entryEl = document.getElementById('entry-only-toggle');
+            if (entryEl) entryEl.checked = false;
+            state.cueFilter = 'all';
+            state.formats = new Set(ALL_FORMATS);
+
+            if (state.activeTab !== 'graph' && state.activeTab !== 'table') {
+              switchTab('graph', { fromHash: true });
+            }
+            const isOverlayDrawer = window.innerWidth < 1024 || (state.activeTab === 'graph' && state.layoutMode === 'horizontal');
+            if (isOverlayDrawer) {
+              state.drawerOpen = false;
+              syncDrawerDom();
+            }
+            pushAppUrl({ tab: state.activeTab, faction: fid });
+          } else {
+            pushAppUrl({ tab: state.activeTab });
           }
           lastDrawerKey = null;
           renderStartHereBanner(false);
           updateAllViews();
+          if (activating) {
+            requestAnimationFrame(() => requestAnimationFrame(() => scrollToFilteredFactionBooks(fid, { instant: false })));
+          }
         });
       }
 
@@ -16381,6 +16397,150 @@
       }
       const first = document.querySelector(`[data-track-era$="-${eraId}"]`);
       if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToFilteredFactionBooks(factionId, opts) {
+      const instant = Boolean(opts && opts.instant);
+      const behavior = instant ? 'auto' : 'smooth';
+      const fg = factionId ? FACTION_GUIDE_MAP[factionId] : null;
+
+      if (state.activeTab === 'table') {
+        const tbl = document.getElementById('view-table');
+        if (tbl) {
+          const rect = tbl.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 16), behavior });
+          const wrap = tbl.querySelector('.table-scroll-wrap');
+          if (wrap) wrap.scrollTop = 0;
+          pulseElement(tbl);
+        }
+        return;
+      }
+
+      if (state.activeTab !== 'graph') return;
+
+      if (state.layoutMode === 'horizontal') {
+        const scroller = document.getElementById('horiz-node-scroll');
+        const canvas = document.getElementById('horiz-canvas');
+        if (!scroller || !canvas) return;
+        const sRect = scroller.getBoundingClientRect();
+        window.scrollTo({ top: Math.max(0, window.scrollY + sRect.top - 16), behavior });
+
+        const matching = getFilteredBooks().filter(b => horizLayout.nodePos && horizLayout.nodePos[b.id]);
+        if (!matching.length) return;
+        const hz = parseFloat(getComputedStyle(canvas).zoom) || 1;
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        matching.forEach(b => {
+          const p = horizLayout.nodePos[b.id];
+          if (p.x < minX) minX = p.x;
+          if (p.x + p.w > maxX) maxX = p.x + p.w;
+          if (p.y < minY) minY = p.y;
+          if (p.y + p.h > maxY) maxY = p.y + p.h;
+        });
+        const spanW = (maxX - minX) * hz;
+        const spanH = (maxY - minY) * hz;
+        let targetLeft = 0;
+        let targetTop = 0;
+        if (spanW <= scroller.clientWidth * 0.92 && spanH <= scroller.clientHeight * 0.9) {
+          targetLeft = ((minX + maxX) / 2) * hz - scroller.clientWidth / 2;
+          targetTop = ((minY + maxY) / 2) * hz - scroller.clientHeight / 2;
+        } else {
+          const byTrack = {};
+          matching.forEach(b => {
+            if (!byTrack[b.track]) byTrack[b.track] = [];
+            byTrack[b.track].push(b);
+          });
+          const startTrack = fg && BOOK_MAP[fg.startId] ? BOOK_MAP[fg.startId].track : null;
+          let bestTrack = null;
+          let bestList = [];
+          TRACKS.forEach(t => {
+            const list = byTrack[t.id] || [];
+            if (!list.length) return;
+            if (list.length > bestList.length || (list.length === bestList.length && t.id === startTrack)) {
+              bestTrack = t.id;
+              bestList = list;
+            }
+          });
+          const focusList = bestList.length ? bestList : matching;
+          let tMinX = Infinity, tMaxX = -Infinity, tMinY = Infinity, tMaxY = -Infinity;
+          focusList.forEach(b => {
+            const p = horizLayout.nodePos[b.id];
+            if (p.x < tMinX) tMinX = p.x;
+            if (p.x + p.w > tMaxX) tMaxX = p.x + p.w;
+            if (p.y < tMinY) tMinY = p.y;
+            if (p.y + p.h > tMaxY) tMaxY = p.y + p.h;
+          });
+          const tSpanW = (tMaxX - tMinX) * hz;
+          targetLeft = tSpanW <= scroller.clientWidth * 0.85
+            ? ((tMinX + tMaxX) / 2) * hz - scroller.clientWidth / 2
+            : tMinX * hz - 190;
+          targetTop = ((tMinY + tMaxY) / 2) * hz - scroller.clientHeight / 2;
+        }
+        scroller.scrollTo({
+          left: Math.max(0, targetLeft),
+          top: Math.max(0, targetTop),
+          behavior
+        });
+        const pulseNode = (fg && canvas.querySelector(`[data-book-card="${fg.startId}"]`))
+          || canvas.querySelector(`[data-book-card="${matching[0].id}"]`);
+        pulseElement(pulseNode || scroller);
+        return;
+      }
+
+      if (state.catalogSort && state.catalogSort !== 'chronological') {
+        const sortedSec = document.getElementById('sorted-catalog-section');
+        if (sortedSec) {
+          const rect = sortedSec.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 18), behavior });
+          pulseElement(sortedSec);
+        }
+        return;
+      }
+
+      const sections = Array.from(document.querySelectorAll('#faction-tracks-container > section[id^="track-section-"]'));
+      if (!sections.length) {
+        const fallback = document.getElementById('faction-tracks-container');
+        if (fallback) {
+          const rect = fallback.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 18), behavior });
+        }
+        return;
+      }
+
+      const measured = sections.map(el => ({
+        el,
+        count: el.querySelectorAll('[data-book-card]').length,
+        rect: el.getBoundingClientRect(),
+        hasStart: Boolean(fg && el.querySelector(`[data-book-card="${fg.startId}"]`))
+      }));
+      const first = measured[0];
+      const last = measured[measured.length - 1];
+      const largest = measured.reduce((best, item) => {
+        if (item.count > best.count) return item;
+        if (item.count === best.count && item.hasStart && !best.hasStart) return item;
+        return best;
+      }, measured[0]);
+
+      const totalSpan = last.rect.bottom - first.rect.top;
+      const offsetToLargest = largest.rect.top - first.rect.top;
+      let target = first;
+      let targetTop = window.scrollY + first.rect.top - 18;
+
+      if (totalSpan <= window.innerHeight * 0.92) {
+        target = first;
+        targetTop = totalSpan < window.innerHeight * 0.55
+          ? window.scrollY + first.rect.top - Math.min(80, (window.innerHeight - totalSpan) * 0.25)
+          : window.scrollY + first.rect.top - 18;
+      } else if (largest.el === first.el || offsetToLargest <= window.innerHeight * 0.42) {
+        target = first;
+        targetTop = window.scrollY + first.rect.top - 18;
+      } else {
+        target = largest;
+        targetTop = window.scrollY + largest.rect.top - 18;
+      }
+
+      window.scrollTo({ top: Math.max(0, targetTop), behavior });
+      pulseElement(target.el);
     }
 
     // =========================================================================
