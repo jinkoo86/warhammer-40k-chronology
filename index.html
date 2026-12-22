@@ -1542,6 +1542,159 @@
       border-radius: 2px;
     }
 
+    /* Major Shifts — Chronological Spine, Before→After Cards & Non-Shifts Table */
+    .shifts-filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+    .shifts-timeline {
+      position: relative;
+      padding-left: 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .shifts-timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 18px;
+      bottom: 18px;
+      width: 2px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, var(--warning) 0%, var(--chart-4) 32%, var(--chart-6) 66%, var(--primary) 100%);
+      opacity: 0.72;
+    }
+    .shift-item {
+      position: relative;
+    }
+    .shift-node-dot {
+      position: absolute;
+      left: -30px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: var(--shift-accent, var(--primary));
+      border: 2px solid var(--background);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--shift-accent, var(--primary)) 24%, transparent);
+    }
+    .shift-card {
+      background: color-mix(in srgb, var(--card) 72%, transparent);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+      border-left: 4px solid var(--shift-accent, var(--primary));
+      border-radius: 18px;
+      padding: 20px 24px;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--foreground) 16%, transparent),
+        0 8px 24px color-mix(in srgb, var(--foreground) 5%, transparent);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .shift-card:hover {
+      border-color: color-mix(in srgb, var(--shift-accent, var(--primary)) 48%, transparent);
+      border-left-color: var(--shift-accent, var(--primary));
+    }
+    .shift-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--shift-accent, var(--primary)) 18%, transparent);
+      border: 1px solid color-mix(in srgb, var(--shift-accent, var(--primary)) 44%, transparent);
+    }
+    .shift-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .shift-compare-before {
+      background: color-mix(in srgb, var(--content) 76%, transparent);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .shift-compare-after {
+      background: color-mix(in srgb, var(--shift-accent, var(--primary)) 9%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--shift-accent, var(--primary)) 34%, transparent);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .shift-figure-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid var(--card-border);
+      color: var(--foreground);
+    }
+    .nonshifts-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+    .nonshifts-table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      text-align: left;
+      font-size: 13px;
+    }
+    .nonshifts-table th {
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .nonshifts-table td {
+      padding: 12px 14px;
+      vertical-align: top;
+      line-height: 1.45;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .nonshifts-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    @media (max-width: 767px) {
+      .shift-compare-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 639px) {
+      .shifts-timeline {
+        padding-left: 0;
+        gap: 16px;
+      }
+      .shifts-timeline::before,
+      .shift-node-dot {
+        display: none;
+      }
+      .shift-card {
+        padding: 16px;
+      }
+    }
+
     /* Skip Link & Mobile Touch Targets (WCAG 2.5.5 / 2.5.8) */
     .skip-link {
       position: fixed;
@@ -1578,9 +1731,13 @@
         min-height: 44px;
       }
       .tab-btn {
-        padding-left: 6px;
-        padding-right: 6px;
-        font-size: 12px;
+        padding-left: 5px;
+        padding-right: 5px;
+        font-size: 11.5px;
+      }
+      .shift-filter-btn,
+      .shift-jump-btn {
+        min-height: 44px;
       }
       .lang-btn {
         min-width: 44px;
@@ -1693,8 +1850,8 @@
       </div>
 
       <!-- Tier 2: Navigation Segmented Tabs (left) + Theme Toggle & Mobile Filters (right) -->
-      <div class="px-4 py-2 border-t border-[var(--card-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <nav class="ui-seg-group w-full sm:w-auto shrink-0" role="tablist" aria-label="Primary views">
+      <div class="px-4 py-2 border-t border-[var(--card-border)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+        <nav class="ui-seg-group w-full lg:w-auto flex-wrap shrink-0" role="tablist" aria-label="Primary views">
           <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="true" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Graph</span>
             <span class="hidden sm:inline">Chronology Graph</span>
@@ -1714,6 +1871,10 @@
           <button type="button" role="tab" id="tab-btn-map" aria-controls="view-map" aria-selected="false" data-tab="map" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Map</span>
             <span class="hidden sm:inline">Galaxy Map</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Major Shifts — Structural Shifts &amp; Special Lore Events" title="Structural Shifts &amp; Special Lore Events">
+            <span class="sm:hidden">Shifts</span>
+            <span class="hidden sm:inline">Major Shifts</span>
           </button>
         </nav>
 
@@ -2257,6 +2418,9 @@
         <div id="map-location-panel" class="ui-panel p-5 sm:p-6 space-y-4"></div>
       </section>
 
+      <!-- VIEW 6: MAJOR SHIFTS (STRUCTURAL SHIFTS & SPECIAL LORE EVENTS) -->
+      <section id="view-shifts" role="tabpanel" aria-labelledby="tab-btn-shifts" class="hidden space-y-6"></section>
+
     </main>
 
     <!-- On-Demand Right Detail Panel (docked/reflows on desktop >=1024px, fixed overlay on mobile) -->
@@ -2327,6 +2491,7 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
+  <script src="./assets/data/majorShifts.js"></script>
   <script>
     // =========================================================================
     // 0. EMBEDDED CHARACTER, FACTION & SCENE SAMPLE ARTWORK (SELF-CONTAINED)
@@ -9373,6 +9538,8 @@
     ];
     const FACTION_GUIDE_MAP = Object.fromEntries(FACTION_GUIDES.map(fg => [fg.id, fg]));
 
+    const MAJOR_SHIFTS_DATA = window.MAJOR_SHIFTS_DATA;
+
     function tFactionGuide(fg) {
       if (!fg) return { name: '', vibe: '', tagline: '', overview: '' };
       if (isZh()) {
@@ -9579,7 +9746,8 @@
         table: [zh ? '表格' : 'Table', zh ? '完整数据表' : 'Data Table'],
         primer: [zh ? '指南' : 'Guide', zh ? '入坑指南与路线' : 'Guide & Paths'],
         tiers: [zh ? '榜单' : 'Tiers', zh ? '社区口碑榜' : 'Tier List'],
-        map: [zh ? '星图' : 'Map', zh ? '银河星图' : 'Galaxy Map']
+        map: [zh ? '星图' : 'Map', zh ? '银河星图' : 'Galaxy Map'],
+        shifts: [zh ? '剧变' : 'Shifts', zh ? '重大剧变' : 'Major Shifts']
       };
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const pair = tabText[btn.dataset.tab];
@@ -9588,6 +9756,8 @@
         if (spans[0]) spans[0].textContent = pair[0];
         if (spans[1]) spans[1].textContent = pair[1];
       });
+      setAttr('#tab-btn-shifts', 'aria-label', zh ? '重大剧变 — 重大结构剧变与特殊事件' : 'Major Shifts — Structural Shifts & Special Lore Events');
+      setAttr('#tab-btn-shifts', 'title', zh ? '重大结构剧变与特殊事件' : 'Structural Shifts & Special Lore Events');
 
       setAttr('#lang-toggle-group', 'aria-label', zh ? '界面语言' : 'Language');
       setAttr('#theme-toggle-group', 'aria-label', zh ? '配色主题' : 'Color theme');
@@ -9882,6 +10052,7 @@
       mapPanX: 0,
       mapPanY: 0,
       showMapLabels: true,
+      shiftsCategory: 'all',
       readingStatus: {},
       hideStartBanner: false,
       starterMode: 'faction',
@@ -10017,7 +10188,8 @@
       table: 'table',
       primer: 'primer',
       tiers: 'tiers',
-      map: 'map'
+      map: 'map',
+      shifts: 'shifts'
     };
     const VIEW_PARAM_TO_TAB = {
       chronology: 'graph',
@@ -10026,7 +10198,9 @@
       primer: 'primer',
       guide: 'primer',
       tiers: 'tiers',
-      map: 'map'
+      map: 'map',
+      shifts: 'shifts',
+      'major-shifts': 'shifts'
     };
 
     const TRACK_TO_GUIDE_TARGET = {
@@ -10088,11 +10262,13 @@
       const tab = VALID_TABS.includes(params.tab) ? params.tab : state.activeTab;
       const sp = new URLSearchParams();
       sp.set('view', TAB_TO_VIEW_PARAM[tab] || 'chronology');
+      if (params.era && ERA_MAP[params.era]) sp.set('era', params.era);
       if (params.faction && FACTION_GUIDE_MAP[params.faction]) sp.set('faction', params.faction);
       if (params.vibe && BOOK_MAP[params.vibe]) sp.set('vibe', params.vibe);
       if (params.path && READING_PATHS.some(p => p.id === params.path)) sp.set('path', params.path);
       if (params.book && BOOK_MAP[params.book]) sp.set('book', params.book);
       if (params.omni && OMNI_MAP[params.omni]) sp.set('omni', params.omni);
+      if (params.world && GALAXY_LOC_MAP[params.world]) sp.set('world', params.world);
       const q = sp.toString();
       return (q ? '?' + q : '') + '#' + tab;
     }
@@ -10154,9 +10330,9 @@
       state.search = '';
       const si = document.getElementById('search-input');
       if (si) si.value = '';
-      state.era = 'all';
+      state.era = (o.era && ERA_MAP[o.era]) ? o.era : 'all';
       const es = document.getElementById('era-select');
-      if (es) es.value = 'all';
+      if (es) es.value = state.era;
       state.track = 'all';
       state.formats = new Set(ALL_FORMATS);
       state.shelfFilter = 'all';
@@ -10213,6 +10389,7 @@
       if (!skipUrl) {
         pushAppUrl({
           tab: 'graph',
+          era: state.era !== 'all' ? state.era : undefined,
           faction: state.activeFactionGuideId || undefined,
           vibe: (o.vibe && BOOK_MAP[o.vibe]) ? o.vibe : undefined,
           path: state.activePathId || undefined,
@@ -10253,7 +10430,290 @@
             }
           }
           if (fg) pulseElement(document.querySelector(`[data-faction-guide="${fg.id}"]`));
+        } else if (state.era !== 'all') {
+          const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
+          if (firstTrack) {
+            const rect = firstTrack.getBoundingClientRect();
+            window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
+            pulseElement(firstTrack);
+          }
         }
+      });
+    }
+
+    function navigateFromShiftJump(jump) {
+      if (!jump) return;
+      if (jump.view === 'table') {
+        state.search = '';
+        const si = document.getElementById('search-input');
+        if (si) si.value = '';
+        state.era = (jump.era && ERA_MAP[jump.era]) ? jump.era : 'all';
+        const es = document.getElementById('era-select');
+        if (es) es.value = state.era;
+        state.track = 'all';
+        state.formats = new Set(ALL_FORMATS);
+        state.shelfFilter = 'all';
+        state.entryOnly = false;
+        const et = document.getElementById('entry-only-toggle');
+        if (et) et.checked = false;
+        state.activeFactionGuideId = (jump.faction && FACTION_GUIDE_MAP[jump.faction]) ? jump.faction : null;
+        state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
+        state.activePathId = null;
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.focusedGraphId = null;
+        state.drawerOpen = false;
+        switchTab('table', { fromHash: true });
+        pushAppUrl({
+          tab: 'table',
+          era: state.era !== 'all' ? state.era : undefined,
+          faction: state.activeFactionGuideId || undefined
+        });
+        updateAllViews();
+        const tbl = document.getElementById('view-table');
+        if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (jump.view === 'map') {
+        state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
+        state.factionBackId = null;
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.focusedGraphId = null;
+        state.selectedMapLocId = (jump.world && GALAXY_LOC_MAP[jump.world]) ? jump.world : null;
+        state.mapTimelineEra = (jump.mapEra && ERA_MAP[jump.mapEra]) ? jump.mapEra : 'all';
+        state.mapTimelineMode = 'only';
+        state.planetDrawerTab = 'overview';
+        state.planetBackId = null;
+        state.drawerOpen = Boolean(state.selectedMapLocId);
+        lastDrawerKey = null;
+        switchTab('map', { fromHash: true });
+        pushAppUrl({
+          tab: 'map',
+          world: state.selectedMapLocId || undefined,
+          era: state.mapTimelineEra !== 'all' ? state.mapTimelineEra : undefined
+        });
+        renderGalaxyMap();
+        renderInspector();
+        syncDrawerDom();
+        const mapEl = document.getElementById('view-map');
+        if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      navigateToGraphSelection({
+        era: jump.era,
+        faction: jump.faction,
+        path: jump.path,
+        book: jump.book,
+        omni: jump.omni
+      });
+    }
+
+    function renderMajorShifts() {
+      const root = document.getElementById('view-shifts');
+      if (!root) return;
+      const data = MAJOR_SHIFTS_DATA || { categories: [], shifts: [], nonShifts: [] };
+      const cats = data.categories || [];
+      const allShifts = (data.shifts || []).slice().sort((a, b) => a.order - b.order);
+      const nonShifts = data.nonShifts || [];
+      const activeCat = state.shiftsCategory || 'all';
+      const visibleShifts = activeCat === 'all'
+        ? allShifts
+        : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(activeCat));
+      const zh = isZh();
+
+      const catCount = (cid) => cid === 'all'
+        ? allShifts.length
+        : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(cid)).length;
+
+      const filterBtnsHtml = cats.map(c => {
+        const isAct = activeCat === c.id;
+        const cnt = catCount(c.id);
+        return `
+          <button type="button" role="tab" aria-selected="${isAct}" data-shift-cat="${escapeHtml(c.id)}"
+            class="shift-filter-btn ui-seg-btn shrink-0 px-3 ${isAct ? 'is-active' : ''}">
+            <span>${escapeHtml(zh ? c.zhLabel : c.label)}</span>
+            <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cnt}</span>
+          </button>
+        `;
+      }).join('');
+
+      const cardsHtml = visibleShifts.map(s => {
+        const eraTxt = zh ? s.zhEraLabel : s.eraLabel;
+        const titleTxt = zh ? s.zhTitle : s.title;
+        const tierTxt = zh ? s.zhImpactTier : s.impactTier;
+        const summaryTxt = zh ? s.zhSummary : s.summary;
+        const beforeTxt = zh ? s.zhBefore : s.before;
+        const afterTxt = zh ? s.zhAfter : s.after;
+        const figsHtml = (s.figures || []).map(f =>
+          `<span class="shift-figure-chip">${escapeHtml(zh ? f.zh : f.en)}</span>`
+        ).join('');
+        const jumpsHtml = (s.jumps || []).map((j, idx) => {
+          const jLabel = zh ? j.zhLabel : j.label;
+          const destHint = j.view === 'map'
+            ? ui('Map', '星图')
+            : (j.view === 'table' ? ui('Table', '表格') : ui('Graph', '图谱'));
+          return `
+            <button type="button" data-shift-jump="${escapeHtml(s.id)}:${idx}" class="shift-jump-btn ui-btn-secondary text-xs">
+              <span>${escapeHtml(jLabel)}</span>
+              <span class="text-[11px] font-mono opacity-75">· ${escapeHtml(destHint)} →</span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article class="shift-item" style="--shift-accent: ${s.accent};">
+            <span class="shift-node-dot" aria-hidden="true"></span>
+            <div class="shift-card space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-2.5 py-0.5 rounded-full font-mono font-bold tabular-nums bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(s.realWorldDate)}</span>
+                  <span class="font-medium text-[var(--muted-foreground)]">${escapeHtml(eraTxt)}</span>
+                </div>
+                <span class="shift-tier-badge">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${s.accent};"></span>
+                  ${escapeHtml(tierTxt)}
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">${escapeHtml(titleTxt)}</h3>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(summaryTxt)}</p>
+              </div>
+
+              <div class="shift-compare-grid">
+                <div class="shift-compare-before space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Before', '剧变之前')}</div>
+                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(beforeTxt)}</p>
+                </div>
+                <div class="shift-compare-after space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider" style="color: ${s.accent};">→ ${ui('After', '剧变之后')}</div>
+                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(afterTxt)}</p>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Key Figures & Factions', '关键人物与阵营')}</div>
+                <div class="flex flex-wrap gap-1.5">${figsHtml}</div>
+              </div>
+
+              ${jumpsHtml ? `
+                <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mr-1">${ui('Jump to Books / Map:', '直达书目 / 星图：')}</span>
+                  ${jumpsHtml}
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      const nonShiftRowsHtml = nonShifts.map(ns => `
+        <tr>
+          <td>
+            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? ns.zhCampaign : ns.campaign)}</div>
+            <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${escapeHtml(ns.year)}</div>
+          </td>
+          <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? ns.zhApparentStakes : ns.apparentStakes)}</td>
+          <td class="text-[var(--foreground)]">${escapeHtml(zh ? ns.zhOutcome : ns.outcome)}</td>
+          <td>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(zh ? ns.zhVerdict : ns.verdict)}</span>
+          </td>
+        </tr>
+      `).join('');
+
+      root.innerHTML = `
+        <div class="ui-panel p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+            <div class="space-y-2 prose-measure">
+              <div class="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
+                <span>${ui('Structural Lore Archive · 1993 – 2026', '结构剧变档案 · 1993 – 2026')}</span>
+              </div>
+              <h2 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+                ${ui('Major Shifts — Structural Shifts & Special Lore Events', '重大剧变 — 宇宙结构重构与里程碑事件')}
+              </h2>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                ${ui(
+                  'Warhammer 40,000 publishes dozens of warzones every decade, but only a handful permanently redraw the galactic map, leadership, or faction identity. Use this timeline to separate genuine structural shifts from localized or status-quo campaigns, then jump straight into the matching books or star chart.',
+                  '战锤 40,000 每十年都会推出数十场战役，但真正永久重绘银河版图、改变领导格局或重塑阵营身份的结构性剧变屈指可数。借助本时间线区分真正的宇宙转折点与局部沙盒战役，并一键跳转至对应书目或星图。'
+                )}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+              <span class="px-3 py-1.5 rounded-full font-mono tabular-nums font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">
+                ${zh ? `${allShifts.length} 项结构剧变` : `${allShifts.length} Structural Shifts`}
+              </span>
+              <span class="px-3 py-1.5 rounded-full font-mono tabular-nums font-medium bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                ${zh ? `${nonShifts.length} 项非剧变对照` : `${nonShifts.length} Non-Shifts Contrasted`}
+              </span>
+            </div>
+          </div>
+
+          <div class="shifts-filter-strip pt-2 border-t border-[var(--card-border)]" role="tablist" aria-label="${ui('Filter structural shifts', '筛选重大剧变分类')}">
+            <div class="ui-seg-group shrink-0">
+              ${filterBtnsHtml}
+            </div>
+          </div>
+        </div>
+
+        <div class="shifts-timeline" role="list" aria-label="${ui('Chronological structural shifts timeline', '重大结构剧变时间线')}">
+          ${cardsHtml}
+        </div>
+
+        <div class="ui-panel p-5 sm:p-6 space-y-4">
+          <div class="space-y-1 prose-measure">
+            <div class="ui-section-label">${ui('Why These Aren’t Listed Above', '为何未列入上方剧变')}</div>
+            <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+              ${ui('Notable Non-Shifts — Famous Campaigns That Stayed Local or Reset', '著名非剧变战役 — 局部沙盒或回归现状的代表')}
+            </h3>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${ui(
+                'Huge marketing pushes do not always equal permanent lore change. These well-known events looked galaxy-shaking at release, yet ultimately reset, stayed regional, or were overwritten later.',
+                '声势浩大的战役宣传并不等同于永久性的宇宙格局改变。以下知名事件在发售时看似惊天动地，但最终被覆盖、局限于局部战区或基本回归原状。'
+              )}
+            </p>
+          </div>
+          <div class="nonshifts-table-wrap">
+            <table class="nonshifts-table">
+              <colgroup>
+                <col style="width: 22%;" />
+                <col style="width: 28%;" />
+                <col style="width: 34%;" />
+                <col style="width: 16%;" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>${ui('Campaign & Year', '战役与年份')}</th>
+                  <th>${ui('Apparent Stakes (At Launch)', '当时宣传格局')}</th>
+                  <th>${ui('Actual Outcome', '实际结果')}</th>
+                  <th>${ui('Classification', '归类')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${nonShiftRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      root.querySelectorAll('[data-shift-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shiftsCategory = btn.dataset.shiftCat || 'all';
+          renderMajorShifts();
+        });
+      });
+
+      const shiftMap = Object.fromEntries(allShifts.map(s => [s.id, s]));
+      root.querySelectorAll('[data-shift-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parts = (btn.dataset.shiftJump || '').split(':');
+          const s = shiftMap[parts[0]];
+          const j = s && s.jumps && s.jumps[Number(parts[1])];
+          if (j) navigateFromShiftJump(j);
+        });
       });
     }
 
@@ -10267,6 +10727,8 @@
       const pathId = sp.get('path') || '';
       const book = sp.get('book') || '';
       const omni = sp.get('omni') || '';
+      const era = sp.get('era') || '';
+      const world = sp.get('world') || '';
 
       if (tab === 'primer') {
         if (!faction) state.activeFactionGuideId = null;
@@ -10298,8 +10760,47 @@
         return;
       }
 
-      if (tab === 'graph' && (faction || vibe || pathId || book || omni)) {
-        navigateToGraphSelection({ faction, vibe, path: pathId, book, omni, skipUrl: true });
+      if (tab === 'graph' && (faction || vibe || pathId || book || omni || era)) {
+        navigateToGraphSelection({ faction, vibe, path: pathId, book, omni, era, skipUrl: true });
+        return;
+      }
+
+      if (tab === 'table' && (era || faction)) {
+        state.era = (era && ERA_MAP[era]) ? era : 'all';
+        const es = document.getElementById('era-select');
+        if (es) es.value = state.era;
+        state.activeFactionGuideId = (faction && FACTION_GUIDE_MAP[faction]) ? faction : null;
+        state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
+        state.activePathId = null;
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.focusedGraphId = null;
+        state.drawerOpen = false;
+        switchTab('table', { fromHash: true });
+        renderStartHereBanner(false);
+        updateAllViews();
+        return;
+      }
+
+      if (tab === 'map' && (world || era)) {
+        state.activeFactionGuideId = null;
+        state.selectedFactionGuideId = null;
+        state.activeVibeGlowId = null;
+        state.activePathId = null;
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.focusedGraphId = null;
+        state.selectedMapLocId = (world && GALAXY_LOC_MAP[world]) ? world : null;
+        state.mapTimelineEra = (era && ERA_MAP[era]) ? era : 'all';
+        state.mapTimelineMode = 'only';
+        state.planetDrawerTab = 'overview';
+        state.planetBackId = null;
+        state.drawerOpen = Boolean(state.selectedMapLocId);
+        lastDrawerKey = null;
+        switchTab('map', { fromHash: true });
+        renderStartHereBanner(false);
+        updateAllViews();
         return;
       }
 
@@ -15126,7 +15627,7 @@
         .replace(/"/g, '&quot;');
     }
 
-    const VALID_TABS = ['graph', 'table', 'primer', 'tiers', 'map'];
+    const VALID_TABS = ['graph', 'table', 'primer', 'tiers', 'map', 'shifts'];
     function switchTab(tabId, opts) {
       const nextTab = VALID_TABS.includes(tabId) ? tabId : 'graph';
       if (nextTab !== 'map') stopMapTimelinePlayback();
@@ -15139,6 +15640,8 @@
       if (tiersView) tiersView.classList.toggle('hidden', nextTab !== 'tiers');
       const mapView = document.getElementById('view-map');
       if (mapView) mapView.classList.toggle('hidden', nextTab !== 'map');
+      const shiftsView = document.getElementById('view-shifts');
+      if (shiftsView) shiftsView.classList.toggle('hidden', nextTab !== 'shifts');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const isAct = btn.dataset.tab === nextTab;
@@ -15157,6 +15660,10 @@
           state.drawerOpen = false;
         }
         renderGalaxyMap();
+      }
+      if (nextTab === 'shifts') {
+        state.drawerOpen = false;
+        renderMajorShifts();
       }
       renderInspector();
       syncDrawerDom();
@@ -15396,6 +15903,7 @@
       else if (tab === 'primer') renderPrimerStarters();
       else if (tab === 'tiers') renderTierList();
       else if (tab === 'map') renderGalaxyMap();
+      else if (tab === 'shifts') renderMajorShifts();
       renderInspector();
       syncDrawerDom();
     }
