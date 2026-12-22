@@ -1797,7 +1797,64 @@
       border-radius: 2px;
     }
 
-    /* Major Shifts — Chronological Spine, Before→After Cards & Non-Shifts Table */
+    /* Major Shifts — Sticky Sub-Tab Bar, Chronological Spine, Canon vs. Retcon & M42 Frontlines */
+    .shifts-subtab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--card) 92%, var(--background));
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .shifts-subtab-bar .shifts-mode-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .shifts-subtab-bar .shifts-mode-group .ui-seg-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .shifts-subtab-bar .spoiler-shield-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .canon-compare-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--canon-accent, var(--primary));
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .canon-kind-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: color-mix(in srgb, var(--canon-accent, var(--primary)) 15%, var(--content));
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--canon-accent, var(--primary)) 38%, transparent);
+    }
     .shifts-filter-strip {
       display: flex;
       align-items: center;
@@ -2265,7 +2322,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=a1637a99" />
+  <link rel="stylesheet" href="./assets/styles.css?v=d4f75836" />
 <style>
 :root {
   --background: #0f1115;
@@ -3997,7 +4054,8 @@
       mapPanY: 0,
       showMapLabels: true,
       shiftsCategory: 'all',
-      shiftsMode: 'timeline',
+      shiftsCanonFilter: 'all',
+      shiftsMode: 'chain',
       spoilerShield: false,
       revealedSpoilers: new Set(),
       powerGroupFilter: 'all',
@@ -4482,7 +4540,12 @@
       if (params.book && BOOK_MAP[params.book]) sp.set('book', params.book);
       if (params.omni && OMNI_MAP[params.omni]) sp.set('omni', params.omni);
       if (params.world && GALAXY_LOC_MAP[params.world]) sp.set('world', params.world);
-      if (tab === 'shifts' && params.mode === 'state') sp.set('mode', 'state');
+      if (tab === 'shifts') {
+        const sTab = (params.shiftsTab === 'canon' || params.shiftsTab === 'm42' || params.shiftsTab === 'chain')
+          ? params.shiftsTab
+          : (params.mode === 'state' ? 'm42' : (state.shiftsMode === 'canon' || state.shiftsMode === 'm42' ? state.shiftsMode : 'chain'));
+        sp.set('tab', sTab);
+      }
       if ((tab === 'graph' || tab === 'table') && (params.scope === 'all' || params.scope === 'essential')) sp.set('scope', params.scope);
       const q = sp.toString();
       return (q ? '?' + q : '') + '#' + tab;
@@ -4759,8 +4822,9 @@
       const pm = data.powerMatrix || { primarchs: [], movers: [] };
       const mysteries = data.mysteries || [];
       const retcons = data.retcons || [];
-      const mode = state.shiftsMode === 'state' ? 'state' : 'timeline';
+      const mode = (state.shiftsMode === 'canon' || state.shiftsMode === 'm42') ? state.shiftsMode : 'chain';
       const activeCat = state.shiftsCategory || 'all';
+      const activeCanon = state.shiftsCanonFilter || 'all';
       const shieldOn = Boolean(state.spoilerShield);
       const zh = isZh();
 
@@ -4770,63 +4834,57 @@
         ? allShifts.length
         : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(cid)).length;
 
-      // Shared header + 2-mode pill toggle + Spoiler-Shield toggle
+      // Compact intro header
       const headerHtml = `
-        <div class="ui-panel p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-            <div class="space-y-2 prose-measure">
-              <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
-                <span>${ui('Structural Lore Archive · 1993 – 2026', '结构剧变档案 · 1993 – 2026')}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)]">${ui('10th-Ed Canon Snapshot · Dec 2026', '第10版设定基准 · 2026年12月')}</span>
-              </div>
-              <h2 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-                ${ui('Major Shifts — Structural Shifts & M42 Power Board', '重大剧变 — 宇宙结构重构与 M42 银河现势')}
-              </h2>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                ${ui(
-                  'Separate permanent status-quo-breaking shifts from localized campaigns, trace how M31–M42 events triggered each other, or inspect the live M42 power board.',
-                  '区分真正永久重绘银河格局的重大剧变与局部战役，追踪 M31 至 M42 的连锁多米诺效应，或速览当前 M42 银河势力与未解谜团。'
-                )}
-              </p>
+        <div class="ui-panel p-5 sm:p-6 space-y-2">
+          <div class="space-y-1.5 prose-measure">
+            <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
+              <span>${ui('Structural Lore Archive · 1993 – 2026', '结构剧变档案 · 1993 – 2026')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)]">${ui('10th-Ed Canon Snapshot · Dec 2026', '第10版设定基准 · 2026年12月')}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <button type="button" id="shifts-spoiler-btn" aria-pressed="${shieldOn}" class="spoiler-shield-btn${shieldOn ? ' is-active' : ''}" title="${ui('Blur end-state outcomes & M42 twists (click any blurred block to reveal)', '模糊隐藏结局与 M42 剧透（点击任意模糊区块即可单独揭晓）')}">
-                <span aria-hidden="true">🛡</span>
-                <span>${shieldOn ? ui('Spoiler-Shield: ON', '剧透护盾：已开启') : ui('Hide M42 Twists', '隐藏 M42 剧透')}</span>
-              </button>
-            </div>
-          </div>
-
-          ${shieldOn ? `
-            <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl text-xs" style="background: color-mix(in srgb, var(--warning) 12%, var(--content)); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); color: var(--foreground);">
-              <span class="font-semibold" style="color: var(--warning);">🛡 ${ui('Spoiler-Shield Active:', '剧透护盾生效中：')}</span>
-              <span class="text-[var(--muted-foreground)]">${ui('End-state outcomes and M42 twists are blurred. Click any blurred card to reveal it individually.', '结局与 M42 关键反转已模糊隐藏，点击任意模糊区块即可单独查看。')}</span>
-            </div>
-          ` : ''}
-
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
-            <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts mode', '重大剧变视图模式')}">
-              <button type="button" role="tab" id="shifts-mode-timeline" data-shifts-mode="timeline" aria-selected="${mode === 'timeline'}" class="ui-seg-btn px-3 ${mode === 'timeline' ? 'is-active' : ''}">
-                ${ui('Timeline & Bridges', '剧变时间线与阅读桥接')}
-              </button>
-              <button type="button" role="tab" id="shifts-mode-state" data-shifts-mode="state" aria-selected="${mode === 'state'}" class="ui-seg-btn px-3 ${mode === 'state' ? 'is-active' : ''}">
-                ${ui('State of the Galaxy (M42)', '银河现势总览 (M42)')}
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2.5 py-1 rounded-full font-mono tabular-nums font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">
-                ${mode === 'timeline'
-                  ? (zh ? `${allShifts.length} 项结构剧变 · ${nonShifts.length} 项非剧变` : `${allShifts.length} Shifts · ${nonShifts.length} Non-Shifts`)
-                  : (zh ? `${pm.primarchs.length} 位原体 · ${pm.movers.length} 位推手 · ${mysteries.length} 项谜团` : `${pm.primarchs.length} Primarchs · ${pm.movers.length} Movers · ${mysteries.length} Mysteries`)}
-              </span>
-            </div>
+            <h2 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+              ${ui('Major Shifts — Structural Shifts & M42 Power Board', '重大剧变 — 宇宙结构重构与 M42 银河现势')}
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${ui(
+                'Trace the causal domino chain, compare canon vs. overwritten retcons, or inspect the live M42 power matrix and open plot threads.',
+                '追踪重大剧变的因果多米诺链，对比现行正史与吃书更迭，或速览 M42 银河权力矩阵与未解悬念。'
+              )}
+            </p>
           </div>
         </div>
       `;
 
+      // Sticky 3-sub-tab bar with persistent Spoiler-Shield on the right
+      const subTabBarHtml = `
+        <div class="shifts-subtab-bar" role="region" aria-label="${ui('Major Shifts navigation', '重大剧变子标签导航')}">
+          <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts sub-tabs', '重大剧变子视图')}">
+            <button type="button" role="tab" id="shifts-mode-chain" data-shifts-mode="chain" aria-selected="${mode === 'chain'}" class="ui-seg-btn px-3 ${mode === 'chain' ? 'is-active' : ''}">
+              ${ui('Causal Chain', '因果连锁链')}
+            </button>
+            <button type="button" role="tab" id="shifts-mode-canon" data-shifts-mode="canon" aria-selected="${mode === 'canon'}" class="ui-seg-btn px-3 ${mode === 'canon' ? 'is-active' : ''}">
+              ${ui('Canon vs. Retcon', '正史 vs. 吃书')}
+            </button>
+            <button type="button" role="tab" id="shifts-mode-m42" data-shifts-mode="m42" aria-selected="${mode === 'm42'}" class="ui-seg-btn px-3 ${mode === 'm42' ? 'is-active' : ''}">
+              ${ui('M42 Frontlines', 'M42 银河前线')}
+            </button>
+          </div>
+          <button type="button" id="shifts-spoiler-btn" aria-pressed="${shieldOn}" class="spoiler-shield-btn${shieldOn ? ' is-active' : ''}" title="${ui('Blur end-state outcomes & M42 twists (click any blurred block to reveal)', '模糊隐藏结局与 M42 剧透（点击任意模糊区块即可单独揭晓）')}">
+            <span aria-hidden="true">🛡</span>
+            <span>${shieldOn ? ui('Spoiler-Shield: ON', '剧透护盾：已开启') : ui('Spoiler-Shield: OFF', '剧透护盾：关闭')}</span>
+          </button>
+        </div>
+        ${shieldOn ? `
+          <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl text-xs" style="background: color-mix(in srgb, var(--warning) 12%, var(--content)); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); color: var(--foreground);">
+            <span class="font-semibold" style="color: var(--warning);">🛡 ${ui('Spoiler-Shield Active:', '剧透护盾生效中：')}</span>
+            <span class="text-[var(--muted-foreground)]">${ui('End-state outcomes and M42 twists are blurred across all 3 tabs. Click any blurred card to reveal it individually.', '结局与 M42 关键反转已在全部 3 个子标签中模糊隐藏，点击任意模糊区块即可单独查看。')}</span>
+          </div>
+        ` : ''}
+      `;
+
       let bodyHtml = '';
 
-      if (mode === 'timeline') {
+      if (mode === 'chain') {
         const visibleShifts = activeCat === 'all'
           ? allShifts
           : allShifts.filter(s => Array.isArray(s.categories) && s.categories.includes(activeCat));
@@ -5018,45 +5076,148 @@
           <div class="shifts-timeline" role="list" aria-label="${ui('Chronological structural shifts timeline', '重大结构剧变时间线')}">
             ${cardsHtml}
           </div>
+        `;
+      } else if (mode === 'canon') {
+        // SUB-TAB 2: CANON VS. RETCON (Unified comparison cards: True Shift, Retcon, Non-Shift)
+        const canonItems = [
+          ...allShifts.map(s => ({
+            kind: 'true-shift',
+            kindLabel: ui('True Shift', '真正剧变'),
+            accent: s.accent || 'var(--primary)',
+            id: 'shift:' + s.id,
+            title: zh ? s.zhTitle : s.title,
+            date: s.realWorldDate,
+            sub: zh ? s.zhEraLabel : s.eraLabel,
+            leftLabel: ui('Before', '剧变之前'),
+            leftText: zh ? s.zhBefore : s.before,
+            rightLabel: ui('After (Canon)', '剧变之后（正史）'),
+            rightText: zh ? s.zhAfter : s.after,
+            spoilerKey: 'shift:' + s.id,
+            badge: zh ? s.zhImpactTier : s.impactTier,
+            jumpType: 'shift',
+            jumpId: s.id,
+            jumpLabel: (s.jumps && s.jumps[0]) ? (zh ? s.jumps[0].zhLabel : s.jumps[0].label) : null
+          })),
+          ...retcons.map(rc => ({
+            kind: 'retcon',
+            kindLabel: ui('Retcon', '设定吃书'),
+            accent: 'var(--warning)',
+            id: 'retcon:' + rc.id,
+            title: zh ? rc.zhTopic : rc.topic,
+            date: rc.eraTag,
+            sub: ui('Overwritten Canon', '旧版设定更迭'),
+            leftLabel: ui('Old Lore (Overwritten)', '旧版设定（已覆盖）'),
+            leftText: zh ? rc.zhOldLore : rc.oldLore,
+            rightLabel: ui('Current Canon', '现行正史'),
+            rightText: zh ? rc.zhCurrentCanon : rc.currentCanon,
+            spoilerKey: null,
+            badge: ui('Canon Revision', '正史修订'),
+            jumpType: 'retcon',
+            jumpId: rc.id,
+            jumpLabel: rc.jump ? (zh ? rc.jump.zhLabel : rc.jump.label) : null
+          })),
+          ...nonShifts.map(ns => ({
+            kind: 'non-shift',
+            kindLabel: ui('Non-Shift', '非剧变'),
+            accent: 'var(--muted-foreground)',
+            id: 'nonshift:' + ns.id,
+            title: zh ? ns.zhCampaign : ns.campaign,
+            date: ns.year,
+            sub: ui('Local / Reset Campaign', '局部或重置战役'),
+            leftLabel: ui('Apparent Stakes (At Launch)', '当时宣传格局'),
+            leftText: zh ? ns.zhApparentStakes : ns.apparentStakes,
+            rightLabel: ui('Actual Outcome', '实际结果'),
+            rightText: zh ? ns.zhOutcome : ns.outcome,
+            spoilerKey: null,
+            badge: zh ? ns.zhVerdict : ns.verdict,
+            jumpType: null,
+            jumpId: null,
+            jumpLabel: null
+          }))
+        ];
 
-          <div class="ui-panel p-5 sm:p-6 space-y-4">
-            <div class="space-y-1 prose-measure">
-              <div class="ui-section-label">${ui('Why These Aren’t Listed Above', '为何未列入上方剧变')}</div>
-              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
-                ${ui('Notable Non-Shifts — Famous Campaigns That Stayed Local or Reset', '著名非剧变战役 — 局部沙盒或回归现状的代表')}
-              </h3>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                ${ui(
-                  'Huge marketing pushes do not always equal permanent lore change. These well-known events looked galaxy-shaking at release, yet ultimately reset, stayed regional, or were overwritten later.',
-                  '声势浩大的战役宣传并不等同于永久性的宇宙格局改变。以下知名事件在发售时看似惊天动地，但最终被覆盖、局限于局部战区或基本回归原状。'
-                )}
-              </p>
+        const canonFilters = [
+          { id: 'all', label: ui('All', '全部'), cnt: canonItems.length },
+          { id: 'true-shift', label: ui('True Shift', '真正剧变'), cnt: allShifts.length },
+          { id: 'retcon', label: ui('Retcon', '设定吃书'), cnt: retcons.length },
+          { id: 'non-shift', label: ui('Non-Shift', '非剧变'), cnt: nonShifts.length }
+        ];
+
+        const visibleCanon = activeCanon === 'all'
+          ? canonItems
+          : canonItems.filter(it => it.kind === activeCanon);
+
+        const canonCardsHtml = visibleCanon.map(it => {
+          const rev = !it.spoilerKey || isRevealed(it.spoilerKey);
+          return `
+            <article class="canon-compare-card" style="--canon-accent: ${it.accent};">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="canon-kind-badge">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${it.accent};"></span>
+                    ${escapeHtml(it.kindLabel)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full font-mono tabular-nums text-[11px] bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(it.date)}</span>
+                  <span class="text-[var(--muted-foreground)]">${escapeHtml(it.sub)}</span>
+                </div>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(it.badge)}</span>
+              </div>
+              <h3 class="text-base font-bold text-[var(--foreground)]">${escapeHtml(it.title)}</h3>
+              <div class="shift-compare-grid">
+                <div class="shift-compare-before space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(it.leftLabel)}</div>
+                  <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(it.leftText)}</p>
+                </div>
+                <div class="shift-compare-after space-y-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider" style="color: ${it.accent};">→ ${escapeHtml(it.rightLabel)}</div>
+                  ${it.spoilerKey ? `
+                    <div class="spoiler-wrap${rev ? '' : ' spoiler-shielded'}" data-spoiler-key="${escapeHtml(it.spoilerKey)}">
+                      <p class="spoiler-content text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(it.rightText)}</p>
+                      ${rev ? '' : `
+                        <button type="button" data-reveal-spoiler="${escapeHtml(it.spoilerKey)}" class="spoiler-overlay-btn" aria-label="${escapeHtml(ui('Reveal outcome for ' + it.title, '显示 ' + it.title + ' 的结果'))}">
+                          <span class="spoiler-overlay-pill">👁 ${ui('Click to reveal twist', '点击查看剧透')}</span>
+                        </button>
+                      `}
+                    </div>
+                  ` : `<p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed">${escapeHtml(it.rightText)}</p>`}
+                </div>
+              </div>
+              ${it.jumpLabel ? `
+                <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
+                  ${it.jumpType === 'retcon'
+                    ? `<button type="button" data-retcon-jump="${escapeHtml(it.jumpId)}" class="shift-jump-btn ui-btn-secondary text-xs"><span>${escapeHtml(it.jumpLabel)} →</span></button>`
+                    : `<button type="button" data-shift-jump="${escapeHtml(it.jumpId)}:0" class="shift-jump-btn ui-btn-secondary text-xs"><span>${escapeHtml(it.jumpLabel)} →</span></button>`}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+
+        bodyHtml = `
+          <div class="ui-panel p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-0.5 prose-measure">
+                <div class="ui-section-label">${ui('Canon vs. Overwritten Lore', '正史 vs. 旧版与非剧变')}</div>
+                <p class="text-xs text-[var(--muted-foreground)]">${ui('Compare permanent status-quo shifts, explicit retcons, and famous campaigns that stayed local or reset.', '统一对比永久剧变、明确吃书更迭以及局部沙盒/重置的知名战役。')}</p>
+              </div>
+              <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter canon comparison type', '筛选正史对比类型')}">
+                <div class="ui-seg-group shrink-0">
+                  ${canonFilters.map(cf => `
+                    <button type="button" role="tab" aria-selected="${activeCanon === cf.id}" data-canon-filter="${cf.id}" class="canon-filter-btn ui-seg-btn shrink-0 px-3 ${activeCanon === cf.id ? 'is-active' : ''}">
+                      <span>${escapeHtml(cf.label)}</span>
+                      <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cf.cnt}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
             </div>
-            <div class="nonshifts-table-wrap">
-              <table class="nonshifts-table">
-                <colgroup>
-                  <col style="width: 22%;" />
-                  <col style="width: 28%;" />
-                  <col style="width: 34%;" />
-                  <col style="width: 16%;" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th>${ui('Campaign & Year', '战役与年份')}</th>
-                    <th>${ui('Apparent Stakes (At Launch)', '当时宣传格局')}</th>
-                    <th>${ui('Actual Outcome', '实际结果')}</th>
-                    <th>${ui('Classification', '归类')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${nonShiftRowsHtml}
-                </tbody>
-              </table>
-            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-3">
+            ${canonCardsHtml}
           </div>
         `;
       } else {
-        // MODE 2: STATE OF THE GALAXY (M42)
+        // SUB-TAB 3: M42 FRONTLINES (Power Matrix at top + Open Threads ledger grouped by status)
         const pGroup = state.powerGroupFilter || 'all';
         const pStatus = state.powerStatusFilter || 'all';
         const loyalists = (pm.primarchs || []).filter(p => p.group === 'loyalist');
@@ -5147,7 +5308,13 @@
           { id: 'dead', label: ui('Dead', '已陨落') }
         ];
 
-        const mysteriesHtml = mysteries.map(my => {
+        const mysteryGroups = [
+          { key: 'active', label: ui('Active Setup', '正在推进'), items: mysteries.filter(m => m.statusKey === 'active') },
+          { key: 'partial', label: ui('Partially Paid Off', '部分兑现'), items: mysteries.filter(m => m.statusKey === 'partial') },
+          { key: 'stalled', label: ui('Stalled', '长期悬置'), items: mysteries.filter(m => m.statusKey !== 'active' && m.statusKey !== 'partial') }
+        ].filter(g => g.items.length > 0);
+
+        const renderMysteryCard = (my) => {
           const accent = getPowerStatusAccent(my.statusKey);
           const cardKey = 'mystery:' + my.id;
           const blurThis = !isRevealed(cardKey);
@@ -5181,24 +5348,18 @@
               ` : ''}
             </div>
           `;
-        }).join('');
+        };
 
-        const retconRowsHtml = retcons.map(rc => `
-          <tr>
-            <td>
-              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? rc.zhTopic : rc.topic)}</div>
-              <div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${escapeHtml(rc.eraTag)}</div>
-            </td>
-            <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? rc.zhOldLore : rc.oldLore)}</td>
-            <td class="text-[var(--foreground)]">${escapeHtml(zh ? rc.zhCurrentCanon : rc.currentCanon)}</td>
-            <td>
-              ${rc.jump ? `
-                <button type="button" data-retcon-jump="${escapeHtml(rc.id)}" class="shift-jump-btn ui-btn-secondary text-xs">
-                  <span>${escapeHtml(zh ? rc.jump.zhLabel : rc.jump.label)} →</span>
-                </button>
-              ` : ''}
-            </td>
-          </tr>
+        const mysteryGroupsHtml = mysteryGroups.map(g => `
+          <div class="space-y-3 pt-2 border-t border-[var(--card-border)]">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(g.label)}</h4>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${g.items.length}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              ${g.items.map(renderMysteryCard).join('')}
+            </div>
+          </div>
         `).join('');
 
         bodyHtml = `
@@ -5241,53 +5402,18 @@
 
           <div class="ui-panel p-5 sm:p-6 space-y-4">
             <div class="space-y-1 prose-measure">
-              <div class="ui-section-label">${ui('Open Plotlines · M42', '未解悬念 · M42')}</div>
-              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Unresolved Mysteries & Open Threads', '未解谜团与悬而未决的主线')}</h3>
+              <div class="ui-section-label">${ui('Open Threads Ledger · M42', '未解悬念账本 · M42')}</div>
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Unresolved Mysteries Grouped by Status', '按状态分组的未解谜团与主线')}</h3>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                ${ui('Major narrative Chekhov’s guns currently active, stalled, or only partially paid off across Black Library and campaign lore.', '黑图书馆小说与战役书中目前仍在推进、长期悬置或仅部分兑现的六大核心伏笔。')}
+                ${ui('Major narrative Chekhov’s guns grouped by progression status across Black Library and campaign lore.', '黑图书馆小说与战役书中目前仍在推进、部分兑现或长期悬置的核心伏笔。')}
               </p>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-              ${mysteriesHtml}
-            </div>
+            ${mysteryGroupsHtml}
           </div>
-
-          <details id="shifts-retcon-details" class="ui-panel p-5 sm:p-6 retcon-details">
-            <summary>
-              <div class="space-y-0.5">
-                <div class="ui-section-label">${ui('Canon vs. Overwritten', '现行正史 vs. 旧版设定')}</div>
-                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Major Retcons Comparison Table', '重大吃书与设定更迭对照表')} <span class="font-mono text-xs font-semibold text-[var(--muted-foreground)]">(${retcons.length})</span></h3>
-              </div>
-              <span class="retcon-chev" aria-hidden="true">▼</span>
-            </summary>
-            <div class="pt-4">
-              <div class="nonshifts-table-wrap">
-                <table class="nonshifts-table">
-                  <colgroup>
-                    <col style="width: 22%;" />
-                    <col style="width: 29%;" />
-                    <col style="width: 33%;" />
-                    <col style="width: 16%;" />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th>${ui('Topic & Era', '主题与跨度')}</th>
-                      <th>${ui('Old Lore (Overwritten)', '旧版设定（已覆盖）')}</th>
-                      <th>${ui('Current Canon', '现行正史')}</th>
-                      <th>${ui('Explore', '跳转')}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${retconRowsHtml}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </details>
         `;
       }
 
-      root.innerHTML = headerHtml + bodyHtml;
+      root.innerHTML = headerHtml + subTabBarHtml + bodyHtml;
 
       // Wire Spoiler-Shield toggle
       const shieldBtn = document.getElementById('shifts-spoiler-btn');
@@ -5314,13 +5440,27 @@
         });
       });
 
-      // Wire 2-mode pill toggle
+      // Wire 3-sub-tab pill toggle
       root.querySelectorAll('[data-shifts-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const nextMode = btn.dataset.shiftsMode === 'state' ? 'state' : 'timeline';
+          const raw = btn.dataset.shiftsMode;
+          const nextMode = (raw === 'canon' || raw === 'm42') ? raw : 'chain';
           if (state.shiftsMode === nextMode) return;
+          const restoreFocus = document.activeElement === btn;
           state.shiftsMode = nextMode;
-          pushAppUrl({ tab: 'shifts', mode: nextMode === 'state' ? 'state' : undefined });
+          pushAppUrl({ tab: 'shifts', shiftsTab: nextMode });
+          renderMajorShifts();
+          if (restoreFocus) {
+            const nextBtn = document.getElementById('shifts-mode-' + nextMode);
+            if (nextBtn) nextBtn.focus();
+          }
+        });
+      });
+
+      // Wire Canon vs. Retcon filter bar
+      root.querySelectorAll('[data-canon-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.shiftsCanonFilter = btn.dataset.canonFilter || 'all';
           renderMajorShifts();
         });
       });
@@ -5447,6 +5587,7 @@
       const era = sp.get('era') || '';
       const world = sp.get('world') || '';
       const modeParam = (sp.get('mode') || '').toLowerCase();
+      const shiftsTabParam = (sp.get('tab') || '').toLowerCase();
       const scopeParam = (sp.get('scope') || '').toLowerCase();
 
       if (scopeParam === 'all' || scopeParam === 'core' || scopeParam === 'essential') {
@@ -5455,7 +5596,11 @@
       }
 
       if (tab === 'shifts') {
-        state.shiftsMode = modeParam === 'state' ? 'state' : 'timeline';
+        if (shiftsTabParam === 'chain' || shiftsTabParam === 'canon' || shiftsTabParam === 'm42') {
+          state.shiftsMode = shiftsTabParam;
+        } else {
+          state.shiftsMode = modeParam === 'state' ? 'm42' : 'chain';
+        }
       }
 
       if (tab === 'primer') {
@@ -9851,10 +9996,11 @@
       rootEl.querySelectorAll('.inspector-shift-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sid = btn.dataset.openShift;
-          state.shiftsMode = 'timeline';
+          state.shiftsMode = 'chain';
           state.shiftsCategory = 'all';
           state.drawerOpen = false;
           switchTab('shifts');
+          pushAppUrl({ tab: 'shifts', shiftsTab: 'chain' });
           requestAnimationFrame(() => {
             const el = sid && document.getElementById('shift-card-' + sid);
             if (el) {
@@ -11373,10 +11519,11 @@
       } else if (item.kind === 'world') {
         navigateFromShiftJump({ view: 'map', world: item.id });
       } else if (item.kind === 'shift') {
-        state.shiftsMode = 'timeline';
+        state.shiftsMode = 'chain';
         state.shiftsCategory = 'all';
         state.drawerOpen = false;
         switchTab('shifts');
+        pushAppUrl({ tab: 'shifts', shiftsTab: 'chain' });
         requestAnimationFrame(() => {
           const el = document.getElementById('shift-card-' + item.id);
           if (el) {
@@ -11385,11 +11532,12 @@
           }
         });
       } else if (item.kind === 'mover') {
-        state.shiftsMode = 'state';
+        state.shiftsMode = 'm42';
         state.powerGroupFilter = 'all';
         state.powerStatusFilter = 'all';
         state.drawerOpen = false;
         switchTab('shifts');
+        pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
         requestAnimationFrame(() => {
           const el = document.querySelector(`[data-power-card="${item.id}"]`) || document.getElementById('view-shifts');
           if (el) {
