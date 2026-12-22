@@ -66,9 +66,9 @@
     #horiz-canvas {
       zoom: 0.6;
     }
-    #graph-conn-stage .status-chip {
-      font-size: 14px;
-      padding: 3px 9px;
+    #graph-conn-stage .lore-cue-badge {
+      font-size: 13px;
+      padding: 2px 8px;
     }
 
     .horiz-viewport {
@@ -467,45 +467,37 @@
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      min-width: 920px;
+      min-width: 960px;
     }
     .books-data-table th.col-num,
     .books-data-table td.col-num {
-      width: 5%;
+      width: 4.5%;
       padding: 12px 6px 12px 10px;
     }
     .books-data-table th.col-title,
     .books-data-table td.col-title {
-      width: 40%;
+      width: 33%;
       min-width: 240px;
     }
     .books-data-table th.col-author,
     .books-data-table td.col-author {
-      width: 16%;
-    }
-    .books-data-table th.col-date,
-    .books-data-table td.col-date {
-      width: 9.5%;
+      width: 14%;
     }
     .books-data-table th.col-pub,
     .books-data-table td.col-pub {
-      width: 7.5%;
+      width: 6.5%;
     }
     .books-data-table th.col-era,
     .books-data-table td.col-era {
-      width: 7%;
+      width: 10%;
     }
     .books-data-table th.col-track,
     .books-data-table td.col-track {
       width: 10.5%;
     }
-    .books-data-table th.col-omni,
-    .books-data-table td.col-omni {
-      width: 8.5%;
-    }
-    .books-data-table th.col-lore,
-    .books-data-table td.col-lore {
-      width: 0%;
+    .books-data-table th.col-connected,
+    .books-data-table td.col-connected {
+      width: 17%;
     }
     .books-data-table th.col-actions,
     .books-data-table td.col-actions {
@@ -519,21 +511,19 @@
       .books-data-table th.col-num,
       .books-data-table td.col-num { width: 4%; }
       .books-data-table th.col-title,
-      .books-data-table td.col-title { width: 40%; }
+      .books-data-table td.col-title { width: 34%; }
       .books-data-table th.col-author,
-      .books-data-table td.col-author { width: 15%; }
-      .books-data-table th.col-date,
-      .books-data-table td.col-date { width: 8%; }
+      .books-data-table td.col-author { width: 14%; }
       .books-data-table th.col-pub,
       .books-data-table td.col-pub { width: 6%; }
       .books-data-table th.col-era,
-      .books-data-table td.col-era { width: 6%; }
+      .books-data-table td.col-era { width: 10%; }
       .books-data-table th.col-track,
-      .books-data-table td.col-track { width: 9%; }
-      .books-data-table th.col-omni,
-      .books-data-table td.col-omni { width: 8.5%; }
+      .books-data-table td.col-track { width: 10%; }
+      .books-data-table th.col-connected,
+      .books-data-table td.col-connected { width: 18%; }
       .books-data-table th.col-actions,
-      .books-data-table td.col-actions { width: 3.5%; }
+      .books-data-table td.col-actions { width: 4%; }
     }
     .books-data-table tbody td {
       padding: 12px 16px;
@@ -1018,24 +1008,33 @@
       }
     }
 
-    .status-chip {
+    .lore-cue-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.25;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
       white-space: nowrap;
+      vertical-align: middle;
     }
-    .status-chip--read {
-      background: color-mix(in srgb, var(--chart-2) 18%, transparent);
-      color: var(--chart-2);
+    .lore-cue-badge--entry {
+      background: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
     }
-    .status-chip--reading {
-      background: color-mix(in srgb, var(--primary) 18%, transparent);
+    .lore-cue-badge--shift {
+      background: color-mix(in srgb, var(--chart-6) 18%, transparent);
+      color: var(--chart-6);
+    }
+    .lore-cue-badge--sequel {
+      background: color-mix(in srgb, var(--primary) 16%, transparent);
       color: var(--link);
+    }
+    .lore-cue-badge--cross {
+      background: color-mix(in srgb, var(--chart-3) 18%, transparent);
+      color: var(--chart-3);
     }
     .era-badge {
       display: inline-flex;
@@ -1068,10 +1067,6 @@
     #graph-conn-stage .era-badge {
       font-size: 14px;
       padding: 2px 8px;
-    }
-    .status-chip--want {
-      background: color-mix(in srgb, var(--warning) 20%, transparent);
-      color: var(--warning);
     }
     .mood-card {
       display: flex;
@@ -1171,7 +1166,7 @@
           0 0 16px 2px color-mix(in srgb, var(--glow-color, var(--primary)) 45%, transparent);
       }
     }
-    .shelf-pill {
+    .filter-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -2078,9 +2073,9 @@
             <span id="stat-entries" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">65</span>
           </div>
           <span class="hidden sm:inline-block ui-divider-v"></span>
-          <div class="flex items-baseline gap-2" title="Your personal reading progress (saved locally in this browser)">
-            <span class="text-[var(--muted-foreground)]">Read</span>
-            <span id="stat-read" class="text-sm font-bold font-mono tabular-nums" style="color: var(--chart-2);">0</span>
+          <div class="flex items-baseline gap-2" title="Direct sequels &amp; lore connections across the universe">
+            <span class="text-[var(--muted-foreground)]">Links</span>
+            <span id="stat-links" class="text-sm font-bold font-mono tabular-nums" style="color: var(--link);">250</span>
           </div>
         </div>
       </div>
@@ -2186,10 +2181,10 @@
           </div>
         </div>
 
-        <!-- Multi-Select Format Filter Strip (with Select All) + My Shelf Reading Tracker Filter -->
+        <!-- Multi-Select Format Filter Strip (with Select All) + Lore Cue Relationship Filter -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2" id="format-pills"></div>
-          <div class="flex flex-wrap items-center gap-1.5" id="shelf-pills"></div>
+          <div class="flex flex-wrap items-center gap-1.5" id="cue-pills"></div>
         </div>
 
         <!-- Track Filter Strip -->
@@ -2410,12 +2405,10 @@
                 <th data-sort="order" class="sort-th col-num text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap"># <span class="sort-ind"></span></th>
                 <th data-sort="title" class="sort-th col-title text-left cursor-pointer hover:text-[var(--foreground)] select-none">Title &amp; Series <span class="sort-ind"></span></th>
                 <th data-sort="author" class="sort-th col-author text-left cursor-pointer hover:text-[var(--foreground)] select-none">Author <span class="sort-ind"></span></th>
-                <th data-sort="order" class="sort-th col-date text-left cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">Date <span class="sort-ind"></span></th>
                 <th data-sort="pubYearNum" class="sort-th col-pub text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">Pub <span class="sort-ind"></span></th>
                 <th data-sort="era" class="sort-th col-era text-left cursor-pointer hover:text-[var(--foreground)] select-none">Era <span class="sort-ind"></span></th>
                 <th data-sort="track" class="sort-th col-track text-left cursor-pointer hover:text-[var(--foreground)] select-none">Track <span class="sort-ind"></span></th>
-                <th class="col-omni hidden 2xl:table-cell text-left whitespace-nowrap">Omnibus</th>
-                <th class="col-lore hidden text-left">Key Lore Event</th>
+                <th class="col-connected text-left whitespace-nowrap">Connected To</th>
                 <th class="col-actions text-right whitespace-nowrap"><span class="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -2551,7 +2544,7 @@
                 <span id="tier-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]"></span>
               </div>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, store links, and log your reading progress.
+                Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, story links, and map locations.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0 max-w-full">
@@ -9965,11 +9958,11 @@
       const kpiItems = document.querySelectorAll('header .grid > div');
       if (kpiItems.length >= 5) {
         const kpiTitles = zh
-          ? ['当前显示作品数 / 总目录数', '从荷鲁斯之乱到不屈纪元的七大历史纪元', '当前显示作品涉及的作者数', '新手推荐起步作品（无需前置阅读）', '你的个人阅读进度（仅保存在本地浏览器）']
-          : ['Currently visible works out of total catalog', 'Seven major historical eras from the Horus Heresy to Era Indomitus', 'Unique authors across visible works', 'Beginner-friendly starting books (no prior reading required)', 'Your personal reading progress (saved locally in this browser)'];
+          ? ['当前显示作品数 / 总目录数', '从荷鲁斯之乱到不屈纪元的七大历史纪元', '当前显示作品涉及的作者数', '新手推荐起步作品（无需前置阅读）', '作品之间的正传续作与设定关联数']
+          : ['Currently visible works out of total catalog', 'Seven major historical eras from the Horus Heresy to Era Indomitus', 'Unique authors across visible works', 'Beginner-friendly starting books (no prior reading required)', 'Direct sequels & lore connections across the universe'];
         const kpiLabels = zh
-          ? ['显示', '纪元', '作者', '入门 <span style="color: var(--warning);">★</span>', '已读']
-          : ['Shown', 'Eras', 'Authors', 'Start <span style="color: var(--warning);">★</span>', 'Read'];
+          ? ['显示', '纪元', '作者', '入门 <span style="color: var(--warning);">★</span>', '关联']
+          : ['Shown', 'Eras', 'Authors', 'Start <span style="color: var(--warning);">★</span>', 'Links'];
         kpiItems.forEach((el, idx) => {
           el.setAttribute('title', kpiTitles[idx]);
           const sp = el.querySelector('span');
@@ -10087,10 +10080,10 @@
       }
       const ths = document.querySelectorAll('#view-table thead th');
       const thNames = zh
-        ? ['#', '书名与系列', '作者', '故事年代', '出版年', '纪元', '阵营线', '合集', '关键背景事件', '操作']
-        : ['#', 'Title & Series', 'Author', 'Date', 'Pub', 'Era', 'Track', 'Omnibus', 'Key Lore Event', 'Actions'];
+        ? ['#', '书名与系列', '作者', '出版年', '纪元与年代', '阵营线', '关联作品与星区', '操作']
+        : ['#', 'Title & Series', 'Author', 'Pub', 'Era', 'Track', 'Connected To', 'Actions'];
       ths.forEach((th, idx) => {
-        if (idx === 9) { const sr = th.querySelector('.sr-only'); if (sr) sr.textContent = thNames[9]; return; }
+        if (idx === 7) { const sr = th.querySelector('.sr-only'); if (sr) sr.textContent = thNames[7]; return; }
         const ind = th.querySelector('.sort-ind');
         if (ind) {
           th.firstChild.textContent = thNames[idx] + ' ';
@@ -10176,8 +10169,8 @@
       // Tier List header
       setText('#view-tiers h2', zh ? '社区口碑榜 — 精选单行本与合集' : 'Community Tier List — Top Books & Omnibuses');
       setHtml('#view-tiers .prose-measure > p', zh
-        ? '综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 长期读者口碑，按剧情品质、文笔水准与重读价值分层推荐。点击任意卡片即可查看详情与商城链接并记录阅读状态。'
-        : 'Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, store links, and log your reading progress.');
+        ? '综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 长期读者口碑，按剧情品质、文笔水准与重读价值分层推荐。点击任意卡片即可查看剧情关联、官方页面与星图坐标。'
+        : 'Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, story links, and map locations.');
       setText('.tier-type-btn[data-tier-type="all"]', zh ? '全部' : 'All');
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
       setText('.tier-type-btn[data-tier-type="omni"]', zh ? '合集' : 'Omnibuses');
@@ -10273,7 +10266,7 @@
       track: 'all',
       format: 'all',
       formats: new Set(ALL_FORMATS),
-      shelfFilter: 'all',
+      cueFilter: 'all',
       catalogSort: 'chronological',
       tierType: 'all',
       tierTrack: 'all',
@@ -10294,7 +10287,6 @@
       revealedSpoilers: new Set(),
       powerGroupFilter: 'all',
       powerStatusFilter: 'all',
-      readingStatus: {},
       hideStartBanner: false,
       starterMode: 'faction',
       factionGuideCategory: 'loyalist',
@@ -10323,59 +10315,59 @@
       sortDir: 'asc'
     };
 
-    function loadSavedReadingStatus() {
-      try {
-        const raw = localStorage.getItem('w40k_reading_status');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state.readingStatus = parsed;
-          }
-        }
-      } catch (e) {}
-    }
-
-    function saveReadingStatus() {
-      try {
-        localStorage.setItem('w40k_reading_status', JSON.stringify(state.readingStatus));
-      } catch (e) {}
-    }
-
-    function getReadingStatus(bookId) {
-      const s = state.readingStatus && state.readingStatus[bookId];
-      return (s === 'want' || s === 'reading' || s === 'read') ? s : '';
-    }
-
-    function setReadingStatus(bookId, nextStatus) {
-      if (!bookId) return;
-      if (nextStatus === 'want' || nextStatus === 'reading' || nextStatus === 'read') {
-        state.readingStatus[bookId] = nextStatus;
-      } else {
-        delete state.readingStatus[bookId];
+    const MAJOR_SHIFT_BOOK_TO_SHIFT = {};
+    ((MAJOR_SHIFTS_DATA && MAJOR_SHIFTS_DATA.shifts) || []).forEach(s => {
+      const collect = (j) => {
+        if (j && j.book && !MAJOR_SHIFT_BOOK_TO_SHIFT[j.book]) MAJOR_SHIFT_BOOK_TO_SHIFT[j.book] = s.id;
+      };
+      (s.jumps || []).forEach(collect);
+      if (s.bridge) {
+        if (s.bridge.shortcut) collect(s.bridge.shortcut.jump);
+        if (s.bridge.coreArc) collect(s.bridge.coreArc.jump);
+        if (s.bridge.fullEra) collect(s.bridge.fullEra.jump);
       }
-      saveReadingStatus();
-      lastDrawerKey = null;
-      updateAllViews();
+    });
+
+    function getBookLoreCues(b) {
+      if (!b) return { isEntry: false, isMajorShift: false, shiftId: null, hasDirectSequel: false, sequelCount: 0, loreLinkCount: 0, totalLinks: 0, isCrossFaction: false, mapLoc: null };
+      const inEdges = (typeof ADJ_IN !== 'undefined' && ADJ_IN[b.id]) || [];
+      const outEdges = (typeof ADJ_OUT !== 'undefined' && ADJ_OUT[b.id]) || [];
+      const sequelCount = inEdges.filter(e => e.type === 'solid').length + outEdges.filter(e => e.type === 'solid').length;
+      const loreLinkCount = inEdges.filter(e => e.type !== 'solid').length + outEdges.filter(e => e.type !== 'solid').length;
+      const shiftId = MAJOR_SHIFT_BOOK_TO_SHIFT[b.id] || null;
+      const mapLocId = typeof getBookGalaxyLocId === 'function' ? getBookGalaxyLocId(b) : null;
+      return {
+        isEntry: Boolean(b.entryPoint),
+        isMajorShift: Boolean(shiftId),
+        shiftId,
+        hasDirectSequel: sequelCount > 0,
+        sequelCount,
+        loreLinkCount,
+        totalLinks: sequelCount + loreLinkCount,
+        isCrossFaction: Boolean(b.secondaryTracks && b.secondaryTracks.length),
+        mapLoc: (mapLocId && typeof GALAXY_LOC_MAP !== 'undefined' && mapLocId !== 'galaxy-wide') ? GALAXY_LOC_MAP[mapLocId] : null
+      };
     }
 
-    function getReadingCounts() {
-      const counts = { want: 0, reading: 0, read: 0, saved: 0 };
-      BOOKS.forEach(b => {
-        const s = getReadingStatus(b.id);
-        if (s) {
-          counts[s]++;
-          counts.saved++;
-        }
-      });
-      return counts;
+    function bookMatchesCueFilter(b) {
+      if (!state.cueFilter || state.cueFilter === 'all') return true;
+      const c = getBookLoreCues(b);
+      if (state.cueFilter === 'shift') return c.isMajorShift;
+      if (state.cueFilter === 'sequel') return c.hasDirectSequel;
+      if (state.cueFilter === 'cross') return c.isCrossFaction;
+      return true;
     }
 
-    function renderStatusChipHtml(bookId) {
-      const s = getReadingStatus(bookId);
-      if (s === 'read') return `<span class="status-chip status-chip--read" title="${ui('Marked as Read', '已标记为已读')}">${ui('✓ Read', '✓ 已读')}</span>`;
-      if (s === 'reading') return `<span class="status-chip status-chip--reading" title="${ui('Currently Reading', '当前正在阅读')}">${ui('Reading', '在读')}</span>`;
-      if (s === 'want') return `<span class="status-chip status-chip--want" title="${ui('Want to Read', '加入想读列表')}">${ui('Want', '想读')}</span>`;
-      return '';
+    function renderLoreCueBadgeHtml(b, compact) {
+      const c = getBookLoreCues(b);
+      const pills = [];
+      if (c.isMajorShift) {
+        pills.push(`<span class="lore-cue-badge lore-cue-badge--shift" title="${ui('Tied to a Major Structural Shift', '关联重大宇宙剧变')}">✦ ${compact ? ui('Shift', '剧变') : ui('Major Shift', '重大剧变')}</span>`);
+      }
+      if (c.isCrossFaction) {
+        pills.push(`<span class="lore-cue-badge lore-cue-badge--cross" title="${ui('Cross-Faction Link across multiple tracks', '跨阵营线联动作品')}">⇄ ${compact ? ui('Cross', '跨阵营') : ui('Cross-Faction', '跨阵营')}</span>`);
+      }
+      return pills.join(' ');
     }
 
     function getEraBadgeMeta(b) {
@@ -10577,7 +10569,7 @@
       if (es) es.value = state.era;
       state.track = 'all';
       state.formats = new Set(ALL_FORMATS);
-      state.shelfFilter = 'all';
+      state.cueFilter = 'all';
       state.entryOnly = false;
       const et = document.getElementById('entry-only-toggle');
       if (et) et.checked = false;
@@ -10694,7 +10686,7 @@
         if (es) es.value = state.era;
         state.track = 'all';
         state.formats = new Set(ALL_FORMATS);
-        state.shelfFilter = 'all';
+        state.cueFilter = 'all';
         state.entryOnly = false;
         const et = document.getElementById('entry-only-toggle');
         if (et) et.checked = false;
@@ -11833,33 +11825,38 @@
       }
     }
 
-    function renderShelfPills() {
-      const container = document.getElementById('shelf-pills');
+    function renderCuePills() {
+      const container = document.getElementById('cue-pills');
       if (!container) return;
-      const c = getReadingCounts();
+      let shiftCnt = 0, sequelCnt = 0, crossCnt = 0;
+      BOOKS.forEach(b => {
+        const c = getBookLoreCues(b);
+        if (c.isMajorShift) shiftCnt++;
+        if (c.hasDirectSequel) sequelCnt++;
+        if (c.isCrossFaction) crossCnt++;
+      });
       const opts = [
         { key: 'all', label: ui('All', '全部'), count: BOOKS.length, color: 'var(--primary)' },
-        { key: 'want', label: ui('Want', '想读'), count: c.want, color: 'var(--warning)' },
-        { key: 'reading', label: ui('Reading', '在读'), count: c.reading, color: 'var(--primary)' },
-        { key: 'read', label: ui('Read', '已读'), count: c.read, color: 'var(--chart-2)' }
+        { key: 'shift', label: ui('✦ Major Shift', '✦ 重大剧变'), count: shiftCnt, color: 'var(--chart-6)' },
+        { key: 'sequel', label: ui('→ Direct Sequel', '→ 正传续作'), count: sequelCnt, color: 'var(--link)' },
+        { key: 'cross', label: ui('⇄ Cross-Faction', '⇄ 跨阵营'), count: crossCnt, color: 'var(--chart-3)' }
       ];
       container.innerHTML = `
-        <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5" title="${ui('Filter by your personal reading log (saved in this browser)', '按个人本地阅读记录筛选')}">${ui('My Shelf:', '我的书架：')}</span>
+        <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5" title="${ui('Filter by story & universe relationship cues', '按宇宙剧变与关联线索筛选')}">${ui('Lore Cues:', '线索筛选：')}</span>
         ${opts.map(o => {
-          const active = state.shelfFilter === o.key;
+          const active = state.cueFilter === o.key;
           return `
-            <button type="button" data-shelf-filter="${o.key}" aria-pressed="${active}"
-              class="shelf-pill ${active ? 'bg-[var(--card)] text-[var(--foreground)] font-semibold border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)] hover:border-[var(--border)]'}">
-              ${o.key !== 'all' ? `<span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${o.color};"></span>` : ''}
+            <button type="button" data-cue-filter="${o.key}" aria-pressed="${active}"
+              class="filter-pill ${active ? 'bg-[var(--card)] text-[var(--foreground)] font-semibold border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)] hover:border-[var(--border)]'}">
               <span>${o.label}</span>
               <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${o.count}</span>
             </button>
           `;
         }).join('')}
       `;
-      container.querySelectorAll('[data-shelf-filter]').forEach(btn => {
+      container.querySelectorAll('[data-cue-filter]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.shelfFilter = btn.dataset.shelfFilter;
+          state.cueFilter = btn.dataset.cueFilter;
           updateAllViews();
         });
       });
@@ -11932,10 +11929,7 @@
           return false;
         }
         if (state.entryOnly && !b.entryPoint) return false;
-        if (state.shelfFilter && state.shelfFilter !== 'all') {
-          const rs = getReadingStatus(b.id);
-          if (state.shelfFilter === 'saved' ? !rs : rs !== state.shelfFilter) return false;
-        }
+        if (!bookMatchesCueFilter(b)) return false;
         if (q) {
           if (!getBookSearchHaystack(b).includes(q)) return false;
         }
@@ -12464,11 +12458,15 @@
               ${renderEraBadgeHtml(b)}
             </div>
             <div class="flex items-center gap-1.5 min-w-0">
-              ${renderStatusChipHtml(b.id) || (stepIdx !== -1
+              ${stepIdx !== -1
                 ? `<span class="inline-flex items-center justify-center min-w-[24px] h-6 px-2 rounded-full text-[14px] font-extrabold leading-none bg-[var(--primary)] text-[var(--primary-foreground)]">${stepIdx + 1}</span>`
                 : (b.entryPoint
-                  ? `<span class="text-[14px] font-extrabold leading-none whitespace-nowrap" title="${ui('Great first book — no prior 40k knowledge needed', '最佳入坑之选 —— 无需任何战锤背景知识')}" style="color: var(--warning);">${ui('★ Start', '★ 推荐')}</span>`
-                  : (omniCount ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" title="${ui('Collected in omnibus edition', '已收录于合集版本')}" style="background: var(--chart-6);"></span>` : '')))}
+                  ? `<span class="text-[14px] font-extrabold leading-none whitespace-nowrap" title="${ui('Entry Point — no prior 40k knowledge needed', '入坑起点 —— 无需任何战锤背景知识')}" style="color: var(--warning);">${ui('★ Start', '★ 入坑')}</span>`
+                  : (getBookLoreCues(b).isMajorShift
+                    ? `<span class="lore-cue-badge lore-cue-badge--shift" title="${ui('Tied to a Major Structural Shift', '关联重大宇宙剧变')}">✦ ${ui('Shift', '剧变')}</span>`
+                    : (getBookLoreCues(b).isCrossFaction
+                      ? `<span class="lore-cue-badge lore-cue-badge--cross" title="${ui('Cross-Faction Link', '跨阵营联动')}">⇄</span>`
+                      : (omniCount ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" title="${ui('Collected in omnibus edition', '已收录于合集版本')}" style="background: var(--chart-6);"></span>` : ''))))}
             </div>
           </div>
           <div class="flex-1 flex flex-col justify-between gap-2.5 w-full min-w-0 pt-1">
@@ -13313,20 +13311,21 @@
         const filterDim = !activeOmniFilter && !filteredSet.has(b.id) ? ' opacity:0.16;' : '';
         const borderLeftColor = isAnthology ? 'var(--link)' : tr.colorVar;
         const fmtChip = isShort ? ui('SHORT', '短篇') : (isNovella ? ui('NOV', '中篇') : (isAnthology ? ui('ANTH', '故事集') : '#' + b.order));
-        const statusDot = getReadingStatus(b.id) === 'read'
-          ? `<span class="text-[13px] font-extrabold" style="color:var(--chart-2);" title="Marked as Read">✓</span>`
-          : (getReadingStatus(b.id) === 'reading'
-            ? `<span class="w-2 h-2 rounded-full" style="background:var(--primary);" title="Reading"></span>`
-            : (getReadingStatus(b.id) === 'want'
-              ? `<span class="w-2 h-2 rounded-full" style="background:var(--warning);" title="Want to Read"></span>`
-              : (b.entryPoint ? `<span class="text-[14px] font-extrabold leading-none" style="color:var(--warning);" title="Great first book — no prior 40k knowledge needed">★</span>` : '')));
+        const cues = getBookLoreCues(b);
+        const cueDot = b.entryPoint
+          ? `<span class="text-[14px] font-extrabold leading-none" style="color:var(--warning);" title="${ui('Entry Point — no prior 40k knowledge needed', '入坑起点')}">★</span>`
+          : (cues.isMajorShift
+            ? `<span class="text-[13px] font-extrabold leading-none" style="color:var(--chart-6);" title="${ui('Major Structural Shift', '重大剧变')}">✦</span>`
+            : (cues.isCrossFaction
+              ? `<span class="text-[12px] font-extrabold leading-none" style="color:var(--chart-3);" title="${ui('Cross-Faction Link', '跨阵营联动')}">⇄</span>`
+              : ''));
         html += `
           <button type="button" data-book-card="${escapeHtml(b.id)}" class="horiz-node ${modCls}"
             style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;border-left:5px solid ${borderLeftColor};${filterDim}">
             <div class="flex items-center justify-between gap-2 w-full">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-[13px] font-mono font-extrabold text-[var(--secondary-foreground)] leading-none">${escapeHtml(fmtChip)}</span>
-                ${statusDot}
+                ${cueDot}
               </div>
               <span class="px-2 py-0.5 rounded-full text-[13px] font-mono tabular-nums font-extrabold leading-tight" style="background:color-mix(in srgb, var(--primary) 22%, transparent);color:var(--primary);">${escapeHtml(b.pubYear)}</span>
             </div>
@@ -13572,7 +13571,7 @@
       });
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="10" class="px-4 py-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No books match your current filters.', '当前筛选条件下暂无匹配书目。')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No books match your current filters.', '当前筛选条件下暂无匹配书目。')}</td></tr>`;
         return;
       }
 
@@ -13580,22 +13579,57 @@
         const era = tEra(ERA_MAP[b.era]);
         const track = tTrack(TRACK_MAP[b.track]);
         const omnis = BOOK_TO_OMNIS[b.id] || [];
+        const cues = getBookLoreCues(b);
         const selectedCls = (state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id) ? 'table-row-selected' : 'hover:bg-[var(--content)]';
-        const omniCellHtml = omnis.length
-          ? `<div class="flex flex-col items-start gap-1.5 min-w-0">${omnis.map(o => {
-              const ot = tOmniTitle(o);
-              return `
-              <button type="button" data-table-omni="${o.id}" title="${escapeHtml(ot)}" class="table-omni-chip inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium bg-[var(--content)] hover:text-[var(--foreground)] text-[var(--foreground)] cursor-pointer text-left border border-transparent hover:border-[var(--chart-6)] transition-colors">
-                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};"></span>
-                <span>${escapeHtml(ot)}</span>
-              </button>`;
-            }).join('')}</div>`
-          : `<span class="text-xs text-[var(--muted-foreground)]">—</span>`;
         const firstOmni = omnis[0];
         const dispTitle = tBookTitle(b);
         const enSub = isZh() && dispTitle !== b.title ? `<span class="text-[11px] font-normal text-[var(--muted-foreground)]">(${escapeHtml(b.title)})</span>` : '';
         const seriesLine = `${tBookSeries(b)} · ${tFormat(getBookFormat(b))}${b.editionNote ? ' · ' + tBookField(b, 'editionNote') : ''}`;
-        const keyLore = tBookField(b, 'keyEvent');
+
+        // Build compact Connected To relationship chips (Direct Sequel/Prequel, Omnibus, Map World)
+        const connChips = [];
+        const outEdge = (ADJ_OUT[b.id] || []).find(e => e.type === 'solid') || (ADJ_OUT[b.id] || [])[0];
+        const inEdge = !outEdge ? ((ADJ_IN[b.id] || []).find(e => e.type === 'solid') || (ADJ_IN[b.id] || [])[0]) : null;
+        if (outEdge && BOOK_MAP[outEdge.to]) {
+          const nb = BOOK_MAP[outEdge.to];
+          const nt = tBookTitle(nb, true);
+          connChips.push(`
+            <button type="button" data-table-book="${escapeHtml(nb.id)}" title="${escapeHtml(ui('Next: ', '后续：') + nt)}" class="table-conn-chip max-w-full inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+              <span class="shrink-0" style="color: var(--link);">→</span>
+              <span class="truncate">${escapeHtml(nt)}</span>
+            </button>
+          `);
+        } else if (inEdge && BOOK_MAP[inEdge.from]) {
+          const pb = BOOK_MAP[inEdge.from];
+          const pt = tBookTitle(pb, true);
+          connChips.push(`
+            <button type="button" data-table-book="${escapeHtml(pb.id)}" title="${escapeHtml(ui('Before: ', '前置：') + pt)}" class="table-conn-chip max-w-full inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--warning)] cursor-pointer transition-colors">
+              <span class="shrink-0" style="color: var(--warning);">←</span>
+              <span class="truncate">${escapeHtml(pt)}</span>
+            </button>
+          `);
+        }
+        if (firstOmni) {
+          const ot = tOmniTitle(firstOmni);
+          connChips.push(`
+            <button type="button" data-table-omni="${escapeHtml(firstOmni.id)}" title="${escapeHtml(ot)}" class="table-omni-chip inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--foreground)] cursor-pointer text-left border border-transparent hover:border-[var(--chart-6)] transition-colors">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${firstOmni.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};"></span>
+              <span>${escapeHtml(ot)}</span>
+            </button>
+          `);
+        } else if (cues.mapLoc) {
+          const wn = tLoc(cues.mapLoc, 'short');
+          connChips.push(`
+            <button type="button" data-table-world="${escapeHtml(cues.mapLoc.id)}" title="${escapeHtml(ui('View on Galaxy Map: ', '在星图中查看：') + tLoc(cues.mapLoc, 'name'))}" class="table-world-chip max-w-full inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${cues.mapLoc.color};"></span>
+              <span class="truncate">${escapeHtml(wn)}</span>
+            </button>
+          `);
+        }
+        const connectedCellHtml = connChips.length
+          ? `<div class="flex flex-col items-start gap-1 min-w-0">${connChips.slice(0, 2).join('')}</div>`
+          : `<span class="text-xs text-[var(--muted-foreground)]">—</span>`;
+        const mapLocId = getBookGalaxyLocId(b);
         return `
           <tr data-id="${b.id}" class="table-row-item cursor-pointer transition-colors ${selectedCls}">
             <td class="col-num text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)]">${b.order}</td>
@@ -13604,24 +13638,27 @@
                 <div class="table-book-title">
                   <span>${escapeHtml(dispTitle)}</span>
                   ${enSub ? ` ${enSub}` : ''}
-                  ${b.entryPoint ? ` <span title="${ui('Recommended Starting Point', '推荐入坑起点')}" style="color: var(--warning);">★</span>` : ''}
-                  ${renderStatusChipHtml(b.id) ? ` ${renderStatusChipHtml(b.id)}` : ''}
+                  ${b.entryPoint ? ` <span class="lore-cue-badge lore-cue-badge--entry" title="${ui('Entry Point — no prior 40k knowledge needed', '推荐入坑起点')}">★ ${ui('Entry', '入坑')}</span>` : ''}
+                  ${renderLoreCueBadgeHtml(b, true) ? ` ${renderLoreCueBadgeHtml(b, true)}` : ''}
                 </div>
                 <div class="table-book-series" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)}</div>
               </div>
             </td>
             <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${escapeHtml(b.author)}</td>
-            <td class="col-date text-left font-mono tabular-nums text-xs text-[var(--foreground)] break-words">${escapeHtml(b.inUniverseDate)}</td>
             <td class="col-pub text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(b.pubYear)}</td>
-            <td class="col-era text-left text-xs text-[var(--muted-foreground)] break-words"><div class="flex flex-col items-start gap-1">${renderEraBadgeHtml(b)}<span>${escapeHtml(era.short)}</span></div></td>
+            <td class="col-era text-left text-xs text-[var(--muted-foreground)] break-words">
+              <div class="flex flex-col items-start gap-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">${renderEraBadgeHtml(b)}<span class="font-medium text-[var(--foreground)]">${escapeHtml(era.short)}</span></div>
+                <span class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">${escapeHtml(b.inUniverseDate)}</span>
+              </div>
+            </td>
             <td class="col-track text-left">
               <span class="inline-flex items-start gap-2 text-xs text-[var(--foreground)] min-w-0">
                 <span class="w-2 h-2 rounded-full shrink-0 mt-1" style="background: ${track.colorVar};"></span>
                 <span class="break-words min-w-0">${escapeHtml(track.name)}</span>
               </span>
             </td>
-            <td class="col-omni hidden 2xl:table-cell text-left">${omniCellHtml}</td>
-            <td class="col-lore hidden text-left text-xs text-[var(--muted-foreground)]"><div class="table-lore-text" title="${escapeHtml(keyLore)}">${escapeHtml(keyLore)}</div></td>
+            <td class="col-connected text-left">${connectedCellHtml}</td>
             <td class="col-actions text-right relative whitespace-nowrap">
               <button type="button" data-row-menu="${b.id}" aria-label="${ui(`More actions for ${b.title}`, `更多操作：${dispTitle}`)}"
                 class="row-menu-btn -mt-1 inline-flex items-center justify-center w-8 h-8 rounded-md text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
@@ -13629,8 +13666,8 @@
               </button>
               <div class="row-menu-popover hidden" data-menu-panel="${b.id}">
                 <button type="button" class="row-menu-item row-action-inspect" data-id="${b.id}">${ui('Inspect details', '查看详情')}</button>
-                <button type="button" class="row-menu-item row-action-locate" data-id="${b.id}">${ui('Locate in graph', '在图谱中定位')}</button>
-                <button type="button" class="row-menu-item row-action-status" data-id="${b.id}" data-next-status="${getReadingStatus(b.id) === 'read' ? '' : 'read'}">${getReadingStatus(b.id) === 'read' ? ui('Clear read mark', '取消已读标记') : ui('Mark as Read', '标为已读')}</button>
+                <button type="button" class="row-menu-item row-action-locate" data-id="${b.id}">${ui('Jump to Graph', '在图谱中定位')}</button>
+                ${mapLocId ? `<button type="button" class="row-menu-item row-action-map" data-world="${escapeHtml(mapLocId)}">${ui('View on Map', '在星图中查看')}</button>` : ''}
                 ${firstOmni ? `<button type="button" class="row-menu-item row-action-omni" data-omni="${firstOmni.id}">${ui('Pin ', '定位合集：')}${escapeHtml(tOmniTitle(firstOmni))}</button>` : ''}
               </div>
             </td>
@@ -13681,11 +13718,23 @@
           requestAnimationFrame(() => scrollToBookInGraph(bid));
         });
       });
-      tbody.querySelectorAll('.row-action-status').forEach(btn => {
+      tbody.querySelectorAll('.row-action-map').forEach(btn => {
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
           tbody.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
-          setReadingStatus(btn.dataset.id, btn.dataset.nextStatus);
+          navigateFromShiftJump({ view: 'map', world: btn.dataset.world });
+        });
+      });
+      tbody.querySelectorAll('.table-conn-chip').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          toggleBookSelection(btn.dataset.tableBook);
+        });
+      });
+      tbody.querySelectorAll('.table-world-chip').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          navigateFromShiftJump({ view: 'map', world: btn.dataset.tableWorld });
         });
       });
       tbody.querySelectorAll('.row-action-omni').forEach(btn => {
@@ -13915,13 +13964,13 @@
       if (pillsEl) {
         pillsEl.innerHTML = `
           <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Track:', '阵营线：')}</span>
-          <button type="button" data-tier-track="all" class="tier-track-btn shelf-pill ${state.tierTrack === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
+          <button type="button" data-tier-track="all" class="tier-track-btn filter-pill ${state.tierTrack === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
             ${ui('All Tracks', '全部阵营')}
           </button>
           ${TRACKS.map(t => {
             const active = state.tierTrack === t.id;
             return `
-              <button type="button" data-tier-track="${t.id}" class="tier-track-btn shelf-pill ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+              <button type="button" data-tier-track="${t.id}" class="tier-track-btn filter-pill ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background: ${active ? 'var(--primary-foreground)' : t.colorVar};"></span>
                 <span>${escapeHtml(tTrack(t).name)}</span>
               </button>
@@ -13980,12 +14029,12 @@
                 const kindPill = isOmni
                   ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold leading-tight" style="background: color-mix(in srgb, var(--chart-6) 18%, transparent); color: var(--chart-6);">${ui(`Omnibus · ${obj.bookIds.length}w`, `合集 · ${obj.bookIds.length}部`)}</span>`
                   : `<span class="px-2 py-0.5 rounded-full text-xs font-medium leading-tight bg-[var(--card)] text-[var(--muted-foreground)]">${escapeHtml(tFormat(getBookFormat(obj)))}</span>`;
-                const readStatus = isOmni
-                  ? (() => {
-                      const done = obj.bookIds.filter(bid => getReadingStatus(bid) === 'read').length;
-                      return done ? `<span class="status-chip status-chip--read">${done}/${obj.bookIds.length} ${ui('Read', '已读')}</span>` : '';
-                    })()
-                  : renderStatusChipHtml(obj.id);
+                const loreCue = isOmni
+                  ? `<span class="font-mono text-[11px] text-[var(--muted-foreground)]">${escapeHtml(tEra(ERA_MAP[obj.era]).short)}</span>`
+                  : (() => {
+                      const c = getBookLoreCues(obj);
+                      return `${renderEraBadgeHtml(obj)}${c.totalLinks ? ` <span class="font-mono text-[11px] text-[var(--link)]">→ ${c.totalLinks}</span>` : ''}`;
+                    })();
                 return `
                   <button type="button" data-tier-kind="${e.kind}" data-tier-id="${escapeHtml(obj.id)}"
                     class="tier-card ${isOmni ? 'is-omni' : ''} ${isSelected ? 'is-selected' : ''}" aria-pressed="${isSelected}">
@@ -14009,7 +14058,7 @@
                         <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr ? tr.colorVar : 'var(--primary)'};"></span>
                         <span class="truncate">${escapeHtml(tTierSource(e.source))}</span>
                       </span>
-                      ${readStatus}
+                      <span class="inline-flex items-center gap-1 shrink-0">${loreCue}</span>
                     </div>
                   </button>
                 `;
@@ -14386,10 +14435,7 @@
           return false;
         }
         if (state.entryOnly && !b.entryPoint) return false;
-        if (state.shelfFilter && state.shelfFilter !== 'all') {
-          const rs = getReadingStatus(b.id);
-          if (state.shelfFilter === 'saved' ? !rs : rs !== state.shelfFilter) return false;
-        }
+        if (!bookMatchesCueFilter(b)) return false;
         if (q) {
           if (!getBookSearchHaystack(b).includes(q)) return false;
         }
@@ -14937,7 +14983,7 @@
                     <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
                     <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1.5 border-t border-[var(--card-border)] mt-auto">
                       <span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>
-                      ${renderStatusChipHtml(b.id) || (b.entryPoint ? `<span class="font-bold shrink-0" style="color: var(--warning);">${ui('★ Start', '★ 推荐')}</span>` : '')}
+                      ${b.entryPoint ? `<span class="font-bold shrink-0" style="color: var(--warning);">${ui('★ Start', '★ 入坑')}</span>` : (getBookLoreCues(b).isMajorShift ? `<span class="font-bold shrink-0" style="color: var(--chart-6);">✦ ${ui('Shift', '剧变')}</span>` : '')}
                     </div>
                   </button>
                 `;
@@ -15003,7 +15049,6 @@
       const showAll = Boolean(state.mapShowAllBooks);
       const listBooks = (showAll || matchingBooks.length === 0) ? allBooks : matchingBooks;
       const isFilteredSubset = matchingBooks.length !== allBooks.length;
-      const readHere = allBooks.filter(b => getReadingStatus(b.id) === 'read').length;
 
       const tabsHtml = `
         <div class="ui-seg-group w-full" role="tablist" aria-label="${ui('Planet detail sections', '星球详情分区')}">
@@ -15056,7 +15101,7 @@
                   ? `<strong class="text-[var(--foreground)] font-mono tabular-nums">${matchingBooks.length}</strong> / ${allBooks.length} 匹配 ${state.mapTimelineEra !== 'all' ? `${escapeHtml(activeMeta.short)}${state.mapTimelineMode === 'upto' ? '（累计）' : ''}` : '当前筛选'}。`: `<strong class="text-[var(--foreground)] font-mono tabular-nums">${matchingBooks.length}</strong> of ${allBooks.length} match ${state.mapTimelineEra !== 'all' ? `${escapeHtml(activeMeta.short)}${state.mapTimelineMode === 'upto' ? ' (to date)' : ''}` : 'active filters'}.`}</span>
                 <div class="flex items-center gap-2 shrink-0">
                   ${state.mapTimelineEra !== 'all' ? `<button type="button" id="planet-reset-map-era" class="text-[var(--link)] font-semibold hover:underline cursor-pointer">${ui('All Eras', '全部纪元')}</button>` : ''}
-                  ${(state.search || state.track !== 'all' || state.entryOnly || (state.shelfFilter && state.shelfFilter !== 'all') || (state.formats && state.formats.size !== ALL_FORMATS.length)) ? `<button type="button" id="planet-reset-global-filters" class="text-[var(--link)] font-semibold hover:underline cursor-pointer">${ui('Clear filters', '清空筛选')}</button>` : ''}
+                  ${(state.search || state.track !== 'all' || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || (state.formats && state.formats.size !== ALL_FORMATS.length)) ? `<button type="button" id="planet-reset-global-filters" class="text-[var(--link)] font-semibold hover:underline cursor-pointer">${ui('Clear filters', '清空筛选')}</button>` : ''}
                 </div>
               </div>
             ` : ''}
@@ -15064,13 +15109,6 @@
             <button type="button" id="planet-browse-cta" class="${hasAny ? 'ui-btn-primary' : 'ui-btn-secondary opacity-60 cursor-not-allowed'} w-full" ${hasAny ? '' : 'disabled'}>
               ${escapeHtml(browseLabel)}
             </button>
-
-            ${readHere ? `
-              <div class="text-xs text-[var(--muted-foreground)] flex items-center justify-between">
-                <span>${ui('Your progress here', '本星区阅读进度')}</span>
-                <span class="font-mono font-semibold" style="color: var(--chart-2);">${readHere} / ${allBooks.length} ${ui('Read', '已读')}</span>
-              </div>
-            ` : ''}
 
             ${relatedOmnis.length ? `
               <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
@@ -15141,7 +15179,7 @@
                         <div class="text-xs sm:text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(cleanTitle)}</div>
                         <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
                           <span class="truncate">${escapeHtml(writer)}</span>
-                          ${renderStatusChipHtml(b.id) || `<span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>`}
+                          <span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>
                         </div>
                       </button>
                       <div class="pt-1.5 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
@@ -15263,14 +15301,8 @@
       const art = getSceneArt(b);
       const artKey = BOOK_ART_KEY[b.id] || 'heresy-siege';
       const dispCaption = tCaption(artKey, art.caption);
-      const curStatus = getReadingStatus(b.id);
       const commitmentLabel = getFormatCommitmentLabel(b);
-      const statusOpts = [
-        { key: '', label: ui('None', '未标记') },
-        { key: 'want', label: ui('Want', '想读') },
-        { key: 'reading', label: ui('Reading', '在读') },
-        { key: 'read', label: ui('✓ Read', '✓ 已读') }
-      ];
+      const cues = getBookLoreCues(b);
       const backPlanet = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
       const backFaction = !backPlanet && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispTitle = tBookTitle(b);
@@ -15318,20 +15350,25 @@
             ${(b.secondaryTracks && b.secondaryTracks.length) ? `<div class="flex flex-wrap items-center gap-2 pt-1"><span class="text-xs text-[var(--muted-foreground)]">${ui('Cross-linked:', '交叉阵营线：')}</span>${b.secondaryTracks.map(st => `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(tTrack(TRACK_MAP[st]).name)}</span>`).join('')}</div>` : ''}
           </div>
 
-          <!-- Personal Reading Tracker (saved locally in this browser) -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="ui-section-label">${ui('My Reading Log', '我的阅读记录')}</span>
-              <span class="text-[var(--muted-foreground)]">${ui('Saved locally', '本地保存')}</span>
+          <!-- Visual Lore Role & Quick Relationship Cues -->
+          <div class="bg-[var(--content)] rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="ui-section-label">${ui('Lore Role &amp; Connections', '宇宙定位与关联线索')}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${cues.totalLinks} ${ui(cues.totalLinks === 1 ? 'link' : 'links', '条关联')}</span>
             </div>
-            <div class="ui-seg-group w-full" role="group" aria-label="${ui('Reading status', '阅读状态')}">
-              ${statusOpts.map(o => `
-                <button type="button" data-set-status="${o.key}" data-status-book="${escapeHtml(b.id)}" aria-pressed="${curStatus === o.key}"
-                  class="status-seg-btn ui-seg-btn flex-1 ${curStatus === o.key ? 'is-active' : ''}">
-                  ${o.label}
-                </button>
-              `).join('')}
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${cues.isEntry ? `<span class="lore-cue-badge lore-cue-badge--entry">★ ${ui('Entry Point', '入坑起点')}</span>` : ''}
+              ${cues.isMajorShift ? `<span class="lore-cue-badge lore-cue-badge--shift">✦ ${ui('Major Shift', '重大剧变')}</span>` : ''}
+              ${cues.hasDirectSequel ? `<span class="lore-cue-badge lore-cue-badge--sequel">→ ${ui('Direct Sequel', '正传续作')} (${cues.sequelCount})</span>` : ''}
+              ${cues.isCrossFaction ? `<span class="lore-cue-badge lore-cue-badge--cross">⇄ ${ui('Cross-Faction', '跨阵营联动')}</span>` : ''}
+              ${(!cues.isEntry && !cues.isMajorShift && !cues.hasDirectSequel && !cues.isCrossFaction) ? `<span class="text-[var(--muted-foreground)]">${ui('Standalone or regional chapter in ', '所属纪元独立篇章：')}${escapeHtml(lEra.short)}</span>` : ''}
             </div>
+            ${cues.shiftId ? `
+              <button type="button" data-open-shift="${escapeHtml(cues.shiftId)}" class="inspector-shift-btn ui-btn-secondary w-full justify-between text-xs">
+                <span>✦ ${ui('Inspect linked Major Shift', '查看关联的重大宇宙剧变')}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ` : ''}
           </div>
 
           <!-- Core Facts (single tonal block, zero nested boxes) -->
@@ -15449,9 +15486,8 @@
       const oArt = getOmniArt(o);
       const oArtKey = OMNI_ART_KEY[o.id] || 'heresy-siege';
       const dispCap = tCaption(oArtKey, oArt.caption);
-      const readInOmni = o.bookIds.filter(bid => getReadingStatus(bid) === 'read').length;
-      const wantInOmni = o.bookIds.filter(bid => getReadingStatus(bid) === 'want').length;
-      const pctRead = o.bookIds.length ? Math.round((readInOmni / o.bookIds.length) * 100) : 0;
+      const firstBookInOmni = o.bookIds.length ? BOOK_MAP[o.bookIds[0]] : null;
+      const omniWorld = firstBookInOmni ? GALAXY_LOC_MAP[getBookGalaxyLocId(firstBookInOmni)] : null;
       const backPlanetOmni = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
       const backFactionOmni = !backPlanetOmni && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispOmniTitle = tOmniTitle(o);
@@ -15495,20 +15531,20 @@
             </div>
           </div>
 
-          <div class="bg-[var(--content)] rounded-lg p-3.5 space-y-2 text-xs">
+          <div class="bg-[var(--content)] rounded-lg p-3.5 space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-[var(--foreground)]">${ui(`Best Value Bundle (${o.bookIds.length} ${o.bookIds.length === 1 ? 'work' : 'works'})`, `高性价比合集（共 ${o.bookIds.length} 部）`)}</span>
-              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${readInOmni}/${o.bookIds.length} ${ui('read', '已读')}${wantInOmni ? ` · ${wantInOmni} ${ui('want', '想读')}` : ''}</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
-              <div class="h-full rounded-full transition-all" style="width:${pctRead}%; background: var(--chart-2);"></div>
+              <span class="font-semibold text-[var(--foreground)]">${ui(`Collected Volume (${o.bookIds.length} ${o.bookIds.length === 1 ? 'work' : 'works'})`, `收录合集（共 ${o.bookIds.length} 部）`)}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(era.short)}</span>
             </div>
             <p class="text-[var(--muted-foreground)] leading-relaxed">
-              ${ui('Bundles multiple stories into one volume — typically cheaper and easier to find than out-of-print single paperbacks.', '将多部作品合刊装订 —— 比搜集绝版单行本更具性价比也更易入手。')}
+              ${ui('Bundles multiple connected stories into one edition — click any work below to trace its prequel/sequel chain.', '将多部相互关联的作品合刊装订 —— 点击下方任意篇章即可追踪其前后故事链。')}
             </p>
-            <button type="button" id="omni-want-all-btn" data-omni-id="${escapeHtml(o.id)}" class="ui-btn-secondary w-full">
-              ${ui('Mark unread works as Want', '将未读作品全部加入「想读」')}
-            </button>
+            ${omniWorld ? `
+              <button type="button" data-show-on-map="${escapeHtml(omniWorld.id)}" class="inspector-map-btn ui-btn-secondary w-full justify-between">
+                <span>${ui('View on Map: ', '星图查看：')}${escapeHtml(tLoc(omniWorld, 'short'))}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ` : ''}
           </div>
 
           <dl class="grid grid-cols-2 gap-4 bg-[var(--content)] rounded-lg p-4 text-xs">
@@ -15542,7 +15578,7 @@
                     <div>
                       <div class="font-semibold text-[var(--foreground)] flex flex-wrap items-center gap-1.5">
                         <span>${escapeHtml(tBookTitle(bk))}</span>
-                        ${renderStatusChipHtml(bk.id)}
+                        ${bk.entryPoint ? `<span style="color: var(--warning);" title="${ui('Entry Point', '入坑起点')}">★</span>` : ''}
                       </div>
                       <div class="text-[var(--muted-foreground)]">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}</div>
                     </div>
@@ -15572,8 +15608,6 @@
       if (!fg) return buildInspectorEmptyHtml();
       const tf = tFactionGuide(fg);
       const allWorks = getFactionGuideBooks(fg);
-      const readCount = allWorks.filter(b => getReadingStatus(b.id) === 'read').length;
-      const pctRead = allWorks.length ? Math.round((readCount / allWorks.length) * 100) : 0;
       const isFiltered = state.activeFactionGuideId === fg.id;
       const startBook = BOOK_MAP[fg.startId];
       const coreBooks = fg.coreArc.map(id => BOOK_MAP[id]).filter(Boolean);
@@ -15609,15 +15643,14 @@
             ${fg.lowVolume ? `<div class="rounded-lg px-3 py-2 text-xs font-medium" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning);">${escapeHtml(isZh() ? (fg.zhLowVolumeNote || '作品稀少阵营') : (fg.lowVolumeNote || 'Low-volume faction in Black Library fiction.'))}</div>` : ''}
           </div>
 
-          <!-- Progress + Primary CTA -->
+          <!-- Faction Lore Snapshot + Primary CTA -->
           <div class="bg-[var(--content)] rounded-lg p-3.5 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-semibold text-[var(--foreground)]">${ui('Reading Progress', '阅读进度')}</span>
-              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${readCount} / ${allWorks.length} ${ui('read', '已读')}</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
-              <div class="h-full rounded-full transition-all" style="width:${pctRead}%; background: var(--chart-2);"></div>
-            </div>
+            <dl class="grid grid-cols-4 gap-2 text-center pb-1">
+              <div><dt class="text-[11px] text-[var(--muted-foreground)]">${ui('Works', '作品')}</dt><dd class="font-mono font-bold tabular-nums text-[var(--foreground)]">${allWorks.length}</dd></div>
+              <div><dt class="text-[11px] text-[var(--muted-foreground)]">${ui('Core', '核心')}</dt><dd class="font-mono font-bold tabular-nums text-[var(--foreground)]">${coreBooks.length}</dd></div>
+              <div><dt class="text-[11px] text-[var(--muted-foreground)]">${ui('Omnis', '合集')}</dt><dd class="font-mono font-bold tabular-nums text-[var(--foreground)]">${omnis.length}</dd></div>
+              <div><dt class="text-[11px] text-[var(--muted-foreground)]">${ui('Worlds', '星区')}</dt><dd class="font-mono font-bold tabular-nums text-[var(--foreground)]">${worlds.length}</dd></div>
+            </dl>
             <button type="button" id="faction-apply-filter-btn" data-faction-filter="${escapeHtml(fg.id)}" class="${isFiltered ? 'ui-btn-secondary' : 'ui-btn-primary'} w-full">
               ${isFiltered
                 ? ui(`✓ Filtering ${tf.name} · Clear Filter`, `✓ 正在筛选${tf.name} · 清除筛选`)
@@ -15637,7 +15670,6 @@
                   <div class="min-w-0">
                     <div class="text-sm font-bold text-[var(--foreground)] flex flex-wrap items-center gap-1.5">
                       <span>${escapeHtml(tBookTitle(startBook))}</span>
-                      ${renderStatusChipHtml(startBook.id)}
                     </div>
                     <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(startBook.author)} · <span class="font-mono tabular-nums">${escapeHtml(startBook.pubYear)}</span> · ${escapeHtml(tFormat(getBookFormat(startBook)))}</div>
                   </div>
@@ -15660,7 +15692,6 @@
                       <div class="text-xs font-semibold text-[var(--foreground)] flex flex-wrap items-center gap-1.5">
                         <span>${escapeHtml(tBookTitle(bk))}</span>
                         ${bk.id === fg.startId ? `<span style="color: var(--warning);">★</span>` : ''}
-                        ${renderStatusChipHtml(bk.id)}
                       </div>
                       <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}</div>
                     </div>
@@ -15721,7 +15752,6 @@
                     <div class="min-w-0">
                       <div class="font-semibold text-[var(--foreground)] truncate flex items-center gap-1.5">
                         <span class="truncate">${escapeHtml(tBookTitle(bk))}</span>
-                        ${renderStatusChipHtml(bk.id)}
                       </div>
                       <div class="text-[var(--muted-foreground)] truncate">${escapeHtml(tFormat(getBookFormat(bk)))} · ${escapeHtml(bk.inUniverseDate)} · ${escapeHtml(bk.pubYear)}</div>
                     </div>
@@ -15996,25 +16026,29 @@
         });
       });
 
-      rootEl.querySelectorAll('.status-seg-btn').forEach(btn => {
+      rootEl.querySelectorAll('.inspector-shift-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          setReadingStatus(btn.dataset.statusBook, btn.dataset.setStatus);
+          const sid = btn.dataset.openShift;
+          state.shiftsMode = 'timeline';
+          state.shiftsCategory = 'all';
+          state.drawerOpen = false;
+          switchTab('shifts');
+          requestAnimationFrame(() => {
+            const el = sid && document.getElementById('shift-card-' + sid);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              pulseElement(el.querySelector('.shift-card') || el);
+            }
+          });
         });
       });
 
-      const wantAllBtn = rootEl.querySelector('#omni-want-all-btn');
-      if (wantAllBtn) {
-        wantAllBtn.addEventListener('click', () => {
-          const o = OMNI_MAP[wantAllBtn.dataset.omniId];
-          if (!o) return;
-          o.bookIds.forEach(bid => {
-            if (!getReadingStatus(bid)) state.readingStatus[bid] = 'want';
-          });
-          saveReadingStatus();
-          lastDrawerKey = null;
-          updateAllViews();
+      rootEl.querySelectorAll('.inspector-empty-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.drawerOpen = false;
+          switchTab(btn.dataset.openTab);
         });
-      }
+      });
 
       const unpinBtn = rootEl.querySelector('#unpin-omni-btn');
       if (unpinBtn) {
@@ -16051,10 +16085,9 @@
     function buildInspectorEmptyHtml() {
       const fmtCounts = { Novel: 0, Anthology: 0, Novella: 0, 'Short Story': 0 };
       BOOKS.forEach(b => { fmtCounts[getBookFormat(b)] = (fmtCounts[getBookFormat(b)] || 0) + 1; });
-      const rc = getReadingCounts();
       const starterOmni = OMNI_MAP['omni-lords-of-blood'];
       const starters = [
-        BOOK_MAP['xenos'] ? { type: 'book', id: 'xenos', title: tBookTitle(BOOK_MAP['xenos']), meta: ui('Noir Detective · Beginner pick', '黑色侦探 · 新手推荐首选') } : null,
+        BOOK_MAP['xenos'] ? { type: 'book', id: 'xenos', title: tBookTitle(BOOK_MAP['xenos']), meta: ui('Noir Detective · Entry Point', '黑色侦探 · 新手入坑首选') } : null,
         BOOK_MAP['horus-rising'] ? { type: 'book', id: 'horus-rising', title: tBookTitle(BOOK_MAP['horus-rising']), meta: ui('Epic Tragedy · Horus Heresy #1', '史诗悲剧 · 荷鲁斯之乱 #1') } : null,
         BOOK_MAP['infinite-and-divine'] ? { type: 'book', id: 'infinite-and-divine', title: tBookTitle(BOOK_MAP['infinite-and-divine']), meta: ui('Alien Feud · Standalone comedy', '异形宿敌 · 独立爆笑神作') } : null,
         starterOmni ? { type: 'omni', id: starterOmni.id, title: tOmniTitle(starterOmni), meta: ui(`Blood Angels Omnibus · ${starterOmni.bookIds.length} works`, `圣血天使合集 · 共${starterOmni.bookIds.length}部`) } : null
@@ -16065,21 +16098,21 @@
             <div class="text-xs font-medium text-[var(--muted-foreground)]">${ui('Overview &amp; Quick Start', '总览与快速开始')}</div>
             <h2 class="text-lg font-bold text-[var(--foreground)] leading-snug">${ui('Select a work or omnibus', '请选择一部作品或合集')}</h2>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              ${ui('Pick any card to read its synopsis, official store & wiki links, connections, and track your progress.', '点击任意卡片即可查看剧情简介、官方购买与维基百科链接、关联阅读顺序，并记录你的阅读进度。')}
+              ${ui('Pick any card to inspect its synopsis, official store & wiki links, story connections, and galactic map location.', '点击任意卡片即可查看剧情简介、官方页面与维基百科链接、关联阅读顺序及银河星图坐标。')}
             </p>
           </div>
 
-          <div class="bg-[var(--content)] rounded-xl p-3.5 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-[var(--foreground)]">${ui('My Reading Progress', '我的阅读进度')}</span>
-              <span class="font-mono tabular-nums" style="color: var(--chart-2);">${rc.read} / ${BOOKS.length} ${ui('Read', '已读')}</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-[var(--card)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${Math.round((rc.read / BOOKS.length) * 100)}%; background: var(--chart-2);"></div>
-            </div>
-            <div class="flex items-center justify-between text-[var(--muted-foreground)] font-mono tabular-nums">
-              <span>${rc.reading} ${ui('reading', '在读')}</span>
-              <span>${rc.want} ${ui('want to read', '想读')}</span>
+          <div class="bg-[var(--content)] rounded-xl p-3.5 space-y-2.5 text-xs">
+            <div class="ui-section-label">${ui('Universe Lore Snapshot', '宇宙设定全貌')}</div>
+            <dl class="grid grid-cols-2 gap-2.5 font-mono tabular-nums">
+              <div><dt class="font-sans text-[var(--muted-foreground)]">${ui('Connections', '故事关联')}</dt><dd class="text-sm font-bold" style="color: var(--link);">${EDGES.length}</dd></div>
+              <div><dt class="font-sans text-[var(--muted-foreground)]">${ui('Factions', '阵营导览')}</dt><dd class="text-sm font-bold text-[var(--foreground)]">${FACTION_GUIDES.length}</dd></div>
+              <div><dt class="font-sans text-[var(--muted-foreground)]">${ui('Map Worlds', '星图星区')}</dt><dd class="text-sm font-bold text-[var(--foreground)]">${GALAXY_LOCATIONS.length}</dd></div>
+              <div><dt class="font-sans text-[var(--muted-foreground)]">${ui('Major Shifts', '重大剧变')}</dt><dd class="text-sm font-bold" style="color: var(--warning);">${((MAJOR_SHIFTS_DATA && MAJOR_SHIFTS_DATA.shifts) || []).length}</dd></div>
+            </dl>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-open-tab="map" class="inspector-empty-tab-btn ui-btn-secondary flex-1 text-xs">${ui('Galaxy Map →', '银河星图 →')}</button>
+              <button type="button" data-open-tab="shifts" class="inspector-empty-tab-btn ui-btn-secondary flex-1 text-xs">${ui('Major Shifts →', '重大剧变 →')}</button>
             </div>
           </div>
 
@@ -16146,13 +16179,12 @@
       const isFaction = Boolean(!isOmni && !isBook && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId]);
       const isPlanet = Boolean(!isOmni && !isBook && !isFaction && state.activeTab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]);
       const backKey = (state.planetBackId || '') + ':' + (state.factionBackId || '');
-      const readKey = getReadingCounts().read;
       const curKey = isOmni
         ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.lang
         : (isBook
           ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.lang
           : (isFaction
-            ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${readKey}:${state.lang}`
+            ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${state.lang}`
             : (isPlanet
               ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
               : 'empty:' + state.lang)));
@@ -16412,9 +16444,8 @@
       filtered.forEach(b => b.author.split(',').forEach(a => authors.add(a.trim())));
       document.getElementById('stat-authors').textContent = String(authors.size);
       document.getElementById('stat-entries').textContent = String(filtered.filter(b => b.entryPoint).length);
-      const rc = getReadingCounts();
-      const statReadEl = document.getElementById('stat-read');
-      if (statReadEl) statReadEl.textContent = String(rc.read);
+      const statLinksEl = document.getElementById('stat-links');
+      if (statLinksEl) statLinksEl.textContent = String(EDGES.length);
       const omniBadge = document.getElementById('omni-count-badge');
       if (omniBadge) omniBadge.textContent = String(OMNIBUSES.length);
 
@@ -16427,7 +16458,7 @@
 
       // Highlight reset button only when filters or focus are active
       const allFormatsSelected = !state.formats || state.formats.size === ALL_FORMATS.length;
-      const hasAnyFilter = Boolean(rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.shelfFilter && state.shelfFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
+      const hasAnyFilter = Boolean(rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.classList.toggle('is-active', hasAnyFilter);
@@ -16506,7 +16537,7 @@
       }
 
       renderFormatPills();
-      renderShelfPills();
+      renderCuePills();
       renderTrackPills();
     }
 
@@ -16523,10 +16554,7 @@
           if (!matchesPrimary && !matchesSecondary) return false;
         }
         if (state.entryOnly && !b.entryPoint) return false;
-        if (state.shelfFilter && state.shelfFilter !== 'all') {
-          const rs = getReadingStatus(b.id);
-          if (state.shelfFilter === 'saved' ? !rs : rs !== state.shelfFilter) return false;
-        }
+        if (!bookMatchesCueFilter(b)) return false;
         if (q) {
           if (!getBookSearchHaystack(b).includes(q)) return false;
         }
@@ -16585,10 +16613,7 @@
         if (state.era !== 'all' && b.era !== state.era) return false;
         if (!state.formats.has(getBookFormat(b))) return false;
         if (state.entryOnly && !b.entryPoint) return false;
-        if (state.shelfFilter && state.shelfFilter !== 'all') {
-          const rs = getReadingStatus(b.id);
-          if (state.shelfFilter === 'saved' ? !rs : rs !== state.shelfFilter) return false;
-        }
+        if (!bookMatchesCueFilter(b)) return false;
         if (q) {
           if (!getBookSearchHaystack(b).includes(q)) return false;
         }
@@ -16647,8 +16672,7 @@
     // 12. INITIALIZATION
     // =========================================================================
     function init() {
-      // Populate Era dropdown & load saved personal reading progress / onboarding preference
-      loadSavedReadingStatus();
+      // Populate Era dropdown & load saved onboarding/spoiler preferences
       try {
         state.hideStartBanner = localStorage.getItem('w40k_hide_start') === '1';
         state.spoilerShield = localStorage.getItem('w40k_spoiler_shield') === '1';
@@ -16894,7 +16918,7 @@
         state.track = 'all';
         state.format = 'all';
         state.formats = new Set(ALL_FORMATS);
-        state.shelfFilter = 'all';
+        state.cueFilter = 'all';
         state.catalogSort = 'chronological';
         state.entryOnly = false;
         state.drawerOpen = false;
