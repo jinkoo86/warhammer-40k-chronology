@@ -1922,6 +1922,13 @@
       .power-filter-btn {
         min-height: 44px;
       }
+      .shifts-mode-group {
+        border-radius: 16px;
+        width: 100%;
+      }
+      .shifts-mode-group .ui-seg-btn {
+        flex: 1 1 auto;
+      }
     }
 
     /* Skip Link & Mobile Touch Targets (WCAG 2.5.5 / 2.5.8) */
@@ -10811,7 +10818,7 @@
           ` : ''}
 
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-[var(--card-border)]">
-            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts mode', '重大剧变视图模式')}">
+            <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts mode', '重大剧变视图模式')}">
               <button type="button" role="tab" id="shifts-mode-timeline" data-shifts-mode="timeline" aria-selected="${mode === 'timeline'}" class="ui-seg-btn px-3 ${mode === 'timeline' ? 'is-active' : ''}">
                 ${ui('Timeline & Bridges', '剧变时间线与阅读桥接')}
               </button>
