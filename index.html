@@ -1909,6 +1909,152 @@
       color: var(--foreground);
       border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
     }
+    /* Start Page Visual Upgrade (Goal Icons, Image Cards & Dopamine Poster) */
+    .start-goal-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .start-goal-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: color-mix(in srgb, var(--content) 86%, var(--card));
+      color: var(--foreground);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+    }
+    .start-goal-card:hover {
+      border-color: var(--goal-accent, var(--primary));
+      transform: translateY(-1px);
+    }
+    .start-goal-card.is-active {
+      border-color: var(--goal-accent, var(--primary));
+      background: linear-gradient(155deg, color-mix(in srgb, var(--goal-accent, var(--primary)) 16%, var(--card)) 0%, var(--content) 100%);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--goal-accent, var(--primary)) 45%, transparent), 0 10px 26px -18px color-mix(in srgb, var(--goal-accent, var(--primary)) 65%, transparent);
+    }
+    .start-visual-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 13px;
+      border: 1px solid var(--card-border);
+      background: var(--content);
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .start-visual-card:hover {
+      border-color: color-mix(in srgb, var(--fc, var(--primary)) 75%, var(--foreground));
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -14px rgba(0,0,0,0.45);
+    }
+    .start-visual-card.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent), 0 12px 30px -16px color-mix(in srgb, var(--primary) 65%, transparent);
+    }
+    .start-visual-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      background: var(--card);
+    }
+    .start-visual-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .start-visual-card:hover .start-visual-media img {
+      transform: scale(1.06);
+    }
+    .start-visual-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6,10,20,0.08) 0%, rgba(6,10,20,0.12) 48%, rgba(6,10,20,0.78) 100%);
+      pointer-events: none;
+    }
+    .start-visual-tint {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+    }
+    .start-visual-count {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #f8fafc;
+      background: rgba(6, 10, 20, 0.72);
+      border: 1px solid rgba(255,255,255,0.18);
+      backdrop-filter: blur(8px);
+    }
+    .start-visual-emblem {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: rgba(248, 250, 252, 0.94);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+    .start-poster-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--fc, var(--primary)) 45%, transparent);
+      box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--fc, var(--primary)) 60%, transparent);
+      background: var(--card);
+    }
+    .start-hook-tile {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--content) 88%, var(--card));
+      border: 1px solid var(--card-border);
+      min-width: 0;
+    }
+    .start-safe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    :root[data-theme="light"] .start-safe-pill,
+    html.light .start-safe-pill {
+      color: #15803d;
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(21, 128, 61, 0.32);
+    }
     /* Data Table -> Authors Sub-Tab & Collapsible Editorial Guide */
     .editorial-guide-card {
       background: color-mix(in srgb, var(--content) 82%, var(--card));
@@ -2526,7 +2672,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=18495dff" />
+  <link rel="stylesheet" href="./assets/styles.css?v=d4d6e89d" />
 <style>
 :root {
   --background: #0f1115;
@@ -3299,7 +3445,7 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
-  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=f7ebff89';</script>
+  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=13dae643';</script>
   <script src="./assets/data/catalog.js?v=d093011d"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
@@ -3321,7 +3467,18 @@
       "orks-waaagh": "./assets/art/orks-waaagh.jpg",
       "space-marine-siege": "./assets/art/space-marine-siege.jpg",
       "ultramarines-primarch": "./assets/art/ultramarines-primarch.jpg",
-      "imperial-guard-war": "./assets/art/imperial-guard-war.jpg"
+      "imperial-guard-war": "./assets/art/imperial-guard-war.jpg",
+      "black-templars-crusade": "./assets/art/black-templars-crusade.jpg",
+      "night-lords-terror": "./assets/art/night-lords-terror.jpg",
+      "thousand-sons-sorcery": "./assets/art/thousand-sons-sorcery.jpg",
+      "space-wolves-fenris": "./assets/art/space-wolves-fenris.jpg",
+      "salamanders-nocturne": "./assets/art/salamanders-nocturne.jpg",
+      "genestealer-cults-uprising": "./assets/art/genestealer-cults-uprising.jpg",
+      "sororitas-martyrs": "./assets/art/sororitas-martyrs.jpg",
+      "tau-empire-mecha": "./assets/art/tau-empire-mecha.jpg",
+      "drukhari-commorragh": "./assets/art/drukhari-commorragh.jpg",
+      "votann-kin": "./assets/art/votann-kin.jpg",
+      "tyranids-swarm": "./assets/art/tyranids-swarm.jpg"
     };
     const SCENE_CAPTIONS = {
       'emperor-custodes': 'Adeptus Custodes & Imperial Palace — Golden Throne Guardians',
@@ -3337,7 +3494,18 @@
       'orks-waaagh': 'Ork Waaagh! — Warbosses, Speed Freeks & Scrap-Metal Carnage',
       'aeldari-craftworld': 'Craftworld Aeldari — Wraithbone Spires & Aspect Warriors',
       'mechanicus-forge': 'Adeptus Mechanicus — Forge Worlds, Tech-Priests & Ark Mechanicus',
-      'lion-dark-angels': 'Primarch Lion El\'Jonson & Dark Angels — Imperium Nihilus'
+      'lion-dark-angels': 'Primarch Lion El\'Jonson & Dark Angels — Imperium Nihilus',
+      'black-templars-crusade': "Black Templars — Eternal Crusade & Cathedral Fire",
+      'night-lords-terror': "Night Lords — Gothic Spires & Midnight Terror",
+      'thousand-sons-sorcery': "Thousand Sons — Arcane Sorcery & Crystal Spires",
+      'space-wolves-fenris': "Space Wolves — Frost Warriors of Fenris",
+      'salamanders-nocturne': "Salamanders — Forge-Knights of Nocturne",
+      'genestealer-cults-uprising': "Genestealer Cults — Subterranean Hive Uprising",
+      'sororitas-martyrs': "Adepta Sororitas — Stained-Glass Cathedral Defense",
+      'tau-empire-mecha': "T'au Empire — Battlesuits & Sunset Spires",
+      'drukhari-commorragh': "Drukhari — Twilight Spires of Commorragh",
+      'votann-kin': "Leagues of Votann — Asteroid Forge Prospectors",
+      'tyranids-swarm': "Tyranids — Bio-Swarm Descending on Hive Fortress"
     };
 
     const BOOK_ART_KEY = {
@@ -6261,10 +6429,58 @@
     }
 
     const START_GOALS = [
-      { id: 'first', label: 'First Book (Zero Homework)', zhLabel: '入门首本（零前置）', desc: 'Entry Point & Self-Contained', zhDesc: '入坑起点与独立佳作' },
-      { id: 'm42', label: 'Main M42 Story (Core Spine)', zhLabel: 'M42 当代主线', desc: 'Core Spine forward plot', zhDesc: '核心主线剧情推进' },
-      { id: '30k', label: '30K Origins (Horus Heresy)', zhLabel: '30K 荷鲁斯之乱起源', desc: 'M30–M32 & lineage roots', zhDesc: 'M30–M32 军团起源与传承' },
-      { id: 'overview', label: 'Galaxy Overview First', zhLabel: '先看银河全貌', desc: 'Major Shifts & bridge books', zhDesc: '重大剧变与三本速通' }
+      {
+        id: 'first',
+        accent: 'var(--warning)',
+        tag: 'Day 1 Pick',
+        zhTag: '首日首选',
+        label: 'First Book',
+        zhLabel: '入门首本',
+        sub: 'Zero Homework',
+        zhSub: '零前置门槛',
+        desc: 'One killer standalone or #1 novel — zero wiki diving required.',
+        zhDesc: '直接读一本封神独立作或系列首卷，无需提前查百科。',
+        icon: '<path d="M12 2l2.4 5.5L20 10l-4.2 3.8L17 19.5 12 16.6 7 19.5l1.2-5.7L4 10l5.6-2.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+      },
+      {
+        id: 'm42',
+        accent: 'var(--primary)',
+        tag: 'Active Plot',
+        zhTag: '推进主线',
+        label: 'Main M42 Story',
+        zhLabel: 'M42 当代主线',
+        sub: 'Current Galaxy',
+        zhSub: '最新星海局势',
+        desc: 'Follow the Great Rift, returning Primarchs, and today’s big wars.',
+        zhDesc: '直击大裂隙撕裂银河、基因原体归来与最新大战。',
+        icon: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+      },
+      {
+        id: '30k',
+        accent: 'var(--chart-4)',
+        tag: 'Prequel Saga',
+        zhTag: '起源史诗',
+        label: '30K Origins',
+        zhLabel: '30K 荷鲁斯之乱',
+        sub: 'Horus Heresy',
+        zhSub: '军团内战源头',
+        desc: 'Rewind 10,000 years to witness how brothers shattered the Imperium.',
+        zhDesc: '倒回一万年前，亲历原体手足相残如何焚毁帝国。',
+        icon: '<path d="M12 2c3 4 6 7 6 11a6 6 0 11-12 0c0-2.5 1.5-5 3-6.5.2 2 1.2 3 2.5 3C11.5 7 11.2 4.5 12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+      },
+      {
+        id: 'overview',
+        accent: 'var(--chart-2)',
+        tag: '5-Min Intro',
+        zhTag: '5分钟速通',
+        label: 'Galaxy Overview',
+        zhLabel: '先看银河全貌',
+        sub: 'Big Picture First',
+        zhSub: '重大剧变总览',
+        desc: 'See the biggest status-quo resets & 3 unstoppable bridge reads.',
+        zhDesc: '一图看懂改写设定格局的大事件与 3 本破局神作。',
+        icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 4 5.8 4 9s-1.5 6.3-4 9c-2.5-2.7-4-5.8-4-9s1.5-6.3 4-9z" stroke="currentColor" stroke-width="1.6"/>'
+      }
     ];
 
     const START_CATEGORIES = [
@@ -6276,12 +6492,79 @@
 
     const START_VIBE_COPY = {
       'xenos': { label: 'Grimdark Detective & Conspiracy', zhLabel: '冷硬侦探与审判庭阴谋' },
-      'first-and-only': { label: 'Fanatical Crusaders & Siege Warfare', zhLabel: '凡人铁血战线与围城史诗', overrideStart: 'helsreach' },
+      'first-and-only': { label: 'Fanatical Crusaders & Siege Warfare', zhLabel: '狂热圣战与围城史诗', overrideStart: 'helsreach' },
       'for-the-emperor': { label: 'Dark Comedy & Grunt Survival', zhLabel: '黑色幽默与小兵求生' },
-      'infinite-and-divine': { label: 'Cosmic Horror & Ancient Empires', zhLabel: '宇宙恐怖与古老王朝' },
+      'infinite-and-divine': { label: 'Cosmic Horror & Ancient Empires', zhLabel: '宇宙奇观与古老王朝' },
       'soul-hunter': { label: 'Villain POV & Brotherhood', zhLabel: '反派视角与兄弟情谊' },
       'horus-rising': { label: 'High-Speed Warfare & Outcasts', zhLabel: '极速奇袭与流亡史诗', overrideStart: 'scars' }
     };
+
+    const START_FACTION_ART = {
+      'ultramarines': { key: 'ultramarines-primarch', tint: '#2563eb' },
+      'blood-angels': { key: 'blood-angels-baal', tint: '#dc2626' },
+      'dark-angels': { key: 'lion-dark-angels', tint: '#15803d' },
+      'space-wolves': { key: 'space-wolves-fenris', tint: '#38bdf8' },
+      'imperial-fists': { key: 'heresy-siege', tint: '#eab308' },
+      'black-templars': { key: 'black-templars-crusade', tint: '#e2e8f0' },
+      'crimson-fists': { key: 'space-marine-siege', tint: '#dc2626' },
+      'soul-drinkers': { key: 'space-marine-siege', tint: '#9333ea' },
+      'white-scars': { key: 'heresy-siege', tint: '#f8fafc' },
+      'raven-guard': { key: 'space-marine-siege', tint: '#475569' },
+      'salamanders': { key: 'salamanders-nocturne', tint: '#16a34a' },
+      'iron-hands': { key: 'mechanicus-forge', tint: '#94a3b8' },
+      'black-legion': { key: 'chaos-traitors', tint: '#d97706' },
+      'sons-of-horus': { key: 'heresy-siege', tint: '#0d9488' },
+      'night-lords': { key: 'night-lords-terror', tint: '#1d4ed8' },
+      'iron-warriors': { key: 'heresy-siege', tint: '#78716c' },
+      'world-eaters': { key: 'blood-angels-baal', tint: '#b91c1c' },
+      'death-guard': { key: 'death-guard-plague', tint: '#65a30d' },
+      'thousand-sons': { key: 'thousand-sons-sorcery', tint: '#0284c7' },
+      'emperors-children': { key: 'chaos-traitors', tint: '#c026d3' },
+      'fabius-bile': { key: 'mechanicus-forge', tint: '#a855f7' },
+      'alpha-legion': { key: 'thousand-sons-sorcery', tint: '#0891b2' },
+      'word-bearers': { key: 'chaos-traitors', tint: '#991b1b' },
+      'red-corsairs': { key: 'chaos-traitors', tint: '#ef4444' },
+      'astra-militarum': { key: 'imperial-guard-war', tint: '#65a30d' },
+      'inquisition': { key: 'inquisition-noir', tint: '#eab308' },
+      'adeptus-mechanicus': { key: 'mechanicus-forge', tint: '#dc2626' },
+      'adepta-sororitas': { key: 'sororitas-martyrs', tint: '#be123c' },
+      'custodes-terra': { key: 'emperor-custodes', tint: '#f59e0b' },
+      'grey-knights': { key: 'emperor-custodes', tint: '#94a3b8' },
+      'deathwatch': { key: 'space-marine-siege', tint: '#334155' },
+      'imperial-knights': { key: 'sororitas-martyrs', tint: '#ca8a04' },
+      'necrons': { key: 'necrons-tomb', tint: '#10b981' },
+      'orks': { key: 'orks-waaagh', tint: '#65a30d' },
+      'tyranids': { key: 'tyranids-swarm', tint: '#9333ea' },
+      'aeldari': { key: 'aeldari-craftworld', tint: '#0ea5e9' },
+      'ynnari': { key: 'aeldari-craftworld', tint: '#be123c' },
+      'drukhari': { key: 'drukhari-commorragh', tint: '#7c3aed' },
+      'tau-empire': { key: 'tau-empire-mecha', tint: '#f59e0b' },
+      'genestealer-cults': { key: 'genestealer-cults-uprising', tint: '#7e22ce' },
+      'leagues-of-votann': { key: 'votann-kin', tint: '#ea580c' }
+    };
+
+    const START_VIBE_ART = {
+      'xenos': { key: 'inquisition-noir', tint: '#eab308' },
+      'first-and-only': { key: 'black-templars-crusade', tint: '#dc2626' },
+      'for-the-emperor': { key: 'imperial-guard-war', tint: '#65a30d' },
+      'infinite-and-divine': { key: 'necrons-tomb', tint: '#10b981' },
+      'soul-hunter': { key: 'night-lords-terror', tint: '#1d4ed8' },
+      'horus-rising': { key: 'heresy-siege', tint: '#f59e0b' }
+    };
+
+    const START_HOOKS = {"factions":{"ultramarines":{"pitch":"Disciplined warrior-statesmen fighting to save a rational empire inside a galaxy going completely insane.","zhPitch":"在彻底疯狂的银河中，以纪律与理想苦撑理性帝国的蓝袍战士。","feelsLike":"Roman legions meet blockbuster sci-fi disaster","zhFeelsLike":"罗马军团 × 好莱坞灾难大片","tone":"Tactical grit · Noble tragedy","zhTone":"战术硬核 · 悲壮史诗","hookMoment":"An ambush turns a peaceful muster into a desperate race to hold a burning sky","zhHookMoment":"一场和平集结瞬间化作焚天绝境下的生死坚守"},"blood-angels":{"pitch":"Gilded angelic sculptors hiding a terrifying secret thirst for blood — heroes cursed to fight their own nature every heartbeat.","zhPitch":"披着金色羽翼的艺术与美德之子，却在每一次心跳中对抗骨血里的狂暴诅咒。","feelsLike":"Renaissance vampires in cathedral power armor","zhFeelsLike":"文艺复兴吸血鬼 × 哥特动力甲","tone":"Operatic sorrow · High stakes","zhTone":"歌剧悲情 · 生死一线","hookMoment":"An exhausted, ancient commander refusing to break before an endless desert siege","zhHookMoment":"疲惫不堪的千年老将在赤红荒漠绝境中寸步不退"},"dark-angels":{"pitch":"Monastic space-knights guarding a ten-thousand-year shame inside a flying shard of their shattered homeworld.","zhPitch":"栖身于故土残骸上的苦修骑士团，死守着延续万年的秘密耻辱。","feelsLike":"Arthurian myth wrapped in cold-war paranoia","zhFeelsLike":"亚瑟王传奇 × 冷战疑云","tone":"Secretive · Mythic redemption","zhTone":"隐秘莫测 · 神话救赎","hookMoment":"A wandering king waking into a broken future with only a rusty sense of mercy","zhHookMoment":"苏醒的旧日王者踏入支离破碎的未来，重拾久违的怜悯"},"space-wolves":{"pitch":"Mead-drinking Norse sagas in power armor — feral wolf-hunters who mock rigid rules and smash monsters head-on.","zhPitch":"饮蜜酒、诵战歌的北欧狼骑——嗤笑刻板教条，正面撕碎一切怪兽。","feelsLike":"Viking berserkers charging across an ice planet","zhFeelsLike":"维京狂战 × 冰原史诗","tone":"Roaring camaraderie · Wild grit","zhTone":"豪迈羁绊 · 野性热血","hookMoment":"A stubborn tribesman thrown off an ice world and forged into a sky-wolf","zhHookMoment":"桀骜的冰原猎手被送上星海，淬炼为傲视苍穹的霜狼"},"imperial-fists":{"pitch":"The immovable wall of humanity — stoic siege architects who build fortresses no army on earth can break.","zhPitch":"人类帝国永不后退的黄金城墙——沉默坚毅的攻防大师。","feelsLike":"Iron-willed engineers under apocalyptic bombardment","zhFeelsLike":"钢铁意志 × 末日炮火","tone":"Stoic duty · Crushing scale","zhTone":"克己坚忍 · 震撼尺度","hookMoment":"The galaxy’s calmest defenders facing an alien threat big enough to dwarf moons","zhHookMoment":"最沉稳的防卫者直面足以吞没卫星的异形狂潮"},"black-templars":{"pitch":"Medieval crusader zealots who threw out the rulebook limiting Space Marine numbers and swore an oath to never stop charging.","zhPitch":"撕毁人数限制教条的中世纪狂热圣殿骑士——立誓永不停下冲锋的脚步。","feelsLike":"300 meets Kingdom of Heaven in orbital fire","zhFeelsLike":"斯巴达300 × 天国王朝星际版","tone":"All-gas zealotry · Chainsword grit","zhTone":"极致狂热 · 链锯热血","hookMoment":"One fatalistic chaplain holding a dying hive city beside ordinary mortal defenders","zhHookMoment":"一名悲观的牧师与凡人士兵并肩死守濒临陷落的巢都"},"crimson-fists":{"pitch":"Proud blue-and-crimson survivors nearly wiped out overnight — pure underdog grit refusing to let their chapter die.","zhPitch":"一夜之间几近覆灭的骄傲战团——绝境中绝不屈服的孤军传奇。","feelsLike":"Die Hard meets Alamo against a green tide","zhFeelsLike":"虎胆龙威 × 阿拉莫孤城死守","tone":"Underdog courage · Merciless odds","zhTone":"逆境勇毅 · 绝望孤战","hookMoment":"A handful of battered veterans trekking through burning ruins to rally the last wall","zhHookMoment":"残存的数名老兵穿越焦土废墟，誓死守护最后的城垣"},"soul-drinkers":{"pitch":"Branded traitors by the empire they bled for, yet refusing Chaos — an outlaw chapter caught between two ruthless worlds.","zhPitch":"被自己效忠的帝国斥为叛徒，却又断然拒绝混沌——夹在双面绝境中的亡命战团。","feelsLike":"Outlaw paladins fighting on their own terms","zhFeelsLike":"流亡圣骑士的孤高抗争","tone":"Rebellious · Tragic honor","zhTone":"叛逆悲怆 · 孤高荣耀","hookMoment":"When loyalty to the Emperor and loyalty to the Imperium violently split apart","zhHookMoment":"当对帝皇的忠诚与对帝国的服从彻底决裂"},"white-scars":{"pitch":"Laughing sky-riders who paint poetry between jetbike ambushes — warriors who fight like lightning and refuse to be tamed.","zhPitch":"在疾驰摩托突袭间隙赋诗大笑的草原骑士——快如闪电，永不受羁绊。","feelsLike":"Mongol horse-lords riding starship thunder","zhFeelsLike":"蒙古铁骑驰骋星海苍穹","tone":"Kinetic speed · Sharp wisdom","zhTone":"风驰电掣 · 通透哲思","hookMoment":"The galaxy’s most underrated outsiders outsmarting every power player in the room","zhHookMoment":"最被低估的边疆浪子，冷静看穿所有棋手的权谋陷阱"},"raven-guard":{"pitch":"Ghostly guerrilla freedom fighters built for shadows, sabotage, and impossible precision strikes from the dark.","zhPitch":"潜行于暗影中的游击自由战士——以手术刀般的精准刺杀撕裂强敌。","feelsLike":"Stealth special-ops in gothic power armor","zhFeelsLike":"潜行特种作战 × 哥特动力甲","tone":"Quiet resolve · Shadow vengeance","zhTone":"沉静坚韧 · 暗影复仇","hookMoment":"A shattered legion rebuilding from ashes behind enemy lines","zhHookMoment":"在敌后废墟中以隐忍与智慧重铸军魂"},"salamanders":{"pitch":"Volcanic master-smiths who carry thunder hammers — and shock everyone by actually caring about saving innocent civilians.","zhPitch":"挥舞雷霆战锤的火山锻造大师——在冷酷银河里罕见地拼命守护每一个凡人。","feelsLike":"Gentle giants forged in living lava","zhFeelsLike":"熔岩淬炼的温柔巨人","tone":"Warm humanity · Heavy metal","zhTone":"人性温度 · 重装锻火","hookMoment":"Holding a collapsing street solely so fleeing families reach the last lift","zhHookMoment":"以血肉之躯堵住崩塌街区，只为掩护平民登上最后一班撤离梯"},"iron-hands":{"pitch":"Cold cybernetic titans obsessed with cutting out weak flesh — ruthless logic pushed to chilling extremes.","zhPitch":"坚信血肉苦弱、不断以机械取代自身的冷酷战士——理性推向极致后的寒意。","feelsLike":"Industrial body-horror sci-fi war","zhFeelsLike":"工业机械改造 × 冰冷战争","tone":"Clinical · Unforgiving grit","zhTone":"冷峻克制 · 无情铁血","hookMoment":"Victory calculated down to the exact acceptable cost in human lives","zhHookMoment":"将整场胜利精确折算到每一滴允许牺牲的血肉代价"},"black-legion":{"pitch":"Exiled survivors clawing their way out of hell to forge a brutal new brotherhood — villains who earn every single scar.","zhPitch":"从地狱放逐中爬出的败军残部，以鲜血重铸全新兄弟会——令人信服的反派群像。","feelsLike":"Crime-syndicate rise inside a cosmic nightmare","zhFeelsLike":"黑帮枭雄崛起 × 宇宙噩梦","tone":"Brotherhood · Dark ambition","zhTone":"残酷羁绊 · 黑暗野望","hookMoment":"Broken veterans swearing a fresh oath over the ashes of their failed god-king","zhHookMoment":"支离破碎的老兵在昔日王座灰烬上缔结全新血誓"},"sons-of-horus":{"pitch":"The brightest, proudest apex legion at the height of humanity’s golden dream — right before everything cracks wide open.","zhPitch":"人类黄金梦最耀眼的巅峰军团——站在一场史无前例裂变爆发的前夜。","feelsLike":"Breaking Bad on an interstellar empire scale","zhFeelsLike":"星际帝国尺度的《绝命毒师》","tone":"Golden optimism · Looming doom","zhTone":"辉煌理想 · 宿命暗涌","hookMoment":"Watching legendary heroes joke like brothers on the eve of a civil war","zhHookMoment":"在内战降临前夜，见证传奇英雄如手足般并肩欢笑"},"night-lords":{"pitch":"Bitter, hilarious, horrifying space-pirate assassins living in a broken cruiser — the most human monsters in 40K.","zhPitch":"蜷缩在破旧巡洋舰上的毒舌恐怖海盗刺客——全战锤最有人味的怪物。","feelsLike":"The Sopranos meets Batman gone horribly wrong","zhFeelsLike":"《黑道家族》× 堕落蝙蝠侠","tone":"Gallows humor · Tragic outlaws","zhTone":"黑色幽默 · 悲情亡徒","hookMoment":"Razor-sharp squad banter moments before stepping out of the dark","zhHookMoment":"从漆黑廊道现身杀戮前一秒，仍不忘互相刻薄斗嘴"},"iron-warriors":{"pitch":"Bitter industrial siege-breakers powered by sheer spite, artillery math, and zero patience for anyone’s glory speeches.","zhPitch":"由纯粹怨愤、重炮算学与极致实用主义驱动的冷血攻城专家。","feelsLike":"WWI trench nightmare with demonic siege engines","zhFeelsLike":"一战堑壕炼狱 × 恶魔攻城炮","tone":"Cynical · Relentless attrition","zhTone":"冷嘲犬儒 · 钢铁绞肉机","hookMoment":"A fortress world facing invaders willing to grind down mountains inch by inch","zhHookMoment":"整座要塞直面不惜一寸一寸磨平山岳的冷血入侵者"},"world-eaters":{"pitch":"Tragic gladiators nailed into endless fury — not mindless screamers, but a brotherhood broken by impossible grief.","zhPitch":"被钉入永恒狂怒的悲剧角斗士——并非无脑疯子，而是被绝望碾碎的手足。","feelsLike":"Spartacus colliding with unstoppable mythic tragedy","zhFeelsLike":"斯巴达克斯 × 震撼悲剧史诗","tone":"Raw fury · Heartbreaking loyalty","zhTone":"原始狂怒 · 撕心忠诚","hookMoment":"A ferocious arena champion trying to keep a doomed brother sane","zhHookMoment":"最暴烈的角斗士冠军试图在疯癫边缘拉住注定沉沦的兄弟"},"death-guard":{"pitch":"Patient, weirdly serene plague-marines aboard a living, groaning ship — slow inevitability distilled into eerie art.","zhPitch":"乘着会呼吸哀鸣的活体战舰缓缓前行的瘟疫战士——诡谲又奇异安详的宿命感。","feelsLike":"Maritime ghost ship meets gothic decay","zhFeelsLike":"海上幽灵船 × 哥特衰败美学","tone":"Hypnotic dread · Strange grace","zhTone":"催眠寒意 · 异样优雅","hookMoment":"An unhurried veteran counting every drop of rain before a quiet ambush","zhHookMoment":"不疾不徐的老兵细数雨滴，在静谧腐雾中拉开突袭序幕"},"thousand-sons":{"pitch":"Scholarly sorcerer-kings who tried to outthink fate itself — Egyptian-inspired tragics chasing forbidden knowledge.","zhPitch":"企图以智慧逆转命运的学者巫王——追逐禁忌真理的埃及风悲剧军团。","feelsLike":"Arcane tragedy inside shattered glass pyramids","zhFeelsLike":"碎裂水晶金字塔中的奥术悲剧","tone":"Mystic awe · Hubris","zhTone":"神秘宏大 · 傲慢宿命","hookMoment":"When the wisest minds in the room make the one gamble they can’t undo","zhHookMoment":"银河中最聪慧的大脑押下了一生无法回头的致命赌注"},"emperors-children":{"pitch":"Duellists, painters, and obsessive perfectionists drifting from gleaming artistry into dizzying, sensory madness.","zhPitch":"极致的剑术家与完美主义者——从耀眼艺术品一步步滑入眩目癫狂。","feelsLike":"Amadeus spiraling into dark operatic horror","zhFeelsLike":"《莫扎特传》坠入暗黑歌剧恐怖","tone":"Velvet decadence · Sharp hubris","zhTone":"丝绒颓靡 · 锋利狂妄","hookMoment":"A symphony hall where applause literally changes everyone inside","zhHookMoment":"一座掌声足以彻底扭曲所有听众灵魂的宏伟音乐厅"},"fabius-bile":{"pitch":"A razor-witted atheist mad scientist strolling through hell itself — refusing to believe in gods even while daemons stare at him.","zhPitch":"漫步于地狱之中却嗤笑神明的毒舌疯狂科学家——哪怕恶魔就在眼前也绝不低头。","feelsLike":"Frankenstein meets Hannibal Lecter in space","zhFeelsLike":"太空版《弗兰肯斯坦》× 汉尼拔","tone":"Wry genius · Cosmic arrogance","zhTone":"冷嘲鬼才 · 狂傲科学","hookMoment":"A surgical warlord calmly debating theology with literal horrors from beyond reality","zhHookMoment":"手握手术刀的狂人冷静地与来自现实之外的恐怖生物辩论神学"},"alpha-legion":{"pitch":"Spies inside spies running lies inside lies — even they might not remember which side they’re really playing for.","zhPitch":"谍中谍、局中局的千面特工军团——甚至他们自己都未必记得究竟效忠哪一方。","feelsLike":"Tinker Tailor Soldier Spy with power armor","zhFeelsLike":"《锅匠，裁缝，士兵，间谍》战锤版","tone":"Mind games · Paranoia","zhTone":"烧脑博弈 · 疑云重重","hookMoment":"Every ally holds a secret dagger — and every secret has two contradictory answers","zhHookMoment":"每个盟友袖中都藏着利刃，每个秘密都有两个截然相反的答案"},"word-bearers":{"pitch":"Golden-tongued fanatics who asked one forbidden question about the universe — and lit the match that changed everything.","zhPitch":"向宇宙提出禁忌追问的狂热布道者——亲手划燃了改写银河命运的那根火柴。","feelsLike":"Dark theology turning gentle seekers into zealots","zhFeelsLike":"黑暗神学如何将追寻者锻造成狂信徒","tone":"Haunting faith · Forbidden myth","zhTone":"幽深信仰 · 禁忌神话","hookMoment":"A humiliated legion climbing back from ruin with a terrible new certainty","zhHookMoment":"遭逢奇耻大辱的军团带着令银河战栗的新信仰从废墟站起"},"red-corsairs":{"pitch":"Cutthroat space-pirate renegades running a roaring empire of smugglers, mutineers, and stolen warships inside a cosmic storm.","zhPitch":"盘踞于宇宙风暴中的星际海盗霸主——走私犯、叛军与掠夺舰队的嚣张王国。","feelsLike":"Pirates of the Caribbean meets sci-fi cartel drama","zhFeelsLike":"加勒比海盗 × 科幻枭雄争霸","tone":"Swaggering intrigue · Pirate grit","zhTone":"嚣张权谋 · 海盗狠辣","hookMoment":"A charismatic tyrant juggling five backstabbing warlords at the same dinner table","zhHookMoment":"魅力十足的暴君在同一张宴桌上制衡五名各怀鬼胎的军阀"},"astra-militarum":{"pitch":"Zero superpowers. Just muddy boots, flashlights, dark jokes, and stubborn courage staring down literal monsters.","zhPitch":"没有超能力，只有泥泞军靴、激光手电与黑色幽默——以凡人之躯直面真正怪物。","feelsLike":"Band of Brothers meets Blackadder in trenches","zhFeelsLike":"《兄弟连》× 《黑爵士》战壕版","tone":"Human heart · Muddy heroism","zhTone":"凡人温度 · 泥泞英雄","hookMoment":"Ordinary soldiers sharing a joke seconds before the impossible charge begins","zhHookMoment":"凡人士兵在不可能的冲锋开始前一秒仍在彼此打趣"},"inquisition":{"pitch":"Rain-soaked noir detectives licensed to crack open alien conspiracies, corrupt nobles, and forbidden relics in neon-lit hives.","zhPitch":"雨夜冷硬派调查官，持帝国最高特权撬开异形阴谋、腐败贵族与禁忌圣物黑幕。","feelsLike":"Blade Runner meets Sherlock Holmes in gothic cities","zhFeelsLike":"《银翼杀手》× 福尔摩斯哥特版","tone":"Noir tension · Slow corruption","zhTone":"黑色悬疑 · 黑暗侵蚀","hookMoment":"One sharp investigator pulling a tiny thread that unravels an entire planet","zhHookMoment":"一名敏锐的调查官拽出细微线索，竟扯动整颗星球的惊天阴谋"},"adeptus-mechanicus":{"pitch":"Crimson-robed cyber-monks who pray to starships, worship ancient code, and march building-sized war-gods to battle.","zhPitch":"向星舰祈祷、将古老代码奉为圣典的红袍机械修士——驾驭摩天巨神兵出征。","feelsLike":"Dune ritualism meets colossal steampunk mecha","zhFeelsLike":"《沙丘》式宗教仪式 × 巨神兵机甲","tone":"Eerie wonder · Titan scale","zhTone":"诡秘奇观 · 巨神尺度","hookMoment":"A massive walking cathedral sounding a war-horn that shakes an entire city","zhHookMoment":"会行走的钢铁大教堂拉响号角，整座巢都为之震颤"},"adepta-sororitas":{"pitch":"Pipe-organ war hymns, stained glass, flamethrowers, and iron faith — warrior-nuns who refuse to blink when hell opens.","zhPitch":"管风琴战歌、彩绘玻璃、喷火器与钢铁信仰——地狱裂开也绝不眨眼的战斗修女。","feelsLike":"Joan of Arc wielding heavy armor and holy fire","zhFeelsLike":"圣女贞德身披重甲挥舞圣焰","tone":"Blazing conviction · Gothic awe","zhTone":"炽热信念 · 哥特震撼","hookMoment":"Outnumbered sisters singing a war hymn straight into the teeth of an ambush","zhHookMoment":"寡不敌众的修女们唱响战歌，迎着伏击炮火一步不退"},"custodes-terra":{"pitch":"Golden philosopher-demigods guarding the crumbling palace of Earth — trapped amidst rotting bureaucracy and whispered coups.","zhPitch":"守卫泰拉腐朽皇宫的黄金半神哲学家——身陷官僚泥沼与宫廷政变暗流。","feelsLike":"Game of Thrones inside a planet-sized golden fortress","zhFeelsLike":"星球级黄金堡垒里的《权力的游戏》","tone":"Political thriller · Golden dread","zhTone":"政治惊悚 · 黄金压迫","hookMoment":"When the skies above Earth tear open and ancient laws shatter overnight","zhHookMoment":"当地球上空撕裂、延续万年的铁律在一夜之间土崩瓦解"},"grey-knights":{"pitch":"Silver-armored psychic daemon-hunters whose very existence is a lethal secret — sent only when reality itself starts screaming.","zhPitch":"存在本身便是绝密的白银灵能恶魔猎人——唯有现实本身开始尖叫时才会降临。","feelsLike":"Supernatural black-ops exorcists in terminator plate","zhFeelsLike":"终结者重甲版超自然驱魔特种队","tone":"Secret horror · Grim sacrifice","zhTone":"机密惊悚 · 悲壮牺牲","hookMoment":"One rare veteran questioning the brutal secrecy required to win","zhHookMoment":"一名罕见的老兵开始质疑胜利背后那令人窒息的冷酷保密"},"deathwatch":{"pitch":"A black-armored special-forces squad formed from rival Space Marine chapters — forced to trust each other to hunt impossible aliens.","zhPitch":"由彼此敌视的战团精锐拼凑而成的黑甲特种小队——被迫背靠背猎杀最诡异的异形。","feelsLike":"Alien meets Inglourious Basterds in deep space","zhFeelsLike":"《异形》× 《无耻混蛋》深空小队","tone":"Squad friction · Alien dread","zhTone":"小队摩擦 · 异形压迫","hookMoment":"Loud rivals arguing mid-mission right before discovering what hides in the dark","zhHookMoment":"傲慢宿敌在任务途中争执不断，转眼却撞见黑暗里的真正恐怖"},"imperial-knights":{"pitch":"Feudal aristocratic houses duelling for thrones while piloting 40-foot armored mecha titans through misty gothic courts.","zhPitch":"一边在哥特宫廷内明争暗斗，一边驾驶十余米高骑士机甲决斗的封建贵族家族。","feelsLike":"Succession meets Pacific Rim with assassins on the roof","zhFeelsLike":"《继承之战》× 《环太平洋》加屋顶刺客","tone":"Spycraft · Towering duels","zhTone":"谍战权谋 · 巨甲决斗","hookMoment":"A royal tournament where half the nobles are secretly hunting an assassin","zhHookMoment":"一场盛大皇家比武中，半数贵族都在暗中搜捕潜伏的刺客"},"necrons":{"pitch":"Immortal metallic space-pharaohs who already conquered death — and now spend millennia ruining each other’s museums out of pure pettiness.","zhPitch":"早已战胜死亡的金属星际法老——如今却花上几千年互相拆台收藏馆，荒诞又沧桑。","feelsLike":"Grumpy Old Men meets ancient Egyptian sci-fi","zhFeelsLike":"《欢喜冤家》× 远古埃及科幻","tone":"Dry comedy · Hollow tragedy","zhTone":"冷面幽默 · 失魂悲剧","hookMoment":"Two ancient rivals turning a planet into a centuries-long prank war","zhHookMoment":"两位远古宿敌把一整颗星球变成了跨越数百年的恶作剧战场"},"orks":{"pitch":"Cockney football-hooligan fungal giants who think guns work better if you paint them red — pure joyful mayhem in a bleak universe.","zhPitch":"坚信刷成红漆就跑得更快的狂暴绿皮乐子人——绝望银河中最纯粹的爆笑混乱。","feelsLike":"Mad Max Fury Road narrated by hilarious hooligans","zhFeelsLike":"一群爆笑狂徒主演的《疯狂的麦克斯》","tone":"Loud laughs · Pure adrenaline","zhTone":"爆笑嗨爽 · 极致肾上腺素","hookMoment":"A rookie warboss looting a rival fortress simply because it looks dead shiny","zhHookMoment":"新晋兽人老大突袭敌方要塞，理由仅仅是“那东西看起来贼亮堂”"},"tyranids":{"pitch":"An unknowable galactic locust swarm that blots out the stars, eats oceans, and turns courage into pure survival horror.","zhPitch":"遮蔽星辰、吞干海洋的未知蝗虫星海巨潮——将一切勇气压榨为纯粹求生恐惧。","feelsLike":"Starship Troopers turning into cosmic dread","zhFeelsLike":"《星河战队》直转宇宙级窒息恐怖","tone":"Relentless horror · Last stand","zhTone":"无休压迫 · 末日死守","hookMoment":"A sky suddenly going silent — and realizing the shadows are moving toward you","zhHookMoment":"整片天空骤然寂静——而阴影正朝你席卷而来"},"aeldari":{"pitch":"Dying star-elf monks riding planet-sized ships, weaving fragile futures through haunted poetry and lightning elegance.","zhPitch":"乘着星球级方舟舰的没落星灵苦修者——在幽邃诗意与雷电优雅间编织脆弱未来。","feelsLike":"Tolkien elves exiled aboard fragile glass starships","zhFeelsLike":"托尔金精灵流亡于脆弱玻璃方舟","tone":"Bittersweet grace · Psychic mystery","zhTone":"哀婉优雅 · 灵能迷雾","hookMoment":"One ordinary sculptor pulled onto a path where every emotion becomes a weapon","zhHookMoment":"一名普通雕塑家踏上战士之路，连每一次情绪都要化作利刃"},"ynnari":{"pitch":"A daring splinter faction trying to cheat an ancient cosmic curse by waking a whispering god of death.","zhPitch":"企图唤醒死神低语、与古老宇宙诅咒对赌的大胆分裂派系。","feelsLike":"Heist-scale mythology inside a collapsing galaxy","zhFeelsLike":"崩塌银河里的神话级豪赌","tone":"Desperate hope · Ancient stakes","zhTone":"孤注一掷 · 古老豪赌","hookMoment":"Former enemies forming an uneasy truce around a single fragile relic","zhHookMoment":"昔日死敌围绕一件脆弱圣物勉强结成如履薄冰的同盟"},"drukhari":{"pitch":"Backstabbing dark-elf aristocrats living inside a knife-spired twilight city where every smile hides three poison vials.","zhPitch":"盘踞在利刃高塔暮色魔都中的暗灵族贵族——每一个微笑背后都藏着三瓶毒药。","feelsLike":"Wicked palace heist in a neon nightmare city","zhFeelsLike":"霓虹噩梦魔都中的极致黑吃黑","tone":"Wicked wit · Razor intrigue","zhTone":"邪魅毒舌 · 刀尖权谋","hookMoment":"A lethal street duel turning into an empire-shaking double-cross","zhHookMoment":"一场致命街头决斗转瞬间演变为震动魔都的连环背刺"},"tau-empire":{"pitch":"Optimistic young sci-fi idealists in sleek railgun mecha — suddenly realizing the rest of the galaxy runs on nightmares.","zhPitch":"驾驭流线型磁轨机甲的年轻理想主义者——骤然惊觉整片银河都运转在噩梦之上。","feelsLike":"Gundam diplomacy colliding with grimdark reality","zhFeelsLike":"《高达》式理想外交撞上残酷黑暗现实","tone":"Smart tension · Culture clash","zhTone":"烧脑张力 · 文明碰撞","hookMoment":"A sharp council racing to understand an enemy whose logic breaks every manual","zhHookMoment":"锐利的议会团队争分夺秒解读一个违背全部兵法的诡异强敌"},"genestealer-cults":{"pitch":"Hard-scrabble factory workers secretly building a revolutionary uprising — unaware of the haunting truth guiding their prayers.","zhPitch":"在黑暗厂矿中秘密酝酿起义的底层工人——全然不知指引祈祷的究竟是什么真相。","feelsLike":"Class-war thriller crashing into body-horror dread","zhFeelsLike":"阶级起义惊悚 × 异形体骇","tone":"Empathetic suspense · Eerie reveal","zhTone":"共情悬疑 · 寒意揭秘","hookMoment":"A desperate sister dreaming of stars while rebellion ignites beneath the forge","zhHookMoment":"绝望的少女仰望星空，而熔炉地底的革命火种悄然点燃"},"leagues-of-votann":{"pitch":"Stubborn, contract-minded space dwarves mining volatile core worlds beside sarcastic sentient robot kin.","zhPitch":"讲究契约、性格倔强的深空矮人——与毒舌智能铁人同伴一起开采狂暴星核。","feelsLike":"Deep Rock Galactic meets rugged frontier sci-fi","zhFeelsLike":"《深岩银河》× 硬核边疆科幻","tone":"Stubborn grit · Frontier craft","zhTone":"硬朗实在 · 边疆传奇","hookMoment":"An expedition crew risking everything over a lucrative salvage inside a dying void","zhHookMoment":"一支远征矿队为了一单高危打捞驶入垂死星渊"}},"vibes":{"xenos":{"pitch":"Rain-slicked hive cities, hidden cults, and morally gray detectives peeling back conspiracies layer by layer.","zhPitch":"雨夜巢都、秘密邪教与亦正亦邪的调查官，层层剥开惊天阴谋。","feelsLike":"Blade Runner × True Detective","zhFeelsLike":"《银翼杀手》×《真探》","tone":"Noir mystery · Slow burn","zhTone":"黑色悬疑 · 慢热入魂","hookMoment":"A routine hunt for one relic spiraling across worlds","zhHookMoment":"一次例行圣物追猎竟牵扯出横跨数个星球的风暴"},"first-and-only":{"pitch":"Pure siege electricity — chainswords roaring on crumbling walls while defenders refuse to take a single step backward.","zhPitch":"燃到极点的围城史诗——崩塌城墙上链锯剑轰鸣，守军寸步不退。","feelsLike":"300 × Saving Private Ryan","zhFeelsLike":"《斯巴达300》×《拯救大兵瑞恩》","tone":"High-impact · Heroic grit","zhTone":"高燃震撼 · 铁血群像","hookMoment":"Seconds before an ocean of enemies hits the final gate","zhHookMoment":"如海敌潮撞上最后城门前的那一秒寂静"},"for-the-emperor":{"pitch":"A charming coward desperate to survive keeps accidentally stumbling into the biggest heroic victories in the galaxy.","zhPitch":"一心只想保命摸鱼的迷人胆小鬼，偏偏阴差阳错屡立银河级不世奇功。","feelsLike":"Blackadder × Catch-22 in space","zhFeelsLike":"《黑爵士》×《第22条军规》","tone":"Sharp satire · Breezy fun","zhTone":"辛辣讽刺 · 轻松上头","hookMoment":"Volunteering for the safest posting — and discovering what lives underneath","zhHookMoment":"主动挑了个最安全的后方岗位，结果挖开了地底大雷"},"infinite-and-divine":{"pitch":"Two petty, immortal alien aristocrats turning ten thousand years of history into the funniest rivalry in sci-fi.","zhPitch":"两位小气又永恒的异形贵族，硬是把一万年历史打成了科幻史上最爆笑的宿敌冤家。","feelsLike":"Museum heist × Ancient cosmic comedy","zhFeelsLike":"博物馆窃宝 × 远古宇宙喜剧","tone":"Witty · Oddly poignant","zhTone":"机智幽默 · 余韵悠长","hookMoment":"Arguing over a stolen artifact while civilizations rise and crumble outside","zhHookMoment":"为了一件失窃藏品拌嘴百年，窗外文明起落如尘"},"soul-hunter":{"pitch":"Ride shotgun with razor-tongued outlaws on the losing side of a dark universe — villains you accidentally root for.","zhPitch":"跟着黑暗宇宙中注定败北的毒舌亡徒同行——不知不觉竟替反派揪起心来。","feelsLike":"The Sopranos × Rogue pirate thriller","zhFeelsLike":"《黑道家族》× 亡命海盗惊悚","tone":"Dark wit · Reluctant brotherhood","zhTone":"毒舌冷幽默 · 残缺情谊","hookMoment":"Broken squadmates trading insults before pulling off an impossible raid","zhHookMoment":"残兵小队在出发干一票不可能的突袭前互损斗嘴"},"horus-rising":{"pitch":"Fast-moving outcasts and soaring empires at the height of myth — where wit, poetry, and rebellion ride shoulder to shoulder.","zhPitch":"极速驰骋的流亡者与如日中天的黄金帝国——机锋、诗意与反叛并肩同行。","feelsLike":"Epic myth × Lightning-fast warfare","zhFeelsLike":"宏大神话 × 闪电奇袭","tone":"Sweeping · Electric pacing","zhTone":"大气磅礴 · 节奏凌厉","hookMoment":"Refusing to pick a side until the truth hits like a thunderclap","zhHookMoment":"冷眼拒不站队，直到真相如惊雷劈开苍穹"}},"overview":{"pitch":"Start with 3 unstoppable crowd-pleasers that unlock the whole galaxy — one universe-shattering war, one mythic prequel, and one hilarious alien feud.","zhPitch":"只需 3 本零门槛神作即可瞬间打通战锤全宇宙——一场撕裂银河的大战、一段神话起源、外加一场爆笑万年冤家。"}};
+
+    function getFactionArtInfo(fid) {
+      const m = START_FACTION_ART[fid] || { key: 'space-marine-siege', tint: '#3b82f6' };
+      const key = SCENE_ART_DATA[m.key] ? m.key : 'space-marine-siege';
+      return { key, src: SCENE_ART_DATA[key] || '', tint: m.tint };
+    }
+
+    function getVibeArtInfo(vid) {
+      const m = START_VIBE_ART[vid] || { key: 'heresy-siege', tint: '#3b82f6' };
+      const key = SCENE_ART_DATA[m.key] ? m.key : 'heresy-siege';
+      return { key, src: SCENE_ART_DATA[key] || '', tint: m.tint };
+    }
 
     function syncStartUrl(replace) {
       const sp = new URLSearchParams();
@@ -6363,9 +6646,18 @@
       const parentFg = rec.parentFg;
 
       const goalsHtml = START_GOALS.map(g => `
-        <button type="button" data-start-goal="${g.id}" aria-pressed="${goal === g.id}" class="start-goal-pill${goal === g.id ? ' is-active' : ''}">
-          <span class="text-xs font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? g.zhLabel : g.label)}</span>
-          <span class="text-[11px] text-[var(--muted-foreground)] leading-tight">${escapeHtml(zh ? g.zhDesc : g.desc)}</span>
+        <button type="button" data-start-goal="${g.id}" aria-pressed="${goal === g.id}" style="--goal-accent: ${g.accent};" class="start-goal-card${goal === g.id ? ' is-active' : ''}">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="start-goal-icon" style="background: color-mix(in srgb, ${g.accent} 18%, transparent); color: ${g.accent}; border: 1px solid color-mix(in srgb, ${g.accent} 34%, transparent);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${g.icon}</svg>
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide" style="background: color-mix(in srgb, ${g.accent} 14%, transparent); color: ${g.accent};">${escapeHtml(zh ? g.zhTag : g.tag)}</span>
+          </div>
+          <div class="space-y-0.5">
+            <div class="text-sm font-bold text-[var(--foreground)] leading-tight">${escapeHtml(zh ? g.zhLabel : g.label)}</div>
+            <div class="text-[11px] font-semibold" style="color: ${g.accent};">${escapeHtml(zh ? g.zhSub : g.sub)}</div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(zh ? g.zhDesc : g.desc)}</p>
         </button>
       `).join('');
 
@@ -6396,21 +6688,28 @@
             <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${escapeHtml(ui('Search 41 factions…', '搜索 41 个阵营…'))}"
               class="w-full md:w-56 px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             ${shownFactions.map(f => {
               const cnt = getFactionGuideBooks(f, { includeLineage: false }).length;
               const act = state.startPick === f.id;
+              const artInfo = getFactionArtInfo(f.id);
               return `
-                <button type="button" data-start-pick-faction="${escapeHtml(f.id)}" aria-pressed="${act}" class="start-pick-card${act ? ' is-active' : ''}">
-                  <div class="flex items-center justify-between gap-2 w-full">
-                    <span class="inline-flex items-center gap-1.5 min-w-0">
-                      <span class="w-2 h-2 rounded-full shrink-0" style="background: ${f.color || 'var(--primary)'};"></span>
-                      <span class="text-xs font-bold text-[var(--foreground)] truncate">${escapeHtml(zh ? (f.zhName || f.name) : f.name)}</span>
+                <button type="button" data-start-pick-faction="${escapeHtml(f.id)}" aria-pressed="${act}" style="--fc: ${f.color || 'var(--primary)'};" class="start-visual-card${act ? ' is-active' : ''}">
+                  <div class="start-visual-media">
+                    ${artInfo.src ? `<img src="${artInfo.src}" alt="" loading="lazy" />` : ''}
+                    <div class="start-visual-tint" style="background: ${artInfo.tint};"></div>
+                    <div class="start-visual-scrim"></div>
+                    <span class="start-visual-count">${cnt} ${ui('books', '部')}</span>
+                    <span class="start-visual-emblem">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background: ${f.color || 'var(--primary)'}; box-shadow: 0 0 6px ${f.color || 'var(--primary)'};"></span>
+                      <span>${escapeHtml(zh ? (f.zhVibe || f.vibe).split(/[与·/]/)[0].trim().slice(0, 8) : f.vibe.split(/\s*[&·/,]\s*/)[0].trim().split(/\s+/).slice(0, 2).join(' '))}</span>
                     </span>
-                    <span class="text-[10.5px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${cnt}</span>
                   </div>
-                  <span class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(zh ? (f.zhVibe || f.vibe) : f.vibe)}</span>
-                  ${f.parentLineage ? `<span class="text-[10px] font-medium truncate" style="color: var(--warning);">↳ ${escapeHtml(zh ? (f.zhLineageLabel || f.lineageLabel) : f.lineageLabel)}</span>` : ''}
+                  <div class="p-2.5 flex flex-col gap-0.5 flex-1">
+                    <span class="text-xs sm:text-[13px] font-bold text-[var(--foreground)] leading-tight truncate">${escapeHtml(zh ? (f.zhName || f.name) : f.name)}</span>
+                    <span class="text-[11px] text-[var(--muted-foreground)] leading-snug line-clamp-1">${escapeHtml(zh ? (f.zhVibe || f.vibe) : f.vibe)}</span>
+                    ${f.parentLineage ? `<span class="text-[10px] font-medium truncate mt-auto pt-0.5" style="color: var(--warning);">↳ ${escapeHtml(zh ? (f.zhLineageLabel || f.lineageLabel) : f.lineageLabel)}</span>` : ''}
+                  </div>
                 </button>
               `;
             }).join('') || `<div class="col-span-full py-6 text-center text-xs text-[var(--muted-foreground)]">${ui('No matching factions found.', '未找到匹配阵营。')}</div>`}
@@ -6418,17 +6717,27 @@
         `;
       } else {
         pickerBodyHtml = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             ${STARTER_VIBES.map(v => {
               const vc = START_VIBE_COPY[v.id] || {};
               const act = state.startPick === v.id;
+              const artInfo = getVibeArtInfo(v.id);
+              const vh = (START_HOOKS.vibes && START_HOOKS.vibes[v.id]) || {};
               return `
-                <button type="button" data-start-pick-vibe="${escapeHtml(v.id)}" aria-pressed="${act}" class="start-pick-card${act ? ' is-active' : ''}">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${v.color};"></span>
-                    <span class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(zh ? (vc.zhLabel || v.vibe) : (vc.label || v.vibe))}</span>
+                <button type="button" data-start-pick-vibe="${escapeHtml(v.id)}" aria-pressed="${act}" style="--fc: ${v.color};" class="start-visual-card${act ? ' is-active' : ''}">
+                  <div class="start-visual-media">
+                    ${artInfo.src ? `<img src="${artInfo.src}" alt="" loading="lazy" />` : ''}
+                    <div class="start-visual-tint" style="background: ${artInfo.tint};"></div>
+                    <div class="start-visual-scrim"></div>
+                    <span class="start-visual-emblem">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${v.color}; box-shadow: 0 0 8px ${v.color};"></span>
+                      <span>${escapeHtml(zh ? (vh.zhFeelsLike || v.vibe) : (vh.feelsLike || v.vibe))}</span>
+                    </span>
                   </div>
-                  <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(v.hook)}</span>
+                  <div class="p-3 space-y-1">
+                    <span class="block text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? (vc.zhLabel || v.vibe) : (vc.label || v.vibe))}</span>
+                    <span class="block text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(zh ? (vh.zhPitch || v.hook) : (vh.pitch || v.hook))}</span>
+                  </div>
                 </button>
               `;
             }).join('')}
@@ -6437,7 +6746,35 @@
       }
 
       const primary = rec.primary;
-      const spoilerSafe = Boolean(state.spoilerShield);
+      const hook = rec.isOverview
+        ? {
+            pitch: START_HOOKS.overview.pitch,
+            zhPitch: START_HOOKS.overview.zhPitch,
+            feelsLike: '3-book crash course into the entire universe',
+            zhFeelsLike: '3 本破局神作速通战锤全宇宙',
+            tone: 'Apocalypse · Myth · Comedy',
+            zhTone: '末日大战 · 神话起源 · 爆笑冤家',
+            hookMoment: 'From Cadia shattering to ancient Necron rivalries — zero prior lore required',
+            zhHookMoment: '从卡迪亚崩碎到远古死灵宿怨——全程零前置门槛'
+          }
+        : (fg
+          ? (START_HOOKS.factions[fg.id] || {
+              pitch: fg.tagline || fg.overview,
+              zhPitch: fg.zhTagline || fg.zhOverview,
+              feelsLike: fg.vibe,
+              zhFeelsLike: fg.zhVibe || fg.vibe,
+              tone: fg.vibe,
+              zhTone: fg.zhVibe || fg.vibe,
+              hookMoment: primary ? primary.loreSignificance : '',
+              zhHookMoment: primary ? tBookField(primary, 'loreSignificance') : ''
+            })
+          : ((rec.vibeObj && START_HOOKS.vibes[rec.vibeObj.id]) || {}));
+
+      const posterArt = rec.isOverview
+        ? { src: SCENE_ART_DATA['heresy-siege'] || '', tint: '#f59e0b' }
+        : (fg ? getFactionArtInfo(fg.id) : (rec.vibeObj ? getVibeArtInfo(rec.vibeObj.id) : getSceneArt(primary)));
+      const accentColor = fg ? (fg.color || 'var(--primary)') : (rec.vibeObj ? rec.vibeObj.color : 'var(--warning)');
+
       const lineageChipHtml = fg && (fg.parentLineage || fg.lineageLabel) ? `
         <div class="flex flex-wrap items-center gap-2">
           <span class="start-lineage-chip">↳ ${escapeHtml(zh ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>
@@ -6452,84 +6789,139 @@
       ` : '';
 
       const recCardHtml = primary ? `
-        <div class="start-rec-card space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="space-y-1.5 min-w-0">
-              <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color: var(--primary);">
-                ${rec.isOverview
-                  ? ui('Galaxy Overview · Top 3 Bridge Books', '银河全貌 · 3 本速通桥梁')
-                  : (fg ? ui(`Recommended Start · ${fg.name}`, `推荐起点 · ${fg.zhName || fg.name}`) : ui('Recommended Starting Point', '推荐入门起点'))}
+        <div class="start-rec-card space-y-5" style="--fc: ${accentColor};">
+          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-5 items-start">
+            <div class="space-y-2.5">
+              <div class="start-poster-frame aspect-[3/2] md:aspect-[4/4]">
+                ${posterArt.src ? `<img src="${posterArt.src}" alt="" class="w-full h-full object-cover object-top" />` : ''}
+                <div class="start-visual-scrim"></div>
+                <div class="absolute top-2.5 left-2.5">
+                  <span class="start-safe-pill">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    ${ui('Zero Spoilers', '全程无剧透')}
+                  </span>
+                </div>
+                <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-100">
+                  <span class="truncate">${escapeHtml(primary.inUniverseDate)}</span>
+                  <span class="shrink-0 opacity-85">${escapeHtml(tFormat(getBookFormat(primary)))}</span>
+                </div>
               </div>
-              <h3 class="text-lg sm:text-xl font-bold text-[var(--foreground)] leading-snug">
-                ${escapeHtml(tBookTitle(primary))}
-              </h3>
-              <div class="text-xs text-[var(--muted-foreground)]">
-                ${escapeHtml(primary.author)} · <span class="font-mono tabular-nums">${escapeHtml(primary.pubYear)}</span> · ${escapeHtml(tBookSeries(primary))} · ${escapeHtml(primary.inUniverseDate)}
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">${renderLoreRoleBadgesHtml(primary, { compact: true, max: 2 })}</div>
+              <div class="flex flex-wrap items-center gap-1.5">${renderLoreRoleBadgesHtml(primary, { compact: true, max: 2 })}</div>
             </div>
-            ${lineageChipHtml}
-          </div>
 
-          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
-            ${escapeHtml(spoilerSafe ? tBookField(primary, 'synopsis') : tBookField(primary, 'synopsis'))}
-          </p>
+            <div class="space-y-3.5 min-w-0">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color: ${accentColor};">
+                    ${rec.isOverview
+                      ? ui('Galaxy Overview · Top 3 Bridge Books', '银河全貌 · 3 本速通桥梁')
+                      : (fg ? ui(`Your Gateway · ${fg.name}`, `你的入坑门扉 · ${fg.zhName || fg.name}`) : ui('Your Vibe Match', '风格匹配推荐'))}
+                  </div>
+                  ${lineageChipHtml}
+                </div>
+                <h3 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)] leading-snug tracking-tight">
+                  ${escapeHtml(tBookTitle(primary))}
+                </h3>
+                <div class="text-xs text-[var(--muted-foreground)]">
+                  ${escapeHtml(primary.author)} · <span class="font-mono tabular-nums">${escapeHtml(primary.pubYear)}</span> · ${escapeHtml(tBookSeries(primary))}
+                </div>
+              </div>
 
-          ${rec.next.length ? `
-            <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
-              <div class="ui-section-label">${ui('Logical Next Reads', '紧接推荐')}</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                ${rec.next.map((nb, idx) => `
-                  <button type="button" data-start-next-book="${escapeHtml(nb.id)}" class="text-left px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
-                    <div class="text-xs font-bold text-[var(--foreground)] truncate">${idx + 2}. ${escapeHtml(tBookTitle(nb))}</div>
-                    <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(nb.author)} · <span class="font-mono tabular-nums">${escapeHtml(nb.pubYear)}</span></div>
+              ${(zh ? hook.zhPitch : hook.pitch) ? `
+                <p class="text-sm sm:text-[15px] font-semibold text-[var(--foreground)] leading-relaxed">
+                  “${escapeHtml(zh ? hook.zhPitch : hook.pitch)}”
+                </p>
+              ` : ''}
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="start-hook-tile">
+                  <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Feels Like', '像什么作品')}</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhFeelsLike || '') : (hook.feelsLike || ''))}</div>
+                </div>
+                <div class="start-hook-tile">
+                  <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Vibe / Energy', '气质与爽点')}</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhTone || '') : (hook.tone || ''))}</div>
+                </div>
+                <div class="start-hook-tile">
+                  <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('What Hooks You', '高能开局钩子')}</div>
+                  <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhHookMoment || '') : (hook.hookMoment || ''))}</div>
+                </div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
+                ${escapeHtml(tBookField(primary, 'synopsis'))}
+              </p>
+
+              ${rec.next.length ? `
+                <div class="space-y-2 pt-2.5 border-t border-[var(--card-border)]">
+                  <div class="ui-section-label">${ui('Then Ride Straight Into', '读完这本紧接冲向')}</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    ${rec.next.map((nb, idx) => {
+                      const nbArt = getSceneArt(nb);
+                      return `
+                        <button type="button" data-start-next-book="${escapeHtml(nb.id)}" class="flex items-center gap-2.5 text-left px-2.5 py-2 rounded-xl bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors min-w-0">
+                          ${nbArt.src ? `<img src="${nbArt.src}" alt="" width="44" height="44" loading="lazy" class="w-11 h-11 rounded-lg object-cover shrink-0" />` : ''}
+                          <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-[var(--foreground)] truncate">${idx + 2}. ${escapeHtml(tBookTitle(nb))}</div>
+                            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(nb.author)} · <span class="font-mono tabular-nums">${escapeHtml(nb.pubYear)}</span></div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2.5">
+                ${rec.isOverview ? `
+                  <button type="button" id="start-open-shifts-btn" class="ui-btn-primary text-xs sm:text-sm px-4">
+                    ${ui('Open Major Shifts Overview →', '查看重大剧变总览 →')}
                   </button>
-                `).join('')}
+                ` : ''}
+                <button type="button" id="start-open-graph-btn" class="${rec.isOverview ? 'ui-btn-secondary' : 'ui-btn-primary'} text-xs sm:text-sm px-4">
+                  ${ui('Open in Chronology Graph', '在编年史图谱中打开')}
+                </button>
+                <button type="button" id="start-open-table-btn" class="ui-btn-secondary text-xs sm:text-sm px-4">
+                  ${ui('Inspect Full Book List', '查看完整书目表')}
+                </button>
               </div>
             </div>
-          ` : ''}
-
-          <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2.5">
-            ${rec.isOverview ? `
-              <button type="button" id="start-open-shifts-btn" class="ui-btn-primary text-xs sm:text-sm px-4">
-                ${ui('Open Major Shifts Overview →', '查看重大剧变总览 →')}
-              </button>
-            ` : ''}
-            <button type="button" id="start-open-graph-btn" class="${rec.isOverview ? 'ui-btn-secondary' : 'ui-btn-primary'} text-xs sm:text-sm px-4">
-              ${ui('Open in Chronology Graph', '在编年史图谱中打开')}
-            </button>
-            <button type="button" id="start-open-table-btn" class="ui-btn-secondary text-xs sm:text-sm px-4">
-              ${ui('Inspect Full Book List', '查看完整书目表')}
-            </button>
           </div>
         </div>
       ` : '';
 
       root.innerHTML = `
-        <div class="start-hero space-y-5">
-          <div class="space-y-2 max-w-[68ch]">
-            <div class="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
+        <div class="start-hero space-y-6">
+          <div class="space-y-3 max-w-[70ch]">
+            <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
               <span>★ ${ui('Start Here · Newcomer Gateway', '新手入口 · 零门槛启程')}</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${BOOKS.length} ${ui('works', '部作品')} · ${FACTION_GUIDES.length} ${ui('factions', '个阵营')}</span>
             </div>
-            <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] leading-tight">
-              ${ui('New to Warhammer 40,000? Pick a faction to dive into — or start by vibe', '初入战锤 40,000？选一个阵营深挖——或按风格直接开始')}
+            <h2 class="tracking-tight text-[var(--foreground)]">
+              <span class="block text-2xl sm:text-4xl font-extrabold leading-tight">${ui('New to Warhammer 40,000?', '初入战锤 40,000？')}</span>
+              <span class="block mt-3 text-lg sm:text-2xl font-bold text-[var(--secondary-foreground)] leading-snug">${ui('Pick a faction to dive into — or start by vibe', '选一个阵营深挖——或按风格直接开始')}</span>
             </h2>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              ${ui('Warhammer 40K is a vast sandbox, not one linear novel series. Pick your reading goal and a faction or vibe below to get an instant zero-homework starting read.', '战锤 40K 是一个庞大的共享世界观沙盒，而非单一连载长篇。选择下方的阅读目标与阵营或风格，立即获得零门槛起步书单。')}
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed pt-0.5">
+              ${ui('Warhammer 40K isn’t a 500-book homework assignment — it’s a massive sci-fi sandbox packed with detective noir, alien comedies, tragic gods, and chain-sword wars. Pick your goal, click an image that excites you, and get a spoiler-free hook.', '战锤 40K 不是一份 500 本的必读书单，而是一座装满黑色侦探、异形喜剧、神话悲剧与链锯剑大战的巨型科幻沙盒。选好目标、点开一眼心动的阵营画面，即刻收获零剧透高能入坑推荐。')}
             </p>
           </div>
 
-          <!-- 4 Compact Reading Goals -->
-          <div class="space-y-2">
-            <div class="ui-section-label">${ui('Step 1 · Reading Goal', '第 1 步 · 阅读目标')}</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${goalsHtml}</div>
+          <!-- Step 1: 4 Clear Visual Goal Cards -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="ui-section-label">${ui('Step 1 · How Do You Want to Start?', '第 1 步 · 你想怎么开局？')}</div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">${ui('Tap one goal to tune the recommendations below', '点选一个目标，实时切换下方推荐')}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${goalsHtml}</div>
           </div>
 
-          <!-- Step 2: By Faction / By Vibe -->
+          <!-- Step 2: Visual Image-Driven Entry Picker -->
           <div class="ui-panel p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="ui-section-label">${ui('Step 2 · Choose Your Entry', '第 2 步 · 选择入口')}</div>
+              <div class="space-y-0.5">
+                <div class="ui-section-label">${ui('Step 2 · Choose Your Entry', '第 2 步 · 选择视觉入口')}</div>
+                <p class="text-[11px] text-[var(--muted-foreground)]">${ui('Browse by artwork — pick whichever faction or mood catches your eye first.', '看图选书——哪一张画面最戳中你，就从哪里开始。')}</p>
+              </div>
               <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Discovery mode', '探索方式')}">
                 <button type="button" role="tab" aria-selected="${mode === 'faction'}" data-start-mode="faction" class="ui-seg-btn px-3 text-xs ${mode === 'faction' ? 'is-active' : ''}">${ui('By Faction', '按阵营')}</button>
                 <button type="button" role="tab" aria-selected="${mode === 'vibe'}" data-start-mode="vibe" class="ui-seg-btn px-3 text-xs ${mode === 'vibe' ? 'is-active' : ''}">${ui('By Vibe', '按风格')}</button>
@@ -6538,9 +6930,12 @@
             ${pickerBodyHtml}
           </div>
 
-          <!-- Step 3: Live Recommended Starting Point Preview Card -->
-          <div class="space-y-2">
-            <div class="ui-section-label">${ui('Step 3 · Your Recommended Start', '第 3 步 · 为你推荐的起点')}</div>
+          <!-- Step 3: Spoiler-Free Dopamine Hit Preview Card -->
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="ui-section-label">${ui('Step 3 · Your Spoiler-Free Hook & First Read', '第 3 步 · 你的零剧透高能入坑推荐')}</div>
+              <span class="text-[11px] text-[var(--muted-foreground)]">${ui('Updates instantly when you switch Step 1 or Step 2', '切换第 1 或第 2 步即刻刷新')}</span>
+            </div>
             ${recCardHtml}
           </div>
 
