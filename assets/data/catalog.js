@@ -7572,7 +7572,7 @@ window.W40K_CATALOG = {
       { tier: 'B', kind: 'book', id: 'spear-of-emperor', beginner: true, source: 'r/40kLore & r/Blacklibrary', why: 'Intimate post-Rift survival story on the isolated side of the galaxy.' },
       { tier: 'B', kind: 'book', id: 'valdor', beginner: true, source: 'r/40kLore', why: 'Fascinating Unification-era prologue exploring the Imperium’s earliest secrets.' },
       { tier: 'B', kind: 'book', id: 'warboss', beginner: true, source: 'r/Blacklibrary', why: 'Gleefully chaotic Ork leadership scramble packed with personality.' },
-      { tier: 'B', kind: 'book', id: 'fall-of-cadia', beginner: true, source: 'r/40kLore & Goodreads', why: 'Accessible, dramatic novelization of the single biggest turning point in modern 40k lore.' },
+      { tier: 'A', kind: 'book', id: 'fall-of-cadia', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Acclaimed modern event novel balancing Creed, Kell, Abaddon, and Trazyn without collapsing into hollow action.' },
 
       // Watchlist — New / Announced Omnibuses
       { tier: 'Watch', kind: 'omni', id: 'omni-yarrick', beginner: true, source: 'New / Announced', why: 'Reprints Commissar Yarrick’s legendary Armageddon crusade into one refreshed omnibus.' },
@@ -7582,7 +7582,30 @@ window.W40K_CATALOG = {
       { tier: 'A', kind: 'book', id: 'assassinorum-kingmaker', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Razor-sharp spy thriller combining Imperial Assassin temples with towering Knight House politics.' },
       { tier: 'A', kind: 'book', id: 'legion-hh', beginner: false, source: 'r/40kLore & Goodreads', why: 'Dan Abnett’s twisting Alpha Legion classic introducing the Cabal and the Heresy’s sharpest spycraft.' },
       { tier: 'A', kind: 'book', id: 'day-of-ascension', beginner: true, source: 'Goodreads & r/Blacklibrary', why: 'Adrian Tchaikovsky’s tight, empathetic sci-fi horror standout — widely hailed the best Genestealer Cults story.' },
-      { tier: 'B', kind: 'book', id: 'huron-blackheart-maelstrom', beginner: true, source: 'r/Blacklibrary', why: 'Sharp modern portrait of the Tyrant of Badab juggling pirate politics in the Maelstrom.' }
+      { tier: 'B', kind: 'book', id: 'huron-blackheart-maelstrom', beginner: true, source: 'r/Blacklibrary', why: 'Sharp modern portrait of the Tyrant of Badab juggling pirate politics in the Maelstrom.' },
+
+      // Curated Active-Author, Core Spine & Recent Consensus Additions (2026 audit)
+      { tier: 'A', kind: 'book', id: 'the-dark-city', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Widely hailed as the peak of Vaults of Terra — haunting Drukhari horror and major Golden Throne fallout.' },
+      { tier: 'A', kind: 'book', id: 'emperors-legion', beginner: true, source: 'r/40kLore & Goodreads', why: 'Standout M42 Terra opener blending Custodes, Sisters of Silence, and High Lords intrigue during the Great Rift.' },
+      { tier: 'A', kind: 'book', id: 'regents-shadow', beginner: false, source: 'r/40kLore & Goodreads', why: 'Sharp political thriller sequel tracking Terra’s coup aftermath with tension rivaling The Emperor’s Legion.' },
+      { tier: 'A', kind: 'book', id: 'cawl-great-work', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Modern sci-fi standout turning Belisarius Cawl into a bizarre, unforgettable gestalt amid Sotha’s deep lore.' },
+      { tier: 'A', kind: 'book', id: 'genefather', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Crowd-pleasing intellectual duel between Cawl and Fabius Bile, despite lighter side POVs and subtle voice shifts.' },
+      { tier: 'A', kind: 'book', id: 'godblight', beginner: false, source: 'r/40kLore & Goodreads', why: 'Biggest payoff of the Dark Imperium trilogy with great daemon banter, though its divinity climax divides lore purists.' },
+      { tier: 'A', kind: 'book', id: 'warhawk-sot', beginner: false, source: 'r/Blacklibrary & r/40kLore', why: 'Top-tier Siege of Terra volume spotlighting Jaghatai Khan, Mortarion, and Sigismund’s chilling transformation.' },
+      { tier: 'A', kind: 'book', id: 'echoes-of-eternity', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Poetic, devastating penultimate Siege novel centered on Sanguinius and Khârn; side vignettes split pacing opinions.' },
+      { tier: 'A', kind: 'book', id: 'elemental-council', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Breakout modern T’au novel praised for rich caste culture, grounded tactics, and sharp cast despite a measured start.' },
+      { tier: 'A', kind: 'book', id: 'ashes-of-imperium', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Weighty opening to The Scouring praised for carrying Siege of Terra’s political and emotional hangover forward.' },
+      { tier: 'A', kind: 'book', id: 'da-big-dakka', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Gleeful sequel to Brutal Kunnin’ sending Ufthak Blackhawk into Commorragh — a beloved modern Ork crowd-pleaser.' },
+      { tier: 'B', kind: 'book', id: 'dark-imperium', beginner: true, source: 'Goodreads & r/40kLore', why: 'Essential Era Indomitus foundation introducing Guilliman and Primaris; pacing reads slightly more tie-in than Books 2–3.' },
+      { tier: 'B', kind: 'book', id: 'plague-war', beginner: false, source: 'Goodreads & r/40kLore', why: 'Strong Guilliman statecraft and Ku’gath banter, tempered by Death Guard fans critiquing villain competence and the saint arc.' },
+      { tier: 'B', kind: 'book', id: 'sea-of-souls', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Widely called the standout Dawn of Fire novel — nautical void warfare meets cosmic horror, largely self-contained.' },
+      { tier: 'B', kind: 'book', id: 'cypher-lord-of-the-fallen', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Atmospheric Dark Cells thriller with superb audio delivery, though readers note it piles on more riddles than answers.' },
+      { tier: 'B', kind: 'book', id: 'archmagos', beginner: false, source: 'r/Blacklibrary & Goodreads', why: 'Entertaining Cawl banter and major blackstone progression, yet more uneven and rushed than The Great Work or Genefather.' },
+      { tier: 'B', kind: 'book', id: 'morvenn-vahl-spear-of-faith', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Crisp, surprisingly strong Adepta Sororitas tie-in with memorable antagonists, held back only by its shorter length.' },
+      { tier: 'B', kind: 'book', id: 'lord-of-excess', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Widely preferred by Emperor’s Children fans for its stellar opening act and Xantine; post-timeskip back half splits opinion.' },
+      { tier: 'B', kind: 'book', id: 'lazarus-enmitys-edge', beginner: true, source: 'r/Blacklibrary & Goodreads', why: 'Solid, approachable modern Dark Angels novel praised as an enjoyable stand-alone entry without heavy Fallen homework.' },
+      { tier: 'B', kind: 'book', id: 'era-of-ruin', beginner: false, source: 'Goodreads & r/Blacklibrary', why: 'Rewarding post-Siege anthology buoyed by standout Wraight and Abnett epilogues alongside lighter filler pieces.' },
+      { tier: 'Watch', kind: 'book', id: 'wrath-of-terra', beginner: false, source: 'Early Reviews · r/Blacklibrary', why: 'Newly released Scouring #2: early praise for Mars/Mechanicum & Custodes clashes, mixed on sprawling POV pacing.' }
     ],
   GALAXY_LOCATIONS: [
       { id: 'terra', name: 'Terra & Sol System', short: 'Terra (Sol)', homeOf: 'Imperium of Man · Adeptus Custodes & Imperial Fists', homeShort: 'Imperium / Custodes', seg: 'Segmentum Solar', side: 'Imperium Sanctus', x: 500, y: 418, labelPos: 'below', color: 'var(--warning)', desc: 'Throneworld of the Emperor, Golden Throne, and beacon of the Astronomican.' },

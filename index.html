@@ -960,12 +960,14 @@
         inset 1px 0 0 color-mix(in srgb, var(--foreground) 16%, transparent),
         -16px 0 44px rgba(0, 0, 0, 0.28);
       transform: translateX(100%);
+      opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease, opacity 0.2s ease;
     }
     .detail-drawer.is-open {
       transform: translateX(0);
+      opacity: 1;
       visibility: visible;
       pointer-events: auto;
     }
@@ -3260,8 +3262,8 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
-  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=19b6fe24';</script>
-  <script src="./assets/data/catalog.js?v=aae50761"></script>
+  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=f7ebff89';</script>
+  <script src="./assets/data/catalog.js?v=d093011d"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
@@ -3827,6 +3829,7 @@
     function tTierSource(src) {
       if (!isZh()) return src;
       if (src === 'New / Announced') return '新作 / 已公布';
+      if (src === 'Early Reviews · r/Blacklibrary') return '早期书评 · r/Blacklibrary';
       return src;
     }
     function tCaption(key, enCap) {
@@ -3970,12 +3973,6 @@
         if (sh) sh.lastChild.textContent = zh ? ' 推荐入门' : ' Start Here';
       }
       setText('#graph-legend-bar > span.ml-auto', zh ? '悬停或点击任意卡片即可动态展示其关联' : 'Hover or click any card to animate its links');
-
-      syncStartHereBannerCopy();
-      setText('.starter-mode-btn[data-starter-mode="faction"]', zh ? '按阵营深挖' : 'By Faction');
-      setText('.starter-mode-btn[data-starter-mode="vibe"]', zh ? '按阅读风格' : 'By Vibe');
-      setAttr('#starter-mode-toggle', 'aria-label', zh ? '新手入门切换模式' : 'Starter discovery mode');
-      setText('#dismiss-start-banner-btn', zh ? '收起 ×' : 'Dismiss ×');
 
       setText('#omnibus-shelf h2', zh ? '合集与全集版本' : 'Omnibus Editions');
       setText('#omnibus-shelf p', zh ? '悬停任意合集即可在下方阵营时间线中高亮其收录作品，点击查看完整收录目录。' : 'Hover an omnibus to highlight its collected works in the faction tracks below. Click to open full contents.');
@@ -9255,8 +9252,8 @@
       {
         id: 'Watch',
         label: 'NEW',
-        title: 'Omnibus Watchlist',
-        subtitle: 'Newly announced bundles to keep on your radar',
+        title: 'Watchlist & New Releases',
+        subtitle: 'Recent releases & announced bundles pending wider consensus',
         color: 'var(--chart-6)'
       }
     ];
@@ -12521,6 +12518,7 @@
       window.addEventListener('scroll', scheduleOverlayOffset, { passive: true });
       window.addEventListener('resize', () => {
         scheduleOverlayOffset();
+        syncDrawerDom();
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => scheduleDrawConnections(), 100);
       });
