@@ -1252,6 +1252,7 @@
       startVibePick: 'detective-noir',
       startCat: 'imperium',
       startShowClassic: false,
+      storeRegion: 'us',
       startSearch: '',
       startIncludeLineage: false,
       tableSubTab: 'books',
@@ -1301,7 +1302,7 @@
       shiftsCategory: 'all',
       shiftsCanonFilter: 'all',
       shiftsMode: 'chain',
-      spoilerShield: false,
+      spoilerShield: true,
       revealedSpoilers: new Set(),
       powerGroupFilter: 'all',
       powerStatusFilter: 'all',
@@ -4526,22 +4527,170 @@
       );
     }
 
-    function getStartStoreLinks(cfg, omni, books) {
-      const leadTitle = (cfg.mode === 'omnibus' && omni)
-        ? omni.title
-        : (books && books[0] ? books[0].title : '');
-      const cleanQuery = `${leadTitle} ${cfg.author || ''}`.trim();
-      const qEnc = encodeURIComponent(cleanQuery);
-      const copyText = (cfg.mode === 'omnibus' && omni)
-        ? `${omni.title} — ${cfg.author}`
-        : (books || []).map((b, i) => (books.length > 1 ? `${i + 1}. ` : '') + `${b.title} — ${b.author}`).join('\n');
+    const STORE_REGIONS = {
+      us: { label: 'US', wh: 'https://www.warhammer.com/en-US/shop/black-library', amz: 'www.amazon.com', aud: 'www.audible.com' },
+      uk: { label: 'UK', wh: 'https://www.warhammer.com/en-GB/shop/black-library', amz: 'www.amazon.co.uk', aud: 'www.audible.co.uk' },
+      au: { label: 'AU', wh: 'https://www.warhammer.com/en-AU/shop/black-library', amz: 'www.amazon.com.au', aud: 'www.audible.com.au' },
+      eu: { label: 'EU', wh: 'https://www.warhammer.com/en-EU/shop/black-library', amz: 'www.amazon.de', aud: 'www.audible.de' }
+    };
+
+    function getActiveStoreRegion() {
+      const r = state.storeRegion;
+      return STORE_REGIONS[r] ? r : 'us';
+    }
+
+    function getEditionSearchTag(bookOrOmni) {
+      if (!bookOrOmni) return '';
+      if (bookOrOmni.id === 'omni-eisenhorn') return '2022';
+      if (bookOrOmni.id === 'dark-imperium' || bookOrOmni.id === 'plague-war' || /Rev.s*2021/i.test(String(bookOrOmni.pubYear || ''))) {
+        return '2021 Revised';
+      }
+      return '';
+    }
+
+    function getStoreLinksForItem(title, author, opts) {
+      const o = opts || {};
+      const regKey = getActiveStoreRegion();
+      const reg = STORE_REGIONS[regKey];
+      const baseQuery = `${title || ''} ${author || ''}`.trim();
+      const edTag = o.editionTag || '';
+      const amzQuery = encodeURIComponent(edTag ? `${title || ''} ${edTag} ${author || ''}`.trim() : baseQuery);
+      const cleanEnc = encodeURIComponent(baseQuery);
       return {
-        warhammer: 'https://www.warhammer.com/en-US/shop/black-library',
-        amazon: `https://www.amazon.com/s?k=${qEnc}`,
-        audible: `https://www.audible.com/search?keywords=${qEnc}`,
-        goodreads: `https://www.goodreads.com/search?q=${qEnc}`,
-        copyText
+        region: regKey,
+        warhammer: reg.wh,
+        amazon: `https://${reg.amz}/s?k=${amzQuery}`,
+        audible: `https://${reg.aud}/search?keywords=${cleanEnc}`,
+        goodreads: `https://www.goodreads.com/search?q=${cleanEnc}`,
+        copyText: o.copyText || `${title || ''} — ${author || ''}`.trim()
       };
+    }
+
+    function getStartStoreLinks(cfg, omni, books) {
+      const leadObj = (cfg.mode === 'omnibus' && omni) ? omni : (books && books[0] ? books[0] : null);
+      const leadTitle = leadObj ? leadObj.title : '';
+      const leadAuthor = cfg.author || (leadObj ? leadObj.author : '');
+      const copyText = (cfg.mode === 'omnibus' && omni)
+        ? `${omni.title} — ${leadAuthor}`
+        : (books || []).map((b, i) => (books.length > 1 ? `${i + 1}. ` : '') + `${b.title} — ${b.author}`).join('\n');
+      return getStoreLinksForItem(leadTitle, leadAuthor, {
+        editionTag: getEditionSearchTag(leadObj),
+        copyText
+      });
+    }
+
+    function buildBuyerTipForBook(b) {
+      if (!b) return '';
+      if (b.id === 'dark-imperium' || b.id === 'plague-war') {
+        return ui('Buy the 2021 Revised edition — the original printing was retconned forward by 100 years.', '务必购买 2021 修订版——初版时间线已被官方后移 100 年。');
+      }
+      if (b.gwStatus === 'pre-retcon') {
+        return ui('Classic Pre-Retcon edition — treat as historical lore; digital copies are easiest to find.', '早期设定修订前经典——推荐当作历史旧作阅读，电子版最易入手。');
+      }
+      if (String(b.pubYear || '').includes('2026')) {
+        return ui('2026 release — expect hardback or digital/audio first before standard paperback.', '2026 新书——通常先发售精装版、电子书与有声书。');
+      }
+      const omnis = BOOK_TO_OMNIS[b.id] || [];
+      if (omnis.length) {
+        return ui(`Also bundled inside "${omnis[0].title}" — buying the omnibus usually saves money.`, `已收录于《${omnis[0].title}》合集——买合集通常更划算。`);
+      }
+      const py = Number(b.pubYearNum || 0);
+      if (py && py < 2017) {
+        return ui('Older Black Library print runs rotate out often — check ebook or Audible if paperbacks look overpriced.', '较早实体印刷常轮换缺货——二手溢价高时可选电子书或有声书。');
+      }
+      return ui('Check paperback stock first; ebook and Audible stay permanently in print.', '可先查平装现货；电子书与有声书长期在售。');
+    }
+
+    function buildBuyerTipForOmni(o) {
+      if (!o) return '';
+      if (o.id === 'omni-eisenhorn') {
+        return ui('Look for the 2022 4-in-1 omnibus (includes The Magos); physical copies reprint periodically.', '认准 2022 四合一合集版（含《魔导士》）；实体定期再版，电子/有声常年有货。');
+      }
+      if (o.id === 'omni-night-lords') {
+        return ui('2024 reprint omnibus — widely stocked paperback/ebook, better value than 3 separate novels.', '2024 再版合集——平装/电子库存稳定，比单买三部曲划算得多。');
+      }
+      if (o.id === 'omni-vaults-of-terra') {
+        return ui('Jan 2026 omnibus — bundles all 3 novels + 3 short stories into one buy.', '2026 年 1 月新合集——打包三部曲与 3 篇短篇。');
+      }
+      if (o.id === 'omni-twice-dead-king') {
+        return ui('Late 2025 omnibus — best single buy instead of tracking Ruin & Reign separately.', '2025 年末合集——比单独凑齐《倾覆》《统治》更省心划算。');
+      }
+      return ui('Omnibus bundle usually saves money vs. buying each novel individually; ebook/audio are safest if print is out of stock.', '合集打包通常比单买更划算；实体缺货时可选电子书或有声书。');
+    }
+
+    function buildSharedBuyerStripHtml(opts) {
+      const o = opts || {};
+      const links = o.links;
+      if (!links) return '';
+      const activeReg = getActiveStoreRegion();
+      const regionBtns = Object.entries(STORE_REGIONS).map(([rk, rv]) =>
+        `<button type="button" data-store-region="${rk}" aria-pressed="${activeReg === rk}" class="store-region-btn ${activeReg === rk ? 'is-active' : ''}">${rv.label}</button>`
+      ).join('');
+      return `
+        <div class="start-buyer-strip ${o.compact ? 'p-2.5' : ''}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-[var(--muted-foreground)] leading-snug">
+              <strong class="text-[var(--foreground)]">${ui('Buyer tip:', '购书提示：')}</strong> ${escapeHtml(o.tip || '')}
+            </div>
+            ${o.commitment ? `<span class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(o.commitment)}</span>` : ''}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Where to find:', '购买与检索：')}</span>
+              <a href="${escapeHtml(links.warhammer)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Warhammer ↗', 'Warhammer ↗')}</a>
+              <a href="${escapeHtml(links.amazon)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Amazon ↗</a>
+              <a href="${escapeHtml(links.audible)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Audible ↗', 'Audible ↗')}</a>
+              <a href="${escapeHtml(links.goodreads)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Goodreads ↗</a>
+              <button type="button" data-copy-buy-btn="1" data-copy-text="${escapeHtml(links.copyText)}" class="start-store-link">
+                ${ui('📋 Copy Title & Author', '📋 复制书名与作者')}
+              </button>
+            </div>
+            <div class="store-region-group shrink-0" role="group" aria-label="${ui('Store region', '商店地区')}">${regionBtns}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindSharedBuyerStrip(rootEl, onRegionChanged) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('[data-copy-buy-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.copyText || '';
+          if (!text) return;
+          const markCopied = () => {
+            btn.classList.add('is-copied');
+            btn.textContent = ui('✓ Copied!', '✓ 已复制！');
+            window.setTimeout(() => {
+              btn.classList.remove('is-copied');
+              btn.textContent = ui('📋 Copy Title & Author', '📋 复制书名与作者');
+            }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta); markCopied();
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta); markCopied();
+          }
+        });
+      });
+      rootEl.querySelectorAll('[data-store-region]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.storeRegion;
+          if (!STORE_REGIONS[next] || state.storeRegion === next) return;
+          state.storeRegion = next;
+          try { localStorage.setItem('w40k_store_region', next); } catch (e) {}
+          if (typeof onRegionChanged === 'function') onRegionChanged();
+        });
+      });
     }
 
     function getStartGroupVisibleIds(groupId) {
@@ -4787,26 +4936,12 @@
       const commitmentText = getStartCommitmentMeta(cfg, activeOmniObj, activeBooksList);
       const buyerTipText = getStartBuyerTip(activePick, cfg, activeOmniObj, activeBooksList);
       const storeLinks = getStartStoreLinks(cfg, activeOmniObj, activeBooksList);
-      const buyerStripHtml = `
-        <div class="start-buyer-strip">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs text-[var(--muted-foreground)] leading-snug">
-              <strong class="text-[var(--foreground)]">${ui('Buyer tip:', '购书提示：')}</strong> ${escapeHtml(buyerTipText)}
-            </div>
-            <span class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(commitmentText)}</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Where to find:', '购买与检索：')}</span>
-            <a href="${escapeHtml(storeLinks.warhammer)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Warhammer Store ↗', 'Warhammer 官网 ↗')}</a>
-            <a href="${escapeHtml(storeLinks.amazon)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Amazon ↗</a>
-            <a href="${escapeHtml(storeLinks.audible)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Audible ↗', 'Audible 有声 ↗')}</a>
-            <a href="${escapeHtml(storeLinks.goodreads)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Goodreads ↗</a>
-            <button type="button" id="start-copy-buy-btn" data-copy-text="${escapeHtml(storeLinks.copyText)}" class="start-store-link">
-              ${ui('📋 Copy Title & Author', '📋 复制书名与作者')}
-            </button>
-          </div>
-        </div>
-      `;
+      const buyerStripHtml = buildSharedBuyerStripHtml({
+        tip: buyerTipText,
+        commitment: commitmentText,
+        links: storeLinks,
+        compact: false
+      });
 
       if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
         const omni = OMNI_MAP[cfg.omniId];
@@ -4967,7 +5102,7 @@
                   ${START_GROUPS.map(g => {
                     const isAct = !state.startSearch && state.startCat === g.id;
                     const cnt = getStartGroupVisibleIds(g.id).length;
-                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}" title="${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-70 text-[10.5px] hidden md:inline">· ${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}</span> <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
+                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs inline-flex items-center gap-1.5 ${isAct ? 'is-active' : ''}" title="${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}"><span>${escapeHtml(zh ? g.zhLabel : g.label)}</span><span class="opacity-70 text-[10.5px] hidden md:inline">· ${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}</span><span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
                   }).join('')}
                 </div>
               </div>
@@ -4989,7 +5124,9 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div class="space-y-1.5 max-w-3xl">
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] leading-tight">
-                  ${ui('Get Caught Up on Modern Warhammer 40,000, Fast.', '快速入坑现代战锤 40,000（M42）。')}
+                  ${isVibeMode
+                    ? ui('Find Your First Warhammer 40,000 Book, Fast.', '快速找到你的第一本战锤 40,000。')
+                    : ui('Get Caught Up on Modern Warhammer 40,000, Fast.', '快速入坑现代战锤 40,000（M42）。')}
                 </h1>
                 <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                   ${heroSubtext}
@@ -5010,7 +5147,9 @@
 
             <details class="start-orient-details"${window.innerWidth > 720 ? ' open' : ''}>
               <summary class="start-orient-summary">
-                <span>${ui('15-Second State of the Galaxy (3 Key Shifts)', '15 秒看懂现代银河格局（3 个关键节点）')}</span>
+                <span>${isVibeMode
+                  ? ui('Optional Context · 3 Key Shifts in Modern 40K', '可选背景 · 15 秒了解现代 40K 格局')
+                  : ui('15-Second State of the Galaxy (3 Key Shifts)', '15 秒看懂现代银河格局（3 个关键节点）')}</span>
                 <span class="text-[var(--muted-foreground)] text-xs">▾</span>
               </summary>
               <div class="start-orient-grid">
@@ -5261,37 +5400,8 @@
         });
       }
 
-      // Bind 1-click Copy Title & Author store search button
-      const copyBuyBtn = root.querySelector('#start-copy-buy-btn');
-      if (copyBuyBtn) {
-        copyBuyBtn.addEventListener('click', () => {
-          const text = copyBuyBtn.dataset.copyText || '';
-          if (!text) return;
-          const markCopied = () => {
-            copyBuyBtn.classList.add('is-copied');
-            copyBuyBtn.textContent = ui('✓ Copied!', '✓ 已复制！');
-            window.setTimeout(() => {
-              copyBuyBtn.classList.remove('is-copied');
-              copyBuyBtn.textContent = ui('📋 Copy Title & Author', '📋 复制书名与作者');
-            }, 1800);
-          };
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(markCopied).catch(() => {
-              const ta = document.createElement('textarea');
-              ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-              document.body.appendChild(ta); ta.select();
-              try { document.execCommand('copy'); } catch (e) {}
-              document.body.removeChild(ta); markCopied();
-            });
-          } else {
-            const ta = document.createElement('textarea');
-            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-            document.body.appendChild(ta); ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            document.body.removeChild(ta); markCopied();
-          }
-        });
-      }
+      // Bind shared Copy Title & Author + Store Region selector
+      bindSharedBuyerStrip(root, () => { renderStartHome(); renderInspector(); });
 
       // Bind Path Card primary actions
       const openGraphBtn = root.querySelector('#start-open-graph-btn');
@@ -10017,6 +10127,16 @@
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(tBookField(b, 'loreSignificance'))}</p>
           </div>
 
+          <!-- Where to Find & Buyer Tip (shared across all views) -->
+          <div class="pt-4 border-t border-[var(--card-border)]">
+            ${buildSharedBuyerStripHtml({
+              tip: buildBuyerTipForBook(b),
+              commitment: b.format === 'Novel' ? ui('1 standard novel', '1 部标准长篇') : (b.format || ''),
+              links: getStoreLinksForItem(b.title, b.author, { editionTag: getEditionSearchTag(b) }),
+              compact: true
+            })}
+          </div>
+
           <!-- Omnibus Edition -->
           <div class="space-y-2 pt-4 border-t border-[var(--card-border)]">
             <div class="ui-section-label">${ui('Collected in Omnibus', '合集收录情况')}</div>
@@ -10171,6 +10291,15 @@
                 `;
               }).join('')}
             </div>
+          </div>
+
+          <div class="pt-4 border-t border-[var(--card-border)]">
+            ${buildSharedBuyerStripHtml({
+              tip: buildBuyerTipForOmni(o),
+              commitment: getStartCommitmentMeta({ mode: 'omnibus' }, o, []),
+              links: getStoreLinksForItem(o.title, o.author, { editionTag: getEditionSearchTag(o) }),
+              compact: true
+            })}
           </div>
 
           <div class="pt-4 border-t border-[var(--card-border)] space-y-2">
@@ -10369,6 +10498,11 @@
     }
 
     function bindInspectorEvents(rootEl) {
+      bindSharedBuyerStrip(rootEl, () => {
+        lastDrawerKey = null;
+        renderInspector();
+        if (state.activeTab === 'start') renderStartHome();
+      });
       rootEl.querySelectorAll('.inspector-jump-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.jumpBook;
@@ -11096,9 +11230,9 @@
       const curKey = isPathSlice
         ? `path:${state.pathTargetId}:${state.pathDepth}:${state.pathIncludeContext ? 1 : 0}:${state.pathCoreOnly ? 1 : 0}:${state.spoilerShield ? 1 : 0}:${state.pathRevealedSpoilers ? state.pathRevealedSpoilers.size : 0}:${state.lang}`
         : (isOmni
-          ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.lang
+          ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.storeRegion + ':' + state.lang
           : (isBook
-            ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.lang
+            ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.storeRegion + ':' + state.lang
             : (isFaction
               ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${state.lang}`
               : (isPlanet
@@ -11873,7 +12007,10 @@
     function init() {
       // Populate Era dropdown & load saved onboarding/spoiler preferences
       try {
-        state.spoilerShield = localStorage.getItem('w40k_spoiler_shield') === '1';
+        const savedShield = localStorage.getItem('w40k_spoiler_shield');
+        state.spoilerShield = savedShield === null ? true : (savedShield === '1');
+        const savedReg = localStorage.getItem('w40k_store_region');
+        if (savedReg === 'us' || savedReg === 'uk' || savedReg === 'au' || savedReg === 'eu') state.storeRegion = savedReg;
         const savedStarterMode = localStorage.getItem('w40k_starter_mode');
         if (savedStarterMode === 'vibe' || savedStarterMode === 'faction') state.starterMode = savedStarterMode;
       } catch (e) {}
