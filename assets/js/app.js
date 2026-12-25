@@ -2790,16 +2790,14 @@
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
 
       const rawCoreParam = sp.get('core');
+      const isAuthorsSub = tab === 'table' && (sp.get('sub') || '').toLowerCase() === 'authors';
       if (scopeParam === 'all' || scopeParam === 'core' || scopeParam === 'essential') {
         state.scopeMode = scopeParam;
         state.autoExpandedNotice = null;
-      } else if (rawCoreParam === '0' && tab !== 'table') {
+      } else if (rawCoreParam === '0' && !isAuthorsSub) {
         state.scopeMode = 'all';
         state.autoExpandedNotice = null;
-      } else if (rawCoreParam === '0' && (sp.get('sub') || '').toLowerCase() !== 'authors') {
-        state.scopeMode = 'all';
-        state.autoExpandedNotice = null;
-      } else if (rawCoreParam === '1' && (sp.get('sub') || '').toLowerCase() !== 'authors') {
+      } else if (rawCoreParam === '1' && !isAuthorsSub) {
         state.scopeMode = 'core';
       }
 
@@ -5715,11 +5713,23 @@
       } catch (e) {}
     }
 
+    const VARIOUS_AUTHORS_BUCKET = 'Various / Anthologies';
+
+    function parseBookAuthorBuckets(authorStr) {
+      const raw = String(authorStr || '').trim();
+      if (!raw) return [VARIOUS_AUTHORS_BUCKET];
+      if (/^ed\.|\(eds?\.\)|\bvarious\b|\bblack library\b|\bet al\.?/i.test(raw)) {
+        return [VARIOUS_AUTHORS_BUCKET];
+      }
+      const parts = raw.split(/[,&]/).map(s => s.trim()).filter(Boolean);
+      return parts.length ? parts : [VARIOUS_AUTHORS_BUCKET];
+    }
+
     function getAuthorCatalogRows() {
       const map = new Map();
       for (let i = 0; i < BOOKS.length; i++) {
         const b = BOOKS[i];
-        const parts = String(b.author || '').split(/[,&]/).map(s => s.replace(/\(Eds?\.\)/gi, '').trim()).filter(s => s && !/et al|various|black library|^ed\./i.test(s));
+        const parts = parseBookAuthorBuckets(b.author);
         const isCore = Array.isArray(b.loreRole) && b.loreRole.includes('core');
         const isEntry = Boolean(b.entryPoint);
         for (let j = 0; j < parts.length; j++) {
@@ -5820,7 +5830,7 @@
         const flagHtml = a.flagships.map(b => escapeHtml(tBookTitle(b, true))).join(' · ');
         return `
           <tr class="hover:bg-[var(--content)] transition-colors">
-            <td class="px-3 py-2.5 font-semibold text-[var(--foreground)] whitespace-nowrap">${escapeHtml(a.name)}</td>
+            <td class="px-3 py-2.5 font-semibold text-[var(--foreground)] whitespace-nowrap">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</td>
             <td class="px-3 py-2.5 whitespace-nowrap">
               <span class="author-status-badge ${sm.cls}">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${sm.dot};"></span>
@@ -6062,11 +6072,12 @@
       root.querySelectorAll('[data-author-books]').forEach(btn => {
         btn.addEventListener('click', () => {
           const authorName = btn.dataset.authorBooks || '';
+          const query = authorName === VARIOUS_AUTHORS_BUCKET ? 'Anthology' : authorName;
           state.tableSubTab = 'books';
           state.scopeMode = 'all';
-          state.search = authorName;
+          state.search = query;
           const si = document.getElementById('search-input');
-          if (si) si.value = authorName;
+          if (si) si.value = query;
           syncAuthorsUrl(false);
           updateAllViews();
         });
@@ -7817,7 +7828,7 @@
           ${art.src ? `
             <div class="space-y-2">
               <img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCaption)} · ${ui('Placeholder art (official covers linked below)', '占位概念图（下方可跳转官方页面与维基）')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCaption)} · ${ui('Representative scene art (official covers linked below)', '代表性场景概念图（下方可跳转官方页面与维基）')}</div>
               ${buildOfficialLinksHtml(b.title, b.author)}
             </div>
           ` : ''}
@@ -8009,7 +8020,7 @@
           ${oArt.src ? `
             <div class="space-y-2">
               <img src="${oArt.src}" alt="${escapeHtml(dispCap)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCap)} · ${ui('Placeholder art (official covers linked below)', '占位概念图（下方可跳转官方页面与维基）')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCap)} · ${ui('Representative scene art (official covers linked below)', '代表性场景概念图（下方可跳转官方页面与维基）')}</div>
               ${buildOfficialLinksHtml(o.title, o.author)}
             </div>
           ` : ''}
@@ -9462,7 +9473,7 @@
       if (sbEl) sbEl.textContent = `${filtered.length} / ${BOOKS.length}`;
 
       const authors = new Set();
-      filtered.forEach(b => b.author.split(/[,&]/).forEach(a => { const n = a.replace(/\(Eds?\.\)/gi, '').trim(); if (n && !/et al|various|black library/i.test(n)) authors.add(n); }));
+      filtered.forEach(b => parseBookAuthorBuckets(b.author).forEach(n => { if (n !== VARIOUS_AUTHORS_BUCKET) authors.add(n); }));
       const saEl = document.getElementById('stat-authors');
       if (saEl) saEl.textContent = String(authors.size);
       const seEl = document.getElementById('stat-entries');
