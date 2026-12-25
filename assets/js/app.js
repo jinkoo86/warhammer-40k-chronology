@@ -769,7 +769,11 @@
       if (!isZh() || !s) return s;
       return s
         .replace(/Reprinted in 2024 Night Lords Omnibus/gi, '收录于 2024《午夜领主：合集》再版')
-        .replace(/\[Included in 2019\+ reprint edition only\]/gi, '【仅收录于 2019+ 再版】');
+        .replace(/\[Included in 2019\+ reprint edition only\]/gi, '【仅收录于 2019+ 再版】')
+        .replace(/Illustrated & Annotated Edition \(Feb 2022, 20th Anniv\. — 1st in GW's I&A line\)/gi, '插图注释精装版（2022年2月20周年纪念——GW 插图注释系列开山之作）')
+        .replace(/Illustrated & Annotated Edition \(Late 2024 \+ PoD wave\)/gi, '插图注释精装版（2024年末发行 + 按需印刷波次）')
+        .replace(/Illustrated & Annotated Edition \(2025 \+ PoD wave\)/gi, '插图注释精装版（2025年发行 + 按需印刷波次）')
+        .replace(/Illustrated & Annotated Edition \(Collector Hardback\)/gi, '插图注释精装典藏版');
     }
     function tOmniTitle(o) {
       if (!o) return '';
@@ -1080,6 +1084,11 @@
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
       setText('.tier-type-btn[data-tier-type="omni"]', zh ? '合集' : 'Omnibuses');
       setHtml('#tier-beginner-label > span', zh ? '<span style="color: var(--warning);">★</span> 仅看推荐入门' : '<span style="color: var(--warning);">★</span> Start Here only');
+      setText('#tier-mode-tiers-btn', zh ? '精选口碑榜（S–B 级）' : 'Top Picks (S–B Tiers)');
+      setText('#tier-mode-ranked-btn', zh ? `全目录口碑总榜（${BOOKS.length} 部）` : `Complete Catalog Ranked (${BOOKS.length})`);
+      setText('#tier-mode-hint', zh
+        ? `切换到“全目录口碑总榜”，按读者共识浏览全部 ${BOOKS.length} 部作品。` 
+        : `Switch to Complete Catalog Ranked to browse all ${BOOKS.length} books ordered by reader consensus.`);
 
       // Galaxy Map static header & timeline bar
       setText('#view-map h2', zh ? '战锤40,000 银河星图' : 'The Galaxy of Warhammer 40,000');
@@ -1219,6 +1228,11 @@
       pathNotice: null,
       cueFilter: 'all',
       catalogSort: 'chronological',
+      tierMode: 'tiers', // 'tiers' | 'ranked'
+      rankedSearch: '',
+      rankedBand: 'all', // 'all' | 'acclaimed' | 'starter' | 'ia'
+      rankedSort: 'rank', // 'rank' | 'newest' | 'chrono'
+      iaGuideOpen: false,
       tierRealm: 'all',
       tierGwFilter: 'all',
       tierType: 'all',
@@ -2963,6 +2977,10 @@
         state.pathTargetId = null;
       }
 
+      if (tab === 'tiers') {
+        state.tierMode = modeParam === 'ranked' ? 'ranked' : 'tiers';
+      }
+
       if (tab === 'shifts') {
         if (shiftsTabParam === 'chain' || shiftsTabParam === 'canon' || shiftsTabParam === 'm42') {
           state.shiftsMode = shiftsTabParam;
@@ -3767,10 +3785,15 @@
                 ${pickerBodyHtml}
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-                <button type="button" id="start-open-paths-btn" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] underline underline-offset-4 cursor-pointer">
-                  ${ui('Browse Curated Multi-Book Reading Paths →', '浏览精选多书阅读路线 →')}
-                </button>
+              <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs pt-1">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" id="start-open-ranked-btn" class="font-semibold text-[var(--warning)] hover:underline underline-offset-4 cursor-pointer">
+                    ${ui(`★ Complete Catalog Ranked by Reviews (${BOOKS.length}) →`, `★ 查看全目录读者口碑总榜（${BOOKS.length} 部） →`)}
+                  </button>
+                  <button type="button" id="start-open-paths-btn" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] underline underline-offset-4 cursor-pointer">
+                    ${ui('Browse Curated Multi-Book Reading Paths →', '浏览精选多书阅读路线 →')}
+                  </button>
+                </div>
                 <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--primary)] hover:underline cursor-pointer">
                   ${ui('Already know 40K? Jump to Chronology Graph →', '老粉直达编年史图谱 →')}
                 </button>
@@ -3800,6 +3823,14 @@
       const openPathsBtn = root.querySelector('#start-open-paths-btn');
       if (openPathsBtn) {
         openPathsBtn.addEventListener('click', () => switchTab('primer'));
+      }
+      const openRankedBtn = root.querySelector('#start-open-ranked-btn');
+      if (openRankedBtn) {
+        openRankedBtn.addEventListener('click', () => {
+          state.tierMode = 'ranked';
+          switchTab('tiers');
+          try { history.replaceState(null, '', '?view=tiers&mode=ranked#tiers'); } catch (e) {}
+        });
       }
 
       // Bind Goal pills
@@ -6696,6 +6727,462 @@
       }
     ];
 
+    const IA_SPOTLIGHT_BOOK_IDS = ['xenos', 'malleus', 'hereticus', 'infinite-and-divine', 'assassinorum-kingmaker'];
+
+    function syncTiersUrl(replace) {
+      try {
+        const sp = new URLSearchParams();
+        sp.set('view', 'tiers');
+        if (state.tierMode === 'ranked') sp.set('mode', 'ranked');
+        const nextUrl = '?' + sp.toString() + '#tiers';
+        if (replace) history.replaceState(null, '', nextUrl);
+        else history.pushState(null, '', nextUrl);
+      } catch (e) {}
+    }
+
+    function renderIaSpotlight() {
+      const slot = document.getElementById('tier-ia-spotlight');
+      if (!slot) return;
+      const open = Boolean(state.iaGuideOpen);
+      const chipsHtml = IA_SPOTLIGHT_BOOK_IDS.map(id => {
+        const b = BOOK_MAP[id];
+        if (!b) return '';
+        const isFirst = id === 'xenos';
+        return `
+          <button type="button" data-ia-book="${escapeHtml(id)}" class="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition-colors bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] hover:border-[var(--warning)] inline-flex items-center gap-1.5">
+            <span style="color: var(--warning);">✦</span>
+            <span>${escapeHtml(tBookTitle(b, true))}</span>
+            ${isFirst ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--card)]" style="color: var(--warning);">${ui('Feb 2022 · #1', '2022.2 · 首部')}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      slot.innerHTML = `
+        <aside class="ia-spotlight-card space-y-3" aria-label="${ui("Black Library Illustrated & Annotated Edition Spotlight", "黑图书馆插图注释精装版专题")}">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="ia-edition-badge">✦ ${ui("Collector's Line · Since Feb 2022", '官方典藏线 · 始于 2022年2月')}</span>
+                <h3 class="text-xs sm:text-sm font-bold text-[var(--foreground)]">
+                  ${ui("GW's Illustrated & Annotated Editions — Started with Eisenhorn: Xenos", 'GW 黑图书馆“插图注释精装版”系列 —— 从《艾森霍恩：异形》启航')}
+                </h3>
+              </div>
+              ${!open ? `
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  ${ui(
+                    'Launched during Black Library Celebration (Feb 2022) for Xenos’s 20th anniversary with ~15 illustrations & Dan Abnett’s margin notes — now GW’s official stamp of an evergreen canon classic.',
+                    '2022年2月“黑图书馆庆典”以《异形》20周年纪念版首发（含约15幅插画与丹·阿布内特亲笔批注），现已成为 GW 认证常青经典的旗舰收藏线。'
+                  )}
+                </p>
+              ` : ''}
+            </div>
+            <button type="button" id="ia-spotlight-toggle-btn" aria-expanded="${open}" aria-controls="ia-spotlight-body" class="ui-btn-secondary text-xs shrink-0 self-start sm:self-center">
+              <span>${open ? ui('Hide Origin', '收起详情') : ui('Why GW Started It & Sources', '了解缘由与出处')}</span>
+              <span aria-hidden="true">${open ? '▲' : '▼'}</span>
+            </button>
+          </div>
+
+          <div id="ia-spotlight-body" class="${open ? 'space-y-3 pt-3 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] leading-relaxed' : 'hidden'}">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="bg-[var(--content)] rounded-xl p-3 space-y-1.5">
+                <div class="font-bold text-[var(--foreground)]">${ui('How It Started (February 2022)', '起源（2022年2月）')}</div>
+                <p>
+                  ${ui(
+                    'Games Workshop launched Black Library’s Illustrated & Annotated Edition hardback format during Black Library Celebration 2022 (pre-order February 19, 2022), beginning with Dan Abnett’s Eisenhorn: Xenos to commemorate the 20th anniversary of the 2001 classic. The prestige hardback pairs ~15 black, white, and red interior illustrations, colored page edges, and a ribbon bookmark with Abnett’s afterword and extensive margin annotations unpacking his writing and lore choices.',
+                    'Games Workshop 于 2022 年 2 月 19 日“黑图书馆庆典”预售期间正式开启插图注释精装版（Illustrated & Annotated Edition）产品线，首部作品正是为庆祝 2001 年经典问世 20 周年的《艾森霍恩：异形》。该典藏精装本收录约 15 幅黑白红三色内页插画、刷边书口、丝带书签，并附带丹·阿布内特的后记与大量亲笔页边批注，详解创作幕后与设定脉络。'
+                  )}
+                </p>
+              </div>
+              <div class="bg-[var(--content)] rounded-xl p-3 space-y-1.5">
+                <div class="font-bold text-[var(--foreground)]">${ui('Why GW Expanded It — & What It Signals for Newbies', 'GW 扩充该系列的原因 —— 以及对新手的意义')}</div>
+                <p>
+                  ${ui(
+                    'At first readers treated Xenos as a one-off anniversary curiosity, but when Malleus followed in late 2024 collectors realized it was a permanent range — sending original 2022 Xenos copies to $200–$400+ secondhand. Seeing strong demand for prestige evergreen editions, GW expanded the line (adding Print-on-Demand waves for the Eisenhorn trilogy plus modern hits like The Infinite and the Divine and Assassinorum: Kingmaker). For newcomers, any book given this edition is effectively GW’s own seal of a must-read, evergreen starter classic.',
+                    '发售初期读者一度以为《异形》只是单次周年纪念品；直到 2024 年末《神锤》接棒推出，收藏圈才意识到这是一条常驻产品线，2022 年初版《异形》在二手市场一度飙升至 200–400+ 美元。看到玩家对常青经典典藏版的强烈需求后，GW 将其升级为常驻旗舰线——不仅为《艾森霍恩》三部曲开放按需印刷（PoD），更将《无尽与神圣》《刺客庭：造王者》等新锐口碑神作纳入其中。对新手而言，获得插图注释版的书目基本等于 GW 官方盖章的“必读常青经典”。'
+                  )}
+                </p>
+              </div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Inspect Featured Illustrated & Annotated Titles', '点击查看插图注释精装版代表书目')}</div>
+              <div class="flex flex-wrap items-center gap-1.5">${chipsHtml}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)] text-[11px]">
+              <span class="font-semibold text-[var(--foreground)]">${ui('Sources:', '参考出处：')}</span>
+              <a href="https://www.ozdestro.com/beardy-hammer-blog/black-library-celebration-2022-pre-orders" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">
+                ${ui('Black Library Celebration 2022 Pre-orders (Feb 19, 2022)', '黑图书馆庆典 2022 预售记录（2022年2月19日）')} ↗
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href="https://www.warhammerwordforge.com/p/black-library-weekly-black-library" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">
+                ${ui('The Warhammer Wordforge — Illustrated & Annotated Range & PoD', 'The Warhammer Wordforge — 插图注释精装线与 PoD 报道')} ↗
+              </a>
+            </div>
+          </div>
+        </aside>
+      `;
+
+      const tBtn = slot.querySelector('#ia-spotlight-toggle-btn');
+      if (tBtn) {
+        tBtn.addEventListener('click', () => {
+          state.iaGuideOpen = !state.iaGuideOpen;
+          renderIaSpotlight();
+        });
+      }
+      slot.querySelectorAll('[data-ia-book]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          toggleBookSelection(btn.dataset.iaBook);
+        });
+      });
+    }
+
+    const RANKED_BAND_META = {
+      S: { rank: 1, badge: 'S · Masterpiece', zhBadge: 'S · 传世神作', color: 'var(--warning)' },
+      A: { rank: 2, badge: 'A · Fan Favorite', zhBadge: 'A · 读者力荐', color: 'var(--primary)' },
+      B: { rank: 3, badge: 'B · Recommended', zhBadge: 'B · 广受好评', color: 'var(--chart-2)' },
+      omni: { rank: 4, badge: 'Omnibus-Acclaimed', zhBadge: '口碑合集收录', color: 'var(--chart-6)' },
+      Watch: { rank: 5, badge: 'NEW · Watchlist', zhBadge: '新作观察', color: 'var(--chart-3)' },
+      core: { rank: 6, badge: 'Core & Starter', zhBadge: '主线与入门', color: 'var(--link)' },
+      deep: { rank: 7, badge: 'Deep Cut', zhBadge: '进阶拓展', color: 'var(--muted-foreground)' },
+      preretcon: { rank: 8, badge: 'Pre-Retcon Classic', zhBadge: '旧版经典', color: 'var(--warning)' }
+    };
+
+    let _rankedCache = null;
+    function getCompleteRankedBooks() {
+      if (_rankedCache) return _rankedCache;
+      const directTierByBook = new Map();
+      const omniTierByOmni = new Map();
+      for (let i = 0; i < TIER_ENTRIES.length; i++) {
+        const te = TIER_ENTRIES[i];
+        if (te.kind === 'book') directTierByBook.set(te.id, { entry: te, idx: i });
+        else if (te.kind === 'omni') omniTierByOmni.set(te.id, { entry: te, idx: i });
+      }
+      const tierPri = { S: 1, A: 2, B: 3, Watch: 5 };
+      const bestOmniByBook = new Map();
+      for (const o of OMNIBUSES) {
+        const ot = omniTierByOmni.get(o.id);
+        if (!ot) continue;
+        const p = tierPri[ot.entry.tier] || 9;
+        for (const bid of o.bookIds) {
+          const prev = bestOmniByBook.get(bid);
+          if (!prev || p < prev.pri) bestOmniByBook.set(bid, { pri: p, omni: o, tierEntry: ot.entry });
+        }
+      }
+      const edgeDegree = new Map();
+      for (const e of EDGES) {
+        edgeDegree.set(e.from, (edgeDegree.get(e.from) || 0) + 1);
+        edgeDegree.set(e.to, (edgeDegree.get(e.to) || 0) + 1);
+      }
+
+      const rows = BOOKS.map(b => {
+        const dt = directTierByBook.get(b.id);
+        const bo = bestOmniByBook.get(b.id);
+        const roles = getBookLoreRoles(b);
+        const isPre = roles.includes('pre-retcon');
+        const isCore = roles.includes('core');
+        const isEntry = Boolean(b.entryPoint);
+        const deg = edgeDegree.get(b.id) || 0;
+        let band = 'deep';
+        let subScore = 0;
+        if (dt) {
+          band = dt.entry.tier;
+          subScore = dt.idx;
+        } else if (bo && bo.tierEntry.tier !== 'Watch') {
+          band = 'omni';
+          subScore = bo.pri * 1000 - (isEntry ? 200 : 0) - (isCore ? 100 : 0) - deg * 5;
+        } else if (bo && bo.tierEntry.tier === 'Watch') {
+          band = 'Watch';
+          subScore = 500 - (isEntry ? 50 : 0);
+        } else if (isPre) {
+          band = 'preretcon';
+          subScore = -deg * 10;
+        } else if (isCore || isEntry) {
+          band = 'core';
+          subScore = (isEntry && isCore ? 0 : (isEntry ? 100 : 200)) - (b.illustratedAnnotated ? 40 : 0) - deg * 5;
+        } else {
+          band = 'deep';
+          subScore = -deg * 10 - (b.pubYearNum >= 2020 ? 30 : 0);
+        }
+        const realm = (b.era === 'era1' || b.era === 'era2' || /horus heresy|siege of terra|the scouring/i.test(b.series || '')) ? 'hh' : '40k';
+        const isAcclaimed = band === 'S' || band === 'A' || band === 'B' || band === 'omni' || band === 'Watch';
+        return {
+          book: b,
+          band,
+          bandRank: RANKED_BAND_META[band].rank,
+          subScore,
+          tierEntry: dt ? dt.entry : null,
+          parentOmni: bo ? bo.omni : null,
+          parentOmniTier: bo ? bo.tierEntry.tier : null,
+          realm,
+          isAcclaimed,
+          isEntry,
+          isCore,
+          deg
+        };
+      });
+
+      rows.sort((a, b) => {
+        if (a.bandRank !== b.bandRank) return a.bandRank - b.bandRank;
+        if (a.subScore !== b.subScore) return a.subScore - b.subScore;
+        if ((b.book.pubYearNum || 0) !== (a.book.pubYearNum || 0)) return (b.book.pubYearNum || 0) - (a.book.pubYearNum || 0);
+        return a.book.order - b.book.order;
+      });
+      rows.forEach((r, idx) => { r.rank = idx + 1; });
+      _rankedCache = rows;
+      return rows;
+    }
+
+    function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
+      if (!tbodyEl) return;
+      if (countBadgeEl) {
+        countBadgeEl.textContent = isZh()
+          ? `${visibleRows.length} / ${totalPool} 部`
+          : `${visibleRows.length} of ${totalPool} ranked`;
+      }
+      if (!visibleRows.length) {
+        tbodyEl.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No books match these filters. Try clearing search or switching Setting/Track back to All.', '当前筛选下没有匹配书目，请清空搜索或将时代/阵营切回全部。')}</td></tr>`;
+        return;
+      }
+      tbodyEl.innerHTML = visibleRows.map(r => {
+        const b = r.book;
+        const bm = RANKED_BAND_META[r.band];
+        const art = getSceneArt(b);
+        const tr = TRACK_MAP[b.track];
+        const isSelected = state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id;
+        const cleanTitle = tBookTitle(b, true);
+        const reasonHtml = r.tierEntry
+          ? `<span class="text-[var(--foreground)]">${escapeHtml(tTierWhy(r.tierEntry))}</span> <span class="text-[11px] text-[var(--muted-foreground)]">(${escapeHtml(tTierSource(r.tierEntry.source))})</span>`
+          : (r.parentOmni
+            ? `<span class="text-[var(--foreground)]">${ui(`Collected in ${r.parentOmni.title} (${r.parentOmniTier}-Tier Omnibus)`, `收录于 ${tOmniTitle(r.parentOmni)}（${r.parentOmniTier} 级口碑合集）`)}</span> — ${escapeHtml(tBookField(b, 'loreSignificance'))}`
+            : escapeHtml(tBookField(b, 'loreSignificance')));
+        const bandText = isZh()
+          ? (r.band === 'omni' ? `${r.parentOmniTier} 级合集收录` : bm.zhBadge)
+          : (r.band === 'omni' ? `Via ${r.parentOmniTier}-Tier Omni` : bm.badge);
+        return `
+          <tr data-ranked-book="${escapeHtml(b.id)}" tabindex="0" role="button" aria-pressed="${isSelected}" class="ranked-row-btn ${isSelected ? 'is-selected' : ''}">
+            <td class="px-3 py-3 align-top font-mono tabular-nums text-xs font-bold text-[var(--muted-foreground)] whitespace-nowrap w-14">#${r.rank}</td>
+            <td class="px-3 py-3 align-top min-w-[240px]">
+              <div class="flex items-start gap-2.5">
+                ${art.src ? `<img src="${art.src}" alt="" width="38" height="38" loading="lazy" decoding="async" class="w-9 h-9 object-cover rounded-lg shrink-0 mt-0.5" style="border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);" />` : ''}
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(cleanTitle)}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] truncate" title="${escapeHtml(tBookSeries(b))}">${escapeHtml(tBookSeries(b))} · ${escapeHtml(b.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(String(b.pubYear).split('(')[0].trim()))}</span></div>
+                  <div class="flex flex-wrap items-center gap-1 pt-0.5">
+                    ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${b.illustratedAnnotated ? `<span class="ia-edition-badge">✦ I&amp;A</span>` : ''}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td class="px-3 py-3 align-top whitespace-nowrap">
+              <div class="flex flex-col items-start gap-1">
+                <span class="ranked-band-pill" style="background: color-mix(in srgb, ${bm.color} 15%, transparent); color: ${bm.color}; border-color: color-mix(in srgb, ${bm.color} 32%, transparent);">
+                  ${escapeHtml(bandText)}
+                </span>
+                <span class="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${tr ? tr.colorVar : 'var(--primary)'};"></span>
+                  ${escapeHtml(tEra(ERA_MAP[b.era]).short)}
+                </span>
+              </div>
+            </td>
+            <td class="px-3 py-3 align-top text-xs text-[var(--muted-foreground)] leading-relaxed min-w-[260px]">${reasonHtml}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbodyEl.querySelectorAll('[data-ranked-book]').forEach(row => {
+        const open = (ev) => {
+          ev.stopPropagation();
+          toggleBookSelection(row.dataset.rankedBook);
+        };
+        row.addEventListener('click', open);
+        row.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); open(ev); }
+        });
+      });
+    }
+
+    function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badgeEl) {
+      const container = document.getElementById('tier-ranked-container');
+      if (!container) return;
+      const allRanked = getCompleteRankedBooks();
+
+      const preGw = allRanked.filter(r => {
+        if (state.tierBeginnerOnly && !r.isEntry) return false;
+        if (state.tierTrack !== 'all' && r.book.track !== state.tierTrack) return false;
+        return true;
+      });
+      const gwCounts = { all: preGw.length, current: 0, classic: 0, 'pre-retcon': 0, oop: 0 };
+      preGw.forEach(r => { gwCounts[getBookGwStatus(r.book)]++; });
+      if (tierGwPillsEl) {
+        tierGwPillsEl.innerHTML = renderGwFilterBarHtml(gwCounts, state.tierGwFilter || 'all', 'tier-gw', 'Era & Print Status:', '纪元与再版：');
+        tierGwPillsEl.querySelectorAll('[data-tier-gw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tierGwFilter = btn.dataset.tierGw;
+            renderTierList();
+          });
+        });
+      }
+      const afterGw = (state.tierGwFilter && state.tierGwFilter !== 'all')
+        ? preGw.filter(r => getBookGwStatus(r.book) === state.tierGwFilter)
+        : preGw;
+      const cnt40k = afterGw.filter(r => r.realm === '40k').length;
+      const cntHh = afterGw.filter(r => r.realm === 'hh').length;
+
+      if (realmPillsEl) {
+        realmPillsEl.innerHTML = `
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Setting:', '时代背景：')}</span>
+          <button type="button" data-tier-realm="all" aria-pressed="${state.tierRealm === 'all'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
+            <span>${ui('Both Settings', '全部时代')}</span>
+            <span class="font-mono tabular-nums opacity-80">${afterGw.length}</span>
+          </button>
+          <button type="button" data-tier-realm="40k" aria-pressed="${state.tierRealm === '40k'}" class="tier-realm-btn filter-pill ${state.tierRealm === '40k' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === '40k' ? 'var(--primary-foreground)' : 'var(--primary)'};"></span>
+            <span>${ui('Warhammer 40,000', '战锤 40,000')}</span>
+            <span class="font-mono tabular-nums opacity-80">${cnt40k}</span>
+          </button>
+          <button type="button" data-tier-realm="hh" aria-pressed="${state.tierRealm === 'hh'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'hh' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === 'hh' ? 'var(--primary-foreground)' : 'var(--warning)'};"></span>
+            <span>${ui('Horus Heresy (30K)', '荷鲁斯之乱 (30K)')}</span>
+            <span class="font-mono tabular-nums opacity-80">${cntHh}</span>
+          </button>
+        `;
+        realmPillsEl.querySelectorAll('.tier-realm-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tierRealm = btn.dataset.tierRealm;
+            renderTierList();
+          });
+        });
+      }
+
+      if (pillsEl) {
+        pillsEl.innerHTML = `
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Track:', '阵营线：')}</span>
+          <button type="button" data-tier-track="all" class="tier-track-btn filter-pill ${state.tierTrack === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
+            ${ui('All Tracks', '全部阵营')}
+          </button>
+          ${TRACKS.map(t => {
+            const active = state.tierTrack === t.id;
+            return `
+              <button type="button" data-tier-track="${t.id}" class="tier-track-btn filter-pill ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${active ? 'var(--primary-foreground)' : t.colorVar};"></span>
+                <span>${escapeHtml(tTrack(t).name)}</span>
+              </button>
+            `;
+          }).join('')}
+        `;
+        pillsEl.querySelectorAll('.tier-track-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tierTrack = btn.dataset.tierTrack;
+            renderTierList();
+          });
+        });
+      }
+
+      const pool = state.tierRealm === 'all' ? afterGw : afterGw.filter(r => r.realm === state.tierRealm);
+      const cntAcclaimed = pool.filter(r => r.isAcclaimed).length;
+      const cntStarter = pool.filter(r => r.isEntry).length;
+      const cntIa = pool.filter(r => Boolean(r.book.illustratedAnnotated)).length;
+
+      const filterAndSort = () => {
+        const q = normalizeSearchText(state.rankedSearch || '');
+        let out = pool.filter(r => {
+          if (state.rankedBand === 'acclaimed' && !r.isAcclaimed) return false;
+          if (state.rankedBand === 'starter' && !r.isEntry) return false;
+          if (state.rankedBand === 'ia' && !r.book.illustratedAnnotated) return false;
+          if (q && !getBookSearchHaystack(r.book).includes(q)) return false;
+          return true;
+        });
+        if (state.rankedSort === 'newest') {
+          out = [...out].sort((a, b) => (b.book.pubYearNum || 0) - (a.book.pubYearNum || 0) || a.rank - b.rank);
+        } else if (state.rankedSort === 'chrono') {
+          out = [...out].sort((a, b) => a.book.order - b.book.order);
+        }
+        return out;
+      };
+
+      const bandButtons = [
+        { id: 'all', label: ui(`All (${pool.length})`, `全部 (${pool.length})`) },
+        { id: 'acclaimed', label: ui(`Acclaimed S–B + Omnibus (${cntAcclaimed})`, `口碑佳作 S–B 及合集 (${cntAcclaimed})`) },
+        { id: 'starter', label: ui(`★ Safe First Reads (${cntStarter})`, `★ 零门槛入门 (${cntStarter})`) },
+        { id: 'ia', label: ui(`✦ Illustrated & Annotated (${cntIa})`, `✦ 插图注释版 (${cntIa})`) }
+      ];
+
+      container.innerHTML = `
+        <div class="ui-panel p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="space-y-0.5">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${ui('Complete Catalog Ranked by Reader Consensus', '全目录读者口碑总榜')}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                ${ui(
+                  'Every book in our catalog ordered from S-tier masterpieces and acclaimed omnibus staples down to core lore, deep cuts, and pre-retcon classics — ranked by community consensus across r/40kLore, r/Blacklibrary, and Goodreads (no invented numeric scores).',
+                  '将目录中全部作品按读者共识由高到低排序：从 S 级传世神作、口碑合集成员到核心主线、进阶拓展与旧版经典——依据 r/40kLore、r/Blacklibrary 与 Goodreads 社区评价整理（绝不虚构星级数字）。'
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${bandButtons.map(bb => `
+                <button type="button" data-ranked-band="${bb.id}" aria-pressed="${state.rankedBand === bb.id}" class="filter-pill ${state.rankedBand === bb.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+                  ${escapeHtml(bb.label)}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input id="ranked-search-input" type="search" value="${escapeHtml(state.rankedSearch || '')}" placeholder="${ui('Filter ranked books…', '搜索总榜书目、作者、阵营…')}"
+                class="flex-1 sm:w-56 px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] focus:outline-none focus:border-[var(--primary)]" />
+              <select id="ranked-sort-select" aria-label="${ui('Sort complete ranked catalog', '全目录排序方式')}"
+                class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] cursor-pointer">
+                <option value="rank" ${state.rankedSort === 'rank' ? 'selected' : ''}>${ui('Sort: Reader Consensus', '排序：读者口碑')}</option>
+                <option value="newest" ${state.rankedSort === 'newest' ? 'selected' : ''}>${ui('Sort: Newest Published', '排序：最新出版')}</option>
+                <option value="chrono" ${state.rankedSort === 'chrono' ? 'selected' : ''}>${ui('Sort: Chronology (M30→M42)', '排序：时间线 (M30→M42)')}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
+                  <th class="px-3 py-2.5 whitespace-nowrap">${ui('Rank', '排名')}</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">${ui('Book, Series & Author', '书名、系列与作者')}</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">${ui('Consensus Band', '口碑分级')}</th>
+                  <th class="px-3 py-2.5 whitespace-nowrap">${ui('Why Readers Recommend It / Lore Role', '推荐理由 / 宇宙地位')}</th>
+                </tr>
+              </thead>
+              <tbody id="ranked-catalog-tbody" class="divide-y divide-[var(--card-border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const tbodyEl = container.querySelector('#ranked-catalog-tbody');
+      renderRankedRowsInto(tbodyEl, badgeEl, filterAndSort(), BOOKS.length);
+
+      // IME-safe surgical search update (never destroys the <input>)
+      const searchInput = container.querySelector('#ranked-search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', (ev) => {
+          state.rankedSearch = ev.target.value || '';
+          renderRankedRowsInto(tbodyEl, badgeEl, filterAndSort(), BOOKS.length);
+        });
+      }
+      const sortSel = container.querySelector('#ranked-sort-select');
+      if (sortSel) {
+        sortSel.addEventListener('change', (ev) => {
+          state.rankedSort = ev.target.value || 'rank';
+          renderRankedRowsInto(tbodyEl, badgeEl, filterAndSort(), BOOKS.length);
+        });
+      }
+      container.querySelectorAll('[data-ranked-band]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rankedBand = btn.dataset.rankedBand;
+          renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badgeEl);
+        });
+      });
+    }
+
     function renderTierList() {
       const rowsEl = document.getElementById('tier-rows-container');
       const realmPillsEl = document.getElementById('tier-realm-pills');
@@ -6705,12 +7192,30 @@
       const begLabel = document.getElementById('tier-beginner-label');
       if (!rowsEl) return;
 
+      const isRanked = state.tierMode === 'ranked';
+      const rankedEl = document.getElementById('tier-ranked-container');
+      const typeGrpEl = document.getElementById('tier-type-group');
+      document.querySelectorAll('.tier-mode-btn').forEach(btn => {
+        const active = btn.dataset.tierMode === state.tierMode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      if (typeGrpEl) typeGrpEl.classList.toggle('hidden', isRanked);
+      rowsEl.classList.toggle('hidden', isRanked);
+      if (rankedEl) rankedEl.classList.toggle('hidden', !isRanked);
+      renderIaSpotlight();
+
       if (begLabel) begLabel.classList.toggle('is-checked', state.tierBeginnerOnly);
       document.querySelectorAll('.tier-type-btn').forEach(btn => {
         const active = btn.dataset.tierType === state.tierType;
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
+
+      if (isRanked) {
+        renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badgeEl);
+        return;
+      }
 
       const preGwEntries = TIER_ENTRIES.filter(e => {
         if (e.kind === 'book' && !BOOK_MAP[e.id]) return false;
@@ -7983,6 +8488,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-mono tabular-nums font-bold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${ui('Released ', '出版于 ')}${escapeHtml(tPubYear(b.pubYear))}</span>
               <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(commitmentLabel)}</span>
+              ${b.illustratedAnnotated ? `<span class="ia-edition-badge" title="${escapeHtml(tBookField(b, 'editionNote'))}">✦ ${ui('Illustrated & Annotated', '插图注释精装版')} · ${escapeHtml(b.illustratedAnnotated)}</span>` : ''}
             </div>
             <div class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(tBookSeries(b))}</div>
             ${b.editionNote ? `<div class="text-xs font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
@@ -10239,7 +10745,14 @@
         }
       });
 
-      // Tier List filter controls
+      // Tier List mode & filter controls
+      document.querySelectorAll('.tier-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tierMode = btn.dataset.tierMode === 'ranked' ? 'ranked' : 'tiers';
+          syncTiersUrl(true);
+          renderTierList();
+        });
+      });
       document.querySelectorAll('.tier-type-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.tierType = btn.dataset.tierType;
