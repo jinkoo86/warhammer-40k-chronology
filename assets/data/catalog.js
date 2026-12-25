@@ -60,7 +60,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Reveals the true root cause of the Horus Heresy: decades before Horus falls, the Word Bearers secretly embrace Chaos and begin orchestrating the Imperium\'s downfall.'
       },
       {
-        id: 'wolf-of-ash-and-fire', order: 3.5, era: 'era1', track: 'core', format: 'Short Story',
+        id: 'wolf-of-ash-and-fire', faction: 'sons-of-horus', order: 3.5, era: 'era1', track: 'core', format: 'Short Story',
         title: 'The Wolf of Ash and Fire',
         series: 'Horus Heresy (Crusade\'s End)',
         author: 'Dan Abnett',
@@ -74,7 +74,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Included in Horus Heresy: Crusade\'s End; highlights the heroic loyalty Horus once held for the Emperor before Chaos corrupted him.'
       },
       {
-        id: 'horus-rising', order: 4, era: 'era1', track: 'core', format: 'Novel',
+        id: 'horus-rising', faction: 'sons-of-horus', order: 4, era: 'era1', track: 'core', format: 'Novel',
         title: 'Horus Rising',
         series: 'Horus Heresy #1',
         author: 'Dan Abnett',
@@ -88,7 +88,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Establishes the optimistic, heroic 30k Imperium so readers feel the full weight of its catastrophic fall into the grimdark 41st Millennium.'
       },
       {
-        id: 'death-of-a-silversmith', order: 4.1, era: 'era1', track: 'core', format: 'Short Story',
+        id: 'death-of-a-silversmith', faction: 'sons-of-horus', order: 4.1, era: 'era1', track: 'core', format: 'Short Story',
         title: 'Death of a Silversmith',
         series: 'Horus Heresy (Crusade\'s End)',
         author: 'Graham McNeill',
@@ -186,7 +186,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Illustrates the Alpha Legion\'s shadow war against isolated loyalist watch-packs immediately after Prospero.'
       },
       {
-        id: 'false-gods', order: 7, era: 'era2', track: 'core', format: 'Novel',
+        id: 'false-gods', faction: 'sons-of-horus', secondaryFactions: ["word-bearers"], order: 7, era: 'era2', track: 'core', format: 'Novel',
         title: 'False Gods',
         series: 'Horus Heresy #2',
         author: 'Graham McNeill',
@@ -200,7 +200,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'The pivotal moment Warmaster Horus turns traitor against the Emperor, setting the entire galaxy on the path to civil war.'
       },
       {
-        id: 'galaxy-in-flames', order: 8, era: 'era2', track: 'core', format: 'Novel',
+        id: 'galaxy-in-flames', faction: 'sons-of-horus', secondaryFactions: ["world-eaters","death-guard","emperors-children"], order: 8, era: 'era2', track: 'core', format: 'Novel',
         title: 'Galaxy in Flames',
         series: 'Horus Heresy #3',
         author: 'Ben Counter',
@@ -298,7 +298,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Reveals the Emperor\'s true grand plan to free humanity from Warp travel—and why its failure doomed the Imperium to 10,000 years of stagnation.'
       },
       {
-        id: 'solar-war', order: 14, era: 'era2', track: 'core', format: 'Novel',
+        id: 'solar-war', faction: 'imperial-fists', secondaryFactions: ["sons-of-horus"], order: 14, era: 'era2', track: 'core', format: 'Novel',
         title: 'The Solar War',
         series: 'Siege of Terra #1',
         author: 'John French',
@@ -312,7 +312,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Launches the 8-book Siege of Terra climax, shifting the entire Heresy to humanity\'s homeworld.'
       },
       {
-        id: 'saturnine', order: 15, era: 'era2', track: 'core', format: 'Novel',
+        id: 'saturnine', faction: 'imperial-fists', secondaryFactions: ["sons-of-horus","white-scars","emperors-children"], order: 15, era: 'era2', track: 'core', format: 'Novel',
         title: 'Saturnine',
         series: 'Siege of Terra #4',
         author: 'Dan Abnett',
@@ -410,7 +410,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Essential Chaos lore: explains how the Traitor Legions survived inside the Warp and how Abaddon rose to become the Despoiler.'
       },
       {
-        id: 'black-legion', order: 20, era: 'era3', track: 'chaos', format: 'Novel',
+        id: 'black-legion', faction: 'black-legion', secondaryFactions: ["black-templars","sons-of-horus"], order: 20, era: 'era3', track: 'chaos', format: 'Novel',
         title: 'Black Legion',
         series: 'Black Legion #2',
         author: 'Aaron Dembski-Bowden',
@@ -466,7 +466,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Climax of the original Ahriman trilogy; defines the modern tragedy of the Rubric Marines.'
       },
       {
-        id: 'i-am-slaughter', order: 21, era: 'era3', track: 'core', format: 'Novel',
+        id: 'i-am-slaughter', faction: 'imperial-fists', order: 21, era: 'era3', track: 'core', format: 'Novel',
         title: 'I Am Slaughter',
         series: 'The Beast Arises #1 (of 12)',
         author: 'Dan Abnett',
@@ -494,7 +494,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 1; escalates the War of the Beast from a frontier crisis to an existential threat to Terra.'
       },
       {
-        id: 'the-emperor-expects', order: 21.1, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'the-emperor-expects', faction: 'black-templars', secondaryFactions: ["imperial-fists"], order: 21.1, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'The Emperor Expects',
         series: 'The Beast Arises #3 (of 12)',
         author: 'Gav Thorpe',
@@ -508,7 +508,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 1; depicts the first direct alien siege of Holy Terra since the Horus Heresy.'
       },
       {
-        id: 'the-last-wall', order: 21.15, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'the-last-wall', faction: 'imperial-fists', secondaryFactions: ["black-templars","crimson-fists"], order: 21.15, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'The Last Wall',
         series: 'The Beast Arises #4 (of 12)',
         author: 'David Annandale',
@@ -522,7 +522,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 1; introduces the legendary Last Wall protocol and the desperate Proletarian Crusade.'
       },
       {
-        id: 'throneworld', order: 21.2, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'throneworld', subFaction: 'Harlequins', order: 21.2, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'Throneworld',
         series: 'The Beast Arises #5 (of 12)',
         author: 'Guy Haley',
@@ -578,7 +578,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 2; features Vulkan\'s titanic clash with the Beast on Ullanor.'
       },
       {
-        id: 'watchers-in-death', order: 21.4, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'watchers-in-death', faction: 'deathwatch', secondaryFactions: ["inquisition"], order: 21.4, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'Watchers in Death',
         series: 'The Beast Arises #9 (of 12)',
         author: 'David Annandale',
@@ -592,7 +592,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 3; chronicles the official creation of the Deathwatch.'
       },
       {
-        id: 'the-last-son-of-dorn', order: 21.45, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'the-last-son-of-dorn', faction: 'imperial-fists', secondaryFactions: ["deathwatch"], order: 21.45, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'The Last Son of Dorn',
         series: 'The Beast Arises #10 (of 12)',
         author: 'David Guymer',
@@ -606,7 +606,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 3; reveals the shocking truth behind the Beast\'s survival and the refounding of the Imperial Fists.'
       },
       {
-        id: 'shadow-of-ullanor', order: 21.5, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
+        id: 'shadow-of-ullanor', faction: 'deathwatch', secondaryFactions: ["imperial-fists"], order: 21.5, era: 'era3', track: 'core', secondaryTracks: ['xenos', 'military'], format: 'Novel',
         title: 'Shadow of Ullanor',
         series: 'The Beast Arises #11 (of 12)',
         author: 'Rob Sanders',
@@ -634,7 +634,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Collected in The Beast Arises Omnibus Vol 3; concludes the 12-book saga with one of the darkest political coups in Imperial history.'
       },
       {
-        id: 'fabius-bile-primogenitor', order: 21.7, era: 'era3', track: 'chaos', format: 'Novel',
+        id: 'fabius-bile-primogenitor', faction: 'fabius-bile', secondaryFactions: ["emperors-children"], order: 21.7, era: 'era3', track: 'chaos', format: 'Novel',
         title: 'Fabius Bile: Primogenitor',
         series: 'Fabius Bile #1',
         author: 'Josh Reynolds',
@@ -648,7 +648,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Opens one of Black Library\'s most acclaimed Chaos trilogies, portraying the mad-scientist philosophy of the Third Legion.'
       },
       {
-        id: 'fabius-bile-clonelord', order: 21.8, era: 'era3', track: 'chaos', format: 'Novel',
+        id: 'fabius-bile-clonelord', faction: 'fabius-bile', secondaryFactions: ["emperors-children"], subFaction: 'Harlequins', order: 21.8, era: 'era3', track: 'chaos', format: 'Novel',
         title: 'Fabius Bile: Clonelord',
         series: 'Fabius Bile #2',
         author: 'Josh Reynolds',
@@ -662,7 +662,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Iconic crossover featuring Clonegrim and Trazyn the Infinite, directly influencing Bile\'s later M42 role.'
       },
       {
-        id: 'fabius-bile-manflayer', order: 21.9, era: 'era3', track: 'chaos', secondaryTracks: ['xenos'], format: 'Novel',
+        id: 'fabius-bile-manflayer', faction: 'fabius-bile', secondaryFactions: ["emperors-children","drukhari"], order: 21.9, era: 'era3', track: 'chaos', secondaryTracks: ['xenos'], format: 'Novel',
         title: 'Fabius Bile: Manflayer',
         series: 'Fabius Bile #3',
         author: 'Josh Reynolds',
@@ -1813,7 +1813,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Concludes the classic six-book Space Wolf series.'
       },
       {
-        id: 'soul-drinker', order: 32.72, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'soul-drinker', faction: 'soul-drinkers', order: 32.72, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Soul Drinker',
         series: 'Soul Drinkers #1',
         author: 'Ben Counter',
@@ -1827,7 +1827,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Launches the iconic renegade-but-loyal Soul Drinkers six-book saga.'
       },
       {
-        id: 'the-bleeding-chalice', order: 32.74, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'the-bleeding-chalice', faction: 'soul-drinkers', order: 32.74, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'The Bleeding Chalice',
         series: 'Soul Drinkers #2',
         author: 'Ben Counter',
@@ -1841,7 +1841,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Explores the tragic gray zone between loyalist Space Marines and branded renegades.'
       },
       {
-        id: 'crimson-tears', order: 32.76, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'crimson-tears', faction: 'soul-drinkers', subFaction: 'Howling Griffons', order: 32.76, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Crimson Tears',
         series: 'Soul Drinkers #3',
         author: 'Ben Counter',
@@ -1855,7 +1855,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Completes the first Soul Drinkers omnibus arc.'
       },
       {
-        id: 'chapter-war', order: 32.78, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'chapter-war', faction: 'soul-drinkers', order: 32.78, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Chapter War',
         series: 'Soul Drinkers #4',
         author: 'Ben Counter',
@@ -1869,7 +1869,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Opens the second Soul Drinkers omnibus arc.'
       },
       {
-        id: 'hellforged', order: 32.8, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
+        id: 'hellforged', faction: 'soul-drinkers', order: 32.8, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
         title: 'Hellforged',
         series: 'Soul Drinkers #5',
         author: 'Ben Counter',
@@ -1883,7 +1883,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Continues the Chapter\'s desperate fight for redemption.'
       },
       {
-        id: 'phalanx', order: 32.82, era: 'era5', track: 'military', secondaryTracks: ['inquisition'], format: 'Novel',
+        id: 'phalanx', faction: 'soul-drinkers', secondaryFactions: ["imperial-fists"], order: 32.82, era: 'era5', track: 'military', secondaryTracks: ['inquisition'], format: 'Novel',
         title: 'Phalanx',
         series: 'Soul Drinkers #6',
         author: 'Ben Counter',
@@ -1897,7 +1897,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Powerful finale of the Soul Drinkers series revealing their true gene-seed legacy.'
       },
       {
-        id: 'none-more-loyal', order: 32.9, era: 'era5', track: 'military', format: 'Short Story',
+        id: 'none-more-loyal', faction: 'crimson-fists', order: 32.9, era: 'era5', track: 'military', format: 'Short Story',
         title: 'None More Loyal',
         series: 'Crimson Fists (Omnibus)',
         author: 'Mike Lee',
@@ -1911,7 +1911,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Prequel short story in Crimson Fists: The Omnibus leading directly into Rynn\'s World and Legacy of Dorn.'
       },
       {
-        id: 'rynns-world', order: 33, era: 'era5', track: 'military', format: 'Novel',
+        id: 'rynns-world', faction: 'crimson-fists', order: 33, era: 'era5', track: 'military', format: 'Novel',
         title: 'Rynn\'s World',
         series: 'Space Marine Battles',
         author: 'Steve Parker',
@@ -1925,7 +1925,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Classic, self-contained Space Marine heroism showing what happens when a proud Chapter is pushed to the brink of extinction.'
       },
       {
-        id: 'legacy-of-dorn', order: 33.1, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
+        id: 'legacy-of-dorn', faction: 'crimson-fists', order: 33.1, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
         title: 'Legacy of Dorn',
         series: 'Crimson Fists (Omnibus)',
         author: 'Mike Lee',
@@ -1939,7 +1939,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Second full novel in Crimson Fists: The Omnibus; shows how Space Marines train and inspire mortal human resistance fighters.'
       },
       {
-        id: 'traitors-gorge', order: 33.2, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
+        id: 'traitors-gorge', faction: 'crimson-fists', order: 33.2, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
         title: 'Traitor\'s Gorge',
         series: 'Crimson Fists (Omnibus)',
         author: 'Mike Lee',
@@ -1953,7 +1953,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Included in Crimson Fists: The Omnibus; showcases Kantor\'s tactical grit during the darkest days of the siege.'
       },
       {
-        id: 'the-few', order: 33.3, era: 'era5', track: 'military', format: 'Short Story',
+        id: 'the-few', faction: 'crimson-fists', order: 33.3, era: 'era5', track: 'military', format: 'Short Story',
         title: 'The Few',
         series: 'Crimson Fists (Omnibus)',
         author: 'Mike Lee',
@@ -1967,7 +1967,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Short story in Crimson Fists: The Omnibus tied to Galleas\'s campaign thread.'
       },
       {
-        id: 'culling-the-horde', order: 33.4, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'culling-the-horde', faction: 'crimson-fists', order: 33.4, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'Culling the Horde',
         series: 'Crimson Fists (Omnibus)',
         author: 'Steve Parker',
@@ -1981,7 +1981,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Action-focused companion short story in Crimson Fists: The Omnibus by the author of Rynn\'s World.'
       },
       {
-        id: 'pedro-kantor-the-vengeful-fist', order: 33.5, era: 'era5', track: 'military', format: 'Short Story',
+        id: 'pedro-kantor-the-vengeful-fist', faction: 'crimson-fists', order: 33.5, era: 'era5', track: 'military', format: 'Short Story',
         title: 'Pedro Kantor: The Vengeful Fist',
         series: 'Crimson Fists (Omnibus)',
         author: 'Steve Parker',
@@ -2023,7 +2023,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Continues Anthony Reynolds\' uncompromising portrait of Chaos Legion ambition.'
       },
       {
-        id: 'dark-creed', order: 33.8, era: 'era5', track: 'chaos', secondaryTracks: ['military'], format: 'Novel',
+        id: 'dark-creed', faction: 'word-bearers', subFaction: 'White Consuls', order: 33.8, era: 'era5', track: 'chaos', secondaryTracks: ['military'], format: 'Novel',
         title: 'Dark Creed',
         series: 'Word Bearers #3',
         author: 'Anthony Reynolds',
@@ -2150,7 +2150,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Completes the first Blood Angels Omnibus (Rafen arc).'
       },
       {
-        id: 'red-fury', order: 34.7, era: 'era5', track: 'military', format: 'Novel',
+        id: 'red-fury', faction: 'blood-angels', subFaction: 'Flesh Tearers', order: 34.7, era: 'era5', track: 'military', format: 'Novel',
         title: 'Red Fury',
         series: 'Blood Angels (Rafen) #3',
         author: 'James Swallow',
@@ -2164,7 +2164,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Bridges Swallow\'s Rafen series into classic Blood Angels Chapter politics.'
       },
       {
-        id: 'black-tide', order: 34.75, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'black-tide', faction: 'blood-angels', secondaryFactions: ["fabius-bile"], order: 34.75, era: 'era5', track: 'military', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Black Tide',
         series: 'Blood Angels (Rafen) #4',
         author: 'James Swallow',
@@ -2416,7 +2416,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Opens the definitive Drukhari trilogy showcasing Kabals, Incubi, and Haemonculi.'
       },
       {
-        id: 'path-of-the-incubus', order: 35.65, era: 'era5', track: 'xenos', format: 'Novel',
+        id: 'path-of-the-incubus', faction: 'drukhari', subFaction: 'Harlequins', order: 35.65, era: 'era5', track: 'xenos', format: 'Novel',
         title: 'Path of the Incubus',
         series: 'Path of the Dark Eldar #2',
         author: 'Andy Chambers',
@@ -2430,7 +2430,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Deepens Commorragh\'s underworld and Incubus warrior shrines.'
       },
       {
-        id: 'path-of-the-archon', order: 35.7, era: 'era5', track: 'xenos', format: 'Novel',
+        id: 'path-of-the-archon', faction: 'drukhari', subFaction: 'Harlequins', order: 35.7, era: 'era5', track: 'xenos', format: 'Novel',
         title: 'Path of the Archon',
         series: 'Path of the Dark Eldar #3',
         author: 'Andy Chambers',
@@ -2626,7 +2626,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Celebrated villain-POV companion anthology to Heroes and Legends of the Space Marines.'
       },
       {
-        id: 'architect-of-fate', order: 36.85, era: 'era5', track: 'chaos', secondaryTracks: ['military'], format: 'Anthology',
+        id: 'architect-of-fate', subFaction: 'Relictors', order: 36.85, era: 'era5', track: 'chaos', secondaryTracks: ['military'], format: 'Anthology',
         title: 'Architect of Fate',
         series: 'Space Marine Battles Anthology',
         author: 'Ed. Christian Dunn',
@@ -2809,7 +2809,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Full novel in The Green Tide: An Ork Omnibus (Apr 2026) showcasing elite Catachan stealth vs. sneaky Ork Kommandos.'
       },
       {
-        id: 'deathwatch-xenos-hunters', order: 37.8, era: 'era5', track: 'xenos', secondaryTracks: ['inquisition', 'military'], format: 'Anthology',
+        id: 'deathwatch-xenos-hunters', faction: 'deathwatch', order: 37.8, era: 'era5', track: 'xenos', secondaryTracks: ['inquisition', 'military'], format: 'Anthology',
         title: 'Deathwatch: Xenos Hunters',
         series: 'Deathwatch Anthology',
         author: 'Ed. Christian Dunn',
@@ -2823,7 +2823,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Flagship Deathwatch short fiction anthology listed on Lexicanum.'
       },
       {
-        id: 'helsreach', order: 38, era: 'era5', track: 'military', format: 'Novel',
+        id: 'helsreach', faction: 'black-templars', order: 38, era: 'era5', track: 'military', format: 'Novel',
         title: 'Helsreach',
         series: 'Space Marine Battles (Armageddon)',
         author: 'Aaron Dembski-Bowden',
@@ -2837,7 +2837,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Iconic portrait of fanatical Space Marines, Titan combat, and the indomitable spirit of ordinary Imperial citizens.'
       },
       {
-        id: 'the-eternal-crusader', order: 38.05, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
+        id: 'the-eternal-crusader', faction: 'black-templars', order: 38.05, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
         title: 'The Eternal Crusader',
         series: 'War for Armageddon (Omnibus)',
         author: 'Guy Haley',
@@ -2851,7 +2851,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Companion novella in War for Armageddon: The Omnibus expanding the Black Templars\' Third War campaign.'
       },
       {
-        id: 'blood-and-fire', order: 38.1, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
+        id: 'blood-and-fire', faction: 'black-templars', subFaction: 'Celestial Lions', order: 38.1, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
         title: 'Blood and Fire',
         series: 'War for Armageddon (Omnibus)',
         author: 'Aaron Dembski-Bowden',
@@ -2865,7 +2865,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Direct sequel novella to Helsreach in War for Armageddon: The Omnibus; sets up the Celestial Lions\' arc in Spear of the Emperor.'
       },
       {
-        id: 'the-glorious-tomb', order: 38.15, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
+        id: 'the-glorious-tomb', faction: 'black-templars', order: 38.15, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novella',
         title: 'The Glorious Tomb',
         series: 'War for Armageddon (Omnibus)',
         author: 'Guy Haley',
@@ -2893,7 +2893,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Novella in War for Armageddon: The Omnibus tying the First and Third Wars together.'
       },
       {
-        id: 'at-gaius-point', order: 38.25, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'at-gaius-point', faction: 'blood-angels', subFaction: 'Flesh Tearers', order: 38.25, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'At Gaius Point',
         series: 'War for Armageddon (Omnibus)',
         author: 'Aaron Dembski-Bowden',
@@ -2907,7 +2907,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Short story in War for Armageddon: The Omnibus highlighting the darker side of Blood Angels successors.'
       },
       {
-        id: 'the-relic', order: 38.3, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'the-relic', faction: 'black-templars', order: 38.3, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'The Relic',
         series: 'War for Armageddon (Omnibus)',
         author: 'Jonathan Green',
@@ -2921,7 +2921,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Classic Third War short story collected in War for Armageddon: The Omnibus.'
       },
       {
-        id: 'only-blood', order: 38.35, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'only-blood', faction: 'black-templars', order: 38.35, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'Only Blood',
         series: 'War for Armageddon (Omnibus)',
         author: 'Guy Haley',
@@ -2935,7 +2935,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Short story in War for Armageddon: The Omnibus.'
       },
       {
-        id: 'season-of-shadows', order: 38.4, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'season-of-shadows', faction: 'black-templars', order: 38.4, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'Season of Shadows',
         series: 'War for Armageddon (Omnibus)',
         author: 'Guy Haley',
@@ -2977,7 +2977,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Short story in War for Armageddon: The Omnibus showing the Salamanders\' protective ethos.'
       },
       {
-        id: 'vengeful-honour', order: 38.55, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
+        id: 'vengeful-honour', faction: 'salamanders', subFaction: 'Marines Malevolent', order: 38.55, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Short Story',
         title: 'Vengeful Honour',
         series: 'War for Armageddon (Omnibus)',
         author: 'Nick Kyme',
@@ -3131,7 +3131,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Launches the flagship Uriel Ventris Ultramarines novel series.'
       },
       {
-        id: 'warriors-of-ultramar', order: 39.25, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
+        id: 'warriors-of-ultramar', faction: 'ultramarines', secondaryFactions: ["deathwatch","tyranids"], order: 39.25, era: 'era5', track: 'military', secondaryTracks: ['xenos'], format: 'Novel',
         title: 'Warriors of Ultramar',
         series: 'Ultramarines #2',
         author: 'Graham McNeill',
@@ -3411,7 +3411,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'The best political and on-the-ground bridge into Era Indomitus, showing how the Custodes return to active galactic war.'
       },
       {
-        id: 'ghost-warrior', order: 43.4, era: 'era6', track: 'xenos', format: 'Novel',
+        id: 'ghost-warrior', faction: 'ynnari', secondaryFactions: ["aeldari","tyranids"], order: 43.4, era: 'era6', track: 'xenos', format: 'Novel',
         title: 'Ghost Warrior',
         series: 'Rise of the Ynnari #1',
         author: 'Gav Thorpe',
@@ -3425,7 +3425,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Essential post-Rift Aeldari lore introducing the Ynnari faction.'
       },
       {
-        id: 'wild-rider', order: 43.6, era: 'era6', track: 'xenos', format: 'Novel',
+        id: 'wild-rider', faction: 'ynnari', secondaryFactions: ["aeldari","necrons"], order: 43.6, era: 'era6', track: 'xenos', format: 'Novel',
         title: 'Wild Rider',
         series: 'Rise of the Ynnari #2',
         author: 'Gav Thorpe',
@@ -3523,7 +3523,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Third novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus); resolves the ideological tension between Firstborn Chapters and Primaris Marines.'
       },
       {
-        id: 'throne-of-light', order: 46.3, era: 'era6', track: 'core', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'throne-of-light', faction: 'ultramarines', secondaryFactions: ["black-templars","word-bearers"], order: 46.3, era: 'era6', track: 'core', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Throne of Light',
         series: 'Dawn of Fire #4',
         author: 'Guy Haley',
@@ -3537,7 +3537,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Reintroduces the legendary Star Child lore directly into modern M42 canon.'
       },
       {
-        id: 'the-iron-kingdom', order: 46.4, era: 'era6', track: 'core', secondaryTracks: ['military'], format: 'Novel',
+        id: 'the-iron-kingdom', faction: 'imperial-knights', secondaryFactions: ["black-templars","astra-militarum"], order: 46.4, era: 'era6', track: 'core', secondaryTracks: ['military'], format: 'Novel',
         title: 'The Iron Kingdom',
         series: 'Dawn of Fire #5',
         author: 'Nick Kyme',
@@ -3551,7 +3551,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Major spotlight on Imperial Knight houses inside the Indomitus Crusade.'
       },
       {
-        id: 'the-martyrs-tomb', order: 46.5, era: 'era6', track: 'core', secondaryTracks: ['inquisition', 'chaos'], format: 'Novel',
+        id: 'the-martyrs-tomb', faction: 'adepta-sororitas', secondaryFactions: ["black-templars","death-guard"], order: 46.5, era: 'era6', track: 'core', secondaryTracks: ['inquisition', 'chaos'], format: 'Novel',
         title: 'The Martyr\'s Tomb',
         series: 'Dawn of Fire #6',
         author: 'Marc Collins',
@@ -3607,7 +3607,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Culminating finale of the 9-book Dawn of Fire series leading straight into Dark Imperium.'
       },
       {
-        id: 'regents-shadow', order: 47, era: 'era6', track: 'inquisition', format: 'Novel',
+        id: 'regents-shadow', faction: 'custodes-terra', subFaction: 'Minotaurs', order: 47, era: 'era6', track: 'inquisition', format: 'Novel',
         title: 'The Regent\'s Shadow',
         series: 'Watchers of the Throne #2',
         author: 'Chris Wraight',
@@ -3985,7 +3985,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Explores early friction between Firstborn veterans and Primaris reinforcements during the Indomitus Crusade.'
       },
       {
-        id: 'fist-of-the-imperium', slug: 'fist-of-the-imperium', order: 50.6, era: 'era6', track: 'military', format: 'Novel',
+        id: 'fist-of-the-imperium', faction: 'imperial-fists', secondaryFactions: ["genestealer-cults"], slug: 'fist-of-the-imperium', order: 50.6, era: 'era6', track: 'military', format: 'Novel',
         title: 'Fist of the Imperium',
         series: 'Space Marine Conquests',
         author: 'Andy Clark',
@@ -4041,7 +4041,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Flagship modern Adepta Sororitas novel spotlighting High Lord Morvenn Vahl in Era Indomitus.'
       },
       {
-        id: 'fulgrim-the-perfect-son', slug: 'fulgrim-the-perfect-son', order: 59.5, era: 'era7', track: 'chaos', format: 'Novel',
+        id: 'fulgrim-the-perfect-son', faction: 'emperors-children', secondaryFactions: ["black-templars"], slug: 'fulgrim-the-perfect-son', order: 59.5, era: 'era7', track: 'chaos', format: 'Novel',
         title: 'Fulgrim: The Perfect Son',
         series: 'Era Indomitus (Emperor\'s Children)',
         author: 'Jude Reid',
@@ -4223,7 +4223,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Latest novel in John French\'s long-running Ahriman series.'
       },
       {
-        id: 'cawl-great-work', slug: 'the-great-work', order: 56, era: 'era7', eraRank: 4020, track: 'inquisition', format: 'Novel',
+        id: 'cawl-great-work', faction: 'adeptus-mechanicus', subFaction: 'Scythes of the Emperor', slug: 'the-great-work', order: 56, era: 'era7', eraRank: 4020, track: 'inquisition', format: 'Novel',
         title: 'Belisarius Cawl: The Great Work',
         series: 'Belisarius Cawl #1',
         author: 'Guy Haley',
@@ -4237,7 +4237,7 @@ window.W40K_CATALOG = {
         loreSignificance: 'Unpacks Cawl\'s ancient origins, the Primaris creation process, and his audacious plan to seal the Great Rift with Necron blackstone.'
       },
       {
-        id: 'genefather', slug: 'genefather', order: 56.2, era: 'era7', eraRank: 4030, track: 'inquisition', secondaryTracks: ['chaos'], format: 'Novel',
+        id: 'genefather', faction: 'adeptus-mechanicus', secondaryFactions: ["fabius-bile"], slug: 'genefather', order: 56.2, era: 'era7', eraRank: 4030, track: 'inquisition', secondaryTracks: ['chaos'], format: 'Novel',
         title: 'Genefather',
         series: 'Belisarius Cawl #2',
         author: 'Guy Haley',
@@ -4596,7 +4596,7 @@ window.W40K_CATALOG = {
         loreSignificance: "Second chapter of the Tome of Fire trilogy, deepening the Salamanders’ humanity, forge-craft, and internal honor tensions."
       },
       {
-        id: "nocturne-novel",
+        id: "nocturne-novel", faction: 'salamanders', subFaction: 'Marines Malevolent',
         order: 36.52,
         era: "era5",
         track: "military",
@@ -5128,7 +5128,7 @@ window.W40K_CATALOG = {
         loreSignificance: "Direct standalone sequel to the Tome of Fire trilogy continuing the Chapter’s recovery."
       },
       {
-        id: "fabius-prodigal",
+        id: "fabius-prodigal", faction: 'fabius-bile',
         order: 21.75,
         era: "era3",
         track: "chaos",
@@ -5147,7 +5147,7 @@ window.W40K_CATALOG = {
         loreSignificance: "Collected inside Fabius Bile: The Omnibus (2022)."
       },
       {
-        id: "a-memory-of-tharsis",
+        id: "a-memory-of-tharsis", faction: 'fabius-bile',
         order: 21.85,
         era: "era3",
         track: "chaos",
@@ -5166,7 +5166,7 @@ window.W40K_CATALOG = {
         loreSignificance: "Collected inside Fabius Bile: The Omnibus (2022)."
       },
       {
-        id: "light-of-a-crystal-sun",
+        id: "light-of-a-crystal-sun", faction: 'fabius-bile', secondaryFactions: ["drukhari"],
         order: 21.95,
         era: "era3",
         track: "chaos",
@@ -5185,7 +5185,7 @@ window.W40K_CATALOG = {
         loreSignificance: "Included in Fabius Bile: The Omnibus (2022)."
       },
       {
-        id: "extinction-adb",
+        id: "extinction-adb", faction: 'black-legion', secondaryFactions: ["sons-of-horus"],
         order: 18.8,
         era: "era3",
         track: "chaos",
@@ -6176,25 +6176,22 @@ window.W40K_CATALOG = {
         "zhName": "帝国之拳",
         "vibe": "Unbroken Siege",
         "zhVibe": "铁壁守城与永不屈服",
-        "tagline": "Stoic defenders of Terra, the Black Templars, and Crimson Fists heirs.",
-        "zhTagline": "泰拉坚不可摧的盾牌，亦是黑色圣堂与绯红之拳的荣耀源流。",
+        "tagline": "Unbreakable siege masters, defenders of Terra, and architects of the Last Wall.",
+        "zhTagline": "坚不可摧的攻城大师、神圣泰拉的守望者与最终之墙的缔造者。",
         "overview": "Masters of fortification and stubborn endurance, the VII Legion stood at Terra’s walls against Horus, rebuilt from the War of the Beast, and spawned iconic chapters like Black Templars and Crimson Fists.",
         "zhOverview": "精于筑城与苦战的第七军团在泰拉城墙死战荷鲁斯，于野兽战争浴火重生，并繁衍出黑色圣堂与绯红之拳等标志性子团。",
         "color": "var(--warning)",
-        "startId": "helsreach",
+        "startId": "i-am-slaughter",
         "coreArc": [
           "solar-war",
           "saturnine",
           "i-am-slaughter",
           "the-last-wall",
           "the-last-son-of-dorn",
-          "helsreach",
-          "the-iron-kingdom"
+          "fist-of-the-imperium",
+          "ashes-of-imperium"
         ],
-        "omniIds": [
-          "omni-crimson-fists",
-          "omni-beast-arises"
-        ],
+        "omniIds": [],
         "worldIds": [
           "terra",
           "armageddon",
@@ -6203,10 +6200,122 @@ window.W40K_CATALOG = {
         "rivals": [
           "iron-warriors",
           "orks",
-          "black-legion",
-          "custodes-terra"
+          "black-templars",
+          "crimson-fists"
         ],
-        "regex": /imperial fist|dorn|crimson fist|kantor|lysander|black templar/i
+        "regex": /imperial fist|dorn|lysander/i
+      },
+      {
+        "id": "black-templars",
+        "category": "loyalist",
+        "parentLineage": "imperial-fists",
+        "lineageLabel": "Second Founding of Imperial Fists",
+        "zhLineageLabel": "帝国之拳二次建军子团",
+        "name": "Black Templars",
+        "zhName": "黑色圣堂",
+        "vibe": "Fanatical Crusaders",
+        "zhVibe": "狂热远征军与誓言骑士",
+        "tagline": "Endless fleet-bound zealots who shattered the Codex limit to crusade forever.",
+        "zhTagline": "永不停歇的舰队狂热圣战军，誓以信仰与链锯剑踏遍星海。",
+        "overview": "Founded by Sigismund from the most zealous veterans of the Imperial Fists, the Black Templars wage an eternal crusade against heretics and xenos—anchored by Helsreach, the War for Armageddon, and Dawn of Fire.",
+        "zhOverview": "由初代帝皇冠军西吉斯蒙德自帝国之拳最狂热的老兵创建，黑色圣堂永恒远征于银河之间——核心代表作涵盖《赫尔斯里奇》、《阿玛吉多顿战争》与《烈焰黎明》。",
+        "color": "var(--foreground)",
+        "startId": "helsreach",
+        "coreArc": [
+          "helsreach",
+          "the-eternal-crusader",
+          "blood-and-fire",
+          "the-last-wall",
+          "throne-of-light",
+          "the-iron-kingdom",
+          "fulgrim-the-perfect-son"
+        ],
+        "omniIds": [
+          "omni-armageddon"
+        ],
+        "worldIds": [
+          "armageddon",
+          "terra"
+        ],
+        "rivals": [
+          "orks",
+          "imperial-fists",
+          "emperors-children",
+          "black-legion"
+        ],
+        "regex": /black templar/i
+      },
+      {
+        "id": "crimson-fists",
+        "category": "loyalist",
+        "parentLineage": "imperial-fists",
+        "lineageLabel": "Second Founding of Imperial Fists",
+        "zhLineageLabel": "帝国之拳二次建军子团",
+        "name": "Crimson Fists",
+        "zhName": "猩红之拳",
+        "vibe": "Last-Stand Survival",
+        "zhVibe": "绝境死守与铁血坚韧",
+        "tagline": "Dorn's resilient sons rebuilding from near-extinction on Rynn's World.",
+        "zhTagline": "在莱恩世界灭顶灾难中浴火重生的多恩子嗣。",
+        "overview": "After a catastrophic Ork invasion destroyed their fortress-monastery, Chapter Master Pedro Kantor led the Crimson Fists in one of 40K's greatest survival epics.",
+        "zhOverview": "在兽人入侵摧毁战团修道院后，战团长佩德罗·坎托率领幸存的猩红之拳上演了战锤 40K 最悲壮的绝境求生史诗。",
+        "color": "var(--chart-1)",
+        "startId": "rynns-world",
+        "coreArc": [
+          "rynns-world",
+          "legacy-of-dorn",
+          "traitors-gorge",
+          "the-last-wall",
+          "pedro-kantor-the-vengeful-fist"
+        ],
+        "omniIds": [
+          "omni-crimson-fists"
+        ],
+        "worldIds": [
+          "rynns-world"
+        ],
+        "rivals": [
+          "orks",
+          "imperial-fists",
+          "black-templars"
+        ],
+        "regex": /crimson fist|kantor/i
+      },
+      {
+        "id": "soul-drinkers",
+        "category": "loyalist",
+        "parentLineage": null,
+        "lineageLabel": "Disputed Lineage (See Phalanx)",
+        "zhLineageLabel": "血脉存疑（详见《山阵号》）",
+        "name": "Soul Drinkers",
+        "zhName": "饮魂者",
+        "vibe": "Renegade Loyalists",
+        "zhVibe": "流亡忠诚派与突变悲剧",
+        "tagline": "Outcast Space Marines cursed by mutation yet fiercely loyal to the Emperor.",
+        "zhTagline": "惨遭变异诅咒、被帝国放逐却依旧誓死效忠帝皇的悲情战团。",
+        "overview": "A complete six-novel saga following Sarpedon and the Soul Drinkers—hunted by the Imperium and Inquisition while fighting Chaos across the galaxy. Phalanx reveals their true gene-seed mystery.",
+        "zhOverview": "完整的六卷长篇传奇，追踪萨佩东与饮魂者在遭到帝国与审判庭追猎的同时依然抗击混沌。《山阵号》揭示了他们真实的基因种子之谜。",
+        "color": "var(--chart-6)",
+        "startId": "soul-drinker",
+        "coreArc": [
+          "soul-drinker",
+          "the-bleeding-chalice",
+          "crimson-tears",
+          "chapter-war",
+          "hellforged",
+          "phalanx"
+        ],
+        "omniIds": [],
+        "worldIds": [
+          "galaxy-wide",
+          "terra"
+        ],
+        "rivals": [
+          "imperial-fists",
+          "inquisition",
+          "adeptus-mechanicus"
+        ],
+        "regex": /soul drinker/i
       },
       {
         "id": "white-scars",
@@ -6229,8 +6338,8 @@ window.W40K_CATALOG = {
           "saturnine"
         ],
         "omniIds": [
-        "omni-masters-of-hunt"
-      ],
+          "omni-masters-of-hunt"
+        ],
         "worldIds": [
           "prospero",
           "terra"
@@ -6291,17 +6400,17 @@ window.W40K_CATALOG = {
         "color": "var(--chart-2)",
         "startId": "salamander-novel",
         "coreArc": [
-        "vulkan-lives",
-        "deathfire",
-        "old-earth",
-        "salamander-novel",
-        "firedrake-novel",
-        "nocturne-novel",
-        "salamanders-rebirth"
-      ],
+          "vulkan-lives",
+          "deathfire",
+          "old-earth",
+          "salamander-novel",
+          "firedrake-novel",
+          "nocturne-novel",
+          "salamanders-rebirth"
+        ],
         "omniIds": [
-        "omni-lords-of-nocturne"
-      ],
+          "omni-lords-of-nocturne"
+        ],
         "worldIds": [
           "galaxy-wide",
           "ullanor"
@@ -6362,12 +6471,12 @@ window.W40K_CATALOG = {
         "color": "var(--chart-6)",
         "startId": "talon-of-horus",
         "coreArc": [
-        "horus-rising",
-        "extinction-adb",
-        "talon-of-horus",
-        "black-legion",
-        "fall-of-cadia"
-      ],
+          "horus-rising",
+          "extinction-adb",
+          "talon-of-horus",
+          "black-legion",
+          "fall-of-cadia"
+        ],
         "omniIds": [
           "omni-hh-crusade"
         ],
@@ -6377,12 +6486,51 @@ window.W40K_CATALOG = {
           "cadia"
         ],
         "rivals": [
-          "imperial-fists",
+          "black-templars",
+          "astra-militarum",
           "ultramarines",
-          "custodes-terra",
-          "red-corsairs"
+          "sons-of-horus"
         ],
-        "regex": /black legion|sons of horus|luna wolves|abaddon/i
+        "parentLineage": "sons-of-horus",
+        "lineageLabel": "Forged from Sons of Horus",
+        "zhLineageLabel": "源自荷鲁斯之子残部",
+        "regex": /black legion|abaddon/i
+      },
+      {
+        "id": "sons-of-horus",
+        "category": "chaos",
+        "parentLineage": null,
+        "name": "Sons of Horus",
+        "zhName": "荷鲁斯之子 / 影月苍狼",
+        "vibe": "30K Brotherhood & Fall",
+        "zhVibe": "大远征荣光与悲剧堕落",
+        "tagline": "The Warmaster's XVI Legion—from Great Crusade glory to the Siege of Terra.",
+        "zhTagline": "战帅荷鲁斯的第十六军团——从大远征巅峰滑向泰拉围城战的深渊。",
+        "overview": "Experience the original Horus Heresy arc through the Luna Wolves and Sons of Horus, whose shattered remnants later became Abaddon's Black Legion.",
+        "zhOverview": "通过影月苍狼与荷鲁斯之子的视角体验原初《荷鲁斯之乱》主线，其溃散残部日后化为阿巴顿的黑色军团。",
+        "color": "var(--chart-2)",
+        "startId": "horus-rising",
+        "coreArc": [
+          "wolf-of-ash-and-fire",
+          "horus-rising",
+          "false-gods",
+          "galaxy-in-flames",
+          "solar-war",
+          "saturnine"
+        ],
+        "omniIds": [
+          "omni-hh-crusade"
+        ],
+        "worldIds": [
+          "isstvan",
+          "terra"
+        ],
+        "rivals": [
+          "black-legion",
+          "imperial-fists",
+          "word-bearers"
+        ],
+        "regex": /sons of horus|luna wolves/i
       },
       {
         "id": "night-lords",
@@ -6438,8 +6586,8 @@ window.W40K_CATALOG = {
           "brutal-kunnin"
         ],
         "omniIds": [
-        "omni-iron-warriors"
-      ],
+          "omni-iron-warriors"
+        ],
         "worldIds": [
           "eye-of-terror",
           "macragge"
@@ -6503,14 +6651,14 @@ window.W40K_CATALOG = {
         "color": "var(--chart-2)",
         "startId": "lords-of-silence",
         "coreArc": [
-        "flight-eisenstein",
-        "the-buried-dagger",
-        "warhawk-sot",
-        "lords-of-silence",
-        "dark-imperium",
-        "plague-war",
-        "godblight"
-      ],
+          "flight-eisenstein",
+          "the-buried-dagger",
+          "warhawk-sot",
+          "lords-of-silence",
+          "dark-imperium",
+          "plague-war",
+          "godblight"
+        ],
         "omniIds": [],
         "worldIds": [
           "macragge",
@@ -6539,17 +6687,17 @@ window.W40K_CATALOG = {
         "color": "var(--chart-3)",
         "startId": "thousand-sons",
         "coreArc": [
-        "thousand-sons",
-        "prospero-burns",
-        "ahriman-exile",
-        "ahriman-sorcerer",
-        "ahriman-unchanged",
-        "ahriman-eternal"
-      ],
-      "omniIds": [
-        "omni-ahriman",
-        "omni-hh-prospero"
-      ],
+          "thousand-sons",
+          "prospero-burns",
+          "ahriman-exile",
+          "ahriman-sorcerer",
+          "ahriman-unchanged",
+          "ahriman-eternal"
+        ],
+        "omniIds": [
+          "omni-ahriman",
+          "omni-hh-prospero"
+        ],
         "worldIds": [
           "prospero",
           "eye-of-terror"
@@ -6574,29 +6722,60 @@ window.W40K_CATALOG = {
         "overview": "Watch pride curdle into Slaaneshi excess in Fulgrim, then follow the III Legion’s mad former apothecary through Black Library’s acclaimed Fabius Bile trilogy.",
         "zhOverview": "见证骄傲在《福格瑞姆》中腐化为色孽纵欲，再跟随第三军团疯狂的前药剂师踏入广受好评的《法比乌斯·拜尔》三部曲。",
         "color": "var(--chart-6)",
-        "startId": "fabius-bile-primogenitor",
+        "startId": "fulgrim",
         "coreArc": [
           "fulgrim",
-          "fabius-bile-primogenitor",
-          "fabius-bile-clonelord",
-          "fabius-bile-manflayer",
           "lord-of-excess",
           "fulgrim-the-perfect-son"
         ],
-        "omniIds": [
-        "omni-fabius-bile"
-      ],
+        "omniIds": [],
         "worldIds": [
           "isstvan",
           "eye-of-terror"
         ],
         "rivals": [
           "iron-hands",
-          "drukhari",
-          "necrons",
-          "genestealer-cults"
+          "fabius-bile",
+          "black-templars",
+          "aeldari"
         ],
-        "regex": /emperor's children|fulgrim|fabius bile|lucius/i
+        "regex": /emperor's children|fulgrim|lucius/i
+      },
+      {
+        "id": "fabius-bile",
+        "category": "chaos",
+        "parentLineage": "emperors-children",
+        "lineageLabel": "Splinter of Emperor's Children",
+        "zhLineageLabel": "源自帝皇之子药剂师派系",
+        "name": "Fabius Bile & Consortium",
+        "zhName": "法比乌斯·拜尔与联合体",
+        "vibe": "Mad-Science Biotech",
+        "zhVibe": "疯狂生化与无神论科学怪杰",
+        "tagline": "Chaos's skeptical flesh-sculptor engineering \"New Men\" to outlast humanity.",
+        "zhTagline": "冷眼蔑视混沌诸神的疯狂基因大师，企图缔造取代人类的“新人类”。",
+        "overview": "One of Black Library's sharpest character studies: Josh Reynolds's acclaimed trilogy and shorts, feeding directly into Fabius Bile's M42 clash with Belisarius Cawl in Genefather.",
+        "zhOverview": "黑图书馆最富魅力的角色三部曲之一：记录拜尔与联合体的荒诞野心，并直接衔接到 M42《基因之父》中与考尔的正面对决。",
+        "color": "var(--chart-6)",
+        "startId": "fabius-bile-primogenitor",
+        "coreArc": [
+          "fabius-bile-primogenitor",
+          "fabius-bile-clonelord",
+          "fabius-bile-manflayer",
+          "genefather"
+        ],
+        "omniIds": [
+          "omni-fabius-bile"
+        ],
+        "worldIds": [
+          "eye-of-terror",
+          "commorragh"
+        ],
+        "rivals": [
+          "emperors-children",
+          "adeptus-mechanicus",
+          "drukhari"
+        ],
+        "regex": /fabius bile|consortium/i
       },
       {
         "id": "alpha-legion",
@@ -6654,8 +6833,8 @@ window.W40K_CATALOG = {
           "dark-creed"
         ],
         "omniIds": [
-        "omni-word-bearers"
-      ],
+          "omni-word-bearers"
+        ],
         "worldIds": [
           "eye-of-terror",
           "macragge",
@@ -6929,6 +7108,40 @@ window.W40K_CATALOG = {
         "regex": /grey knight|hyperion|alaric/i
       },
       {
+        "id": "deathwatch",
+        "category": "imperium",
+        "parentLineage": null,
+        "name": "Deathwatch",
+        "zhName": "死亡守望",
+        "vibe": "Xenos Kill-Teams",
+        "zhVibe": "猎杀异形的精锐特勤小队",
+        "tagline": "Black-armored specialists drafted from every Chapter to hunt aliens.",
+        "zhTagline": "从各大战团精挑细选、专职猎杀致命异形的黑甲特勤战士。",
+        "overview": "Born from the ashes of the War of the Beast as the Ordo Xenos chamber militant, the Deathwatch pairs rivals from rival Chapters into tight alien-hunting kill-teams.",
+        "zhOverview": "诞生于野兽战争废墟中的异形审判庭武装，将来自不同战团甚至彼此敌对的星际战士编组为精锐猎杀小队。",
+        "color": "var(--muted-foreground)",
+        "startId": "deathwatch-xenos-hunters",
+        "coreArc": [
+          "watchers-in-death",
+          "the-last-son-of-dorn",
+          "shadow-of-ullanor",
+          "deathwatch-xenos-hunters",
+          "warriors-of-ultramar"
+        ],
+        "omniIds": [],
+        "worldIds": [
+          "terra",
+          "macragge"
+        ],
+        "rivals": [
+          "orks",
+          "tyranids",
+          "necrons",
+          "inquisition"
+        ],
+        "regex": /deathwatch/i
+      },
+      {
         "id": "imperial-knights",
         "category": "imperium",
         "name": "Imperial Knights",
@@ -7091,9 +7304,7 @@ window.W40K_CATALOG = {
           "path-of-warrior",
           "path-of-the-seer",
           "path-of-the-outcast",
-          "valedor",
-          "ghost-warrior",
-          "wild-rider"
+          "valedor"
         ],
         "omniIds": [
           "omni-path-eldar"
@@ -7106,9 +7317,43 @@ window.W40K_CATALOG = {
           "drukhari",
           "tyranids",
           "necrons",
-          "night-lords"
+          "night-lords",
+          "ynnari"
         ],
-        "regex": /aeldari|eldar|craftworld|alaitoc|ynnari|harlequin|asuryani|corsair/i
+        "regex": /aeldari|eldar|craftworld|alaitoc|harlequin|asuryani|corsair/i
+      },
+      {
+        "id": "ynnari",
+        "category": "xenos",
+        "parentLineage": "aeldari",
+        "lineageLabel": "Coalition of Aeldari",
+        "zhLineageLabel": "源自灵族诸派系的死神军联盟",
+        "name": "Ynnari",
+        "zhName": "死神军",
+        "vibe": "Doomsday Death-Cult",
+        "zhVibe": "唤醒死神的跨派系联盟",
+        "tagline": "Aeldari of every creed uniting around Yvraine to awaken the god of the dead.",
+        "zhTagline": "跨越方舟、海盗与暗灵界限，追随伊芙蕾妮企图唤醒死神印纳德。",
+        "overview": "Born during Gathering Storm and central to the M42 resurrection of Roboute Guilliman, the Ynnari star in Gav Thorpe's Rise of the Ynnari duology.",
+        "zhOverview": "诞生于《风暴汇聚》并在 M42 协助复苏基里曼的关键灵族势力，详见《死神军崛起》双部曲。",
+        "color": "var(--chart-4)",
+        "startId": "ghost-warrior",
+        "coreArc": [
+          "ghost-warrior",
+          "wild-rider"
+        ],
+        "omniIds": [],
+        "worldIds": [
+          "alaitoc",
+          "commorragh"
+        ],
+        "rivals": [
+          "aeldari",
+          "drukhari",
+          "necrons",
+          "tyranids"
+        ],
+        "regex": /ynnari/i
       },
       {
         "id": "drukhari",

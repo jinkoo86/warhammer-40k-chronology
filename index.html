@@ -1797,6 +1797,80 @@
       border-radius: 2px;
     }
 
+    /* Start Here Default Home Page */
+    .start-hero {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 11%, var(--card)) 0%, var(--card) 58%, color-mix(in srgb, var(--warning) 7%, var(--card)) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 20px 18px;
+    }
+    @media (min-width: 640px) {
+      .start-hero {
+        padding: 28px 32px 24px;
+      }
+    }
+    .start-goal-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--content);
+      color: var(--foreground);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .start-goal-pill:hover {
+      border-color: var(--primary);
+    }
+    .start-goal-pill.is-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .start-pick-card {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 140ms ease, background 140ms ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .start-pick-card:hover {
+      border-color: var(--primary);
+    }
+    .start-pick-card.is-active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 14%, var(--card));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--primary) 42%, transparent);
+    }
+    .start-rec-card {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--card) 96%, var(--primary)) 0%, var(--card) 100%);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 28px -18px color-mix(in srgb, var(--primary) 55%, transparent);
+    }
+    .start-lineage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: color-mix(in srgb, var(--warning) 13%, var(--content));
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+    }
     /* Data Table -> Authors Sub-Tab & Collapsible Editorial Guide */
     .editorial-guide-card {
       background: color-mix(in srgb, var(--content) 82%, var(--card));
@@ -2414,7 +2488,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=591bc6d4" />
+  <link rel="stylesheet" href="./assets/styles.css?v=f42f9aef" />
 <style>
 :root {
   --background: #0f1115;
@@ -2502,7 +2576,10 @@
       <!-- Tier 2: Navigation Segmented Tabs (left) + Theme Toggle & Mobile Filters (right) -->
       <div class="px-4 py-2 border-t border-[var(--card-border)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <nav class="ui-seg-group w-full lg:w-auto flex-wrap shrink-0" role="tablist" aria-label="Primary views">
-          <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="true" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
+          <button type="button" role="tab" id="tab-btn-start" aria-controls="view-start" aria-selected="true" data-tab="start" class="tab-btn ui-seg-btn is-active flex-1 sm:flex-initial">
+            <span>Start</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="false" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Graph</span>
             <span class="hidden sm:inline">Chronology Graph</span>
           </button>
@@ -2685,8 +2762,11 @@
     <div id="workspace-shell" class="workspace-shell">
     <main id="main-content" tabindex="-1" class="flex-1 min-w-0 w-full">
 
+      <!-- TAB 0: START HERE (DEFAULT NEWCOMER HOME PAGE AT BARE /) -->
+      <section id="view-start" role="tabpanel" aria-labelledby="tab-btn-start" class="space-y-5"></section>
+
       <!-- TAB 1: OMNIBUS SHELF & VERTICAL FACTION TRACKS -->
-      <section id="view-graph" role="tabpanel" aria-labelledby="tab-btn-graph" class="space-y-6">
+      <section id="view-graph" role="tabpanel" aria-labelledby="tab-btn-graph" class="hidden space-y-6">
         <!-- Quick Navigation Toolbar: locked control positions + static preview status row (zero layout shift!) -->
         <div class="ui-panel overflow-hidden bg-[var(--card)]">
           <div class="px-4 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
@@ -2773,31 +2853,15 @@
           </span>
         </div>
 
-        <!-- Dismissible "New to 40k? Pick a Starting Vibe / Faction Deep-Dive" Onboarding Banner -->
-        <section id="start-here-banner" class="ui-panel p-4 sm:p-5 space-y-3" aria-label="Recommended starting points for newcomers">
-          <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="start-here-kicker" class="text-xs font-bold" style="color: var(--warning);">★ New to Warhammer 40,000?</span>
-                <h2 id="start-here-title" class="text-sm sm:text-base font-bold text-[var(--foreground)]">Pick a faction to dive into — or start by vibe</h2>
-              </div>
-              <p id="start-here-desc" class="text-xs text-[var(--muted-foreground)] prose-measure">
-                Choose any faction below to open its full reading dossier: recommended first book, core arc, omnibuses, key worlds, and rival factions.
-              </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 shrink-0">
-              <div id="starter-mode-toggle" class="ui-seg-group shrink-0" role="group" aria-label="Starter discovery mode">
-                <button type="button" data-starter-mode="faction" class="starter-mode-btn ui-seg-btn is-active" aria-pressed="true">By Faction</button>
-                <button type="button" data-starter-mode="vibe" class="starter-mode-btn ui-seg-btn" aria-pressed="false">By Vibe</button>
-              </div>
-              <button type="button" id="dismiss-start-banner-btn" aria-label="Dismiss starting guide"
-                class="shrink-0 inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer transition-colors">
-                Dismiss ×
-              </button>
-            </div>
+        <!-- Slim link back to Start Here (single source of truth; no duplicate picker on Graph!) -->
+        <section id="start-here-banner" class="ui-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2" aria-label="Newcomer starting guide link">
+          <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] min-w-0">
+            <span style="color: var(--warning);" aria-hidden="true">★</span>
+            <span id="graph-start-link-text" class="truncate">New to Warhammer 40,000? Use the interactive Faction, Vibe &amp; Reading Goal picker on Start.</span>
           </div>
-          <div id="graph-fg-toolbar" class="space-y-2"></div>
-          <div id="start-here-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
+          <button type="button" id="graph-open-start-btn" class="ui-btn-secondary text-xs shrink-0">
+            Open Start Here →
+          </button>
         </section>
 
         <!-- Dynamic Connection Quick-Jump Strip (shown when a book or omnibus is selected) -->
@@ -2953,34 +3017,17 @@
           </div>
         </div>
 
-        <!-- Synced Starting Points: Pick a faction to dive into — or start by vibe (single source of truth) -->
-        <div id="primer-starter-section" class="ui-panel p-4 sm:p-6 space-y-5">
-          <div class="space-y-1.5 prose-measure">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="primer-starter-kicker" class="text-xs font-bold" style="color: var(--warning);">★ New to Warhammer 40,000?</span>
-              <h2 id="primer-starter-title" class="text-lg font-bold text-[var(--foreground)]">Pick a faction to dive into — or start by vibe</h2>
-            </div>
-            <p id="primer-starter-desc" class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              Synced directly with the Chronology Graph. Click any faction or vibe below to jump straight into the graph with its filter and starting read applied.
+        <!-- Compact Redirect to Start Here Picker (eliminates duplicate picker UI) -->
+        <div id="primer-starter-section" class="ui-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1 prose-measure">
+            <div class="text-xs font-bold" style="color: var(--warning);">★ Interactive Picker Moved to Start</div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              Use the dedicated <strong class="text-[var(--foreground)]">Start</strong> home page to pick a Reading Goal, Faction (including Black Templars, Crimson Fists, Sons of Horus, Fabius Bile &amp; more), or Vibe with instant starter recommendations.
             </p>
           </div>
-
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="primer-factions-heading" class="text-sm font-bold text-[var(--foreground)]">Pick a faction to dive into</h3>
-              <span id="primer-factions-count" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></span>
-            </div>
-            <div id="primer-fg-toolbar" class="space-y-2"></div>
-            <div id="primer-factions-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2"></div>
-          </div>
-
-          <div class="pt-4 border-t border-[var(--card-border)] space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 id="primer-vibes-heading" class="text-sm font-bold text-[var(--foreground)]">…or start by vibe</h3>
-              <span id="primer-vibes-count" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></span>
-            </div>
-            <div id="primer-vibes-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-2"></div>
-          </div>
+          <button type="button" id="primer-open-start-btn" class="ui-btn-primary text-xs shrink-0 self-start sm:self-center">
+            Open Start Here →
+          </button>
         </div>
 
         <!-- Curated Reading Paths -->
@@ -3214,7 +3261,7 @@
   </div>
 
   <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=470c6c9b';</script>
-  <script src="./assets/data/catalog.js?v=65cc54f3"></script>
+  <script src="./assets/data/catalog.js?v=9f69190e"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
@@ -3609,15 +3656,24 @@
       return { name: fg.name, vibe: fg.vibe, tagline: fg.tagline, overview: fg.overview };
     }
 
-    function bookMatchesFactionGuide(b, fg) {
+    function bookMatchesFactionGuide(b, fg, opts) {
       if (!b || !fg) return true;
       if (b.id === fg.startId || fg.coreArc.includes(b.id)) return true;
-      return fg.regex.test((b.factions || []).join(' '));
+      if (b.faction === fg.id) return true;
+      if (Array.isArray(b.secondaryFactions) && b.secondaryFactions.includes(fg.id)) return true;
+      if (fg.regex && fg.regex.test((b.factions || []).join(' '))) return true;
+      if (opts && opts.includeLineage && fg.parentLineage && FACTION_GUIDE_MAP[fg.parentLineage]) {
+        const parentFg = FACTION_GUIDE_MAP[fg.parentLineage];
+        if (b.era === 'era1' || b.era === 'era2' || b.era === 'era3') {
+          if (bookMatchesFactionGuide(b, parentFg, { includeLineage: false })) return true;
+        }
+      }
+      return false;
     }
 
-    function getFactionGuideBooks(fg) {
+    function getFactionGuideBooks(fg, opts) {
       if (!fg) return [];
-      return BOOKS.filter(b => bookMatchesFactionGuide(b, fg)).sort((a, b) => a.order - b.order);
+      return BOOKS.filter(b => bookMatchesFactionGuide(b, fg, opts)).sort((a, b) => a.order - b.order);
     }
 
     function bookMatchesActiveFaction(b) {
@@ -4124,6 +4180,7 @@
         btn.setAttribute('aria-pressed', String(act));
       });
       applyStaticI18n();
+      if (state.activeTab === 'start') renderStartHome();
       renderStartHereBanner(true);
       renderPrimerStarters();
       renderTrackJumpBar();
@@ -4138,7 +4195,13 @@
     const DATA_AS_OF_YEAR = 2026;
 
     const state = {
-      activeTab: 'graph',
+      activeTab: 'start',
+      startGoal: 'first', // 'first' | 'm42' | '30k' | 'overview'
+      startMode: 'faction', // 'faction' | 'vibe'
+      startPick: 'black-templars',
+      startCat: 'loyalist',
+      startSearch: '',
+      startIncludeLineage: false,
       tableSubTab: 'books', // 'books' | 'authors'
       authorStatusFilter: 'all', // 'all' | 'active' | 'quiet' | 'legacy' | 'legacy_quiet'
       authorCoreOnly: false,
@@ -4437,9 +4500,19 @@
 
     function syncScopeBar(filteredCount) {
       const bar = document.getElementById('lore-scope-bar');
-      if (!bar) return;
+      const filterBar = document.getElementById('filter-bar');
       const showBar = state.activeTab === 'graph' || state.activeTab === 'table';
-      bar.classList.toggle('hidden', !showBar);
+      if (bar) bar.classList.toggle('hidden', !showBar);
+      if (filterBar) {
+        if (state.activeTab === 'start' || state.activeTab === 'shifts') {
+          filterBar.classList.add('sm:hidden');
+          filterBar.classList.add('hidden');
+        } else {
+          filterBar.classList.remove('sm:hidden');
+          filterBar.classList.add('sm:block');
+        }
+      }
+      if (!bar) return;
 
       const essTotal = BOOKS.filter(b => ESSENTIAL_BOOK_IDS.has(b.id)).length;
       const coreTotal = BOOKS.filter(bookMatchesCoreSpine).length;
@@ -4576,6 +4649,7 @@
     // 5B. SHARED NAVIGATION, DEEP-LINK URL STATE & GUIDE SYNC
     // =========================================================================
     const TAB_TO_VIEW_PARAM = {
+      start: 'start',
       graph: 'chronology',
       table: 'table',
       primer: 'primer',
@@ -4584,6 +4658,8 @@
       shifts: 'shifts'
     };
     const VIEW_PARAM_TO_TAB = {
+      start: 'start',
+      home: 'start',
       chronology: 'graph',
       graph: 'graph',
       table: 'table',
@@ -5797,7 +5873,9 @@
       const sp = new URLSearchParams(window.location.search || '');
       const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
       const viewParam = (sp.get('view') || '').toLowerCase();
-      const tab = VIEW_PARAM_TO_TAB[viewParam] || (VALID_TABS.includes(rawHash) ? rawHash : 'graph');
+      const hasTargetParam = Boolean((sp.get('target') || '').trim());
+      const hasExplicitRoute = Boolean(viewParam || hasTargetParam || VALID_TABS.includes(rawHash));
+      const tab = VIEW_PARAM_TO_TAB[viewParam] || (VALID_TABS.includes(rawHash) ? rawHash : (hasTargetParam ? 'graph' : 'start'));
       const faction = sp.get('faction') || '';
       const vibe = sp.get('vibe') || '';
       const pathId = sp.get('path') || '';
@@ -5811,6 +5889,37 @@
       const parsedPath = window.W40K_SLICER
         ? window.W40K_SLICER.parsePathUrlParams(window.location.search || '', window.location.hash || '', BOOKS)
         : null;
+
+      if (tab === 'start' && !hasExplicitRoute) {
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.selectedFactionGuideId = null;
+        state.pathTargetId = null;
+        state.drawerOpen = false;
+        switchTab('start', { fromHash: true });
+        return;
+      }
+      if (tab === 'start') {
+        const gParam = (sp.get('goal') || '').toLowerCase();
+        const mParam = (sp.get('mode') || '').toLowerCase();
+        const pParam = (sp.get('pick') || '').trim();
+        state.startGoal = ['first', 'm42', '30k', 'overview'].includes(gParam) ? gParam : 'first';
+        state.startMode = mParam === 'vibe' ? 'vibe' : 'faction';
+        if (state.startMode === 'faction' && pParam && FACTION_GUIDE_MAP[pParam]) {
+          state.startPick = pParam;
+          state.startCat = FACTION_GUIDE_MAP[pParam].category || state.startCat;
+        } else if (state.startMode === 'vibe' && pParam && STARTER_VIBES.some(v => v.id === pParam)) {
+          state.startPick = pParam;
+        }
+        state.startIncludeLineage = sp.get('lineage') === '1';
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.selectedFactionGuideId = null;
+        state.pathTargetId = null;
+        state.drawerOpen = false;
+        switchTab('start', { fromHash: true });
+        return;
+      }
 
       if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
@@ -6113,61 +6222,407 @@
       }).join('');
     }
 
-    function renderPrimerStarters() {
-      const fGrid = document.getElementById('primer-factions-grid');
-      const vGrid = document.getElementById('primer-vibes-grid');
-      const fCnt = document.getElementById('primer-factions-count');
-      const vCnt = document.getElementById('primer-vibes-count');
-      if (fCnt) fCnt.textContent = ui(`${FACTION_GUIDES.length} factions`, `${FACTION_GUIDES.length} 个阵营`);
-      if (vCnt) vCnt.textContent = ui(`${STARTER_VIBES.length} vibes`, `${STARTER_VIBES.length} 种风格`);
-      ensureFactionPickerToolbar('primer-fg-toolbar', 'primer');
-      if (fGrid) {
-        fGrid.innerHTML = buildStarterCardsHtml('faction', 'primer');
-        fGrid.querySelectorAll('[data-guide-faction]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            navigateToGraphSelection({ faction: btn.dataset.guideFaction });
-          });
-        });
+    const START_GOALS = [
+      { id: 'first', label: 'First Book (Zero Homework)', zhLabel: '入门首本（零前置）', desc: 'Entry Point & Self-Contained', zhDesc: '入坑起点与独立佳作' },
+      { id: 'm42', label: 'Main M42 Story (Core Spine)', zhLabel: 'M42 当代主线', desc: 'Core Spine forward plot', zhDesc: '核心主线剧情推进' },
+      { id: '30k', label: '30K Origins (Horus Heresy)', zhLabel: '30K 荷鲁斯之乱起源', desc: 'M30–M32 & lineage roots', zhDesc: 'M30–M32 军团起源与传承' },
+      { id: 'overview', label: 'Galaxy Overview First', zhLabel: '先看银河全貌', desc: 'Major Shifts & bridge books', zhDesc: '重大剧变与三本速通' }
+    ];
+
+    const START_CATEGORIES = [
+      { id: 'imperium', label: 'Imperium (Non-Astartes)', zhLabel: '帝国势力（非阿斯塔特）' },
+      { id: 'loyalist', label: 'Loyalist Space Marines & Successors', zhLabel: '忠诚星际战士与子团' },
+      { id: 'chaos', label: 'Chaos & Renegades', zhLabel: '混沌与叛军' },
+      { id: 'xenos', label: 'Xenos', zhLabel: '异形' }
+    ];
+
+    const START_VIBE_COPY = {
+      'xenos': { label: 'Grimdark Detective & Conspiracy', zhLabel: '冷硬侦探与审判庭阴谋' },
+      'first-and-only': { label: 'Fanatical Crusaders & Siege Warfare', zhLabel: '凡人铁血战线与围城史诗', overrideStart: 'helsreach' },
+      'for-the-emperor': { label: 'Dark Comedy & Grunt Survival', zhLabel: '黑色幽默与小兵求生' },
+      'infinite-and-divine': { label: 'Cosmic Horror & Ancient Empires', zhLabel: '宇宙恐怖与古老王朝' },
+      'soul-hunter': { label: 'Villain POV & Brotherhood', zhLabel: '反派视角与兄弟情谊' },
+      'horus-rising': { label: 'High-Speed Warfare & Outcasts', zhLabel: '极速奇袭与流亡史诗', overrideStart: 'scars' }
+    };
+
+    function syncStartUrl(replace) {
+      const sp = new URLSearchParams();
+      const isDefault = state.startGoal === 'first' && state.startMode === 'faction' && state.startPick === 'black-templars' && !state.startIncludeLineage;
+      if (!isDefault) {
+        sp.set('view', 'start');
+        if (state.startGoal !== 'first') sp.set('goal', state.startGoal);
+        if (state.startMode !== 'faction') sp.set('mode', state.startMode);
+        if (state.startPick && !(state.startMode === 'faction' && state.startPick === 'black-templars')) sp.set('pick', state.startPick);
+        if (state.startIncludeLineage) sp.set('lineage', '1');
       }
-      if (vGrid) {
-        vGrid.innerHTML = buildStarterCardsHtml('vibe', 'primer');
-        vGrid.querySelectorAll('[data-guide-vibe]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            const vid = btn.dataset.guideVibe;
-            navigateToGraphSelection({ vibe: vid, book: vid });
-          });
-        });
-      }
+      const q = sp.toString();
+      const nextUrl = q ? ('?' + q) : window.location.pathname;
+      try {
+        const cur = q ? (window.location.search + window.location.hash) : (window.location.pathname + window.location.search + window.location.hash);
+        if (nextUrl === cur) return;
+        if (replace) history.replaceState(null, '', nextUrl);
+        else history.pushState(null, '', nextUrl);
+      } catch (e) {}
     }
 
-    function syncStartHereBannerCopy() {
+    function getStartRecommendations() {
+      const goal = state.startGoal || 'first';
+      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
+      const includeLin = Boolean(state.startIncludeLineage) || goal === '30k';
+
+      if (goal === 'overview') {
+        const picks = ['fall-of-cadia', 'horus-rising', 'infinite-and-divine'].map(id => BOOK_MAP[id]).filter(Boolean);
+        return { primary: picks[0] || null, next: picks.slice(1), fg: null, parentFg: null, isOverview: true };
+      }
+
+      if (mode === 'vibe') {
+        const vibeObj = STARTER_VIBES.find(v => v.id === state.startPick) || STARTER_VIBES[0];
+        const vc = START_VIBE_COPY[vibeObj.id] || {};
+        const primaryId = (goal === '30k' && vibeObj.id === 'horus-rising') ? 'horus-rising' : (vc.overrideStart || vibeObj.id);
+        const primary = BOOK_MAP[primaryId] || BOOK_MAP[vibeObj.id];
+        const nextEdges = primary ? (ADJ_OUT[primary.id] || []).filter(e => BOOK_MAP[e.to]).map(e => BOOK_MAP[e.to]) : [];
+        return { primary, next: nextEdges.slice(0, 2), fg: null, parentFg: null, vibeObj, isOverview: false };
+      }
+
+      const fg = FACTION_GUIDE_MAP[state.startPick] || FACTION_GUIDE_MAP['black-templars'] || FACTION_GUIDES[0];
+      const parentFg = fg.parentLineage ? FACTION_GUIDE_MAP[fg.parentLineage] : null;
+      const pool = getFactionGuideBooks(fg, { includeLineage: includeLin });
+
+      let ranked = pool.slice();
+      if (goal === 'first') {
+        ranked.sort((a, b) => {
+          const sa = (a.id === fg.startId ? -100 : 0) + (a.entryPoint ? -20 : 0) + ((a.loreRole || []).includes('standalone') ? -5 : 0);
+          const sb = (b.id === fg.startId ? -100 : 0) + (b.entryPoint ? -20 : 0) + ((b.loreRole || []).includes('standalone') ? -5 : 0);
+          return sa - sb || a.order - b.order;
+        });
+      } else if (goal === 'm42') {
+        ranked = pool.filter(b => b.era === 'era6' || b.era === 'era7' || (b.loreRole || []).includes('core'));
+        if (!ranked.length) ranked = pool.slice();
+        ranked.sort((a, b) => {
+          const sa = ((a.era === 'era6' || a.era === 'era7') ? -30 : 0) + ((a.loreRole || []).includes('core') ? -20 : 0) + (a.id === fg.startId ? -10 : 0);
+          const sb = ((b.era === 'era6' || b.era === 'era7') ? -30 : 0) + ((b.loreRole || []).includes('core') ? -20 : 0) + (b.id === fg.startId ? -10 : 0);
+          return sa - sb || a.order - b.order;
+        });
+      } else if (goal === '30k') {
+        const early = pool.filter(b => b.era === 'era1' || b.era === 'era2' || b.era === 'era3');
+        ranked = early.length ? early : pool.slice();
+        ranked.sort((a, b) => ((b.loreRole || []).includes('core') ? 1 : 0) - ((a.loreRole || []).includes('core') ? 1 : 0) || a.order - b.order);
+      }
+
+      const primary = ranked[0] || BOOK_MAP[fg.startId];
+      const next = ranked.filter(b => !primary || b.id !== primary.id).slice(0, 2);
+      return { primary, next, fg, parentFg, isOverview: false };
+    }
+
+    function renderStartHome() {
+      const root = document.getElementById('view-start');
+      if (!root) return;
       const zh = isZh();
-      const isFactionMode = state.starterMode !== 'vibe';
-      const kicker = document.getElementById('start-here-kicker');
-      const title = document.getElementById('start-here-title');
-      const desc = document.getElementById('start-here-desc');
-      if (kicker) kicker.textContent = zh ? '★ 初次接触战锤40,000？' : '★ New to Warhammer 40,000?';
-      if (title) {
-        title.textContent = isFactionMode
-          ? (zh ? '选择感兴趣的阵营，开启专属深挖阅读路线' : 'Pick a faction to dive into — or start by vibe')
-          : (zh ? '按兴趣选一本入门书 —— 无需先补完50本前置长篇' : 'Pick a starting vibe — no 50-book homework required');
+      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
+      const goal = state.startGoal || 'first';
+      const rec = getStartRecommendations();
+      const fg = rec.fg;
+      const parentFg = rec.parentFg;
+
+      const goalsHtml = START_GOALS.map(g => `
+        <button type="button" data-start-goal="${g.id}" aria-pressed="${goal === g.id}" class="start-goal-pill${goal === g.id ? ' is-active' : ''}">
+          <span class="text-xs font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? g.zhLabel : g.label)}</span>
+          <span class="text-[11px] text-[var(--muted-foreground)] leading-tight">${escapeHtml(zh ? g.zhDesc : g.desc)}</span>
+        </button>
+      `).join('');
+
+      let pickerBodyHtml = '';
+      if (mode === 'faction') {
+        const q = (state.startSearch || '').trim().toLowerCase();
+        const catTabsHtml = START_CATEGORIES.map(c => {
+          const cnt = FACTION_GUIDES.filter(f => f.category === c.id).length;
+          const act = !q && state.startCat === c.id;
+          return `
+            <button type="button" role="tab" aria-selected="${act}" data-start-cat="${c.id}" class="ui-seg-btn shrink-0 px-3 text-xs ${act ? 'is-active' : ''}">
+              <span>${escapeHtml(zh ? c.zhLabel : c.label)}</span>
+              <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cnt}</span>
+            </button>
+          `;
+        }).join('');
+
+        const shownFactions = FACTION_GUIDES.filter(f => {
+          if (q) return [f.name, f.zhName, f.vibe, f.zhVibe, f.id, f.lineageLabel || ''].join(' ').toLowerCase().includes(q);
+          return f.category === state.startCat;
+        });
+
+        pickerBodyHtml = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
+              <div class="ui-seg-group shrink-0">${catTabsHtml}</div>
+            </div>
+            <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${escapeHtml(ui('Search 41 factions…', '搜索 41 个阵营…'))}"
+              class="w-full md:w-56 px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+            ${shownFactions.map(f => {
+              const cnt = getFactionGuideBooks(f, { includeLineage: false }).length;
+              const act = state.startPick === f.id;
+              return `
+                <button type="button" data-start-pick-faction="${escapeHtml(f.id)}" aria-pressed="${act}" class="start-pick-card${act ? ' is-active' : ''}">
+                  <div class="flex items-center justify-between gap-2 w-full">
+                    <span class="inline-flex items-center gap-1.5 min-w-0">
+                      <span class="w-2 h-2 rounded-full shrink-0" style="background: ${f.color || 'var(--primary)'};"></span>
+                      <span class="text-xs font-bold text-[var(--foreground)] truncate">${escapeHtml(zh ? (f.zhName || f.name) : f.name)}</span>
+                    </span>
+                    <span class="text-[10.5px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${cnt}</span>
+                  </div>
+                  <span class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(zh ? (f.zhVibe || f.vibe) : f.vibe)}</span>
+                  ${f.parentLineage ? `<span class="text-[10px] font-medium truncate" style="color: var(--warning);">↳ ${escapeHtml(zh ? (f.zhLineageLabel || f.lineageLabel) : f.lineageLabel)}</span>` : ''}
+                </button>
+              `;
+            }).join('') || `<div class="col-span-full py-6 text-center text-xs text-[var(--muted-foreground)]">${ui('No matching factions found.', '未找到匹配阵营。')}</div>`}
+          </div>
+        `;
+      } else {
+        pickerBodyHtml = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            ${STARTER_VIBES.map(v => {
+              const vc = START_VIBE_COPY[v.id] || {};
+              const act = state.startPick === v.id;
+              return `
+                <button type="button" data-start-pick-vibe="${escapeHtml(v.id)}" aria-pressed="${act}" class="start-pick-card${act ? ' is-active' : ''}">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${v.color};"></span>
+                    <span class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(zh ? (vc.zhLabel || v.vibe) : (vc.label || v.vibe))}</span>
+                  </div>
+                  <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(v.hook)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
       }
-      if (desc) {
-        desc.textContent = isFactionMode
-          ? (zh
-            ? '点击任意阵营卡片即可打开完整档案：推荐入门首本、核心阅读顺序、相关合集、星图关键世界与宿敌阵营。'
-            : 'Choose any faction below to open its full reading dossier: recommended first book, core arc, omnibuses, key worlds, and rival factions.')
-          : (zh
-            ? '40K更像是一个宏大的共享世界观舞台，而非单一顺序连载。点击下方任意题材，直达公认最佳首本读物。'
-            : '40k is a setting first, not one strict series. Click a mood below to jump straight to the best first book.');
-      }
-      document.querySelectorAll('.starter-mode-btn').forEach(btn => {
-        const act = btn.dataset.starterMode === (isFactionMode ? 'faction' : 'vibe');
-        btn.classList.toggle('is-active', act);
-        btn.setAttribute('aria-pressed', String(act));
+
+      const primary = rec.primary;
+      const spoilerSafe = Boolean(state.spoilerShield);
+      const lineageChipHtml = fg && (fg.parentLineage || fg.lineageLabel) ? `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="start-lineage-chip">↳ ${escapeHtml(zh ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>
+          ${parentFg ? `
+            <button type="button" id="start-toggle-lineage-btn" aria-pressed="${Boolean(state.startIncludeLineage || goal === '30k')}" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold cursor-pointer border transition-colors ${(state.startIncludeLineage || goal === '30k') ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+              ${(state.startIncludeLineage || goal === '30k')
+                ? ui(`✓ Including 30K ${parentFg.name} Origins`, `✓ 已包含 30K ${parentFg.zhName || parentFg.name} 起源`)
+                : ui(`+ Include 30K ${parentFg.name} Origins`, `+ 含 30K ${parentFg.zhName || parentFg.name} 起源`)}
+            </button>
+          ` : ''}
+        </div>
+      ` : '';
+
+      const recCardHtml = primary ? `
+        <div class="start-rec-card space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0">
+              <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color: var(--primary);">
+                ${rec.isOverview
+                  ? ui('Galaxy Overview · Top 3 Bridge Books', '银河全貌 · 3 本速通桥梁')
+                  : (fg ? ui(`Recommended Start · ${fg.name}`, `推荐起点 · ${fg.zhName || fg.name}`) : ui('Recommended Starting Point', '推荐入门起点'))}
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold text-[var(--foreground)] leading-snug">
+                ${escapeHtml(tBookTitle(primary))}
+              </h3>
+              <div class="text-xs text-[var(--muted-foreground)]">
+                ${escapeHtml(primary.author)} · <span class="font-mono tabular-nums">${escapeHtml(primary.pubYear)}</span> · ${escapeHtml(tBookSeries(primary))} · ${escapeHtml(primary.inUniverseDate)}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">${renderLoreRoleBadgesHtml(primary, { compact: true, max: 2 })}</div>
+            </div>
+            ${lineageChipHtml}
+          </div>
+
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
+            ${escapeHtml(spoilerSafe ? tBookField(primary, 'synopsis') : tBookField(primary, 'synopsis'))}
+          </p>
+
+          ${rec.next.length ? `
+            <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+              <div class="ui-section-label">${ui('Logical Next Reads', '紧接推荐')}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${rec.next.map((nb, idx) => `
+                  <button type="button" data-start-next-book="${escapeHtml(nb.id)}" class="text-left px-3 py-2 rounded-lg bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+                    <div class="text-xs font-bold text-[var(--foreground)] truncate">${idx + 2}. ${escapeHtml(tBookTitle(nb))}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(nb.author)} · <span class="font-mono tabular-nums">${escapeHtml(nb.pubYear)}</span></div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2.5">
+            ${rec.isOverview ? `
+              <button type="button" id="start-open-shifts-btn" class="ui-btn-primary text-xs sm:text-sm px-4">
+                ${ui('Open Major Shifts Overview →', '查看重大剧变总览 →')}
+              </button>
+            ` : ''}
+            <button type="button" id="start-open-graph-btn" class="${rec.isOverview ? 'ui-btn-secondary' : 'ui-btn-primary'} text-xs sm:text-sm px-4">
+              ${ui('Open in Chronology Graph', '在编年史图谱中打开')}
+            </button>
+            <button type="button" id="start-open-table-btn" class="ui-btn-secondary text-xs sm:text-sm px-4">
+              ${ui('Inspect Full Book List', '查看完整书目表')}
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      root.innerHTML = `
+        <div class="start-hero space-y-5">
+          <div class="space-y-2 max-w-[68ch]">
+            <div class="inline-flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
+              <span>★ ${ui('Start Here · Newcomer Gateway', '新手入口 · 零门槛启程')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${BOOKS.length} ${ui('works', '部作品')} · ${FACTION_GUIDES.length} ${ui('factions', '个阵营')}</span>
+            </div>
+            <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] leading-tight">
+              ${ui('New to Warhammer 40,000? Pick a faction to dive into — or start by vibe', '初入战锤 40,000？选一个阵营深挖——或按风格直接开始')}
+            </h2>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${ui('Warhammer 40K is a vast sandbox, not one linear novel series. Pick your reading goal and a faction or vibe below to get an instant zero-homework starting read.', '战锤 40K 是一个庞大的共享世界观沙盒，而非单一连载长篇。选择下方的阅读目标与阵营或风格，立即获得零门槛起步书单。')}
+            </p>
+          </div>
+
+          <!-- 4 Compact Reading Goals -->
+          <div class="space-y-2">
+            <div class="ui-section-label">${ui('Step 1 · Reading Goal', '第 1 步 · 阅读目标')}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">${goalsHtml}</div>
+          </div>
+
+          <!-- Step 2: By Faction / By Vibe -->
+          <div class="ui-panel p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="ui-section-label">${ui('Step 2 · Choose Your Entry', '第 2 步 · 选择入口')}</div>
+              <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Discovery mode', '探索方式')}">
+                <button type="button" role="tab" aria-selected="${mode === 'faction'}" data-start-mode="faction" class="ui-seg-btn px-3 text-xs ${mode === 'faction' ? 'is-active' : ''}">${ui('By Faction', '按阵营')}</button>
+                <button type="button" role="tab" aria-selected="${mode === 'vibe'}" data-start-mode="vibe" class="ui-seg-btn px-3 text-xs ${mode === 'vibe' ? 'is-active' : ''}">${ui('By Vibe', '按风格')}</button>
+              </div>
+            </div>
+            ${pickerBodyHtml}
+          </div>
+
+          <!-- Step 3: Live Recommended Starting Point Preview Card -->
+          <div class="space-y-2">
+            <div class="ui-section-label">${ui('Step 3 · Your Recommended Start', '第 3 步 · 为你推荐的起点')}</div>
+            ${recCardHtml}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+            <span class="text-[var(--muted-foreground)]">${ui('Tip: Shared deep links (?view=graph, ?target=…, ?view=shifts#shifts) always bypass this page.', '提示：带有 ?view=graph、?target=… 或 ?view=shifts#shifts 的分享链接会直接跳过本页。')}</span>
+            <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+              ${ui('Already know 40K? Jump straight to Chronology Graph →', '已经是老粉？直接进入编年史图谱 →')}
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Bind Goal pills
+      root.querySelectorAll('[data-start-goal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.startGoal = btn.dataset.startGoal || 'first';
+          syncStartUrl(true);
+          renderStartHome();
+        });
       });
+
+      // Bind By Faction / By Vibe toggle
+      root.querySelectorAll('[data-start-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.startMode === 'vibe' ? 'vibe' : 'faction';
+          if (state.startMode === next) return;
+          state.startMode = next;
+          state.startPick = next === 'vibe' ? STARTER_VIBES[0].id : 'black-templars';
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      });
+
+      // Bind category tabs & search
+      root.querySelectorAll('[data-start-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.startCat = btn.dataset.startCat || 'loyalist';
+          state.startSearch = '';
+          renderStartHome();
+        });
+      });
+      const searchEl = root.querySelector('#start-faction-search');
+      if (searchEl) {
+        searchEl.addEventListener('input', (ev) => {
+          const pos = ev.target.selectionStart;
+          state.startSearch = ev.target.value;
+          renderStartHome();
+          const nxt = document.getElementById('start-faction-search');
+          if (nxt) { nxt.focus(); try { nxt.setSelectionRange(pos, pos); } catch (e) {} }
+        });
+      }
+
+      // Bind faction & vibe pick cards
+      root.querySelectorAll('[data-start-pick-faction]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.startPick = btn.dataset.startPickFaction;
+          state.startIncludeLineage = false;
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      });
+      root.querySelectorAll('[data-start-pick-vibe]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.startPick = btn.dataset.startPickVibe;
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      });
+
+      // Bind lineage toggle
+      const linBtn = root.querySelector('#start-toggle-lineage-btn');
+      if (linBtn) {
+        linBtn.addEventListener('click', () => {
+          state.startIncludeLineage = !state.startIncludeLineage;
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      }
+
+      // Bind CTAs
+      const openShiftsBtn = root.querySelector('#start-open-shifts-btn');
+      if (openShiftsBtn) {
+        openShiftsBtn.addEventListener('click', () => switchTab('shifts'));
+      }
+      const openGraphBtn = root.querySelector('#start-open-graph-btn');
+      if (openGraphBtn) {
+        openGraphBtn.addEventListener('click', () => {
+          if (mode === 'faction' && fg) {
+            navigateToGraphSelection({ faction: fg.id, book: primary ? primary.id : undefined });
+          } else if (primary) {
+            navigateToGraphSelection({ vibe: primary.id, book: primary.id });
+          } else {
+            switchTab('graph');
+          }
+        });
+      }
+      const openTableBtn = root.querySelector('#start-open-table-btn');
+      if (openTableBtn) {
+        openTableBtn.addEventListener('click', () => {
+          state.tableSubTab = 'books';
+          if (mode === 'faction' && fg) {
+            state.activeFactionGuideId = fg.id;
+            state.scopeMode = 'all';
+            pushAppUrl({ tab: 'table', faction: fg.id, scope: 'all' });
+            switchTab('table', { fromHash: true });
+            updateAllViews();
+          } else {
+            switchTab('table');
+          }
+        });
+      }
+      root.querySelectorAll('[data-start-next-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          navigateToGraphSelection({ book: btn.dataset.startNextBook });
+        });
+      });
+      const vetBtn = root.querySelector('#start-veteran-bypass-btn');
+      if (vetBtn) {
+        vetBtn.addEventListener('click', () => switchTab('graph'));
+      }
     }
 
     function openFactionGuide(factionId, opts) {
@@ -6197,56 +6652,29 @@
     }
 
     function renderStartHereBanner(forceRebuild) {
-      const banner = document.getElementById('start-here-banner');
-      const grid = document.getElementById('start-here-grid');
-      const restoreBtn = document.getElementById('show-start-banner-btn');
-      if (!banner || !grid) return;
-
-      const hidden = Boolean(state.hideStartBanner);
-      banner.classList.toggle('hidden', hidden);
-      if (restoreBtn) restoreBtn.classList.toggle('hidden', !hidden);
-      syncStartHereBannerCopy();
-
-      const modeKey = state.starterMode === 'vibe' ? 'vibe' : 'faction';
-      const gToolbar = document.getElementById('graph-fg-toolbar');
-      if (gToolbar) {
-        gToolbar.classList.toggle('hidden', modeKey !== 'faction');
-        if (modeKey === 'faction') ensureFactionPickerToolbar('graph-fg-toolbar', 'graph');
+      const btn = document.getElementById('graph-open-start-btn');
+      if (btn && !btn.dataset.wired) {
+        btn.addEventListener('click', () => switchTab('start'));
+        btn.dataset.wired = '1';
       }
-      const activeKey = `${modeKey}:${state.lang}:${state.factionGuideCategory || 'loyalist'}:${state.factionGuideSearch || ''}:${state.activeFactionGuideId || ''}`;
-      grid.className = modeKey === 'faction'
-        ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2'
-        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2';
+      const pBtn = document.getElementById('primer-open-start-btn');
+      if (pBtn && !pBtn.dataset.wired) {
+        pBtn.addEventListener('click', () => switchTab('start'));
+        pBtn.dataset.wired = '1';
+      }
+      const txt = document.getElementById('graph-start-link-text');
+      if (txt) {
+        txt.textContent = isZh()
+          ? '初入战锤 40,000？前往“新手启程”使用互动阵营、风格与阅读目标选择器。'
+          : 'New to Warhammer 40,000? Use the interactive Faction, Vibe & Reading Goal picker on Start.';
+      }
+    }
 
-      if (forceRebuild || grid.dataset.builtKey !== activeKey) {
-        grid.innerHTML = buildStarterCardsHtml(modeKey, 'graph');
-        if (modeKey === 'faction') {
-          grid.querySelectorAll('[data-faction-guide]').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              openFactionGuide(btn.dataset.factionGuide, { toggle: true });
-            });
-          });
-        } else {
-          grid.querySelectorAll('[data-starter-book]').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              const bid = btn.dataset.starterBook;
-              navigateToGraphSelection({ vibe: bid, book: bid });
-            });
-          });
-        }
-        grid.dataset.built = '1';
-        grid.dataset.builtLang = state.lang;
-        grid.dataset.builtKey = activeKey;
-      } else if (modeKey === 'faction') {
-        grid.querySelectorAll('[data-faction-guide]').forEach(btn => {
-          const fid = btn.dataset.factionGuide;
-          const isSel = state.selectedFactionGuideId === fid && state.drawerOpen && !state.selectedId && !state.pinnedOmniId;
-          const isFilt = state.activeFactionGuideId === fid;
-          btn.setAttribute('aria-pressed', String(isSel));
-          btn.classList.toggle('is-active', isSel || isFilt);
-        });
+    function renderPrimerStarters() {
+      const pBtn = document.getElementById('primer-open-start-btn');
+      if (pBtn && !pBtn.dataset.wired) {
+        pBtn.addEventListener('click', () => switchTab('start'));
+        pBtn.dataset.wired = '1';
       }
     }
 
@@ -10321,6 +10749,7 @@
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, ${fg.color} 18%, transparent); color: var(--foreground);">
                 ${escapeHtml(tf.vibe)}
               </span>
+              ${(fg.parentLineage || fg.lineageLabel) ? `<span class="start-lineage-chip">↳ ${escapeHtml(isZh() ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>` : ''}
               ${isFiltered ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary);">${ui('Filter Active', '已启用筛选')}</span>` : ''}
             </div>
             <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">${escapeHtml(tf.tagline)}</p>
@@ -11256,7 +11685,7 @@
       const backdrop = document.getElementById('drawer-backdrop');
       const drawer = document.getElementById('detail-drawer');
       if (!root || !backdrop || !drawer) return;
-      const isOverlay = (state.activeTab === 'graph' && state.layoutMode === 'horizontal') || state.activeTab === 'map';
+      const isOverlay = state.activeTab === 'start' || (state.activeTab === 'graph' && state.layoutMode === 'horizontal') || state.activeTab === 'map';
       if (shell) {
         shell.classList.toggle('horiz-mode', isOverlay);
         shell.classList.toggle('has-drawer', state.drawerOpen);
@@ -11586,12 +12015,14 @@
         .replace(/"/g, '&quot;');
     }
 
-    const VALID_TABS = ['graph', 'table', 'primer', 'tiers', 'map', 'shifts'];
+    const VALID_TABS = ['start', 'graph', 'table', 'primer', 'tiers', 'map', 'shifts'];
     function switchTab(tabId, opts) {
-      const nextTab = VALID_TABS.includes(tabId) ? tabId : 'graph';
+      const nextTab = VALID_TABS.includes(tabId) ? tabId : 'start';
       if (nextTab !== 'map') stopMapTimelinePlayback();
       hideMapTooltip();
       state.activeTab = nextTab;
+      const startView = document.getElementById('view-start');
+      if (startView) startView.classList.toggle('hidden', nextTab !== 'start');
       document.getElementById('view-graph').classList.toggle('hidden', nextTab !== 'graph');
       document.getElementById('view-table').classList.toggle('hidden', nextTab !== 'table');
       document.getElementById('view-primer').classList.toggle('hidden', nextTab !== 'primer');
@@ -11608,9 +12039,14 @@
         btn.setAttribute('aria-selected', String(isAct));
       });
       if (!opts || !opts.fromHash) {
-        pushAppUrl({ tab: nextTab, scope: (state.scopeMode !== 'core' && (nextTab === 'graph' || nextTab === 'table')) ? state.scopeMode : undefined });
+        if (nextTab === 'start') {
+          syncStartUrl(false);
+        } else {
+          pushAppUrl({ tab: nextTab, scope: (state.scopeMode !== 'core' && (nextTab === 'graph' || nextTab === 'table')) ? state.scopeMode : undefined });
+        }
       }
       syncScopeBar();
+      if (nextTab === 'start') { state.drawerOpen = false; renderStartHome(); }
       if (nextTab === 'graph') { renderGraph(); scheduleDrawConnections(); }
       if (nextTab === 'table') renderTable();
       if (nextTab === 'primer') { renderPrimerStarters(); renderReadingPaths(); }
@@ -12403,13 +12839,11 @@
       window.addEventListener('hashchange', syncFromUrl);
       window.addEventListener('popstate', syncFromUrl);
 
-      // Keep layout metadata verified & render initial view (respect query params + hash deep links)
+      // Keep layout metadata verified & render initial view (bare / -> Start Here; deep links bypass Start!)
       renderFooterCredit();
       computeGraphLayout();
       renderPrimerStarters();
       renderReadingPaths();
-      renderTierList();
-      renderGalaxyMap();
       applyUrlState();
     }
 
