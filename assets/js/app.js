@@ -1249,6 +1249,7 @@
       startMode: 'faction', // 'faction' | 'vibe'
       startPick: 'main-galaxy',
       startCat: 'imperium',
+      startShowClassic: false,
       startSearch: '',
       startIncludeLineage: false,
       tableSubTab: 'books',
@@ -2953,6 +2954,7 @@
       if (tab === 'start' && !hasExplicitRoute) {
         state.startPick = 'main-galaxy';
         state.startCat = 'imperium';
+        state.startShowClassic = false;
         state.selectedId = null;
         state.pinnedOmniId = null;
         state.selectedFactionGuideId = null;
@@ -2964,6 +2966,8 @@
       if (tab === 'start') {
         const pParam = (sp.get('pick') || '').trim();
         const resolved = resolveStartPick(pParam);
+        const classicParam = sp.get('classic') === '1';
+        state.startShowClassic = classicParam || isClassicStartPick(resolved);
         state.startPick = resolved;
         if (resolved !== 'main-galaxy') {
           state.startCat = getStartGroupForFaction(resolved);
@@ -4070,6 +4074,16 @@
       }
     };
 
+    function isClassicStartPick(fid) {
+      const cfg = START_M42_PATHS[fid];
+      return Boolean(cfg && (cfg.preRift || cfg.origin30k));
+    }
+
+    function getStartGroupVisibleIds(groupId) {
+      const grp = START_GROUPS.find(g => g.id === groupId) || START_GROUPS[0];
+      return grp.ids.filter(fid => Boolean(FACTION_GUIDE_MAP[fid]) && (state.startShowClassic || !isClassicStartPick(fid)));
+    }
+
     function getStartAccent(pick) {
       return START_ACCENTS[pick] || '#E11D48';
     }
@@ -4077,10 +4091,12 @@
     function syncStartUrl(replace) {
       const sp = new URLSearchParams();
       const pick = resolveStartPick(state.startPick);
-      const isDefault = pick === 'main-galaxy';
+      const showClassic = Boolean(state.startShowClassic);
+      const isDefault = pick === 'main-galaxy' && !showClassic;
       if (!isDefault) {
         sp.set('view', 'start');
-        sp.set('pick', pick);
+        if (pick !== 'main-galaxy') sp.set('pick', pick);
+        if (showClassic) sp.set('classic', '1');
       }
       const curSp = new URLSearchParams(window.location.search || '');
       const curSpoiler = curSp.get('spoiler');
@@ -4103,23 +4119,41 @@
       const zh = isZh();
       const q = (state.startSearch || '').trim().toLowerCase();
       const activePick = resolveStartPick(state.startPick);
+      const showClassic = Boolean(state.startShowClassic);
       let ids = [];
+      let hiddenClassicMatches = 0;
       if (q) {
         for (const g of START_GROUPS) {
           for (const fid of g.ids) {
             const fg = FACTION_GUIDE_MAP[fid];
             if (!fg) continue;
             const hay = [fg.name, fg.zhName, fg.id, fg.lineageLabel || ''].join(' ').toLowerCase();
-            if (hay.includes(q)) ids.push(fid);
+            if (!hay.includes(q)) continue;
+            if (!showClassic && isClassicStartPick(fid)) { hiddenClassicMatches++; continue; }
+            ids.push(fid);
           }
         }
       } else {
-        const grp = START_GROUPS.find(g => g.id === state.startCat) || START_GROUPS[0];
-        ids = grp.ids.filter(fid => Boolean(FACTION_GUIDE_MAP[fid]));
+        ids = getStartGroupVisibleIds(state.startCat);
       }
 
       if (!ids.length) {
-        container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">${ui('No factions match your filter. Try another name or clear search.', '没有匹配的阵营，请清空搜索词重试。')}</div>`;
+        if (hiddenClassicMatches > 0 && !showClassic) {
+          container.innerHTML = `<div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] py-1.5">
+            <span>${ui(`${hiddenClassicMatches} matching faction(s) live in Pre-Rift Classics.`, `匹配到 ${hiddenClassicMatches} 个大裂隙前经典/30K 阵营。`)}</span>
+            <button type="button" id="start-enable-classic-inline" class="font-semibold text-[var(--warning)] hover:underline cursor-pointer">${ui('Enable Pre-Rift Classics →', '开启大裂隙前经典 →')}</button>
+          </div>`;
+          const inlineBtn = container.querySelector('#start-enable-classic-inline');
+          if (inlineBtn) {
+            inlineBtn.addEventListener('click', () => {
+              state.startShowClassic = true;
+              syncStartUrl(true);
+              renderStartHome();
+            });
+          }
+        } else {
+          container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">${ui('No factions match your filter. Try another name or clear search.', '没有匹配的阵营，请清空搜索词重试。')}</div>`;
+        }
         return;
       }
 
@@ -4161,11 +4195,16 @@
       if (!root) return;
       const zh = isZh();
       const shieldOn = Boolean(state.spoilerShield);
-      const activePick = resolveStartPick(state.startPick);
+      let showClassic = Boolean(state.startShowClassic);
+      let activePick = resolveStartPick(state.startPick);
+      if (!showClassic && isClassicStartPick(activePick)) {
+        activePick = 'main-galaxy';
+      }
       state.startPick = activePick;
       if (activePick !== 'main-galaxy' && !state.startSearch) {
         state.startCat = getStartGroupForFaction(activePick);
       }
+      const totalVisibleCount = START_GROUPS.reduce((acc, g) => acc + getStartGroupVisibleIds(g.id).length, 0);
 
       const cfg = START_M42_PATHS[activePick] || START_M42_PATHS['main-galaxy'];
       const accent = getStartAccent(activePick);
@@ -4324,12 +4363,20 @@
                   ${ui('Get Caught Up on Modern Warhammer 40,000, Fast.', '快速入坑现代战锤 40,000（M42）。')}
                 </h1>
                 <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                  ${ui('Skip the 30-year backlog. Pick a faction below for one simple, connected path into the current M42 timeline. Classic pre-Rift novels stay unlocked at the bottom whenever you’re ready.', '跳过 30 年庞杂旧坑。在下方选一个阵营，获取一条单作者连贯的现代 M42 入门路线；大裂隙前的经典神作与 30K 起源随时可在页底展开。')}
+                  ${showClassic
+                    ? ui('Showing Modern M42 alongside Pre-Rift Classics & 30K origins. Toggle Pre-Rift Classics back off anytime for a streamlined M42-only view.', '当前已同时显示现代 M42、大裂隙前经典与 30K 起源路线；可随时关闭右侧开关恢复极简现代 M42 视图。')
+                    : ui('Skip the 30-year backlog. Pick a faction below for one simple, connected path into the current M42 timeline.', '跳过 30 年庞杂旧坑。在下方选一个阵营，获取一条单作者连贯的现代 M42 入门路线。')}
                 </p>
               </div>
-              <button type="button" id="start-spoiler-toggle-btn" aria-pressed="${shieldOn}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 shrink-0 cursor-pointer ${shieldOn ? 'border-[var(--warning)] text-[var(--warning)]' : ''}">
-                ${shieldOn ? ui('🛡️ Spoiler-Shield: ON', '🛡️ 防剧透护盾：已开启') : ui('🛡️ Spoiler-Shield: OFF', '🛡️ 防剧透护盾：关闭')}
-              </button>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="start-classic-toggle-btn" role="switch" aria-checked="${showClassic}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${showClassic ? 'border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--content))]' : ''}" title="${ui('Enable or disable older Pre-Rift Classic factions, 30K origins, and classic omnibuses', '开启或隐藏大裂隙前经典阵营、30K 起源与经典合集')}">
+                  <span class="inline-block w-2 h-2 rounded-full mr-1.5 ${showClassic ? 'bg-[var(--warning)]' : 'bg-[var(--muted-foreground)]/50'}" aria-hidden="true"></span>
+                  ${showClassic ? ui('Pre-Rift Classics: ON', '大裂隙前经典：已开启') : ui('Pre-Rift Classics: OFF', '大裂隙前经典：已隐藏')}
+                </button>
+                <button type="button" id="start-spoiler-toggle-btn" aria-pressed="${shieldOn}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${shieldOn ? 'border-[var(--warning)] text-[var(--warning)]' : ''}">
+                  ${shieldOn ? ui('🛡️ Spoiler-Shield: ON', '🛡️ 防剧透护盾：已开启') : ui('🛡️ Spoiler-Shield: OFF', '🛡️ 防剧透护盾：关闭')}
+                </button>
+              </div>
             </div>
 
             <details class="start-orient-details"${window.innerWidth > 720 ? ' open' : ''}>
@@ -4369,11 +4416,12 @@
                 <div class="ui-seg-group" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
                   ${START_GROUPS.map(g => {
                     const isAct = !state.startSearch && state.startCat === g.id;
-                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${g.ids.length}</span></button>`;
+                    const cnt = getStartGroupVisibleIds(g.id).length;
+                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
                   }).join('')}
                 </div>
               </div>
-              <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${ui('Filter 41 factions...', '筛选 41 个阵营...')}" class="ui-input text-xs py-1.5 px-2.5 w-full sm:w-48" aria-label="${ui('Filter factions', '筛选阵营')}" />
+              <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${ui(`Filter ${totalVisibleCount} factions...`, `筛选 ${totalVisibleCount} 个阵营...`)}" class="ui-input text-xs py-1.5 px-2.5 w-full sm:w-48" aria-label="${ui('Filter factions', '筛选阵营')}" />
             </div>
 
             <div id="start-faction-grid" class="start-fcard-grid"></div>
@@ -4403,12 +4451,13 @@
             </div>
           </section>
 
-          <!-- 4. Secondary Collapsed Drawer: Ready for the Classics & 30k Origins? -->
-          <details id="start-classic-drawer" class="start-classic-drawer">
+          ${showClassic ? `
+          <!-- 4. Pre-Rift Classics & 30k Origins Drawer (enabled by toggle) -->
+          <details id="start-classic-drawer" class="start-classic-drawer" open>
             <summary>
               <div class="space-y-0.5">
                 <div class="text-sm font-extrabold text-[var(--foreground)]">
-                  ${ui('Want the All-Time Classics or 30k Origins Instead? (Optional)', '想看大裂隙前永恒经典或 30K 荷鲁斯之乱起源？（可选）')}
+                  ${ui('Pre-Rift Classics & 30k Origins', '大裂隙前永恒经典与 30K 荷鲁斯之乱起源')}
                 </div>
                 <p class="text-xs text-[var(--muted-foreground)]">
                   ${ui('These are legendary standalone stories and the 10,000-year prequel. You don’t need them to understand modern M42, so save them for after your first series.', '这些都是传奇独立神作与一万年前的前传，理解现代 M42 并不强制要求先读它们，建议读完首个现代系列后再来探索。')}
@@ -4452,6 +4501,7 @@
               </div>
             </div>
           </details>
+          ` : ''}
 
           <!-- Compact Utility Footer Strip -->
           <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs pt-0.5">
@@ -4514,6 +4564,19 @@
             tb.setAttribute('aria-selected', String(act));
           });
           renderStartFactionPills(root.querySelector('#start-faction-grid'));
+        });
+      }
+
+      // Bind Pre-Rift Classics toggle button
+      const classicToggleBtn = root.querySelector('#start-classic-toggle-btn');
+      if (classicToggleBtn) {
+        classicToggleBtn.addEventListener('click', () => {
+          state.startShowClassic = !state.startShowClassic;
+          if (!state.startShowClassic && isClassicStartPick(state.startPick)) {
+            state.startPick = 'main-galaxy';
+          }
+          syncStartUrl(true);
+          renderStartHome();
         });
       }
 
