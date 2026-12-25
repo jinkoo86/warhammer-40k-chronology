@@ -1246,8 +1246,8 @@
     const state = {
       activeTab: 'start',
       startGoal: 'first', // 'first' | 'm42' | '30k' | 'overview'
-      startMode: 'faction', // 'faction' | 'vibe'
-      startPick: 'main-galaxy',
+      startMode: 'vibe', // 'faction' | 'vibe' (Vibe default on bare / for zero-lore beginners)
+      startPick: 'detective-noir',
       startFactionPick: 'main-galaxy',
       startVibePick: 'detective-noir',
       startCat: 'imperium',
@@ -1561,8 +1561,10 @@
     function syncScopeBar(filteredCount) {
       const bar = document.getElementById('lore-scope-bar');
       const filterBar = document.getElementById('filter-bar');
+      const mobileFilterBtn = document.getElementById('toggle-filters-btn');
       const showBar = state.activeTab === 'graph' || state.activeTab === 'table';
       if (bar) bar.classList.toggle('hidden', !showBar);
+      if (mobileFilterBtn) mobileFilterBtn.classList.toggle('hidden', !showBar);
       if (filterBar) {
         if (showBar) {
           filterBar.classList.remove('sm:hidden');
@@ -2994,8 +2996,9 @@
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
 
       if (tab === 'start' && !hasExplicitRoute) {
-        state.startMode = 'faction';
-        state.startPick = 'main-galaxy';
+        state.startMode = 'vibe';
+        state.startPick = 'detective-noir';
+        state.startVibePick = 'detective-noir';
         state.startFactionPick = 'main-galaxy';
         state.startCat = 'imperium';
         state.startShowClassic = false;
@@ -3010,14 +3013,15 @@
       if (tab === 'start') {
         const pParam = (sp.get('pick') || '').trim();
         const mParam = (sp.get('mode') || '').toLowerCase();
-        if (mParam === 'vibe') {
+        const classicParam = sp.get('classic') === '1';
+        const isExplicitFaction = mParam === 'faction' || classicParam || (Boolean(pParam) && mParam !== 'vibe');
+        if (!isExplicitFaction) {
           const resolvedVibe = resolveStartVibe(pParam);
           state.startMode = 'vibe';
           state.startVibePick = resolvedVibe;
           state.startPick = resolvedVibe;
         } else {
           const resolved = resolveStartPick(pParam);
-          const classicParam = sp.get('classic') === '1';
           state.startMode = 'faction';
           state.startShowClassic = classicParam || isClassicStartPick(resolved);
           state.startFactionPick = resolved;
@@ -3406,7 +3410,9 @@
       {
         id: 'imperium',
         label: 'Imperium',
+        subLabel: 'Humanity',
         zhLabel: '人类帝国',
+        zhSubLabel: '人类阵营',
         ids: [
           'ultramarines', 'blood-angels', 'dark-angels', 'black-templars', 'space-wolves',
           'inquisition', 'custodes-terra', 'astra-militarum', 'adeptus-mechanicus', 'adepta-sororitas',
@@ -3417,7 +3423,9 @@
       {
         id: 'chaos',
         label: 'Chaos',
+        subLabel: 'Traitors',
         zhLabel: '混沌势力',
+        zhSubLabel: '恶魔与叛军',
         ids: [
           'death-guard', 'black-legion', 'night-lords', 'thousand-sons', 'world-eaters',
           'emperors-children', 'alpha-legion', 'red-corsairs', 'fabius-bile', 'iron-warriors',
@@ -3427,7 +3435,9 @@
       {
         id: 'xenos',
         label: 'Xenos',
+        subLabel: 'Aliens',
         zhLabel: '异形势力',
+        zhSubLabel: '外星种族',
         ids: [
           'necrons', 'orks', 'tyranids', 'aeldari', 'tau-empire',
           'drukhari', 'ynnari', 'genestealer-cults', 'leagues-of-votann'
@@ -4399,6 +4409,141 @@
       return Boolean(cfg && (cfg.preRift || cfg.origin30k));
     }
 
+    const START_FACTION_HINTS = {
+      'ultramarines': ['Roman tacticians', '理性战术军团'],
+      'blood-angels': ['Angelic vampires', '血咒天使战士'],
+      'dark-angels': ['Secretive knights', '隐秘苦修骑士'],
+      'black-templars': ['Zealot crusaders', '狂热圣战骑士'],
+      'space-wolves': ['Viking wolves', '维京霜狼战士'],
+      'inquisition': ['Noir detectives', '黑色悬疑侦探'],
+      'custodes-terra': ['Golden guards', '黄金皇宫亲卫'],
+      'astra-militarum': ['Ordinary soldiers', '凡人堑壕士兵'],
+      'adeptus-mechanicus': ['Cyber-monks', '红袍机械修士'],
+      'adepta-sororitas': ['Battle nuns', '重甲战斗修女'],
+      'imperial-fists': ['Siege defenders', '黄金城墙守军'],
+      'crimson-fists': ['Underdog survivors', '孤军幸存战团'],
+      'soul-drinkers': ['Outlaw loyalists', '亡命忠诚战团'],
+      'white-scars': ['Jetbike nomads', '极速草原骑手'],
+      'raven-guard': ['Stealth ops', '暗影特种作战'],
+      'salamanders': ['Fire smiths', '火山慈悲工匠'],
+      'iron-hands': ['Cyborg logic', '冷酷机械改造'],
+      'imperial-knights': ['Feudal mechs', '封建骑士机甲'],
+      'grey-knights': ['Daemon hunters', '白银恶魔猎人'],
+      'deathwatch': ['Alien hunters', '黑甲异形猎队'],
+      'death-guard': ['Plague titans', '纳垢瘟疫战士'],
+      'black-legion': ['Chaos overlords', '混沌霸主军团'],
+      'night-lords': ['Terror pirates', '毒舌恐怖海盗'],
+      'thousand-sons': ['Dust sorcerers', '埃及风巫师团'],
+      'world-eaters': ['Rage berserkers', '狂怒角斗士'],
+      'emperors-children': ['Dark perfection', '颓靡剑术疯子'],
+      'alpha-legion': ['Spy cells', '谍中谍特工'],
+      'red-corsairs': ['Space pirates', '大漩涡海盗'],
+      'fabius-bile': ['Mad scientist', '疯狂基因学者'],
+      'iron-warriors': ['Siege artillery', '冷血重炮攻城'],
+      'word-bearers': ['Dark zealots', '黑暗神学狂信'],
+      'sons-of-horus': ['30K fallen', '30K 堕落英雄'],
+      'necrons': ['Metal pharaohs', '金属星际法老'],
+      'orks': ['Chaotic hooligans', '爆笑绿皮狂徒'],
+      'tyranids': ['Bug swarm', '吞星虫族巨潮'],
+      'aeldari': ['Star elves', '方舟星灵苦修'],
+      'tau-empire': ['Mecha idealists', '磁轨机甲理想派'],
+      'drukhari': ['Dark raiders', '魔都暗灵贵族'],
+      'ynnari': ['Death-god sect', '死神觉醒教派'],
+      'genestealer-cults': ['Rebel sleepers', '潜伏底层起义'],
+      'leagues-of-votann': ['Space dwarves', '深空契约矮人']
+    };
+
+    const START_BUYER_TIPS = {
+      'main-galaxy': ['Buy the 2021 Revised editions — the original 2017–2018 printings were retconned forward by 100 years.', '务必购买 2021 修订版——2017–2018 初版时间线已被官方后移 100 年。'],
+      'ultramarines': ['Buy the 2021 Revised editions — the original 2017–2018 printings were retconned forward by 100 years.', '务必购买 2021 修订版——2017–2018 初版时间线已被官方后移 100 年。'],
+      'blood-angels': ['Bundle saves vs. buying all 5 works separately; Black Library prints rotate, so ebook/audio are safest if out of stock.', '合集比单买 5 部更划算；实体印刷轮换快，缺货时电子书/有声书最稳。'],
+      'last-stand': ['Bundle saves vs. buying all 5 works separately; Black Library prints rotate, so ebook/audio are safest if out of stock.', '合集比单买 5 部更划算；实体印刷轮换快，缺货时电子书/有声书最稳。'],
+      'inquisition': ['Jan 2026 omnibus — bundles all 3 novels + 3 short stories into one buy instead of hunting out-of-print singles.', '2026 年 1 月新合集——打包三部曲与 3 篇短篇，避免高价淘旧单本。'],
+      'death-guard': ['Start with The Lords of Silence (2018); Realm of Silence (Dec 2026) is brand new — expect hardback/digital before paperback.', '先读《寂静领主》（2018）；《寂静之域》（2026 年 12 月）为全新发行，通常先出精装与电子版。'],
+      'necrons': ['Late 2025 omnibus — best single buy instead of tracking Ruin & Reign separately.', '2025 年末合集——比单独凑齐《倾覆》《统治》更省心划算。'],
+      'existential-tragedy': ['Late 2025 omnibus — best single buy instead of tracking Ruin & Reign separately.', '2025 年末合集——比单独凑齐《倾覆》《统治》更省心划算。'],
+      'detective-noir': ['Get the 4-in-1 omnibus (Xenos + Malleus + Hereticus + Magos); physical copies reprint periodically, ebook/audio always stocked.', '认准四合一合集版（收录全部 4 部长篇）；实体定期再版，电子/有声常年有货。'],
+      'villain-pov': ['2024 reprint omnibus — widely stocked paperback/ebook, much better value than 3 separate novels.', '2024 再版合集——平装/电子库存稳定，比单买三部曲划算得多。'],
+      'night-lords': ['2024 reprint omnibus — widely stocked paperback/ebook, much better value than 3 separate novels.', '2024 再版合集——平装/电子库存稳定，比单买三部曲划算得多。'],
+      'boots-on-ground': ['Classic omnibus bundling novels #1–3; ebook & audio are always in stock if paperbacks rotate out.', '经典合集打包第 1–3 部；实体轮换缺货时电子书/有声书常年可购。'],
+      'dark-comedy': ['First 3 Cain novels + 3 short stories in one omnibus; widely loved on audio too.', '收录凯恩前三部曲与 3 篇短篇；有声书同样口碑极佳。'],
+      'immortal-rivalry': ['Single self-contained novel — usually easy to find in paperback, ebook, and audio.', '独立完结单本——平装、电子书与有声书均容易买到。'],
+      'arthurian-myth': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。'],
+      'dark-angels': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。']
+    };
+
+    function getStartCommitmentMeta(cfg, omni, books) {
+      if (cfg.mode === 'omnibus' && omni) {
+        const inc = (omni.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
+        const nNovels = inc.filter(b => b.format === 'Novel').length;
+        const nOther = Math.max(0, inc.length - nNovels);
+        const enParts = nNovels ? [`${nNovels} ${nNovels === 1 ? 'novel' : 'novels'}`] : [];
+        if (nOther) enParts.push(`${nOther} ${nOther === 1 ? 'short/novella' : 'shorts/novellas'}`);
+        const zhParts = nNovels ? [`${nNovels} 部长篇`] : [];
+        if (nOther) zhParts.push(`${nOther} 篇中短篇`);
+        const heftEn = nNovels >= 4 ? 'Thick brick omnibus' : (nNovels === 3 ? 'Chunky omnibus' : 'Compact omnibus');
+        const heftZh = nNovels >= 4 ? '大部头合集' : (nNovels === 3 ? '厚实合集' : '精巧合集');
+        return ui(
+          `${enParts.length ? enParts.join(' + ') + ' · ' : ''}${heftEn}`,
+          `${zhParts.length ? zhParts.join(' + ') + ' · ' : ''}${heftZh}`
+        );
+      }
+      const list = books || [];
+      if (list.length === 1) {
+        return list[0].format === 'Anthology'
+          ? ui('Story collection · Dip-in read', '短篇选集 · 随翻随读')
+          : ui('1 standard novel · Easy first buy', '1 部标准长篇 · 轻松首购');
+      }
+      if (list.length === 2) return ui('2 standard novels · Connected duology', '2 部标准长篇 · 连贯双部曲');
+      return ui(`${list.length} standard novels · Complete arc`, `${list.length} 部标准长篇 · 完整篇章`);
+    }
+
+    function getStartBuyerTip(pickKey, cfg, omni, books) {
+      const tip = START_BUYER_TIPS[pickKey];
+      if (tip) return isZh() ? tip[1] : tip[0];
+      if (cfg.mode === 'omnibus' && omni) {
+        return ui(
+          'Omnibus bundle saves money vs. buying each novel separately; check ebook/audio if physical print is between runs.',
+          '合集打包通常比单买更划算；若实体书暂时断货，可优先选择电子书或有声书。'
+        );
+      }
+      const has2026 = (books || []).some(b => String(b.pubYear || '').includes('2026'));
+      if (has2026) {
+        return ui(
+          'Includes a 2026 release — expect hardback or digital/audio first before standard paperback.',
+          '包含 2026 新书——通常先发售精装版、电子书与有声书，平装版稍后推出。'
+        );
+      }
+      if (cfg.preRift || cfg.origin30k) {
+        return ui(
+          'Older Black Library print runs rotate out often — check ebook or Audible if used paperbacks look overpriced.',
+          '较早出版的实体书经常绝版轮换——若二手纸书溢价过高，建议选电子书或有声书。'
+        );
+      }
+      return ui(
+        'Check paperback stock first; ebook and Audible versions stay permanently in print.',
+        '可先查平装现货；电子书与有声书版本通常长期在售。'
+      );
+    }
+
+    function getStartStoreLinks(cfg, omni, books) {
+      const leadTitle = (cfg.mode === 'omnibus' && omni)
+        ? omni.title
+        : (books && books[0] ? books[0].title : '');
+      const cleanQuery = `${leadTitle} ${cfg.author || ''}`.trim();
+      const qEnc = encodeURIComponent(cleanQuery);
+      const copyText = (cfg.mode === 'omnibus' && omni)
+        ? `${omni.title} — ${cfg.author}`
+        : (books || []).map((b, i) => (books.length > 1 ? `${i + 1}. ` : '') + `${b.title} — ${b.author}`).join('\n');
+      return {
+        warhammer: 'https://www.warhammer.com/en-US/shop/black-library',
+        amazon: `https://www.amazon.com/s?k=${qEnc}`,
+        audible: `https://www.audible.com/search?keywords=${qEnc}`,
+        goodreads: `https://www.goodreads.com/search?q=${qEnc}`,
+        copyText
+      };
+    }
+
     function getStartGroupVisibleIds(groupId) {
       const grp = START_GROUPS.find(g => g.id === groupId) || START_GROUPS[0];
       return grp.ids.filter(fid => Boolean(FACTION_GUIDE_MAP[fid]) && (state.startShowClassic || !isClassicStartPick(fid)));
@@ -4410,21 +4555,21 @@
 
     function syncStartUrl(replace) {
       const sp = new URLSearchParams();
-      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
+      const mode = state.startMode === 'faction' ? 'faction' : 'vibe';
       if (mode === 'vibe') {
         const vPick = resolveStartVibe(state.startVibePick || state.startPick);
-        sp.set('view', 'start');
-        sp.set('mode', 'vibe');
-        sp.set('pick', vPick);
+        if (vPick !== 'detective-noir') {
+          sp.set('view', 'start');
+          sp.set('mode', 'vibe');
+          sp.set('pick', vPick);
+        }
       } else {
         const pick = resolveStartPick(state.startFactionPick || state.startPick);
         const showClassic = Boolean(state.startShowClassic);
-        const isDefault = pick === 'main-galaxy' && !showClassic;
-        if (!isDefault) {
-          sp.set('view', 'start');
-          if (pick !== 'main-galaxy') sp.set('pick', pick);
-          if (showClassic) sp.set('classic', '1');
-        }
+        sp.set('view', 'start');
+        if (pick !== 'main-galaxy') sp.set('pick', pick);
+        else sp.set('mode', 'faction');
+        if (showClassic) sp.set('classic', '1');
       }
       const curSp = new URLSearchParams(window.location.search || '');
       const curSpoiler = curSp.get('spoiler');
@@ -4491,9 +4636,11 @@
         const accent = getStartAccent(fid);
         const isSel = activePick === fid;
         const name = zh ? (fg.zhName || fg.name) : fg.name;
+        const hPair = START_FACTION_HINTS[fid];
+        const hint = hPair ? (zh ? hPair[1] : hPair[0]) : '';
         const tag = cfg && cfg.mode === 'omnibus'
           ? ui('Omnibus', '合集')
-          : (cfg && cfg.preRift ? ui('Classic', '经典') : (cfg && cfg.origin30k ? '30K' : ''));
+          : (cfg && cfg.preRift ? ui('Pre-2017', '2017前') : (cfg && cfg.origin30k ? '30K' : ''));
         return `
           <button type="button"
             data-start-pick="${escapeHtml(fid)}"
@@ -4502,6 +4649,7 @@
             class="start-fcard ${isSel ? 'is-selected' : ''}">
             <span class="start-fcard-dot" aria-hidden="true"></span>
             <span>${escapeHtml(name)}</span>
+            ${hint ? `<span class="start-fcard-hint">· ${escapeHtml(hint)}</span>` : ''}
             ${tag ? `<span class="start-fcard-subtag">${escapeHtml(tag)}</span>` : ''}
           </button>
         `;
@@ -4632,6 +4780,33 @@
       let pathContentHtml = '';
       let graphJumpTarget = isVibeMode ? {} : { faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick };
       let prereqBookId = null;
+      const activeOmniObj = (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) ? OMNI_MAP[cfg.omniId] : null;
+      const activeBooksList = activeOmniObj
+        ? (activeOmniObj.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean)
+        : (cfg.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
+      const commitmentText = getStartCommitmentMeta(cfg, activeOmniObj, activeBooksList);
+      const buyerTipText = getStartBuyerTip(activePick, cfg, activeOmniObj, activeBooksList);
+      const storeLinks = getStartStoreLinks(cfg, activeOmniObj, activeBooksList);
+      const buyerStripHtml = `
+        <div class="start-buyer-strip">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-[var(--muted-foreground)] leading-snug">
+              <strong class="text-[var(--foreground)]">${ui('Buyer tip:', '购书提示：')}</strong> ${escapeHtml(buyerTipText)}
+            </div>
+            <span class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(commitmentText)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Where to find:', '购买与检索：')}</span>
+            <a href="${escapeHtml(storeLinks.warhammer)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Warhammer Store ↗', 'Warhammer 官网 ↗')}</a>
+            <a href="${escapeHtml(storeLinks.amazon)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Amazon ↗</a>
+            <a href="${escapeHtml(storeLinks.audible)}" target="_blank" rel="noopener noreferrer" class="start-store-link">${ui('Audible ↗', 'Audible 有声 ↗')}</a>
+            <a href="${escapeHtml(storeLinks.goodreads)}" target="_blank" rel="noopener noreferrer" class="start-store-link">Goodreads ↗</a>
+            <button type="button" id="start-copy-buy-btn" data-copy-text="${escapeHtml(storeLinks.copyText)}" class="start-store-link">
+              ${ui('📋 Copy Title & Author', '📋 复制书名与作者')}
+            </button>
+          </div>
+        </div>
+      `;
 
       if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
         const omni = OMNI_MAP[cfg.omniId];
@@ -4689,7 +4864,7 @@
               </div>
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
                 <button type="button" id="start-open-graph-btn" class="ui-btn ui-btn-primary text-xs px-3.5 py-2 cursor-pointer">${ui('Open in Chronology Graph →', '在编年史图谱中打开 →')}</button>
-                ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Prerequisites', '查看前置阅读路径')}</button>` : ''}
+                ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Story Connections', '查看故事关联图')}</button>` : ''}
               </div>
             </div>
 
@@ -4746,7 +4921,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
                       <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--primary)] hover:underline cursor-pointer">${ui('Inspect in Graph →', '图谱定位 →')}</button>
-                      <button type="button" data-start-prereq="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer ml-auto">${ui('See Prerequisites', '前置路径')}</button>
+                      <button type="button" data-start-prereq="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer ml-auto">${ui('Connections', '关联图')}</button>
                     </div>
                   </article>
                 `;
@@ -4754,7 +4929,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <button type="button" id="start-open-graph-btn" class="ui-btn ui-btn-primary text-xs px-3.5 py-2 cursor-pointer">${ui('Open in Chronology Graph →', '在编年史图谱中打开 →')}</button>
-              ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Prerequisites', '查看前置阅读路径')}</button>` : ''}
+              ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Story Connections', '查看故事关联图')}</button>` : ''}
             </div>
           </div>
         `;
@@ -4792,7 +4967,7 @@
                   ${START_GROUPS.map(g => {
                     const isAct = !state.startSearch && state.startCat === g.id;
                     const cnt = getStartGroupVisibleIds(g.id).length;
-                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
+                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}" title="${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-70 text-[10.5px] hidden md:inline">· ${escapeHtml(zh ? g.zhSubLabel : g.subLabel)}</span> <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
                   }).join('')}
                 </div>
               </div>
@@ -4822,9 +4997,9 @@
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 ${!isVibeMode ? `
-                  <button type="button" id="start-classic-toggle-btn" role="switch" aria-checked="${showClassic}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${showClassic ? 'border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--content))]' : ''}" title="${ui('Enable or disable older Pre-Rift Classic factions, 30K origins, and classic omnibuses', '开启或隐藏大裂隙前经典阵营、30K 起源与经典合集')}">
+                  <button type="button" id="start-classic-toggle-btn" role="switch" aria-checked="${showClassic}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${showClassic ? 'border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--content))]' : ''}" title="${ui('Show or hide older pre-2017 classic factions, 30K origins, and classic omnibuses', '开启或隐藏 2017 大裂隙前的经典阵营、30K 起源与经典合集')}">
                     <span class="inline-block w-2 h-2 rounded-full mr-1.5 ${showClassic ? 'bg-[var(--warning)]' : 'bg-[var(--muted-foreground)]/50'}" aria-hidden="true"></span>
-                    ${showClassic ? ui('Pre-Rift Classics: ON', '大裂隙前经典：已开启') : ui('Pre-Rift Classics: OFF', '大裂隙前经典：已隐藏')}
+                    ${showClassic ? ui('Pre-2017 Classics: ON', '2017 前经典：已开启') : ui('Pre-2017 Classics: OFF', '2017 前经典：已隐藏')}
                   </button>
                 ` : ''}
                 <button type="button" id="start-spoiler-toggle-btn" aria-pressed="${shieldOn}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${shieldOn ? 'border-[var(--warning)] text-[var(--warning)]' : ''}">
@@ -4914,11 +5089,12 @@
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] font-semibold">${ui('Author:', '单作者：')} ${escapeHtml(cfg.author)}</span>
                   <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] font-semibold">${ui('Format:', '形式：')} ${escapeHtml(formatLabel)}</span>
-                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-semibold">${ui('Prerequisites: None', '前置要求：无')}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-semibold">${ui('No prior reading needed', '无需前置阅读')}</span>
                 </div>
               </div>
 
               ${pathContentHtml}
+              ${buyerStripHtml}
             </div>
           </section>
 
@@ -5082,6 +5258,38 @@
           }
           try { localStorage.setItem('w40k_spoiler_shield', state.spoilerShield ? '1' : '0'); } catch (e) {}
           renderStartHome();
+        });
+      }
+
+      // Bind 1-click Copy Title & Author store search button
+      const copyBuyBtn = root.querySelector('#start-copy-buy-btn');
+      if (copyBuyBtn) {
+        copyBuyBtn.addEventListener('click', () => {
+          const text = copyBuyBtn.dataset.copyText || '';
+          if (!text) return;
+          const markCopied = () => {
+            copyBuyBtn.classList.add('is-copied');
+            copyBuyBtn.textContent = ui('✓ Copied!', '✓ 已复制！');
+            window.setTimeout(() => {
+              copyBuyBtn.classList.remove('is-copied');
+              copyBuyBtn.textContent = ui('📋 Copy Title & Author', '📋 复制书名与作者');
+            }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta); markCopied();
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta); markCopied();
+          }
         });
       }
 

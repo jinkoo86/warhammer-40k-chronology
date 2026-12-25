@@ -2282,6 +2282,49 @@
       color: var(--foreground);
       border: 1px solid color-mix(in srgb, var(--faction-accent) 32%, transparent);
     }
+    .start-fcard-hint {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      opacity: 0.9;
+    }
+    .start-fcard.is-selected .start-fcard-hint {
+      color: var(--foreground);
+      opacity: 0.78;
+    }
+    .start-buyer-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--content) 76%, var(--card));
+      border: 1px solid var(--card-border);
+    }
+    .start-store-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--foreground);
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+    .start-store-link:hover {
+      border-color: var(--primary);
+      color: var(--link);
+    }
+    .start-store-link.is-copied {
+      border-color: var(--chart-2);
+      color: var(--chart-2);
+    }
     .start-fcard.is-selected {
       color: var(--foreground);
       font-weight: 700;
@@ -3058,7 +3101,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=7c3fddc5" />
+  <link rel="stylesheet" href="./assets/styles.css?v=946cf281" />
 <style>
 :root {
   --background: #0f1115;
@@ -3818,6 +3861,6 @@
   <script src="./assets/data/catalog.js?v=84125950"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
-  <script src="./assets/js/app.js?v=c6c42e13"></script>
+  <script src="./assets/js/app.js?v=7d422a78"></script>
 </body>
 </html>
