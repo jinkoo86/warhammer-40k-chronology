@@ -4840,16 +4840,38 @@
               </summary>
               <div class="start-orient-grid">
                 <div class="start-orient-card">
-                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('1. The Great Rift (2017 Reset)', '1. 大裂隙（2017 设定重启）')}</div>
-                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${ui('Cadia fell and tore the galaxy in two. This is where modern 40K starts.', '卡迪亚陷落并将银河劈成两半，这就是现代 40K 的起点。')}</p>
+                  <div class="start-orient-media">
+                    ${SCENE_ART_DATA['chaos-traitors'] ? `<img src="${SCENE_ART_DATA['chaos-traitors']}" alt="${ui('The Great Rift tearing across the stars behind Chaos Space Marines', '混沌星际战士背后撕裂星海的大裂隙')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
+                    <div class="start-orient-media-scrim" aria-hidden="true"></div>
+                    <span class="start-orient-step" aria-hidden="true">1</span>
+                  </div>
+                  <div class="start-orient-body">
+                    <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('1. The Great Rift (2017 Reset)', '1. 大裂隙（2017 设定重启）')}</div>
+                    <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${ui('Cadia fell and tore the galaxy in two. This is where modern 40K starts.', '卡迪亚陷落并将银河劈成两半，这就是现代 40K 的起点。')}</p>
+                  </div>
                 </div>
                 <div class="start-orient-card">
-                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('2. The Primarchs Return', '2. 原体归来')}</div>
-                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient2Body)}</p>
+                  <div class="start-orient-media start-orient-media--split">
+                    ${SCENE_ART_DATA['ultramarines-primarch'] ? `<img src="${SCENE_ART_DATA['ultramarines-primarch']}" alt="${ui('Roboute Guilliman returning with flaming sword', '手持烈焰之剑回归的罗伯特·基里曼')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
+                    ${SCENE_ART_DATA['lion-dark-angels'] ? `<img src="${SCENE_ART_DATA['lion-dark-angels']}" alt="${ui('Lion El’Jonson standing beneath the Great Rift', '伫立于大裂隙之下的莱恩·艾尔庄森')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
+                    <div class="start-orient-media-scrim" aria-hidden="true"></div>
+                    <span class="start-orient-step" aria-hidden="true">2</span>
+                  </div>
+                  <div class="start-orient-body">
+                    <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('2. The Primarchs Return', '2. 原体归来')}</div>
+                    <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient2Body)}</p>
+                  </div>
                 </div>
                 <div class="start-orient-card">
-                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('3. Current Fronts (M42)', '3. 当前战线（M42）')}</div>
-                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient3Body)}</p>
+                  <div class="start-orient-media">
+                    ${SCENE_ART_DATA['tyranids-swarm'] ? `<img src="${SCENE_ART_DATA['tyranids-swarm']}" alt="${ui('Tyranid Hive Fleet bio-ships descending over an Imperial world', '降临帝国世界上空的泰伦虫巢舰队')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
+                    <div class="start-orient-media-scrim" aria-hidden="true"></div>
+                    <span class="start-orient-step" aria-hidden="true">3</span>
+                  </div>
+                  <div class="start-orient-body">
+                    <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('3. Current Fronts (M42)', '3. 当前战线（M42）')}</div>
+                    <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient3Body)}</p>
+                  </div>
                 </div>
               </div>
             </details>
