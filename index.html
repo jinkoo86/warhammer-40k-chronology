@@ -1797,6 +1797,52 @@
       border-radius: 2px;
     }
 
+    /* Data Table -> Authors Sub-Tab & Collapsible Editorial Guide */
+    .editorial-guide-card {
+      background: color-mix(in srgb, var(--content) 82%, var(--card));
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .editorial-guide-prose {
+      max-width: 68ch;
+    }
+    .editorial-contrast-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 767px) {
+      .editorial-contrast-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .author-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid var(--card-border);
+      background: var(--content);
+      color: var(--foreground);
+    }
+    .author-status-badge--active {
+      border-color: color-mix(in srgb, var(--chart-2) 45%, transparent);
+      background: color-mix(in srgb, var(--chart-2) 14%, var(--content));
+    }
+    .author-status-badge--quiet {
+      border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+      background: color-mix(in srgb, var(--warning) 14%, var(--content));
+    }
+    .author-status-badge--legacy {
+      border-color: var(--card-border);
+      color: var(--muted-foreground);
+    }
+
     /* Target-Book Prerequisite Slicer */
     .is-path-required {
       border-color: var(--primary) !important;
@@ -2368,7 +2414,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=629fd326" />
+  <link rel="stylesheet" href="./assets/styles.css?v=591bc6d4" />
 <style>
 :root {
   --background: #0f1115;
@@ -2799,13 +2845,19 @@
 
       <!-- TAB 2: COMPLETE DATA TABLE -->
       <section id="view-table" role="tabpanel" aria-labelledby="tab-btn-table" class="hidden ui-panel overflow-hidden">
-        <div class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--content)]">
-          <div class="text-xs font-medium text-[var(--foreground)]">
-            Chronological Database <span class="text-[var(--muted-foreground)] font-normal">· Click headers to sort, click row to inspect</span>
+        <div class="px-4 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--content)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="ui-seg-group shrink-0" role="tablist" aria-label="Data Table views">
+              <button type="button" role="tab" id="table-subtab-books" data-table-sub="books" aria-selected="true" class="ui-seg-btn is-active px-3">Books</button>
+              <button type="button" role="tab" id="table-subtab-authors" data-table-sub="authors" aria-selected="false" class="ui-seg-btn px-3">Authors</button>
+            </div>
+            <div id="table-sub-hint" class="text-xs font-medium text-[var(--foreground)] hidden sm:block">
+              Chronological Database <span class="text-[var(--muted-foreground)] font-normal">· Click headers to sort, click row to inspect</span>
+            </div>
           </div>
           <div id="table-count-label" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
         </div>
-        <div class="w-full table-scroll-wrap custom-scroll">
+        <div id="table-subview-books" class="w-full table-scroll-wrap custom-scroll">
           <table class="books-data-table w-full text-left border-collapse">
             <thead>
               <tr class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
@@ -2823,6 +2875,7 @@
             <tbody id="books-table-body" class="divide-y divide-[var(--card-border)] text-xs sm:text-sm"></tbody>
           </table>
         </div>
+        <div id="table-subview-authors" class="hidden p-4 space-y-4"></div>
       </section>
 
       <!-- TAB 3: UNIVERSE PRIMER & READING PATHS -->
@@ -4082,8 +4135,16 @@
 
     // prerequisiteSlicer.js loaded externally
 
+    const DATA_AS_OF_YEAR = 2026;
+
     const state = {
       activeTab: 'graph',
+      tableSubTab: 'books', // 'books' | 'authors'
+      authorStatusFilter: 'all', // 'all' | 'active' | 'quiet' | 'legacy' | 'legacy_quiet'
+      authorCoreOnly: false,
+      authorSortKey: 'core', // 'name' | 'status' | 'maxYear' | 'core' | 'total'
+      authorSortDir: 'desc',
+      authorGuideOpen: false, // session UI only, never persisted in URL params
       lang: 'en',
       search: '',
       era: 'all',
@@ -4650,6 +4711,7 @@
       const targetTab = (o.tab === 'table' || o.tab === 'graph')
         ? o.tab
         : ((state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph');
+      if (targetTab === 'table') state.tableSubTab = 'books';
       if (state.activeTab !== targetTab) {
         switchTab(targetTab, { fromHash: true });
       }
@@ -5830,6 +5892,24 @@
       if (tab === 'graph' && (faction || vibe || pathId || book || omni || era)) {
         navigateToGraphSelection({ faction, vibe, path: pathId, book, omni, era, scope: scopeParam || undefined, skipUrl: true });
         return;
+      }
+
+      if (tab === 'table') {
+        const subParam = (sp.get('sub') || '').toLowerCase();
+        const authorStatusParam = (sp.get('authorStatus') || '').toLowerCase();
+        const coreParam = sp.get('core');
+        if (subParam === 'authors') {
+          state.tableSubTab = 'authors';
+          state.authorStatusFilter = ['active', 'quiet', 'legacy', 'legacy_quiet'].includes(authorStatusParam) ? authorStatusParam : 'all';
+          state.authorCoreOnly = coreParam === '1';
+          state.selectedId = null;
+          state.drawerOpen = false;
+          switchTab('table', { fromHash: true });
+          renderStartHereBanner(false);
+          updateAllViews();
+          return;
+        }
+        state.tableSubTab = 'books';
       }
 
       if (tab === 'table' && (era || faction || book)) {
@@ -7949,9 +8029,417 @@
     }
 
     // =========================================================================
-    // 8. DATA TABLE RENDERING
+    // 8. DATA TABLE RENDERING (Books + Authors Sub-Tab & Editorial Brief)
     // =========================================================================
+    function syncAuthorsUrl(replace) {
+      const sp = new URLSearchParams();
+      sp.set('view', 'table');
+      if (state.tableSubTab === 'authors') {
+        sp.set('sub', 'authors');
+        if (state.authorStatusFilter && state.authorStatusFilter !== 'all') {
+          sp.set('authorStatus', state.authorStatusFilter);
+        }
+        if (state.authorCoreOnly) {
+          sp.set('core', '1');
+        }
+      } else if (state.scopeMode !== 'core') {
+        sp.set('scope', state.scopeMode);
+      }
+      const nextHash = window.location.hash || '#table';
+      const nextUrl = '?' + sp.toString() + nextHash;
+      try {
+        const curUrl = window.location.search + window.location.hash;
+        if (nextUrl === curUrl) return;
+        if (replace) history.replaceState(null, '', nextUrl);
+        else history.pushState(null, '', nextUrl);
+      } catch (e) {}
+    }
+
+    function getAuthorCatalogRows() {
+      const map = new Map();
+      for (let i = 0; i < BOOKS.length; i++) {
+        const b = BOOKS[i];
+        const parts = String(b.author || '').split(',').map(s => s.trim()).filter(s => s && !/et al|various|black library|^ed\./i.test(s));
+        const isCore = Array.isArray(b.loreRole) && b.loreRole.includes('core');
+        const isEntry = Boolean(b.entryPoint);
+        for (let j = 0; j < parts.length; j++) {
+          const name = parts[j];
+          let rec = map.get(name);
+          if (!rec) {
+            rec = { name, total: 0, core: 0, entry: 0, minYear: 9999, maxYear: 0, eras: new Set(), flagships: [] };
+            map.set(name, rec);
+          }
+          rec.total++;
+          if (isCore) rec.core++;
+          if (isEntry) rec.entry++;
+          if (b.pubYearNum < rec.minYear) rec.minYear = b.pubYearNum;
+          if (b.pubYearNum > rec.maxYear) rec.maxYear = b.pubYearNum;
+          rec.eras.add(b.era);
+          if ((isCore || isEntry) && rec.flagships.length < 2) rec.flagships.push(b);
+        }
+      }
+      return Array.from(map.values()).map(rec => {
+        const status = rec.maxYear >= DATA_AS_OF_YEAR - 3
+          ? 'active'
+          : (rec.maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy');
+        const statusRank = status === 'active' ? 3 : (status === 'quiet' ? 2 : 1);
+        const eraLabels = ERAS.filter(e => rec.eras.has(e.id)).map(e => tEra(e).short);
+        return {
+          name: rec.name,
+          status,
+          statusRank,
+          total: rec.total,
+          core: rec.core,
+          entry: rec.entry,
+          minYear: rec.minYear,
+          maxYear: rec.maxYear,
+          eraLabels,
+          flagships: rec.flagships
+        };
+      });
+    }
+
+    function renderAuthorsSubTab() {
+      const root = document.getElementById('table-subview-authors');
+      if (!root) return;
+      const allAuthors = getAuthorCatalogRows();
+      const cntActive = allAuthors.filter(a => a.status === 'active').length;
+      const cntQuiet = allAuthors.filter(a => a.status === 'quiet').length;
+      const cntLegacy = allAuthors.filter(a => a.status === 'legacy').length;
+      const cntLegacyQuiet = cntQuiet + cntLegacy;
+
+      let filtered = allAuthors.filter(a => {
+        if (state.authorStatusFilter === 'active' && a.status !== 'active') return false;
+        if (state.authorStatusFilter === 'quiet' && a.status !== 'quiet') return false;
+        if (state.authorStatusFilter === 'legacy' && a.status !== 'legacy') return false;
+        if (state.authorStatusFilter === 'legacy_quiet' && a.status === 'active') return false;
+        if (state.authorCoreOnly && a.core === 0) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        let va = a[state.authorSortKey];
+        let vb = b[state.authorSortKey];
+        if (state.authorSortKey === 'status') { va = a.statusRank; vb = b.statusRank; }
+        if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
+        if (va < vb) return state.authorSortDir === 'asc' ? -1 : 1;
+        if (va > vb) return state.authorSortDir === 'asc' ? 1 : -1;
+        return b.total - a.total || a.name.localeCompare(b.name);
+      });
+
+      const countEl = document.getElementById('table-count-label');
+      if (countEl) {
+        countEl.textContent = isZh()
+          ? `共显示 ${filtered.length} / ${allAuthors.length} 位作者`
+          : `Showing ${filtered.length} of ${allAuthors.length} authors`;
+      }
+
+      const guideOpen = Boolean(state.authorGuideOpen);
+      const statusBadgeMeta = {
+        active: { label: ui(`Active (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR})`, `活跃（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）`), cls: 'author-status-badge--active', dot: 'var(--chart-2)' },
+        quiet: { label: ui(`Quiet (${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4})`, `沉寂期（${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4}）`), cls: 'author-status-badge--quiet', dot: 'var(--warning)' },
+        legacy: { label: ui(`Legacy (≤${DATA_AS_OF_YEAR - 8})`, `早期编目（≤${DATA_AS_OF_YEAR - 8}）`), cls: 'author-status-badge--legacy', dot: 'var(--muted-foreground)' }
+      };
+
+      const statusFilters = [
+        { id: 'all', label: ui('All', '全部'), cnt: allAuthors.length },
+        { id: 'active', label: ui('Active', '活跃'), cnt: cntActive },
+        { id: 'quiet', label: ui('Quiet', '沉寂期'), cnt: cntQuiet },
+        { id: 'legacy', label: ui('Legacy', '早期编目'), cnt: cntLegacy },
+        { id: 'legacy_quiet', label: ui('Quiet & Legacy', '沉寂与早期'), cnt: cntLegacyQuiet }
+      ];
+
+      const isActiveCoreSelected = state.authorStatusFilter === 'active' && state.authorCoreOnly;
+      const isLegacyCoreSelected = state.authorStatusFilter === 'legacy_quiet' && state.authorCoreOnly;
+
+      const sortArrow = (k) => state.authorSortKey === k ? (state.authorSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+
+      const rowsHtml = filtered.length ? filtered.map(a => {
+        const sm = statusBadgeMeta[a.status];
+        const span = a.minYear === a.maxYear ? String(a.maxYear) : `${a.minYear}–${a.maxYear}`;
+        const flagHtml = a.flagships.map(b => escapeHtml(tBookTitle(b, true))).join(' · ');
+        return `
+          <tr class="hover:bg-[var(--content)] transition-colors">
+            <td class="px-3 py-2.5 font-semibold text-[var(--foreground)] whitespace-nowrap">${escapeHtml(a.name)}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">
+              <span class="author-status-badge ${sm.cls}">
+                <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${sm.dot};"></span>
+                ${escapeHtml(sm.label)}
+              </span>
+            </td>
+            <td class="px-3 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
+            <td class="px-3 py-2.5 text-right font-mono tabular-nums text-xs whitespace-nowrap">
+              <span class="font-bold text-[var(--foreground)]">${a.core}</span>
+              <span class="text-[var(--muted-foreground)]"> / ${a.total}</span>
+            </td>
+            <td class="px-3 py-2.5 text-xs text-[var(--muted-foreground)]">
+              <div class="truncate max-w-[280px] text-[var(--foreground)]">${flagHtml || '—'}</div>
+              <div class="text-[11px] truncate max-w-[280px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
+            </td>
+            <td class="px-3 py-2.5 text-right whitespace-nowrap">
+              <button type="button" data-author-books="${escapeHtml(a.name)}" class="ui-btn-secondary text-xs px-2.5 py-1">
+                ${ui('View Books →', '查看作品 →')}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') : `
+        <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No authors match the current filter.', '当前筛选下暂无匹配作者。')}</td></tr>
+      `;
+
+      root.innerHTML = `
+        <!-- Collapsible Editorial Brief (above Authors filter bar; collapsed by default) -->
+        <div class="editorial-guide-card space-y-3" role="region" aria-label="${ui('Editorial Guide on GW Lore and Author Activity', 'GW 剧情主导与作者活跃度指南')}">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="space-y-1 editorial-guide-prose">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
+                <span>${ui(`Editorial Guide · As of ${DATA_AS_OF_YEAR}`, `阅读指南 · 截至 ${DATA_AS_OF_YEAR}`)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${ui('Spoiler-Free', '无剧透')}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)] leading-snug">
+                ${ui('How GW Steers Lore & Why Author Activity Matters', 'GW 如何主导世界观，以及作者活跃度意味着什么')}
+              </h3>
+              ${!guideOpen ? `
+                <p class="hidden sm:block text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-2">
+                  ${ui(
+                    'Games Workshop\'s Studio sets edition roadmaps while Black Library authors bring them to life. Catalog recency signals which fronts are actively expanding—never whether an earlier or quieter author\'s canon is less important.',
+                    '战锤宇宙的宏观大纲由 GW 工作室制定，黑图书馆作者负责将其落地成小说。作者编目活跃度仅反映当前推进的战线重心，并不代表早期或沉寂作者的经典正史不再重要。'
+                  )}
+                </p>
+              ` : ''}
+            </div>
+            <button type="button" id="author-guide-toggle-btn" aria-expanded="${guideOpen}" aria-controls="author-guide-body" class="ui-btn-secondary text-xs shrink-0 self-start">
+              <span>${guideOpen ? ui('Hide Guide', '收起指南') : ui('Read Guide (1 min)', '展开指南（1 分钟）')}</span>
+              <span aria-hidden="true">${guideOpen ? '▲' : '▼'}</span>
+            </button>
+          </div>
+
+          <div id="author-guide-body" class="${guideOpen ? 'space-y-4 pt-3 border-t border-[var(--card-border)]' : 'hidden'}">
+            <!-- Part 1: Older / Low-Impact Lore vs. Lasting Foundations -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
+                ${ui('1. Older / Low-Impact Lore vs. Lasting Foundations', '1. 早期支线/旧设定 vs. 历久弥新的基石经典')}
+              </h4>
+              <div class="editorial-contrast-grid">
+                <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                  <div class="text-xs font-bold" style="color: var(--warning);">${ui('Superseded / Side Lore', '已被覆盖或局部支线')}</div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed editorial-guide-prose">
+                    ${ui(
+                      'Early-edition experiments, localized tie-ins, or pre-retcon snapshots later revised by newer codices. Worth sampling for curiosity or niche faction flavor, but optional when catching up to the current M42 status quo.',
+                      '早期版本的设定尝试、局部战役配套或已被后续规则书修订的旧版故事。适合猎奇或补充阵营风味，但追赶 M42 主线时完全可选。'
+                    )}
+                  </p>
+                </div>
+                <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                  <div class="text-xs font-bold" style="color: var(--primary);">${ui('Foundational Classics', '历久弥新的基石经典')}</div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed editorial-guide-prose">
+                    ${ui(
+                      'Enduring pillars written by authors whose catalog peak sits in earlier years or who are currently quiet in Black Library schedules. Their characters, prose, and worldbuilding still anchor modern 40K—publication recency never diminishes foundational canon.',
+                      '由早期高产或近期在黑图书馆较少出书的作者写就的核心名作。他们的人物塑造与世界观至今仍是 40K 的根基——出版年份靠前绝不意味着正史价值降低。'
+                    )}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Part 2: Active Authors as a Signal of GW's Future Plans -->
+            <div class="space-y-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
+                ${ui('2. Active Authors as a Signal of GW\'s Future Plans', '2. 活跃作者如何折射 GW 的未来布局')}
+              </h4>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed editorial-guide-prose">
+                ${ui(
+                  `Black Library authors do not unilaterally invent edition-defining plot shifts—Games Workshop's Studio sets the tabletop roadmap first. Watching where active writers are assigned (as of ${DATA_AS_OF_YEAR}) still gives newcomers a clear signal of three publishing lanes:`,
+                  `黑图书馆作者并非单方面发明版本级大事件——GW 工作室先制定战棋版本路线图，再指派作者撰写配套小说。观察截至 ${DATA_AS_OF_YEAR} 年的活跃作者分布，可清晰分辨三条出版线：`
+                )}
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                  <div class="text-xs font-bold text-[var(--foreground)]">${ui('Macro Spine Anchors', '宏观主线锚点')}</div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    ${ui('Recurring lead writers assigned to multi-book tentpoles such as the Horus Heresy, Dawn of Fire, Dark Imperium, and The Scouring.', '承担多卷制主线支柱（如荷鲁斯之乱、烈焰黎明、黑暗帝国与大清洗）的核心执笔阵容。')}
+                  </p>
+                </div>
+                <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                  <div class="text-xs font-bold text-[var(--foreground)]">${ui('Faction Momentum', '阵营势头信号')}</div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    ${ui(`Clusters of recent releases (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}) often align with factions receiving model refreshes, codex spotlights, or active M42 theaters.`, `近期（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）集中推出的新书往往对应获得模型翻新、新圣典或主战场戏份的阵营。`)}
+                  </p>
+                </div>
+                <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+                  <div class="text-xs font-bold text-[var(--foreground)]">${ui('Localized Side Fiction', '局部独立故事')}</div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    ${ui('Self-contained novels and sub-series that deepen atmosphere and daily life without moving the galactic map—ideal for zero-homework reading.', '不强行推动银河大格局、但氛围与文笔极佳的独立作品与子系列——零门槛入坑首选。')}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Part 3: Practical Takeaway for New Readers -->
+            <div class="space-y-1.5">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
+                ${ui('3. Practical Takeaway for New Readers', '3. 新手实用阅读建议')}
+              </h4>
+              <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed editorial-guide-prose">
+                <li><strong class="text-[var(--foreground)]">${ui('Follow Core Spine first:', '先看核心主线：')}</strong> ${ui('Use the Core Spine filter to trace major galaxy-wide turning points across both active and foundational authors.', '用 Core Spine 筛选串联银河级转折点，无论作者近期是否高产。')}</li>
+                <li><strong class="text-[var(--foreground)]">${ui(`Use Active (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}) to spot live fronts:`, `用活跃作者（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）追踪当前前线：`)}</strong> ${ui('Recent clusters highlight which M42 storylines GW is currently building out.', '近期密集出书的作者组合往往指向 GW 正在重点推进的 M42 战线。')}</li>
+                <li><strong class="text-[var(--foreground)]">${ui('Read Quiet & Legacy as catalog windows only:', '理性看待沉寂与早期标签：')}</strong> ${ui(`These buckets reflect publication dates in this catalog as of ${DATA_AS_OF_YEAR}—never whether an author has retired or how essential their classic books remain.`, `这些分组仅反映截至 ${DATA_AS_OF_YEAR} 年本目录中的出版时间窗口，绝不代表作者已隐退或经典作品过时。`)}</li>
+              </ul>
+            </div>
+
+            <!-- Interactive Quick-Filter Buttons -->
+            <div class="pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center gap-2">
+              <button type="button" id="guide-filter-active-core" aria-pressed="${isActiveCoreSelected}" class="${isActiveCoreSelected ? 'ui-btn-primary' : 'ui-btn-secondary'} text-xs">
+                ${ui('Show Active Core-Spine Drivers', '筛选活跃核心主线作者')}
+              </button>
+              <button type="button" id="guide-filter-legacy-core" aria-pressed="${isLegacyCoreSelected}" class="${isLegacyCoreSelected ? 'ui-btn-primary' : 'ui-btn-secondary'} text-xs">
+                ${ui('Show Legacy & Quiet Foundations', '筛选沉寂与早期基石作者')}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authors Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter authors by catalog publication window', '按编目活跃窗口筛选作者')}">
+            <div class="ui-seg-group shrink-0">
+              ${statusFilters.map(sf => `
+                <button type="button" role="tab" aria-selected="${state.authorStatusFilter === sf.id}" data-author-status="${sf.id}" class="ui-seg-btn shrink-0 px-3 ${state.authorStatusFilter === sf.id ? 'is-active' : ''}">
+                  <span>${escapeHtml(sf.label)}</span>
+                  <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${sf.cnt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <button type="button" id="authors-core-toggle-btn" aria-pressed="${Boolean(state.authorCoreOnly)}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${state.authorCoreOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+            ${ui('Core Spine Only', '仅核心主线作者')}
+          </button>
+        </div>
+
+        <!-- Sortable Authors Table -->
+        <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
+                <th data-author-sort="name" class="px-3 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
+                <th data-author-sort="status" class="px-3 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Catalog Activity', '编目活跃度')}${sortArrow('status')}</th>
+                <th data-author-sort="maxYear" class="px-3 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Pub Span', '出版跨度')}${sortArrow('maxYear')}</th>
+                <th data-author-sort="core" class="px-3 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core / Total', '核心 / 总计')}${sortArrow('core')}</th>
+                <th class="px-3 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
+                <th class="px-3 py-2.5 text-right whitespace-nowrap">${ui('Books', '作品')}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // Wire collapsible guide toggle (session UI only — no URL change!)
+      const toggleBtn = root.querySelector('#author-guide-toggle-btn');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          state.authorGuideOpen = !state.authorGuideOpen;
+          renderAuthorsSubTab();
+        });
+      }
+
+      // Wire quick-filter buttons inside the guide
+      const activeCoreBtn = root.querySelector('#guide-filter-active-core');
+      if (activeCoreBtn) {
+        activeCoreBtn.addEventListener('click', () => {
+          state.authorStatusFilter = 'active';
+          state.authorCoreOnly = true;
+          syncAuthorsUrl(true);
+          renderAuthorsSubTab();
+        });
+      }
+      const legacyCoreBtn = root.querySelector('#guide-filter-legacy-core');
+      if (legacyCoreBtn) {
+        legacyCoreBtn.addEventListener('click', () => {
+          state.authorStatusFilter = 'legacy_quiet';
+          state.authorCoreOnly = true;
+          syncAuthorsUrl(true);
+          renderAuthorsSubTab();
+        });
+      }
+
+      // Wire status filter bar
+      root.querySelectorAll('[data-author-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.authorStatusFilter = btn.dataset.authorStatus || 'all';
+          syncAuthorsUrl(true);
+          renderAuthorsSubTab();
+        });
+      });
+
+      // Wire Core Spine Only toggle
+      const coreBtn = root.querySelector('#authors-core-toggle-btn');
+      if (coreBtn) {
+        coreBtn.addEventListener('click', () => {
+          state.authorCoreOnly = !state.authorCoreOnly;
+          syncAuthorsUrl(true);
+          renderAuthorsSubTab();
+        });
+      }
+
+      // Wire column sorting
+      root.querySelectorAll('[data-author-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const k = th.dataset.authorSort;
+          if (state.authorSortKey === k) {
+            state.authorSortDir = state.authorSortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.authorSortKey = k;
+            state.authorSortDir = k === 'name' ? 'asc' : 'desc';
+          }
+          renderAuthorsSubTab();
+        });
+      });
+
+      // Wire View Books -> jump to Books sub-tab filtered to that author
+      root.querySelectorAll('[data-author-books]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const authorName = btn.dataset.authorBooks || '';
+          state.tableSubTab = 'books';
+          state.scopeMode = 'all';
+          state.search = authorName;
+          const si = document.getElementById('search-input');
+          if (si) si.value = authorName;
+          syncAuthorsUrl(false);
+          updateAllViews();
+        });
+      });
+    }
+
     function renderTable() {
+      const booksWrap = document.getElementById('table-subview-books');
+      const authorsWrap = document.getElementById('table-subview-authors');
+      const bTab = document.getElementById('table-subtab-books');
+      const aTab = document.getElementById('table-subtab-authors');
+      const subHint = document.getElementById('table-sub-hint');
+      const isAuthors = state.tableSubTab === 'authors';
+
+      if (bTab) {
+        bTab.classList.toggle('is-active', !isAuthors);
+        bTab.setAttribute('aria-selected', String(!isAuthors));
+        bTab.textContent = ui('Books', '书目列表');
+      }
+      if (aTab) {
+        aTab.classList.toggle('is-active', isAuthors);
+        aTab.setAttribute('aria-selected', String(isAuthors));
+        aTab.textContent = ui('Authors', '作者总览');
+      }
+      if (booksWrap) booksWrap.classList.toggle('hidden', isAuthors);
+      if (authorsWrap) authorsWrap.classList.toggle('hidden', !isAuthors);
+      if (subHint) subHint.classList.toggle('sm:hidden', isAuthors);
+
+      if (isAuthors) {
+        renderAuthorsSubTab();
+        return;
+      }
+
       const tbody = document.getElementById('books-table-body');
       const filtered = getFilteredBooks().slice();
 
@@ -11607,6 +12095,17 @@
       // Tab buttons
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Data Table Books | Authors sub-tab buttons
+      document.querySelectorAll('[data-table-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.tableSub === 'authors' ? 'authors' : 'books';
+          if (state.tableSubTab === next) return;
+          state.tableSubTab = next;
+          syncAuthorsUrl(false);
+          renderTable();
+        });
       });
 
       // Mobile filters toggle
