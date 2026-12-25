@@ -489,7 +489,51 @@
       'culling-the-horde': 'crimson-fists',
       'pedro-kantor-the-vengeful-fist': 'crimson-fists',
       'dantes-canyon': 'white-scars',
-      'unbroken': 'white-scars'
+      'unbroken': 'white-scars',
+      'the-wicked-and-the-warped': 'necrons-tomb',
+      'farsight-blade-of-truth': 'tau-empire-mecha',
+      'grotsnik-da-mad-dok': 'orks-waaagh',
+      'siege-of-vraks': 'imperial-guard-war',
+      'the-relentless-dead': 'imperial-guard-war',
+      'death-rider': 'imperial-guard-war',
+      'lelith-hesperax-queen-of-knives': 'drukhari-commorragh',
+      'daemonhammer': 'inquisition-noir',
+      'oaths-of-damnation': 'space-marine-siege',
+      'above-and-beyond': 'imperial-guard-war',
+      'hells-last': 'imperial-guard-war',
+      'final-deployment': 'imperial-guard-war',
+      'vagabond-squadron': 'imperial-guard-war',
+      'aestred-thurga-pyre-of-faith': 'sororitas-martyrs',
+      'blackheart-claws-of-the-maelstrom': 'chaos-traitors',
+      'apostle': 'chaos-traitors',
+      'krieg': 'imperial-guard-war',
+      'kasrkin': 'imperial-guard-war',
+      'steel-tread': 'imperial-guard-war',
+      'outgunned': 'imperial-guard-war',
+      'creed-ashes-of-cadia': 'imperial-guard-war',
+      'helbrecht-knight-of-the-throne': 'black-templars-crusade',
+      'shadowsun-the-patient-hunter': 'tau-empire-mecha',
+      'celestine-living-saint': 'sororitas-martyrs',
+      'triumph-of-saint-katherine': 'sororitas-martyrs',
+      'void-king': 'rogue-trader-void',
+      'cadian-honour': 'imperial-guard-war',
+      'traitor-rock': 'imperial-guard-war',
+      'shadow-of-the-eighth': 'imperial-guard-war',
+      'blood-of-asaheim': 'space-wolves-fenris',
+      'stormcaller': 'space-wolves-fenris',
+      'the-helwinter-gate': 'space-wolves-fenris',
+      'lukas-the-trickster': 'space-wolves-fenris',
+      'execution-hour': 'imperial-guard-war',
+      'shadowpoint': 'imperial-guard-war',
+      'baneblade': 'imperial-guard-war',
+      'shadowsword': 'imperial-guard-war',
+      'skitarius': 'mechanicus-forge',
+      'tech-priest': 'mechanicus-forge',
+      'kharn-eater-of-worlds': 'world-eaters-berserkers',
+      'lucius-the-faultless-blade': 'emperors-children',
+      'space-marine-watson': 'imperial-fists',
+      'farseer-king': 'aeldari-craftworld',
+      'pawns-of-chaos': 'chaos-traitors'
     };
 
     const OMNI_ART_KEY = {
@@ -535,7 +579,9 @@
       'omni-soul-drinkers-1': 'soul-drinkers',
       'omni-soul-drinkers-2': 'soul-drinkers',
       'omni-bastion-wars': 'chaos-traitors',
-      'omni-blackstone-fortress': 'rogue-trader-void'
+      'omni-blackstone-fortress': 'rogue-trader-void',
+      'omni-legends-of-the-wolf': 'space-wolves-fenris',
+      'omni-gothic-war': 'imperial-guard-war'
     };
 
     function getSceneArt(b) {
