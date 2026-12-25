@@ -1429,6 +1429,42 @@
       line-height: 1;
       letter-spacing: -0.02em;
     }
+    .tier-realm-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tier-realm-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      border: 1px solid color-mix(in srgb, var(--realm-accent, var(--primary)) 28%, transparent);
+      background: linear-gradient(110deg, color-mix(in srgb, var(--realm-accent, var(--primary)) 12%, var(--card)) 0%, color-mix(in srgb, var(--card) 78%, transparent) 100%);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+    .tier-realm-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+      border: 1px solid color-mix(in srgb, var(--foreground) 14%, transparent);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .tier-realm-jump:hover {
+      background: color-mix(in srgb, var(--foreground) 13%, transparent);
+      border-color: color-mix(in srgb, var(--foreground) 24%, transparent);
+    }
     .tier-card {
       display: flex;
       flex-direction: column;
@@ -2490,7 +2526,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=f42f9aef" />
+  <link rel="stylesheet" href="./assets/styles.css?v=18495dff" />
 <style>
 :root {
   --background: #0f1115;
@@ -3050,11 +3086,11 @@
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="space-y-1.5 prose-measure">
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-bold text-[var(--foreground)]">Community Tier List — Top Books &amp; Omnibuses</h2>
+                <h2 class="text-lg font-bold text-[var(--foreground)]">Best of Warhammer — Reader Tier List</h2>
                 <span id="tier-count-badge" class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]"></span>
               </div>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, story links, and map locations.
+                Your cheat sheet to the galaxy’s absolute best stories — cleanly split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M41–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K). Ranked by real reader love across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong>, not dry star scores. New here? Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong>, then click any cover to uncover its story web and galactic flashpoint.
               </p>
             </div>
             <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0 max-w-full">
@@ -3070,10 +3106,11 @@
             </div>
           </div>
 
-          <div id="tier-track-pills" class="flex flex-wrap items-center gap-1.5 pt-3 border-t border-[var(--card-border)]"></div>
+          <div id="tier-realm-pills" class="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--card-border)]" role="group" aria-label="Filter tier list by setting"></div>
+          <div id="tier-track-pills" class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--card-border)]"></div>
         </div>
 
-        <div id="tier-rows-container" class="space-y-4"></div>
+        <div id="tier-rows-container" class="space-y-8"></div>
       </section>
 
       <!-- TAB 5: THE GALAXY OF WARHAMMER 40,000 INTERACTIVE MAP -->
@@ -4078,10 +4115,11 @@
       }
 
       // Tier List header
-      setText('#view-tiers h2', zh ? '社区口碑榜 — 精选单行本与合集' : 'Community Tier List — Top Books & Omnibuses');
+      setText('#view-tiers h2', zh ? '战锤必读口碑榜 — 40K 与荷鲁斯之乱' : 'Best of Warhammer — Reader Tier List');
       setHtml('#view-tiers .prose-measure > p', zh
-        ? '综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 长期读者口碑，按剧情品质、文笔水准与重读价值分层推荐。点击任意卡片即可查看剧情关联、官方页面与星图坐标。'
-        : 'Curated from broad reader consensus across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong> — grouping acclaim, prose quality, and re-readability instead of arbitrary numeric scores. Click any card to inspect details, story links, and map locations.');
+        ? '新手入坑直通车：清晰划分为 <strong class="text-[var(--foreground)]">战锤 40,000</strong>（M41–M42）与 <strong class="text-[var(--foreground)]">荷鲁斯之乱</strong>（30K 大远征与清剿战争）两大时代。综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 真实读者口碑筛选，摒弃生硬数字打分。第一次接触战锤？勾选 <strong class="text-[var(--foreground)]">★ 仅看推荐入门</strong>，点击任意封面即可探索剧情脉络与星图坐标。'
+        : 'Your cheat sheet to the galaxy’s absolute best stories — cleanly split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M41–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K). Ranked by real reader love across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong>, not dry star scores. New here? Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong>, then click any cover to uncover its story web and galactic flashpoint.');
+      setAttr('#tier-realm-pills', 'aria-label', zh ? '按时代背景筛选榜单' : 'Filter tier list by setting');
       setText('.tier-type-btn[data-tier-type="all"]', zh ? '全部' : 'All');
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
       setText('.tier-type-btn[data-tier-type="omni"]', zh ? '合集' : 'Omnibuses');
@@ -4223,6 +4261,7 @@
       pathNotice: null,
       cueFilter: 'all',
       catalogSort: 'chronological',
+      tierRealm: 'all',
       tierType: 'all',
       tierTrack: 'all',
       tierBeginnerOnly: false,
@@ -9270,8 +9309,40 @@
       return 'core';
     }
 
+    function getTierEntryRealm(entry) {
+      const obj = entry.kind === 'book' ? BOOK_MAP[entry.id] : OMNI_MAP[entry.id];
+      if (!obj) return '40k';
+      if (obj.era === 'era1' || obj.era === 'era2') return 'hh';
+      if (/horus heresy|siege of terra|the scouring/i.test(obj.series || '')) return 'hh';
+      return '40k';
+    }
+
+    const TIER_REALM_DEFS = [
+      {
+        id: '40k',
+        accent: 'var(--primary)',
+        title: 'Warhammer 40,000',
+        zhTitle: '战锤 40,000',
+        tag: 'M41–M42',
+        zhTag: 'M41–M42',
+        desc: 'The present day of the 41st Millennium — standalones, grimdark noir, alien empires, and galaxy-splitting wars. No 50-book homework required.',
+        zhDesc: '第41个千年的主舞台：独立佳作、冷硬派侦探、异形帝国与撕裂银河的史诗战役——无需先啃50本前作。'
+      },
+      {
+        id: 'hh',
+        accent: 'var(--warning)',
+        title: 'The Horus Heresy',
+        zhTitle: '荷鲁斯之乱',
+        tag: '30K · Civil War & Scouring',
+        zhTag: '30K · 内战与清剿战争',
+        desc: '10,000 years earlier: the tragedy that broke the galaxy. Primarchs clash, brothers betray brothers, and the Imperium burns.',
+        zhDesc: '一万年前毁灭银河的源头悲剧：基因原体陨落、手足相残，帝国在泰拉之火中迎来暮光。'
+      }
+    ];
+
     function renderTierList() {
       const rowsEl = document.getElementById('tier-rows-container');
+      const realmPillsEl = document.getElementById('tier-realm-pills');
       const pillsEl = document.getElementById('tier-track-pills');
       const badgeEl = document.getElementById('tier-count-badge');
       const begLabel = document.getElementById('tier-beginner-label');
@@ -9283,6 +9354,43 @@
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
+
+      const baseEntries = TIER_ENTRIES.filter(e => {
+        if (e.kind === 'book' && !BOOK_MAP[e.id]) return false;
+        if (e.kind === 'omni' && !OMNI_MAP[e.id]) return false;
+        if (state.tierType !== 'all' && e.kind !== state.tierType) return false;
+        if (state.tierBeginnerOnly && !e.beginner) return false;
+        if (state.tierTrack !== 'all' && getTierEntryTrack(e) !== state.tierTrack) return false;
+        return true;
+      });
+      const count40k = baseEntries.filter(e => getTierEntryRealm(e) === '40k').length;
+      const countHh = baseEntries.filter(e => getTierEntryRealm(e) === 'hh').length;
+
+      if (realmPillsEl) {
+        realmPillsEl.innerHTML = `
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Setting:', '时代背景：')}</span>
+          <button type="button" data-tier-realm="all" aria-pressed="${state.tierRealm === 'all'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
+            <span>${ui('Both Settings', '全部时代')}</span>
+            <span class="font-mono tabular-nums opacity-80">${baseEntries.length}</span>
+          </button>
+          <button type="button" data-tier-realm="40k" aria-pressed="${state.tierRealm === '40k'}" class="tier-realm-btn filter-pill ${state.tierRealm === '40k' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === '40k' ? 'var(--primary-foreground)' : 'var(--primary)'};"></span>
+            <span>${ui('Warhammer 40,000', '战锤 40,000')}</span>
+            <span class="font-mono tabular-nums opacity-80">${count40k}</span>
+          </button>
+          <button type="button" data-tier-realm="hh" aria-pressed="${state.tierRealm === 'hh'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'hh' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === 'hh' ? 'var(--primary-foreground)' : 'var(--warning)'};"></span>
+            <span>${ui('Horus Heresy (30K)', '荷鲁斯之乱 (30K)')}</span>
+            <span class="font-mono tabular-nums opacity-80">${countHh}</span>
+          </button>
+        `;
+        realmPillsEl.querySelectorAll('.tier-realm-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tierRealm = btn.dataset.tierRealm;
+            renderTierList();
+          });
+        });
+      }
 
       if (pillsEl) {
         pillsEl.innerHTML = `
@@ -9308,25 +9416,19 @@
         });
       }
 
-      const validEntries = TIER_ENTRIES.filter(e => {
-        if (e.kind === 'book' && !BOOK_MAP[e.id]) return false;
-        if (e.kind === 'omni' && !OMNI_MAP[e.id]) return false;
-        if (state.tierType !== 'all' && e.kind !== state.tierType) return false;
-        if (state.tierBeginnerOnly && !e.beginner) return false;
-        if (state.tierTrack !== 'all' && getTierEntryTrack(e) !== state.tierTrack) return false;
-        return true;
-      });
+      const validEntries = state.tierRealm === 'all'
+        ? baseEntries
+        : baseEntries.filter(e => getTierEntryRealm(e) === state.tierRealm);
 
       if (badgeEl) badgeEl.textContent = isZh() ? `${validEntries.length} 部精选` : `${validEntries.length} picks`;
 
       if (!validEntries.length) {
-        rowsEl.innerHTML = `<div class="ui-panel p-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No tier list picks match these filters. Try switching to All or clearing Start Here only.', '当前筛选下没有符合条件的榜单作品，请切换回“全部”或取消“仅看推荐入门”。')}</div>`;
+        rowsEl.innerHTML = `<div class="ui-panel p-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No tier list picks match these filters. Try switching to Both Settings / All or clearing Start Here only.', '当前筛选下没有符合条件的榜单作品，请切换回“全部时代/全部”或取消“仅看推荐入门”。')}</div>`;
         return;
       }
 
-      rowsEl.innerHTML = TIER_DEFS.map(rawTd => {
+      const renderTierCardsRow = (rawTd, items) => {
         const td = tTierDef(rawTd);
-        const items = validEntries.filter(e => e.tier === td.id);
         if (!items.length) return '';
         return `
           <div class="tier-row">
@@ -9389,7 +9491,49 @@
             </div>
           </div>
         `;
-      }).filter(Boolean).join('');
+      };
+
+      const activeRealms = TIER_REALM_DEFS.filter(rd => {
+        if (state.tierRealm !== 'all' && rd.id !== state.tierRealm) return false;
+        return validEntries.some(e => getTierEntryRealm(e) === rd.id);
+      });
+      const showJumpButtons = activeRealms.length === 2;
+
+      rowsEl.innerHTML = activeRealms.map(rd => {
+        const realmItems = validEntries.filter(e => getTierEntryRealm(e) === rd.id);
+        const rowsHtml = TIER_DEFS.map(rawTd => renderTierCardsRow(rawTd, realmItems.filter(e => e.tier === rawTd.id))).filter(Boolean).join('');
+        const jumpHtml = showJumpButtons
+          ? (rd.id === '40k'
+            ? `<button type="button" data-tier-jump="tier-section-hh" class="tier-realm-jump">${ui('Jump to Horus Heresy ↓', '前往荷鲁斯之乱 ↓')}</button>`
+            : `<button type="button" data-tier-jump="tier-section-40k" class="tier-realm-jump">${ui('Back to 40,000 ↑', '返回 40,000 ↑')}</button>`)
+          : '';
+        return `
+          <section id="tier-section-${rd.id}" class="tier-realm-section" aria-label="${escapeHtml(isZh() ? rd.zhTitle : rd.title)}">
+            <div class="tier-realm-header" style="--realm-accent: ${rd.accent};">
+              <div class="space-y-1 min-w-0 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${rd.accent};"></span>
+                  <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)] tracking-tight">${escapeHtml(isZh() ? rd.zhTitle : rd.title)}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold" style="background: color-mix(in srgb, ${rd.accent} 18%, transparent); color: ${rd.accent};">${escapeHtml(isZh() ? rd.zhTag : rd.tag)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]">${isZh() ? `${realmItems.length} 部` : `${realmItems.length} picks`}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(isZh() ? rd.zhDesc : rd.desc)}</p>
+              </div>
+              ${jumpHtml}
+            </div>
+            <div class="space-y-4">
+              ${rowsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      rowsEl.querySelectorAll('[data-tier-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.tierJump);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
 
       rowsEl.querySelectorAll('[data-tier-id]').forEach(btn => {
         btn.addEventListener('click', (ev) => {
