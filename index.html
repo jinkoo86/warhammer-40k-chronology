@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Interactive Warhammer 40,000 Black Library reading chronology across 353 works, 24 omnibuses, 7 eras, 5 faction tracks, 34 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
+  <meta name="description" content="Interactive Warhammer 40,000 Black Library reading chronology across 355 works, 24 omnibuses, 7 eras, 5 faction tracks, 34 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
   <meta property="og:title" content="Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas" />
-  <meta property="og:description" content="Explore 353 Warhammer 40,000 novels, anthologies, novellas, and short stories across 6 views: Chronology Graph, Data Table, Guide &amp; Paths, Tier List, Galaxy Map, and Major Shifts." />
+  <meta property="og:description" content="Explore 355 Warhammer 40,000 novels, anthologies, novellas, and short stories across 6 views: Chronology Graph, Data Table, Guide &amp; Paths, Tier List, Galaxy Map, and Major Shifts." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M16 5l2.2 8.8L27 16l-8.8 2.2L16 27l-2.2-8.8L5 16l8.8-2.2z' fill='%232563eb'/%3E%3C/svg%3E" />
   <title>Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas</title>
@@ -1797,6 +1797,52 @@
       border-radius: 2px;
     }
 
+    /* Target-Book Prerequisite Slicer */
+    .is-path-required {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 55%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--primary) 45%, transparent) !important;
+      opacity: 1 !important;
+    }
+    .is-path-context {
+      border-color: var(--warning) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--warning) 45%, transparent) !important;
+      opacity: 1 !important;
+    }
+    .path-conf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted-foreground);
+    }
+    .path-conf-badge--fixed {
+      color: var(--chart-2);
+      border-color: color-mix(in srgb, var(--chart-2) 40%, transparent);
+    }
+    .path-conf-badge--overlapping {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+    }
+    .path-conf-badge--warp_dilated {
+      color: var(--chart-6);
+      border-color: color-mix(in srgb, var(--chart-6) 45%, transparent);
+    }
+    .path-slicer-row {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      transition: border-color 140ms ease;
+    }
+    .path-slicer-row:hover {
+      border-color: var(--primary);
+    }
     /* Major Shifts — Sticky Sub-Tab Bar, Chronological Spine, Canon vs. Retcon & M42 Frontlines */
     .shifts-subtab-bar {
       position: sticky;
@@ -2322,7 +2368,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=d4f75836" />
+  <link rel="stylesheet" href="./assets/styles.css?v=629fd326" />
 <style>
 :root {
   --background: #0f1115;
@@ -2473,11 +2519,11 @@
             <button type="button" id="scope-all-btn" data-scope-choice="all" class="scope-toggle-btn ui-seg-btn" aria-pressed="false" title="Full catalog including standalone side arcs and pre-retcon classics">
               <span class="sm:hidden">All</span>
               <span class="hidden sm:inline">All Entries</span>
-              <span id="scope-all-count" class="font-mono tabular-nums text-[11px] opacity-80">353</span>
+              <span id="scope-all-count" class="font-mono tabular-nums text-[11px] opacity-80">355</span>
             </button>
           </div>
           <div class="flex items-center justify-between sm:justify-start gap-2 min-w-0">
-            <span id="scope-summary" aria-live="polite" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">Showing 127 of 353</span>
+            <span id="scope-summary" aria-live="polite" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] whitespace-nowrap">Showing 129 of 355</span>
             <button type="button" id="mobile-legend-toggle-btn" class="sm:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)] cursor-pointer shrink-0" aria-expanded="false">
               <span>?</span>
               <span id="mobile-legend-toggle-text">Badges</span>
@@ -3114,8 +3160,9 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
-  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=5c00b946';</script>
-  <script src="./assets/data/catalog.js?v=2fb3cb59"></script>
+  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=850502b2';</script>
+  <script src="./assets/data/catalog.js?v=d0f5a986"></script>
+  <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
     // =========================================================================
@@ -3162,7 +3209,7 @@
       'echoes-of-eternity': 'blood-angels-baal', 'dante': 'blood-angels-baal', 'devastation-of-baal': 'blood-angels-baal',
       'redeemer': 'blood-angels-baal', 'astorath-angel-of-mercy': 'blood-angels-baal', 'darkness-in-the-blood': 'blood-angels-baal',
       'forges-of-mars': 'mechanicus-forge', 'lords-of-mars': 'mechanicus-forge', 'gods-of-mars': 'mechanicus-forge',
-      'zero-day-exploit': 'mechanicus-forge', 'cawl-great-work': 'mechanicus-forge',
+      'zero-day-exploit': 'mechanicus-forge', 'cawl-great-work': 'mechanicus-forge', 'genefather': 'mechanicus-forge', 'archmagos': 'mechanicus-forge',
       'lords-of-silence': 'death-guard-plague', 'plague-war': 'death-guard-plague', 'godblight': 'death-guard-plague',
       'infinite-and-divine': 'necrons-tomb', 'twice-dead-king': 'necrons-tomb', 'twice-dead-king-reign': 'necrons-tomb',
       'severed': 'necrons-tomb', 'one-million-years': 'necrons-tomb', 'the-life-of-jethras-the-martyr': 'necrons-tomb',
@@ -4028,6 +4075,8 @@
       if (cmdPaletteOpen) renderCmdPaletteResults();
     }
 
+    // prerequisiteSlicer.js loaded externally
+
     const state = {
       activeTab: 'graph',
       lang: 'en',
@@ -4036,8 +4085,14 @@
       track: 'all',
       format: 'all',
       formats: new Set(ALL_FORMATS),
-      scopeMode: 'core', // 'essential' (~29) | 'core' (Main & Starters, 127) | 'all' (353)
+      scopeMode: 'core', // 'essential' (~29) | 'core' (Main & Starters, 129) | 'all' (355)
       autoExpandedNotice: null, // { kind: 'book'|'path'|'omni'|'faction', id, scope }
+      pathTargetId: null,
+      pathDepth: 'full', // 'full' | 'direct'
+      pathIncludeContext: true,
+      pathCoreOnly: true,
+      pathRevealedSpoilers: new Set(),
+      pathNotice: null,
       cueFilter: 'all',
       catalogSort: 'chronological',
       tierType: 'all',
@@ -4359,8 +4414,8 @@
       const noteTxt = document.getElementById('scope-auto-note-text');
       const notice = state.autoExpandedNotice;
       if (noteEl && noteTxt) {
-        let msg = '';
-        if (notice && notice.scope === mode) {
+        let msg = state.pathNotice || '';
+        if (!msg && notice && notice.scope === mode) {
           const scopeName = mode === 'all'
             ? ui('All Entries', '全部条目')
             : ui('Main & Starters', '主线与入门');
@@ -4529,6 +4584,102 @@
       window.setTimeout(() => el.classList.remove('is-target-pulse'), 1550);
     }
 
+    function getActivePathSlice() {
+      if (!state.pathTargetId || !BOOK_MAP[state.pathTargetId] || !window.W40K_SLICER) return null;
+      return window.W40K_SLICER.slicePrerequisites(state.pathTargetId, BOOKS, EDGES, {
+        mode: state.pathDepth === 'direct' ? 'direct' : 'full',
+        includeContext: Boolean(state.pathIncludeContext),
+        coreOnly: Boolean(state.pathCoreOnly),
+        maxDepth: 12
+      });
+    }
+
+    function syncPathUrl(replace) {
+      if (!window.W40K_SLICER) return;
+      const tab = (state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph';
+      const targetBook = state.pathTargetId ? BOOK_MAP[state.pathTargetId] : null;
+      const nextUrl = window.W40K_SLICER.serializePathUrlParams({
+        view: TAB_TO_VIEW_PARAM[tab] || 'chronology',
+        target: targetBook ? (targetBook.slug || targetBook.id) : null,
+        depth: state.pathDepth,
+        includeContext: state.pathIncludeContext,
+        coreOnly: state.pathCoreOnly,
+        spoiler: state.spoilerShield ? 'safe' : 'full',
+        hash: window.location.hash || ('#' + tab)
+      }, '', window.location.hash || ('#' + tab));
+      try {
+        const curUrl = window.location.search + window.location.hash;
+        if (nextUrl === curUrl) return;
+        if (replace) history.replaceState(null, '', nextUrl);
+        else history.pushState(null, '', nextUrl);
+      } catch (e) {}
+    }
+
+    function openPathSlicer(bookId, opts) {
+      const o = opts || {};
+      const resolved = window.W40K_SLICER ? window.W40K_SLICER.resolveTargetBook(BOOKS, bookId) : BOOK_MAP[bookId];
+      if (!resolved) return;
+      const prevTarget = state.pathTargetId;
+      state.pathTargetId = resolved.id;
+      state.pathNotice = null;
+      if (o.depth === 'direct' || o.depth === 'full') state.pathDepth = o.depth;
+      if (typeof o.includeContext === 'boolean') state.pathIncludeContext = o.includeContext;
+      if (typeof o.coreOnly === 'boolean') state.pathCoreOnly = o.coreOnly;
+      state.selectedId = resolved.id;
+      state.focusedGraphId = resolved.id;
+      state.pinnedOmniId = null;
+      state.selectedFactionGuideId = null;
+      state.activePathId = null;
+
+      // Ensure target and any visible sliced path books are not hidden by scopeMode
+      ensureBookVisibleForJump(resolved.id);
+      if (!state.pathCoreOnly && state.scopeMode !== 'all') {
+        state.scopeMode = 'all';
+      } else if (state.scopeMode === 'essential') {
+        const sl = getActivePathSlice();
+        if (sl && [sl.targetId, ...sl.required, ...sl.context].some(id => BOOK_MAP[id] && !bookMatchesScope(BOOK_MAP[id], 'essential'))) {
+          state.scopeMode = 'core';
+        }
+      }
+
+      const targetTab = (o.tab === 'table' || o.tab === 'graph')
+        ? o.tab
+        : ((state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph');
+      if (state.activeTab !== targetTab) {
+        switchTab(targetTab, { fromHash: true });
+      }
+      lastDrawerKey = null;
+      openDetailDrawer();
+      updateAllViews();
+      if (!o.skipUrl) {
+        const isFilterOnly = prevTarget === resolved.id && Boolean(o.replace);
+        syncPathUrl(isFilterOnly);
+      }
+      if (state.activeTab === 'graph') {
+        requestAnimationFrame(() => scrollToBookInGraph(resolved.id, Boolean(o.instant)));
+      }
+    }
+
+    function closePathSlicer(opts) {
+      const o = opts || {};
+      if (!state.pathTargetId) return;
+      state.pathTargetId = null;
+      lastDrawerKey = null;
+      if (!o.skipUrl) {
+        pushAppUrl({
+          tab: state.activeTab,
+          scope: (state.scopeMode !== 'core' && (state.activeTab === 'graph' || state.activeTab === 'table')) ? state.scopeMode : undefined
+        }, Boolean(o.replace));
+      }
+      if (o.keepBook && state.selectedId && BOOK_MAP[state.selectedId]) {
+        renderInspector();
+        applyHighlightClasses();
+        renderTable();
+      } else {
+        closeDetailDrawer();
+      }
+    }
+
     function buildAppUrl(params) {
       const tab = VALID_TABS.includes(params.tab) ? params.tab : state.activeTab;
       const sp = new URLSearchParams();
@@ -4548,7 +4699,8 @@
       }
       if ((tab === 'graph' || tab === 'table') && (params.scope === 'all' || params.scope === 'essential')) sp.set('scope', params.scope);
       const q = sp.toString();
-      return (q ? '?' + q : '') + '#' + tab;
+      const preserveHash = (params.preserveHash && window.location.hash) ? window.location.hash : ('#' + tab);
+      return (q ? '?' + q : '') + preserveHash;
     }
 
     function pushAppUrl(params, replace) {
@@ -5589,10 +5741,47 @@
       const modeParam = (sp.get('mode') || '').toLowerCase();
       const shiftsTabParam = (sp.get('tab') || '').toLowerCase();
       const scopeParam = (sp.get('scope') || '').toLowerCase();
+      const parsedPath = window.W40K_SLICER
+        ? window.W40K_SLICER.parsePathUrlParams(window.location.search || '', window.location.hash || '', BOOKS)
+        : null;
+
+      if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
+      else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
 
       if (scopeParam === 'all' || scopeParam === 'core' || scopeParam === 'essential') {
         state.scopeMode = scopeParam;
         state.autoExpandedNotice = null;
+      }
+
+      if (parsedPath && parsedPath.invalidTarget) {
+        state.pathTargetId = null;
+        state.pathNotice = ui(
+          `Unknown book target "${parsedPath.invalidTarget}" — cleared from URL.`,
+          `未找到目标书目“${parsedPath.invalidTarget}”，已自动清除无效链接参数。`
+        );
+        try {
+          const cleanSp = new URLSearchParams(window.location.search || '');
+          cleanSp.delete('target');
+          cleanSp.delete('depth');
+          cleanSp.delete('ctx');
+          cleanSp.delete('core');
+          const cq = cleanSp.toString();
+          history.replaceState(null, '', (cq ? '?' + cq : '') + (window.location.hash || ''));
+        } catch (e) {}
+      } else if (parsedPath && parsedPath.targetId) {
+        state.pathNotice = null;
+        const pathTab = (tab === 'table' || tab === 'graph') ? tab : 'graph';
+        openPathSlicer(parsedPath.targetId, {
+          tab: pathTab,
+          depth: parsedPath.depth,
+          includeContext: parsedPath.includeContext,
+          coreOnly: parsedPath.coreOnly,
+          skipUrl: true,
+          instant: true
+        });
+        return;
+      } else {
+        state.pathTargetId = null;
       }
 
       if (tab === 'shifts') {
@@ -6674,7 +6863,7 @@
         el.setAttribute('aria-pressed', 'false');
       });
       bookCards.forEach(el => {
-        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary');
+        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary', 'is-path-required', 'is-path-context');
         el.style.removeProperty('--glow-color');
         el.setAttribute('aria-pressed', 'false');
       });
@@ -6686,7 +6875,32 @@
         jumpStrip.innerHTML = '';
       }
 
-      if (activeOmniId && OMNI_MAP[activeOmniId]) {
+      const activeSlice = (!state.hoveredOmniId && !state.hoveredBookId) ? getActivePathSlice() : null;
+      if (activeSlice && activeSlice.targetBook) {
+        const reqSet = new Set(activeSlice.required);
+        const ctxSet = new Set(activeSlice.context);
+        omniCards.forEach(el => el.classList.add('is-dimmed'));
+        bookCards.forEach(el => {
+          const bid = el.dataset.bookCard;
+          if (bid === activeSlice.targetId) {
+            el.classList.add('is-selected');
+            el.setAttribute('aria-pressed', 'true');
+          } else if (reqSet.has(bid)) {
+            el.classList.add('is-path-required');
+          } else if (ctxSet.has(bid)) {
+            el.classList.add('is-path-context');
+          } else {
+            el.classList.add('is-dimmed');
+          }
+        });
+        setStatusBar(
+          isZh()
+            ? `前置路线：${tBookTitle(activeSlice.targetBook)} · 必读 ${activeSlice.required.length} · 选读背景 ${activeSlice.context.length}`
+            : `Path to ${tBookTitle(activeSlice.targetBook)} · ${activeSlice.required.length} required · ${activeSlice.context.length} context`,
+          'var(--primary)',
+          true
+        );
+      } else if (activeOmniId && OMNI_MAP[activeOmniId]) {
         const omni = OMNI_MAP[activeOmniId];
         const related = new Set(omni.bookIds);
         omniCards.forEach(el => {
@@ -7096,14 +7310,32 @@
 
       const activeOmniId = state.hoveredOmniId || (!state.hoveredBookId ? state.pinnedOmniId : null);
       const activeBookId = !activeOmniId ? (state.hoveredBookId || (!state.activePathId ? state.focusedGraphId : null)) : null;
+      const activeSlice = (!state.hoveredOmniId && !state.hoveredBookId) ? getActivePathSlice() : null;
 
-      // Only draw links when hovering or selecting a card (or viewing an active Reading Path)
-      if (!activeOmniId && !activeBookId && !state.activePathId) return;
+      // Only draw links when hovering or selecting a card (or viewing an active Reading Path / Prerequisite Slice)
+      if (!activeSlice && !activeOmniId && !activeBookId && !state.activePathId) return;
 
       const activeGroup = connSvgEl('g');
       let staggerIdx = 0;
 
-      if (activeOmniId && OMNI_MAP[activeOmniId]) {
+      if (activeSlice && activeSlice.targetBook) {
+        const edgeKeySet = new Set(activeSlice.activeEdgeKeys || []);
+        const sliceEdges = EDGES.filter(e => edgeKeySet.has(e.from + '->' + e.to) && bookRects[e.from] && bookRects[e.to]);
+        sliceEdges.forEach((e, idx) => {
+          const r1 = bookRects[e.from];
+          const r2 = bookRects[e.to];
+          const b1 = BOOK_MAP[e.from];
+          const b2 = BOOK_MAP[e.to];
+          const isHard = e.weight === 'hard_prereq';
+          const color = isHard ? 'var(--primary)' : 'var(--warning)';
+          const marker = isHard ? 'url(#conn-active)' : 'url(#conn-upstream)';
+          const sw = isHard ? 2.9 : 2.1;
+          const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, sliceEdges.length);
+          const p = appendAnimatedEdge(activeGroup, d, color, sw, marker, staggerIdx++ * 45);
+          if (!isHard) p.setAttribute('stroke-dasharray', '6 4');
+          attachEdgeInteractions(activeGroup, d, p, sw, 0.95, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
+        });
+      } else if (activeOmniId && OMNI_MAP[activeOmniId]) {
         const omniObj = OMNI_MAP[activeOmniId];
         const oSet = new Set(omniObj.bookIds);
 
@@ -7584,9 +7816,10 @@
       const { nodePos, omniPos } = horizLayout;
       const activeOmniId = state.hoveredOmniId || (!state.hoveredBookId ? state.pinnedOmniId : null);
       const activeBookId = !activeOmniId ? (state.hoveredBookId || (!state.activePathId ? state.focusedGraphId : null)) : null;
+      const activeSlice = (!state.hoveredOmniId && !state.hoveredBookId) ? getActivePathSlice() : null;
 
       // Keep the Horizontal Swimlane completely clean at rest — links only animate on hover or selection
-      if (!activeOmniId && !activeBookId && !state.activePathId) return;
+      if (!activeSlice && !activeOmniId && !activeBookId && !state.activePathId) return;
 
       const defs = connSvgEl('defs');
       const addMarker = (id, color) => {
@@ -7605,7 +7838,20 @@
       const actG = connSvgEl('g');
       let staggerIdx = 0;
 
-      if (activeOmniId && OMNI_MAP[activeOmniId]) {
+      if (activeSlice && activeSlice.targetBook) {
+        const edgeKeySet = new Set(activeSlice.activeEdgeKeys || []);
+        const sliceEdges = EDGES.filter(e => edgeKeySet.has(e.from + '->' + e.to) && nodePos[e.from] && nodePos[e.to]);
+        sliceEdges.forEach((e, idx) => {
+          const isHard = e.weight === 'hard_prereq';
+          const color = isHard ? 'var(--primary)' : 'var(--warning)';
+          const marker = isHard ? 'url(#h-active)' : 'url(#h-upstream)';
+          const sw = isHard ? 2.9 : 2.1;
+          const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, sliceEdges.length);
+          const p = appendAnimatedEdge(actG, d, color, sw, marker, staggerIdx++ * 45);
+          if (!isHard) p.setAttribute('stroke-dasharray', '6 4');
+          attachEdgeInteractions(actG, d, p, sw, 0.95, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
+        });
+      } else if (activeOmniId && OMNI_MAP[activeOmniId]) {
         const omniObj = OMNI_MAP[activeOmniId];
         const oSet = new Set(omniObj.bookIds);
 
@@ -7831,11 +8077,18 @@
             </td>
             <td class="col-connected text-left">${connectedCellHtml}</td>
             <td class="col-actions text-right relative whitespace-nowrap">
-              <button type="button" data-row-menu="${b.id}" aria-label="${ui(`More actions for ${b.title}`, `更多操作：${dispTitle}`)}"
-                class="row-menu-btn -mt-1 inline-flex items-center justify-center w-8 h-8 rounded-md text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
-                ···
-              </button>
+              <div class="inline-flex items-center justify-end gap-1">
+                <button type="button" data-row-path="${b.id}" title="${escapeHtml(ui('Path to this book', '查看前置阅读路线'))}" aria-label="${escapeHtml(ui(`Path to ${b.title}`, `查看《${dispTitle}》前置路线`))}"
+                  class="row-action-path -mt-1 inline-flex items-center justify-center px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--primary)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+                  ${ui('Path', '路线')}
+                </button>
+                <button type="button" data-row-menu="${b.id}" aria-label="${ui(`More actions for ${b.title}`, `更多操作：${dispTitle}`)}"
+                  class="row-menu-btn -mt-1 inline-flex items-center justify-center w-8 h-8 rounded-md text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
+                  ···
+                </button>
+              </div>
               <div class="row-menu-popover hidden" data-menu-panel="${b.id}">
+                <button type="button" class="row-menu-item row-action-path-menu" data-id="${b.id}">${ui('Path to this book', '阅读前置路线')}</button>
                 <button type="button" class="row-menu-item row-action-inspect" data-id="${b.id}">${ui('Inspect details', '查看详情')}</button>
                 <button type="button" class="row-menu-item row-action-locate" data-id="${b.id}">${ui('Jump to Graph', '在图谱中定位')}</button>
                 ${mapLocId ? `<button type="button" class="row-menu-item row-action-map" data-world="${escapeHtml(mapLocId)}">${ui('View on Map', '在星图中查看')}</button>` : ''}
@@ -7861,6 +8114,19 @@
           const wasOpen = panel && !panel.classList.contains('hidden');
           tbody.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
           if (panel && !wasOpen) panel.classList.remove('hidden');
+        });
+      });
+      tbody.querySelectorAll('.row-action-path').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openPathSlicer(btn.dataset.rowPath, { tab: 'table' });
+        });
+      });
+      tbody.querySelectorAll('.row-action-path-menu').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          tbody.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
+          openPathSlicer(btn.dataset.id, { tab: 'table' });
         });
       });
       tbody.querySelectorAll('.row-action-inspect').forEach(btn => {
@@ -9388,9 +9654,12 @@
             </div>
           </div>
 
-          <!-- Single Primary CTA + Reading Guide Cross-Link -->
+          <!-- Single Primary CTA + Prerequisite Slicer + Reading Guide Cross-Link -->
           <div class="pt-4 border-t border-[var(--card-border)] space-y-2">
-            <button type="button" id="locate-in-graph-btn" data-book="${b.id}" class="ui-btn-primary w-full">
+            <button type="button" id="open-path-slicer-btn" data-book="${b.id}" class="ui-btn-primary w-full">
+              ${ui('Path to this book', '查看本书前置阅读路线')}
+            </button>
+            <button type="button" id="locate-in-graph-btn" data-book="${b.id}" class="ui-btn-secondary w-full">
               ${ui('Locate & Trace in Visual Graph', '在编年史图谱中定位并追踪')}
             </button>
             ${(() => {
@@ -10034,6 +10303,149 @@
         });
       });
 
+      const openPathBtn = rootEl.querySelector('#open-path-slicer-btn');
+      if (openPathBtn) {
+        openPathBtn.addEventListener('click', () => {
+          openPathSlicer(openPathBtn.dataset.book, { tab: state.activeTab === 'table' ? 'table' : 'graph' });
+        });
+      }
+
+      const pathBackBookBtn = rootEl.querySelector('#path-back-book-btn');
+      if (pathBackBookBtn) {
+        pathBackBookBtn.addEventListener('click', () => {
+          closePathSlicer({ keepBook: true });
+        });
+      }
+
+      const pathClearBtn = rootEl.querySelector('#path-clear-btn');
+      if (pathClearBtn) {
+        pathClearBtn.addEventListener('click', () => {
+          closePathSlicer({ keepBook: false });
+        });
+      }
+
+      rootEl.querySelectorAll('[data-path-depth]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.pathDepth === 'direct' ? 'direct' : 'full';
+          if (state.pathDepth === next) return;
+          state.pathDepth = next;
+          lastDrawerKey = null;
+          syncPathUrl(true);
+          renderInspector();
+          applyHighlightClasses();
+        });
+      });
+
+      const pathCtxBtn = rootEl.querySelector('#path-toggle-ctx');
+      if (pathCtxBtn) {
+        pathCtxBtn.addEventListener('click', () => {
+          state.pathIncludeContext = !state.pathIncludeContext;
+          lastDrawerKey = null;
+          syncPathUrl(true);
+          renderInspector();
+          applyHighlightClasses();
+        });
+      }
+
+      const pathCoreBtn = rootEl.querySelector('#path-toggle-core');
+      if (pathCoreBtn) {
+        pathCoreBtn.addEventListener('click', () => {
+          state.pathCoreOnly = !state.pathCoreOnly;
+          if (!state.pathCoreOnly && state.scopeMode !== 'all') state.scopeMode = 'all';
+          lastDrawerKey = null;
+          syncPathUrl(true);
+          updateAllViews();
+        });
+      }
+
+      const pathShowHiddenBtn = rootEl.querySelector('#path-show-hidden-btn');
+      if (pathShowHiddenBtn) {
+        pathShowHiddenBtn.addEventListener('click', () => {
+          state.pathCoreOnly = false;
+          if (state.scopeMode !== 'all') state.scopeMode = 'all';
+          lastDrawerKey = null;
+          syncPathUrl(true);
+          updateAllViews();
+        });
+      }
+
+      const pathSpoilerBtn = rootEl.querySelector('#path-toggle-spoiler');
+      if (pathSpoilerBtn) {
+        pathSpoilerBtn.addEventListener('click', () => {
+          state.spoilerShield = !state.spoilerShield;
+          if (state.spoilerShield) state.pathRevealedSpoilers = new Set();
+          try { localStorage.setItem('w40k_spoiler_shield', state.spoilerShield ? '1' : '0'); } catch (e) {}
+          lastDrawerKey = null;
+          syncPathUrl(true);
+          renderInspector();
+        });
+      }
+
+      rootEl.querySelectorAll('[data-path-reveal]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const key = btn.dataset.pathReveal;
+          if (!key) return;
+          if (!state.pathRevealedSpoilers) state.pathRevealedSpoilers = new Set();
+          state.pathRevealedSpoilers.add(key);
+          lastDrawerKey = null;
+          renderInspector();
+        });
+      });
+
+      rootEl.querySelectorAll('[data-path-jump-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.pathJumpBook;
+          if (!BOOK_MAP[bid]) return;
+          ensureBookVisibleForJump(bid);
+          if (state.activeTab === 'graph') {
+            scrollToBookInGraph(bid);
+            pulseElement(document.querySelector(`[data-book-card="${bid}"]`));
+          } else {
+            openPathSlicer(bid, { tab: state.activeTab });
+          }
+        });
+      });
+
+      const copyLinkBtn = rootEl.querySelector('#path-copy-link-btn');
+      if (copyLinkBtn) {
+        copyLinkBtn.addEventListener('click', () => {
+          syncPathUrl(true);
+          const url = window.location.href;
+          const markCopied = () => {
+            copyLinkBtn.textContent = ui('✓ Link Copied', '✓ 已复制链接');
+            window.setTimeout(() => { copyLinkBtn.textContent = ui('Copy Path Link', '复制路线链接'); }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(markCopied).catch(markCopied);
+          } else {
+            markCopied();
+          }
+        });
+      }
+
+      const copyMdBtn = rootEl.querySelector('#path-copy-md-btn');
+      if (copyMdBtn) {
+        copyMdBtn.addEventListener('click', () => {
+          const sl = getActivePathSlice();
+          if (!sl || !window.W40K_SLICER) return;
+          syncPathUrl(true);
+          const md = window.W40K_SLICER.formatPathAsMarkdown(sl, BOOKS, {
+            spoilerSafe: Boolean(state.spoilerShield),
+            url: window.location.href
+          });
+          const markCopied = () => {
+            copyMdBtn.textContent = ui('✓ Markdown Copied', '✓ 已复制 Markdown');
+            window.setTimeout(() => { copyMdBtn.textContent = ui('Copy Markdown List', '复制 Markdown 清单'); }, 1800);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(md).then(markCopied).catch(markCopied);
+          } else {
+            markCopied();
+          }
+        });
+      }
+
       const locateBtn = rootEl.querySelector('#locate-in-graph-btn');
       if (locateBtn) {
         locateBtn.addEventListener('click', () => {
@@ -10140,6 +10552,141 @@
       `;
     }
 
+    function buildPathSlicerInspectorHtml(targetId) {
+      const slice = getActivePathSlice();
+      const target = BOOK_MAP[targetId];
+      if (!slice || !target) return buildInspectorEmptyHtml();
+      const shieldOn = Boolean(state.spoilerShield);
+      const confMap = {
+        fixed: { label: ui('Fixed', '确定时间线'), cls: 'path-conf-badge--fixed' },
+        overlapping: { label: ui('Overlapping', '时间线重叠'), cls: 'path-conf-badge--overlapping' },
+        warp_dilated: { label: ui('Warp-Dilated', '亚空间时差'), cls: 'path-conf-badge--warp_dilated' }
+      };
+
+      const renderRow = (bid, idx, tierKind) => {
+        const b = BOOK_MAP[bid];
+        if (!b) return '';
+        const meta = (slice.edgeMeta && slice.edgeMeta[bid]) || {};
+        const confKey = meta.chronologyConfidence || 'fixed';
+        const conf = confMap[confKey] || confMap.fixed;
+        const safeText = meta.spoilerSafeRationale || ui('Prerequisite narrative link.', '前置剧情关联。');
+        const spoilerText = meta.spoilerRationale || '';
+        const revKey = `${targetId}:${bid}`;
+        const isRev = !shieldOn || (state.pathRevealedSpoilers && state.pathRevealedSpoilers.has(revKey));
+        return `
+          <div class="path-slicer-row space-y-1.5" data-path-row="${escapeHtml(bid)}" data-path-tier="${tierKind}">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-path-jump-book="${escapeHtml(bid)}" class="text-left min-w-0 flex-1 cursor-pointer group">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--foreground)]">${idx + 1}</span>
+                  <span class="text-xs sm:text-sm font-bold text-[var(--foreground)] group-hover:text-[var(--primary)] leading-snug">${escapeHtml(tBookTitle(b))}</span>
+                </div>
+                <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(b.author)} · <span class="font-mono tabular-nums">${escapeHtml(b.pubYear)}</span></div>
+              </button>
+              <span class="path-conf-badge ${conf.cls} shrink-0">${escapeHtml(conf.label)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(safeText)}</p>
+            ${spoilerText ? (isRev
+              ? `<p class="text-xs text-[var(--foreground)] leading-relaxed px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--card-border)]">${escapeHtml(spoilerText)}</p>`
+              : `<button type="button" data-path-reveal="${escapeHtml(revKey)}" class="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-semibold bg-[var(--card)] text-[var(--warning)] border border-[var(--card-border)] hover:border-[var(--warning)] cursor-pointer">👁 ${ui('Reveal spoiler detail', '点击查看剧透说明')}</button>`
+            ) : ''}
+          </div>
+        `;
+      };
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="path-back-book-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer">
+              ← ${ui('Book Details', '返回书目详情')}
+            </button>
+            <button type="button" id="path-clear-btn" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              ${ui('Clear Path', '清除路线')}
+            </button>
+          </div>
+
+          <div class="space-y-1">
+            <div class="ui-section-label">${ui('Path to this book', '前置阅读路线切片')}</div>
+            <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)] leading-snug">${escapeHtml(tBookTitle(target))}</h2>
+            <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(target.author)} · <span class="font-mono tabular-nums">${escapeHtml(target.pubYear)}</span> · ${escapeHtml(target.inUniverseDate)}</div>
+          </div>
+
+          <!-- Filter & Spoiler Controls -->
+          <div class="bg-[var(--content)] rounded-xl p-3 space-y-2.5 border border-[var(--card-border)]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="ui-seg-group" role="group" aria-label="${ui('Path depth', '路线深度')}">
+                <button type="button" data-path-depth="full" aria-pressed="${state.pathDepth !== 'direct'}" class="ui-seg-btn px-2.5 text-xs ${state.pathDepth !== 'direct' ? 'is-active' : ''}">${ui('Full', '完整链路')}</button>
+                <button type="button" data-path-depth="direct" aria-pressed="${state.pathDepth === 'direct'}" class="ui-seg-btn px-2.5 text-xs ${state.pathDepth === 'direct' ? 'is-active' : ''}">${ui('Direct', '仅直连')}</button>
+              </div>
+              <button type="button" id="path-toggle-ctx" aria-pressed="${Boolean(state.pathIncludeContext)}" class="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${state.pathIncludeContext ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--card-border)]'}">
+                ${ui('Context', '含选读背景')}
+              </button>
+              <button type="button" id="path-toggle-core" aria-pressed="${Boolean(state.pathCoreOnly)}" class="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${state.pathCoreOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--card-border)]'}">
+                ${ui('Core Only', '仅核心主线')}
+              </button>
+              <button type="button" id="path-toggle-spoiler" aria-pressed="${shieldOn}" class="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${shieldOn ? 'bg-[var(--warning)] text-black border-[var(--warning)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--card-border)]'}">
+                🛡 ${shieldOn ? ui('Spoiler-Shield: ON', '剧透护盾：开') : ui('Spoiler-Shield: OFF', '剧透护盾：关')}
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="path-copy-link-btn" class="ui-btn-secondary text-xs w-full">${ui('Copy Path Link', '复制路线链接')}</button>
+              <button type="button" id="path-copy-md-btn" class="ui-btn-secondary text-xs w-full">${ui('Copy Markdown List', '复制 Markdown 清单')}</button>
+            </div>
+          </div>
+
+          ${slice.hiddenByCoreFilter > 0 ? `
+            <button type="button" id="path-show-hidden-btn" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer border transition-colors flex items-center justify-between gap-2" style="background: color-mix(in srgb, var(--warning) 12%, var(--content)); border-color: color-mix(in srgb, var(--warning) 40%, transparent); color: var(--foreground);">
+              <span>${isZh() ? `已隐藏 ${slice.hiddenByCoreFilter} 本非核心作品（点击显示全部）` : `${slice.hiddenByCoreFilter} non-core ${slice.hiddenByCoreFilter === 1 ? 'book' : 'books'} hidden (Show all)`}</span>
+              <span style="color: var(--warning);">→</span>
+            </button>
+          ` : ''}
+
+          ${slice.cycleIds && slice.cycleIds.length ? `
+            <div class="px-3 py-2 rounded-lg text-xs border" style="background: color-mix(in srgb, var(--warning) 14%, var(--content)); border-color: var(--warning); color: var(--foreground);">
+              <strong>${ui('Cycle detected:', '检测到循环依赖：')}</strong> ${escapeHtml(slice.cycleIds.join(', '))}
+            </div>
+          ` : ''}
+
+          <!-- REQUIRED -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="ui-section-label" style="color: var(--primary);">${ui('REQUIRED', '必读前置')}</div>
+              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${slice.required.length}</span>
+            </div>
+            ${slice.required.length
+              ? `<div class="space-y-2">${slice.required.map((id, i) => renderRow(id, i, 'required')).join('')}</div>`
+              : `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2.5">${ui('No hard prerequisites — you can start directly here.', '无强制前置读物，可直接从此书开始。')}</div>`
+            }
+          </div>
+
+          <!-- OPTIONAL CONTEXT -->
+          ${state.pathIncludeContext ? `
+            <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+              <div class="flex items-center justify-between">
+                <div class="ui-section-label" style="color: var(--warning);">${ui('OPTIONAL CONTEXT', '选读背景')}</div>
+                <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${slice.context.length}</span>
+              </div>
+              ${slice.context.length
+                ? `<div class="space-y-2">${slice.context.map((id, i) => renderRow(id, i, 'context')).join('')}</div>`
+                : `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2.5">${ui('No optional context books in current slice.', '当前切片下无额外背景书目。')}</div>`
+              }
+            </div>
+          ` : ''}
+
+          <!-- TARGET BOOK -->
+          <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+            <div class="ui-section-label">${ui('TARGET BOOK', '目标书目')}</div>
+            <div class="path-slicer-row" style="border-color: var(--primary);">
+              <div class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(tBookTitle(target))}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(target.author)} · <span class="font-mono tabular-nums">${escapeHtml(target.pubYear)}</span></div>
+              <div class="flex flex-wrap items-center gap-1 mt-1.5">${renderLoreRoleBadgesHtml(target, { compact: true, max: 2, micro: true })}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     let lastDrawerKey = null;
     function renderInspector() {
       const contentEl = document.getElementById('detail-drawer-content');
@@ -10147,29 +10694,34 @@
       const closeBtn = document.getElementById('close-drawer-btn');
       if (!contentEl) return;
 
-      const isOmni = Boolean(state.pinnedOmniId && OMNI_MAP[state.pinnedOmniId]);
-      const isBook = Boolean(!isOmni && state.selectedId && BOOK_MAP[state.selectedId]);
-      const isFaction = Boolean(!isOmni && !isBook && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId]);
-      const isPlanet = Boolean(!isOmni && !isBook && !isFaction && state.activeTab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]);
+      const isPathSlice = Boolean(state.pathTargetId && BOOK_MAP[state.pathTargetId]);
+      const isOmni = Boolean(!isPathSlice && state.pinnedOmniId && OMNI_MAP[state.pinnedOmniId]);
+      const isBook = Boolean(!isPathSlice && !isOmni && state.selectedId && BOOK_MAP[state.selectedId]);
+      const isFaction = Boolean(!isPathSlice && !isOmni && !isBook && state.selectedFactionGuideId && FACTION_GUIDE_MAP[state.selectedFactionGuideId]);
+      const isPlanet = Boolean(!isPathSlice && !isOmni && !isBook && !isFaction && state.activeTab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]);
       const backKey = (state.planetBackId || '') + ':' + (state.factionBackId || '');
-      const curKey = isOmni
-        ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.lang
-        : (isBook
-          ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.lang
-          : (isFaction
-            ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${state.lang}`
-            : (isPlanet
-              ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
-              : 'empty:' + state.lang)));
+      const curKey = isPathSlice
+        ? `path:${state.pathTargetId}:${state.pathDepth}:${state.pathIncludeContext ? 1 : 0}:${state.pathCoreOnly ? 1 : 0}:${state.spoilerShield ? 1 : 0}:${state.pathRevealedSpoilers ? state.pathRevealedSpoilers.size : 0}:${state.lang}`
+        : (isOmni
+          ? 'omni:' + state.pinnedOmniId + ':back:' + backKey + ':' + state.lang
+          : (isBook
+            ? 'book:' + state.selectedId + ':back:' + backKey + ':' + state.lang
+            : (isFaction
+              ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${state.lang}`
+              : (isPlanet
+                ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
+                : 'empty:' + state.lang))));
 
       if (titleEl) {
         titleEl.textContent = curKey.startsWith('empty')
           ? ui('Overview & Quick Start', '总览与快速开始')
-          : (isOmni
-            ? ui('Omnibus Edition', '合集版本详情')
-            : (isFaction
-              ? ui('Faction Deep-Dive', '阵营深度导览')
-              : (isPlanet ? ui('World & Sector Details', '世界与星区详情') : ui('Book & Lore Details', '书目与设定详情'))));
+          : (isPathSlice
+            ? ui('Path to This Book', '前置阅读路线')
+            : (isOmni
+              ? ui('Omnibus Edition', '合集版本详情')
+              : (isFaction
+                ? ui('Faction Deep-Dive', '阵营深度导览')
+                : (isPlanet ? ui('World & Sector Details', '世界与星区详情') : ui('Book & Lore Details', '书目与设定详情')))));
       }
       if (closeBtn) {
         // Always show X button in overlay modes (Horizontal Graph & Galaxy Map) and mobile, hide only when docked empty overview is shown
@@ -10180,13 +10732,15 @@
 
       const html = curKey.startsWith('empty')
         ? buildInspectorEmptyHtml()
-        : (isOmni
-          ? buildOmniInspectorHtml(OMNI_MAP[state.pinnedOmniId])
-          : (isFaction
-            ? buildFactionGuideInspectorHtml(state.selectedFactionGuideId)
-            : (isPlanet
-              ? buildPlanetInspectorHtml(state.selectedMapLocId)
-              : buildInspectorHtml(BOOK_MAP[state.selectedId]))));
+        : (isPathSlice
+          ? buildPathSlicerInspectorHtml(state.pathTargetId)
+          : (isOmni
+            ? buildOmniInspectorHtml(OMNI_MAP[state.pinnedOmniId])
+            : (isFaction
+              ? buildFactionGuideInspectorHtml(state.selectedFactionGuideId)
+              : (isPlanet
+                ? buildPlanetInspectorHtml(state.selectedMapLocId)
+                : buildInspectorHtml(BOOK_MAP[state.selectedId])))));
       if (curKey !== lastDrawerKey) {
         contentEl.innerHTML = `<div class="inspector-fade">${html}</div>`;
         contentEl.scrollTop = 0;
@@ -10235,8 +10789,9 @@
     function closeDetailDrawer() {
       const hadOmni = Boolean(state.pinnedOmniId);
       const hadFaction = Boolean(state.selectedFactionGuideId);
-      const hadAnything = state.drawerOpen || state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.selectedMapLocId;
+      const hadAnything = state.drawerOpen || state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.selectedMapLocId || state.pathTargetId;
       state.drawerOpen = false;
+      state.pathTargetId = null;
       state.selectedId = null;
       state.pinnedOmniId = null;
       state.selectedFactionGuideId = null;
@@ -10280,6 +10835,7 @@
       const expanded = (state.activeTab === 'graph' || state.activeTab === 'table') ? ensureBookVisibleForJump(bookId) : false;
       const hadOmni = Boolean(state.pinnedOmniId);
       state.selectedId = bookId;
+      state.pathTargetId = null;
       state.pinnedOmniId = null;
       state.selectedFactionGuideId = null;
       state.factionBackId = null;
@@ -11073,6 +11629,7 @@
       if (autoDismissBtn) {
         autoDismissBtn.addEventListener('click', () => {
           state.autoExpandedNotice = null;
+          state.pathNotice = null;
           syncScopeBar();
         });
       }
