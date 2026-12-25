@@ -1909,6 +1909,35 @@
       color: var(--foreground);
       border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
     }
+    /* GW Relevance Segregation Badges (Active / Classic / Outdated) */
+    .gw-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .gw-badge--current {
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+    }
+    .gw-badge--classic {
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+    }
+    .gw-badge--outdated {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+    }
+    :root[data-theme="light"] .gw-badge--current, html.light .gw-badge--current { color: #1d4ed8; background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.3); }
+    :root[data-theme="light"] .gw-badge--outdated, html.light .gw-badge--outdated { color: #b45309; background: rgba(217, 119, 6, 0.1); border-color: rgba(217, 119, 6, 0.32); }
     /* Start Page Visual Upgrade (Goal Icons, Image Cards & Dopamine Poster) */
     .start-goal-icon {
       width: 34px;
@@ -3059,7 +3088,7 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2.5">
                 <h2 class="text-[24px] font-extrabold tracking-tight text-[var(--foreground)]">Omnibus Editions</h2>
-                <span id="omni-count-badge" class="px-2.5 py-0.5 rounded-full text-[16px] font-mono font-bold tabular-nums bg-[var(--content)] text-[var(--foreground)]">24</span>
+                <span id="omni-count-badge" class="px-2.5 py-0.5 rounded-full text-[16px] font-mono font-bold tabular-nums bg-[var(--content)] text-[var(--foreground)]">43</span>
               </div>
               <p class="text-[16px] font-medium text-[var(--secondary-foreground)] prose-measure">
                 Hover an omnibus to highlight its collected works in the faction tracks below. Click to open full contents.
@@ -3077,6 +3106,7 @@
             </div>
           </div>
 
+          <div id="omni-gw-bar" class="flex flex-wrap items-center gap-1.5"></div>
           <div id="omnibus-grid" class="omni-grid"></div>
         </section>
 
@@ -3105,6 +3135,7 @@
           </div>
           <div id="table-count-label" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
         </div>
+        <div id="table-gw-bar" class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center gap-1.5 bg-[var(--content)]/60"></div>
         <div id="table-subview-books" class="w-full table-scroll-wrap custom-scroll">
           <table class="books-data-table w-full text-left border-collapse">
             <thead>
@@ -3445,8 +3476,8 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
-  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=93e28892';</script>
-  <script src="./assets/data/catalog.js?v=7866ad72"></script>
+  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=909f103f';</script>
+  <script src="./assets/data/catalog.js?v=7472b2eb"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
@@ -3750,7 +3781,48 @@
       'rogue-star': 'tau-empire-mecha',
       'star-of-damocles': 'tau-empire-mecha',
       'ambition-knows-no-bounds': 'inquisition-noir',
-      'cold-trade': 'inquisition-noir'
+      'cold-trade': 'inquisition-noir',
+      'shira-legacy': 'inquisition-noir',
+      'shira-blind': 'inquisition-noir',
+      'flesh-and-iron': 'imperial-guard-war',
+      'blood-gorgons': 'chaos-traitors',
+      'blackstone-fortress': 'necrons-tomb',
+      'blackstone-fortress-ascension': 'necrons-tomb',
+      'hh-descent-of-angels': 'heresy-siege',
+      'hh-battle-for-the-abyss': 'heresy-siege',
+      'hh-mechanicum': 'heresy-siege',
+      'hh-tales-of-heresy': 'heresy-siege',
+      'hh-fallen-angels': 'heresy-siege',
+      'hh-nemesis': 'inquisition-noir',
+      'hh-age-of-darkness': 'heresy-siege',
+      'hh-the-outcast-dead': 'inquisition-noir',
+      'hh-the-primarchs': 'heresy-siege',
+      'hh-fear-to-tread': 'heresy-siege',
+      'hh-shadows-of-treachery': 'heresy-siege',
+      'hh-angel-exterminatus': 'chaos-traitors',
+      'hh-mark-of-calth': 'heresy-siege',
+      'hh-the-unremembered-empire': 'heresy-siege',
+      'hh-vengeful-spirit': 'heresy-siege',
+      'hh-the-damnation-of-pythos': 'heresy-siege',
+      'hh-legacies-of-betrayal': 'heresy-siege',
+      'hh-war-without-end': 'heresy-siege',
+      'hh-pharos': 'heresy-siege',
+      'hh-eye-of-terra': 'heresy-siege',
+      'hh-the-silent-war': 'inquisition-noir',
+      'hh-angels-of-caliban': 'heresy-siege',
+      'hh-praetorian-of-dorn': 'heresy-siege',
+      'hh-corax': 'heresy-siege',
+      'hh-garro': 'inquisition-noir',
+      'hh-shattered-legions': 'heresy-siege',
+      'hh-the-crimson-king': 'chaos-traitors',
+      'hh-tallarn': 'heresy-siege',
+      'hh-ruinstorm': 'heresy-siege',
+      'hh-the-burden-of-loyalty': 'heresy-siege',
+      'hh-wolfsbane': 'heresy-siege',
+      'hh-born-of-flame': 'heresy-siege',
+      'hh-slaves-to-darkness': 'chaos-traitors',
+      'hh-heralds-of-the-siege': 'heresy-siege',
+      'hh-titandeath': 'heresy-siege'
     };
 
     const OMNI_ART_KEY = {
@@ -3778,7 +3850,25 @@
       'omni-word-bearers': 'chaos-traitors',
       'omni-iron-warriors': 'chaos-traitors',
       'omni-ahriman': 'chaos-traitors',
-      'omni-rogue-trader': 'tau-empire-mecha'
+      'omni-rogue-trader': 'tau-empire-mecha',
+      'omni-uriel-ventris-1': 'ultramarines-primarch',
+      'omni-uriel-ventris-2': 'ultramarines-primarch',
+      'omni-space-wolf-1': 'space-wolves-fenris',
+      'omni-space-wolf-2': 'space-wolves-fenris',
+      'omni-grey-knights': 'emperor-custodes',
+      'omni-path-dark-eldar': 'drukhari-commorragh',
+      'omni-enforcer': 'inquisition-noir',
+      'omni-last-chancers': 'imperial-guard-war',
+      'omni-gaunts-saint': 'imperial-guard-war',
+      'omni-gaunts-lost': 'imperial-guard-war',
+      'omni-gaunts-victory-1': 'imperial-guard-war',
+      'omni-gaunts-victory-2': 'imperial-guard-war',
+      'omni-cain-defender': 'imperial-guard-war',
+      'omni-cain-saviour': 'imperial-guard-war',
+      'omni-soul-drinkers-1': 'space-marine-siege',
+      'omni-soul-drinkers-2': 'space-marine-siege',
+      'omni-bastion-wars': 'chaos-traitors',
+      'omni-blackstone-fortress': 'necrons-tomb'
     };
 
     function getSceneArt(b) {
@@ -4412,7 +4502,9 @@
       startCat: 'loyalist',
       startSearch: '',
       startIncludeLineage: false,
-      tableSubTab: 'books', // 'books' | 'authors'
+      tableSubTab: 'books',
+      tableGwFilter: 'all',
+      omniGwFilter: 'all', // 'books' | 'authors'
       authorStatusFilter: 'all', // 'all' | 'active' | 'quiet' | 'legacy' | 'legacy_quiet'
       authorCoreOnly: false,
       authorSortKey: 'core', // 'name' | 'status' | 'maxYear' | 'core' | 'total'
@@ -7426,17 +7518,61 @@
       `;
     }
 
+    function getBookGwStatus(b) {
+      if (!b) return 'classic';
+      if (b.gwStatus === 'current' || b.gwStatus === 'classic' || b.gwStatus === 'outdated') return b.gwStatus;
+      if ((b.loreRole || []).includes('pre-retcon')) return 'outdated';
+      if (b.era === 'era1' || b.era === 'era2' || b.era === 'era3' || b.era === 'era6' || b.era === 'era7') return 'current';
+      if ((b.pubYearNum || 0) >= 2017) return 'current';
+      return 'classic';
+    }
+    function getOmniGwStatus(o) {
+      if (!o) return 'classic';
+      if (o.gwStatus === 'current' || o.gwStatus === 'classic' || o.gwStatus === 'outdated') return o.gwStatus;
+      if (/out of print/i.test(o.status || '')) return 'outdated';
+      if (o.era === 'era1' || o.era === 'era2' || o.era === 'era3' || o.era === 'era6' || o.era === 'era7') return 'current';
+      if (/202[0-9]|201[89]/.test(String(o.pubYear || ''))) return 'current';
+      return 'classic';
+    }
+    function renderGwBadgeHtml(status) {
+      if (status === 'current') return `<span class="gw-badge gw-badge--current" title="${escapeHtml(ui('Active GW continuity (M42, 30K/Scouring, or modern era)', 'GW 现行活跃主线（M42、30K/清剿或近年重点）'))}">${ui('GW Active', 'GW 现行')}</span>`;
+      if (status === 'outdated') return `<span class="gw-badge gw-badge--outdated" title="${escapeHtml(ui('Outdated / pre-retcon lore or out-of-print edition', '早期旧设定或已绝版/停印系列'))}">${ui('Outdated / OOP', '旧设定/绝版')}</span>`;
+      return `<span class="gw-badge gw-badge--classic" title="${escapeHtml(ui('Classic pre-Rift M41 heritage fiction (valid background, optional for M42)', '大裂隙前经典 M41 作品（背景有效，非 M42 主线前置）'))}">${ui('Classic', '经典')}</span>`;
+    }
+
     function renderOmnibusShelf() {
       const grid = document.getElementById('omnibus-grid');
       const countBadge = document.getElementById('omni-count-badge');
       if (!grid) return;
 
-      const visibleOmnis = OMNIBUSES.filter(o => {
+      const baseOmnis = OMNIBUSES.filter(o => {
         if (state.pinnedOmniId && o.id === state.pinnedOmniId) return true;
         if (state.era !== 'all' && !(o.era === state.era || o.bookIds.some(bid => BOOK_MAP[bid] && BOOK_MAP[bid].era === state.era))) return false;
         if (state.scopeMode !== 'all' && !o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesScope(BOOK_MAP[bid]))) return false;
         return true;
       });
+      const oGwCounts = { all: baseOmnis.length, current: 0, classic: 0, outdated: 0 };
+      baseOmnis.forEach(o => { oGwCounts[getOmniGwStatus(o)]++; });
+      const ogBar = document.getElementById('omni-gw-bar');
+      if (ogBar) {
+        const ogf = state.omniGwFilter || 'all';
+        ogBar.innerHTML = `
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">${ui('GW Continuity:', 'GW 关联度：')}</span>
+          <button type="button" data-omni-gw="all" aria-pressed="${ogf === 'all'}" class="filter-pill text-xs ${ogf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.all}</span></button>
+          <button type="button" data-omni-gw="current" aria-pressed="${ogf === 'current'}" class="filter-pill text-xs ${ogf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.current}</span></button>
+          <button type="button" data-omni-gw="classic" aria-pressed="${ogf === 'classic'}" class="filter-pill text-xs ${ogf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.classic}</span></button>
+          <button type="button" data-omni-gw="outdated" aria-pressed="${ogf === 'outdated'}" class="filter-pill text-xs ${ogf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.outdated}</span></button>
+        `;
+        ogBar.querySelectorAll('[data-omni-gw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.omniGwFilter = btn.dataset.omniGw;
+            renderOmnibusShelf();
+          });
+        });
+      }
+      const visibleOmnis = state.omniGwFilter && state.omniGwFilter !== 'all'
+        ? baseOmnis.filter(o => (state.pinnedOmniId && o.id === state.pinnedOmniId) || getOmniGwStatus(o) === state.omniGwFilter)
+        : baseOmnis;
 
       if (countBadge) {
         countBadge.textContent = visibleOmnis.length === OMNIBUSES.length
@@ -7471,6 +7607,7 @@
               <div class="space-y-1.5 min-w-0">
                 <div class="text-[20px] font-extrabold text-[var(--foreground)] leading-tight line-clamp-3">${escapeHtml(tOmniTitle(o))}</div>
                 <div class="text-[16px] font-bold text-[var(--secondary-foreground)] leading-snug line-clamp-1">${escapeHtml(omniAuthor)}</div>
+                <div class="pt-0.5">${renderGwBadgeHtml(getOmniGwStatus(o))}</div>
               </div>
               <div class="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--secondary-foreground)] pt-2 border-t border-[var(--card-border)]">
                 <span class="truncate">${escapeHtml(era ? era.short : '')}</span>
@@ -7767,7 +7904,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 w-full min-w-0">
-            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}
+            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}<div class="mt-1">${renderGwBadgeHtml(getBookGwStatus(b))}</div>
           </div>
           <div class="flex-1 flex flex-col justify-between gap-2.5 w-full min-w-0">
             <div class="space-y-1.5 min-w-0">
@@ -9299,6 +9436,8 @@
       }
       if (booksWrap) booksWrap.classList.toggle('hidden', isAuthors);
       if (authorsWrap) authorsWrap.classList.toggle('hidden', !isAuthors);
+      const gwBarPre = document.getElementById('table-gw-bar');
+      if (gwBarPre) gwBarPre.classList.toggle('hidden', isAuthors);
       if (subHint) subHint.classList.toggle('sm:hidden', isAuthors);
 
       if (isAuthors) {
@@ -9307,7 +9446,30 @@
       }
 
       const tbody = document.getElementById('books-table-body');
-      const filtered = getFilteredBooks().slice();
+      const baseFiltered = getFilteredBooks().slice();
+      const gwCounts = { all: baseFiltered.length, current: 0, classic: 0, outdated: 0 };
+      baseFiltered.forEach(b => { gwCounts[getBookGwStatus(b)]++; });
+      const gwBar = document.getElementById('table-gw-bar');
+      if (gwBar) {
+        gwBar.classList.toggle('hidden', isAuthors);
+        const gf = state.tableGwFilter || 'all';
+        gwBar.innerHTML = `
+          <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('GW Continuity:', 'GW 关联度：')}</span>
+          <button type="button" data-gw-filter="all" aria-pressed="${gf === 'all'}" class="filter-pill text-[11px] ${gf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${gwCounts.all}</span></button>
+          <button type="button" data-gw-filter="current" aria-pressed="${gf === 'current'}" class="filter-pill text-[11px] ${gf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${gwCounts.current}</span></button>
+          <button type="button" data-gw-filter="classic" aria-pressed="${gf === 'classic'}" class="filter-pill text-[11px] ${gf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${gwCounts.classic}</span></button>
+          <button type="button" data-gw-filter="outdated" aria-pressed="${gf === 'outdated'}" class="filter-pill text-[11px] ${gf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${gwCounts.outdated}</span></button>
+        `;
+        gwBar.querySelectorAll('[data-gw-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tableGwFilter = btn.dataset.gwFilter;
+            renderTable();
+          });
+        });
+      }
+      const filtered = state.tableGwFilter && state.tableGwFilter !== 'all'
+        ? baseFiltered.filter(b => getBookGwStatus(b) === state.tableGwFilter)
+        : baseFiltered;
 
       filtered.sort((a, b) => {
         let va = a[state.sortKey];
@@ -9418,7 +9580,7 @@
               </div>
             </td>
             <td class="col-role text-left">
-              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}</div>
+              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}</div>
             </td>
             <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${escapeHtml(b.author)}</td>
             <td class="col-pub text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(b.pubYear)}</td>
