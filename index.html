@@ -3284,6 +3284,7 @@
           </div>
 
           <div id="tier-realm-pills" class="flex flex-wrap items-center gap-2 pt-3 border-t border-[var(--card-border)]" role="group" aria-label="Filter tier list by setting"></div>
+          <div id="tier-gw-pills" class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--card-border)]" role="group" aria-label="Filter tier list by GW continuity"></div>
           <div id="tier-track-pills" class="flex flex-wrap items-center gap-1.5 pt-2.5 border-t border-[var(--card-border)]"></div>
         </div>
 
@@ -3476,8 +3477,8 @@
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
   </div>
 
-  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=ecb5bae8';</script>
-  <script src="./assets/data/catalog.js?v=b25f7f6c"></script>
+  <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=8ab76c17';</script>
+  <script src="./assets/data/catalog.js?v=767d9053"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
@@ -4546,6 +4547,7 @@
       cueFilter: 'all',
       catalogSort: 'chronological',
       tierRealm: 'all',
+      tierGwFilter: 'all',
       tierType: 'all',
       tierTrack: 'all',
       tierBeginnerOnly: false,
@@ -9924,6 +9926,7 @@
     function renderTierList() {
       const rowsEl = document.getElementById('tier-rows-container');
       const realmPillsEl = document.getElementById('tier-realm-pills');
+      const tierGwPillsEl = document.getElementById('tier-gw-pills');
       const pillsEl = document.getElementById('tier-track-pills');
       const badgeEl = document.getElementById('tier-count-badge');
       const begLabel = document.getElementById('tier-beginner-label');
@@ -9936,7 +9939,7 @@
         btn.setAttribute('aria-pressed', String(active));
       });
 
-      const baseEntries = TIER_ENTRIES.filter(e => {
+      const preGwEntries = TIER_ENTRIES.filter(e => {
         if (e.kind === 'book' && !BOOK_MAP[e.id]) return false;
         if (e.kind === 'omni' && !OMNI_MAP[e.id]) return false;
         if (state.tierType !== 'all' && e.kind !== state.tierType) return false;
@@ -9944,6 +9947,28 @@
         if (state.tierTrack !== 'all' && getTierEntryTrack(e) !== state.tierTrack) return false;
         return true;
       });
+      const getTierEntryGw = (e) => e.kind === 'omni' ? getOmniGwStatus(OMNI_MAP[e.id]) : getBookGwStatus(BOOK_MAP[e.id]);
+      const tGwCounts = { all: preGwEntries.length, current: 0, classic: 0, outdated: 0 };
+      preGwEntries.forEach(e => { tGwCounts[getTierEntryGw(e)]++; });
+      if (tierGwPillsEl) {
+        const tgf = state.tierGwFilter || 'all';
+        tierGwPillsEl.innerHTML = `
+          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('GW Continuity:', 'GW 关联度：')}</span>
+          <button type="button" data-tier-gw="all" aria-pressed="${tgf === 'all'}" class="filter-pill text-xs ${tgf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.all}</span></button>
+          <button type="button" data-tier-gw="current" aria-pressed="${tgf === 'current'}" class="filter-pill text-xs ${tgf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.current}</span></button>
+          <button type="button" data-tier-gw="classic" aria-pressed="${tgf === 'classic'}" class="filter-pill text-xs ${tgf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.classic}</span></button>
+          ${tGwCounts.outdated ? `<button type="button" data-tier-gw="outdated" aria-pressed="${tgf === 'outdated'}" class="filter-pill text-xs ${tgf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.outdated}</span></button>` : ''}
+        `;
+        tierGwPillsEl.querySelectorAll('[data-tier-gw]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tierGwFilter = btn.dataset.tierGw;
+            renderTierList();
+          });
+        });
+      }
+      const baseEntries = (state.tierGwFilter && state.tierGwFilter !== 'all')
+        ? preGwEntries.filter(e => getTierEntryGw(e) === state.tierGwFilter)
+        : preGwEntries;
       const count40k = baseEntries.filter(e => getTierEntryRealm(e) === '40k').length;
       const countHh = baseEntries.filter(e => getTierEntryRealm(e) === 'hh').length;
 
@@ -10052,7 +10077,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                           ${kindPill}
                           <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(yearStr)}</span>
-                          ${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}
+                          ${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}${renderGwBadgeHtml(getTierEntryGw(e))}
                         </div>
                         <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
                         <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(authorStr)}</div>
