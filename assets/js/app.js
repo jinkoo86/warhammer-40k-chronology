@@ -107,6 +107,7 @@
       'genefather': 'mechanicus-forge',
       'archmagos': 'mechanicus-forge',
       'lords-of-silence': 'death-guard-plague',
+      'realm-of-silence': 'death-guard-plague',
       'plague-war': 'death-guard-plague',
       'godblight': 'death-guard-plague',
       'infinite-and-divine': 'necrons-tomb',
@@ -1246,8 +1247,8 @@
       activeTab: 'start',
       startGoal: 'first', // 'first' | 'm42' | '30k' | 'overview'
       startMode: 'faction', // 'faction' | 'vibe'
-      startPick: 'black-templars',
-      startCat: 'loyalist',
+      startPick: 'main-galaxy',
+      startCat: 'imperium',
       startSearch: '',
       startIncludeLineage: false,
       tableSubTab: 'books',
@@ -2946,7 +2947,12 @@
         ? window.W40K_SLICER.parsePathUrlParams(window.location.search || '', window.location.hash || '', BOOKS)
         : null;
 
+      if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
+      else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
+
       if (tab === 'start' && !hasExplicitRoute) {
+        state.startPick = 'main-galaxy';
+        state.startCat = 'imperium';
         state.selectedId = null;
         state.pinnedOmniId = null;
         state.selectedFactionGuideId = null;
@@ -2956,18 +2962,12 @@
         return;
       }
       if (tab === 'start') {
-        const gParam = (sp.get('goal') || '').toLowerCase();
-        const mParam = (sp.get('mode') || '').toLowerCase();
         const pParam = (sp.get('pick') || '').trim();
-        state.startGoal = ['first', 'm42', '30k', 'overview'].includes(gParam) ? gParam : 'first';
-        state.startMode = mParam === 'vibe' ? 'vibe' : 'faction';
-        if (state.startMode === 'faction' && pParam && FACTION_GUIDE_MAP[pParam]) {
-          state.startPick = pParam;
-          state.startCat = FACTION_GUIDE_MAP[pParam].category || state.startCat;
-        } else if (state.startMode === 'vibe' && pParam && STARTER_VIBES.some(v => v.id === pParam)) {
-          state.startPick = pParam;
+        const resolved = resolveStartPick(pParam);
+        state.startPick = resolved;
+        if (resolved !== 'main-galaxy') {
+          state.startCat = getStartGroupForFaction(resolved);
         }
-        state.startIncludeLineage = sp.get('lineage') === '1';
         state.selectedId = null;
         state.pinnedOmniId = null;
         state.selectedFactionGuideId = null;
@@ -2976,9 +2976,6 @@
         switchTab('start', { fromHash: true });
         return;
       }
-
-      if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
-      else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
 
       const rawCoreParam = sp.get('core');
       const isAuthorsSub = tab === 'table' && (sp.get('sub') || '').toLowerCase() === 'authors';
@@ -3289,153 +3286,807 @@
       }).join('');
     }
 
-    const START_GOALS = [
+    const START_PICK_ALIASES = {
+      'main': 'main-galaxy',
+      'galaxy': 'main-galaxy',
+      'terra': 'inquisition',
+      'custodes': 'custodes-terra',
+      'terra-palace': 'custodes-terra',
+      'tau': 'tau-empire',
+      'guard': 'astra-militarum',
+      'mechanicus': 'adeptus-mechanicus',
+      'sisters': 'adepta-sororitas',
+      'votann': 'leagues-of-votann'
+    };
+
+    const START_ACCENTS = {
+      'main-galaxy': '#E11D48',
+      'ultramarines': '#2563EB',
+      'blood-angels': '#DC2626',
+      'dark-angels': '#15803D',
+      'black-templars': '#E2E8F0',
+      'space-wolves': '#60A5FA',
+      'inquisition': '#D97706',
+      'custodes-terra': '#F59E0B',
+      'astra-militarum': '#65A30D',
+      'adeptus-mechanicus': '#EF4444',
+      'adepta-sororitas': '#E11D48',
+      'imperial-fists': '#EAB308',
+      'crimson-fists': '#DC2626',
+      'white-scars': '#F8FAFC',
+      'raven-guard': '#64748B',
+      'salamanders': '#16A34A',
+      'iron-hands': '#94A3B8',
+      'imperial-knights': '#CA8A04',
+      'grey-knights': '#94A3B8',
+      'deathwatch': '#64748B',
+      'soul-drinkers': '#A855F7',
+      'death-guard': '#84CC16',
+      'black-legion': '#F59E0B',
+      'night-lords': '#3B82F6',
+      'thousand-sons': '#0284C7',
+      'world-eaters': '#DC2626',
+      'emperors-children': '#D946EF',
+      'alpha-legion': '#06B6D4',
+      'red-corsairs': '#EF4444',
+      'fabius-bile': '#A855F7',
+      'iron-warriors': '#A8A29E',
+      'word-bearers': '#B91C1C',
+      'sons-of-horus': '#14B8A6',
+      'necrons': '#10B981',
+      'orks': '#22C55E',
+      'tyranids': '#A855F7',
+      'aeldari': '#06B6D4',
+      'tau-empire': '#F97316',
+      'drukhari': '#8B5CF6',
+      'ynnari': '#E11D48',
+      'genestealer-cults': '#9333EA',
+      'leagues-of-votann': '#EA580C'
+    };
+
+    const START_GROUPS = [
       {
-        id: 'first',
-        accent: 'var(--warning)',
-        tag: 'Day 1 Pick',
-        zhTag: '首日首选',
-        label: 'First Book',
-        zhLabel: '入门首本',
-        sub: 'Zero Homework',
-        zhSub: '零前置门槛',
-        desc: 'One killer standalone or #1 novel — zero wiki diving required.',
-        zhDesc: '直接读一本封神独立作或系列首卷，无需提前查百科。',
-        icon: '<path d="M12 2l2.4 5.5L20 10l-4.2 3.8L17 19.5 12 16.6 7 19.5l1.2-5.7L4 10l5.6-2.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+        id: 'imperium',
+        label: 'Imperium',
+        zhLabel: '人类帝国',
+        ids: [
+          'ultramarines', 'blood-angels', 'dark-angels', 'black-templars', 'space-wolves',
+          'inquisition', 'custodes-terra', 'astra-militarum', 'adeptus-mechanicus', 'adepta-sororitas',
+          'imperial-fists', 'crimson-fists', 'white-scars', 'raven-guard', 'salamanders',
+          'iron-hands', 'imperial-knights', 'grey-knights', 'deathwatch', 'soul-drinkers'
+        ]
       },
       {
-        id: 'm42',
-        accent: 'var(--primary)',
-        tag: 'Active Plot',
-        zhTag: '推进主线',
-        label: 'Main M42 Story',
-        zhLabel: 'M42 当代主线',
-        sub: 'Current Galaxy',
-        zhSub: '最新星海局势',
-        desc: 'Follow the Great Rift, returning Primarchs, and today’s big wars.',
-        zhDesc: '直击大裂隙撕裂银河、基因原体归来与最新大战。',
-        icon: '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
+        id: 'chaos',
+        label: 'Chaos',
+        zhLabel: '混沌势力',
+        ids: [
+          'death-guard', 'black-legion', 'night-lords', 'thousand-sons', 'world-eaters',
+          'emperors-children', 'alpha-legion', 'red-corsairs', 'fabius-bile', 'iron-warriors',
+          'word-bearers', 'sons-of-horus'
+        ]
       },
       {
-        id: '30k',
-        accent: 'var(--chart-4)',
-        tag: 'Prequel Saga',
-        zhTag: '起源史诗',
-        label: '30K Origins',
-        zhLabel: '30K 荷鲁斯之乱',
-        sub: 'Horus Heresy',
-        zhSub: '军团内战源头',
-        desc: 'Rewind 10,000 years to witness how brothers shattered the Imperium.',
-        zhDesc: '倒回一万年前，亲历原体手足相残如何焚毁帝国。',
-        icon: '<path d="M12 2c3 4 6 7 6 11a6 6 0 11-12 0c0-2.5 1.5-5 3-6.5.2 2 1.2 3 2.5 3C11.5 7 11.2 4.5 12 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>'
-      },
-      {
-        id: 'overview',
-        accent: 'var(--chart-2)',
-        tag: '5-Min Intro',
-        zhTag: '5分钟速通',
-        label: 'Galaxy Overview',
-        zhLabel: '先看银河全貌',
-        sub: 'Big Picture First',
-        zhSub: '重大剧变总览',
-        desc: 'See the biggest status-quo resets & 3 unstoppable bridge reads.',
-        zhDesc: '一图看懂改写设定格局的大事件与 3 本破局神作。',
-        icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 4 5.8 4 9s-1.5 6.3-4 9c-2.5-2.7-4-5.8-4-9s1.5-6.3 4-9z" stroke="currentColor" stroke-width="1.6"/>'
+        id: 'xenos',
+        label: 'Xenos',
+        zhLabel: '异形势力',
+        ids: [
+          'necrons', 'orks', 'tyranids', 'aeldari', 'tau-empire',
+          'drukhari', 'ynnari', 'genestealer-cults', 'leagues-of-votann'
+        ]
       }
     ];
 
-    const START_CATEGORIES = [
-      { id: 'imperium', label: 'Imperium (Non-Astartes)', zhLabel: '帝国势力（非阿斯塔特）' },
-      { id: 'loyalist', label: 'Loyalist Space Marines & Successors', zhLabel: '忠诚星际战士与子团' },
-      { id: 'chaos', label: 'Chaos & Renegades', zhLabel: '混沌与叛军' },
-      { id: 'xenos', label: 'Xenos', zhLabel: '异形' }
-    ];
-
-    const START_VIBE_COPY = {
-      'xenos': { label: 'Grimdark Detective & Conspiracy', zhLabel: '冷硬侦探与审判庭阴谋' },
-      'first-and-only': { label: 'Fanatical Crusaders & Siege Warfare', zhLabel: '狂热圣战与围城史诗', overrideStart: 'helsreach' },
-      'for-the-emperor': { label: 'Dark Comedy & Grunt Survival', zhLabel: '黑色幽默与小兵求生' },
-      'infinite-and-divine': { label: 'Cosmic Horror & Ancient Empires', zhLabel: '宇宙奇观与古老王朝' },
-      'soul-hunter': { label: 'Villain POV & Brotherhood', zhLabel: '反派视角与兄弟情谊' },
-      'horus-rising': { label: 'High-Speed Warfare & Outcasts', zhLabel: '极速奇袭与流亡史诗', overrideStart: 'scars' }
-    };
-
-    const START_FACTION_ART = {
-      'ultramarines': { key: 'ultramarines-primarch', tint: '#2563eb' },
-      'blood-angels': { key: 'blood-angels-baal', tint: '#dc2626' },
-      'dark-angels': { key: 'lion-dark-angels', tint: '#15803d' },
-      'space-wolves': { key: 'space-wolves-fenris', tint: '#38bdf8' },
-      'imperial-fists': { key: 'imperial-fists', tint: '#eab308' },
-      'black-templars': { key: 'black-templars-crusade', tint: '#e2e8f0' },
-      'crimson-fists': { key: 'crimson-fists', tint: '#dc2626' },
-      'soul-drinkers': { key: 'soul-drinkers', tint: '#9333ea' },
-      'white-scars': { key: 'white-scars', tint: '#f8fafc' },
-      'raven-guard': { key: 'raven-guard', tint: '#475569' },
-      'salamanders': { key: 'salamanders-nocturne', tint: '#16a34a' },
-      'iron-hands': { key: 'iron-hands', tint: '#94a3b8' },
-      'black-legion': { key: 'chaos-traitors', tint: '#d97706' },
-      'sons-of-horus': { key: 'sons-of-horus', tint: '#0d9488' },
-      'night-lords': { key: 'night-lords-terror', tint: '#1d4ed8' },
-      'iron-warriors': { key: 'heresy-siege', tint: '#78716c' },
-      'world-eaters': { key: 'world-eaters-berserkers', tint: '#b91c1c' },
-      'death-guard': { key: 'death-guard-plague', tint: '#65a30d' },
-      'thousand-sons': { key: 'thousand-sons-sorcery', tint: '#0284c7' },
-      'emperors-children': { key: 'emperors-children', tint: '#c026d3' },
-      'fabius-bile': { key: 'fabius-bile', tint: '#a855f7' },
-      'alpha-legion': { key: 'alpha-legion', tint: '#0891b2' },
-      'word-bearers': { key: 'chaos-traitors', tint: '#991b1b' },
-      'red-corsairs': { key: 'chaos-traitors', tint: '#ef4444' },
-      'astra-militarum': { key: 'imperial-guard-war', tint: '#65a30d' },
-      'inquisition': { key: 'inquisition-noir', tint: '#eab308' },
-      'adeptus-mechanicus': { key: 'mechanicus-forge', tint: '#dc2626' },
-      'adepta-sororitas': { key: 'sororitas-martyrs', tint: '#be123c' },
-      'custodes-terra': { key: 'emperor-custodes', tint: '#f59e0b' },
-      'grey-knights': { key: 'grey-knights', tint: '#94a3b8' },
-      'deathwatch': { key: 'space-marine-siege', tint: '#334155' },
-      'imperial-knights': { key: 'imperial-knights', tint: '#ca8a04' },
-      'necrons': { key: 'necrons-tomb', tint: '#10b981' },
-      'orks': { key: 'orks-waaagh', tint: '#65a30d' },
-      'tyranids': { key: 'tyranids-swarm', tint: '#9333ea' },
-      'aeldari': { key: 'aeldari-craftworld', tint: '#0ea5e9' },
-      'ynnari': { key: 'aeldari-craftworld', tint: '#be123c' },
-      'drukhari': { key: 'drukhari-commorragh', tint: '#7c3aed' },
-      'tau-empire': { key: 'tau-empire-mecha', tint: '#f59e0b' },
-      'genestealer-cults': { key: 'genestealer-cults-uprising', tint: '#7e22ce' },
-      'leagues-of-votann': { key: 'votann-kin', tint: '#ea580c' }
-    };
-
-    const START_VIBE_ART = {
-      'xenos': { key: 'inquisition-noir', tint: '#eab308' },
-      'first-and-only': { key: 'black-templars-crusade', tint: '#dc2626' },
-      'for-the-emperor': { key: 'imperial-guard-war', tint: '#65a30d' },
-      'infinite-and-divine': { key: 'necrons-tomb', tint: '#10b981' },
-      'soul-hunter': { key: 'night-lords-terror', tint: '#1d4ed8' },
-      'horus-rising': { key: 'heresy-siege', tint: '#f59e0b' }
-    };
-
-    const START_HOOKS = {"factions":{"ultramarines":{"pitch":"Disciplined warrior-statesmen fighting to save a rational empire inside a galaxy going completely insane.","zhPitch":"在彻底疯狂的银河中，以纪律与理想苦撑理性帝国的蓝袍战士。","feelsLike":"Roman legions meet blockbuster sci-fi disaster","zhFeelsLike":"罗马军团 × 好莱坞灾难大片","tone":"Tactical grit · Noble tragedy","zhTone":"战术硬核 · 悲壮史诗","hookMoment":"An ambush turns a peaceful muster into a desperate race to hold a burning sky","zhHookMoment":"一场和平集结瞬间化作焚天绝境下的生死坚守"},"blood-angels":{"pitch":"Gilded angelic sculptors hiding a terrifying secret thirst for blood — heroes cursed to fight their own nature every heartbeat.","zhPitch":"披着金色羽翼的艺术与美德之子，却在每一次心跳中对抗骨血里的狂暴诅咒。","feelsLike":"Renaissance vampires in cathedral power armor","zhFeelsLike":"文艺复兴吸血鬼 × 哥特动力甲","tone":"Operatic sorrow · High stakes","zhTone":"歌剧悲情 · 生死一线","hookMoment":"An exhausted, ancient commander refusing to break before an endless desert siege","zhHookMoment":"疲惫不堪的千年老将在赤红荒漠绝境中寸步不退"},"dark-angels":{"pitch":"Monastic space-knights guarding a ten-thousand-year shame inside a flying shard of their shattered homeworld.","zhPitch":"栖身于故土残骸上的苦修骑士团，死守着延续万年的秘密耻辱。","feelsLike":"Arthurian myth wrapped in cold-war paranoia","zhFeelsLike":"亚瑟王传奇 × 冷战疑云","tone":"Secretive · Mythic redemption","zhTone":"隐秘莫测 · 神话救赎","hookMoment":"A wandering king waking into a broken future with only a rusty sense of mercy","zhHookMoment":"苏醒的旧日王者踏入支离破碎的未来，重拾久违的怜悯"},"space-wolves":{"pitch":"Mead-drinking Norse sagas in power armor — feral wolf-hunters who mock rigid rules and smash monsters head-on.","zhPitch":"饮蜜酒、诵战歌的北欧狼骑——嗤笑刻板教条，正面撕碎一切怪兽。","feelsLike":"Viking berserkers charging across an ice planet","zhFeelsLike":"维京狂战 × 冰原史诗","tone":"Roaring camaraderie · Wild grit","zhTone":"豪迈羁绊 · 野性热血","hookMoment":"A stubborn tribesman thrown off an ice world and forged into a sky-wolf","zhHookMoment":"桀骜的冰原猎手被送上星海，淬炼为傲视苍穹的霜狼"},"imperial-fists":{"pitch":"The immovable wall of humanity — stoic siege architects who build fortresses no army on earth can break.","zhPitch":"人类帝国永不后退的黄金城墙——沉默坚毅的攻防大师。","feelsLike":"Iron-willed engineers under apocalyptic bombardment","zhFeelsLike":"钢铁意志 × 末日炮火","tone":"Stoic duty · Crushing scale","zhTone":"克己坚忍 · 震撼尺度","hookMoment":"The galaxy’s calmest defenders facing an alien threat big enough to dwarf moons","zhHookMoment":"最沉稳的防卫者直面足以吞没卫星的异形狂潮"},"black-templars":{"pitch":"Medieval crusader zealots who threw out the rulebook limiting Space Marine numbers and swore an oath to never stop charging.","zhPitch":"撕毁人数限制教条的中世纪狂热圣殿骑士——立誓永不停下冲锋的脚步。","feelsLike":"300 meets Kingdom of Heaven in orbital fire","zhFeelsLike":"斯巴达300 × 天国王朝星际版","tone":"All-gas zealotry · Chainsword grit","zhTone":"极致狂热 · 链锯热血","hookMoment":"One fatalistic chaplain holding a dying hive city beside ordinary mortal defenders","zhHookMoment":"一名悲观的牧师与凡人士兵并肩死守濒临陷落的巢都"},"crimson-fists":{"pitch":"Proud blue-and-crimson survivors nearly wiped out overnight — pure underdog grit refusing to let their chapter die.","zhPitch":"一夜之间几近覆灭的骄傲战团——绝境中绝不屈服的孤军传奇。","feelsLike":"Die Hard meets Alamo against a green tide","zhFeelsLike":"虎胆龙威 × 阿拉莫孤城死守","tone":"Underdog courage · Merciless odds","zhTone":"逆境勇毅 · 绝望孤战","hookMoment":"A handful of battered veterans trekking through burning ruins to rally the last wall","zhHookMoment":"残存的数名老兵穿越焦土废墟，誓死守护最后的城垣"},"soul-drinkers":{"pitch":"Branded traitors by the empire they bled for, yet refusing Chaos — an outlaw chapter caught between two ruthless worlds.","zhPitch":"被自己效忠的帝国斥为叛徒，却又断然拒绝混沌——夹在双面绝境中的亡命战团。","feelsLike":"Outlaw paladins fighting on their own terms","zhFeelsLike":"流亡圣骑士的孤高抗争","tone":"Rebellious · Tragic honor","zhTone":"叛逆悲怆 · 孤高荣耀","hookMoment":"When loyalty to the Emperor and loyalty to the Imperium violently split apart","zhHookMoment":"当对帝皇的忠诚与对帝国的服从彻底决裂"},"white-scars":{"pitch":"Laughing sky-riders who paint poetry between jetbike ambushes — warriors who fight like lightning and refuse to be tamed.","zhPitch":"在疾驰摩托突袭间隙赋诗大笑的草原骑士——快如闪电，永不受羁绊。","feelsLike":"Mongol horse-lords riding starship thunder","zhFeelsLike":"蒙古铁骑驰骋星海苍穹","tone":"Kinetic speed · Sharp wisdom","zhTone":"风驰电掣 · 通透哲思","hookMoment":"The galaxy’s most underrated outsiders outsmarting every power player in the room","zhHookMoment":"最被低估的边疆浪子，冷静看穿所有棋手的权谋陷阱"},"raven-guard":{"pitch":"Ghostly guerrilla freedom fighters built for shadows, sabotage, and impossible precision strikes from the dark.","zhPitch":"潜行于暗影中的游击自由战士——以手术刀般的精准刺杀撕裂强敌。","feelsLike":"Stealth special-ops in gothic power armor","zhFeelsLike":"潜行特种作战 × 哥特动力甲","tone":"Quiet resolve · Shadow vengeance","zhTone":"沉静坚韧 · 暗影复仇","hookMoment":"A shattered legion rebuilding from ashes behind enemy lines","zhHookMoment":"在敌后废墟中以隐忍与智慧重铸军魂"},"salamanders":{"pitch":"Volcanic master-smiths who carry thunder hammers — and shock everyone by actually caring about saving innocent civilians.","zhPitch":"挥舞雷霆战锤的火山锻造大师——在冷酷银河里罕见地拼命守护每一个凡人。","feelsLike":"Gentle giants forged in living lava","zhFeelsLike":"熔岩淬炼的温柔巨人","tone":"Warm humanity · Heavy metal","zhTone":"人性温度 · 重装锻火","hookMoment":"Holding a collapsing street solely so fleeing families reach the last lift","zhHookMoment":"以血肉之躯堵住崩塌街区，只为掩护平民登上最后一班撤离梯"},"iron-hands":{"pitch":"Cold cybernetic titans obsessed with cutting out weak flesh — ruthless logic pushed to chilling extremes.","zhPitch":"坚信血肉苦弱、不断以机械取代自身的冷酷战士——理性推向极致后的寒意。","feelsLike":"Industrial body-horror sci-fi war","zhFeelsLike":"工业机械改造 × 冰冷战争","tone":"Clinical · Unforgiving grit","zhTone":"冷峻克制 · 无情铁血","hookMoment":"Victory calculated down to the exact acceptable cost in human lives","zhHookMoment":"将整场胜利精确折算到每一滴允许牺牲的血肉代价"},"black-legion":{"pitch":"Exiled survivors clawing their way out of hell to forge a brutal new brotherhood — villains who earn every single scar.","zhPitch":"从地狱放逐中爬出的败军残部，以鲜血重铸全新兄弟会——令人信服的反派群像。","feelsLike":"Crime-syndicate rise inside a cosmic nightmare","zhFeelsLike":"黑帮枭雄崛起 × 宇宙噩梦","tone":"Brotherhood · Dark ambition","zhTone":"残酷羁绊 · 黑暗野望","hookMoment":"Broken veterans swearing a fresh oath over the ashes of their failed god-king","zhHookMoment":"支离破碎的老兵在昔日王座灰烬上缔结全新血誓"},"sons-of-horus":{"pitch":"The brightest, proudest apex legion at the height of humanity’s golden dream — right before everything cracks wide open.","zhPitch":"人类黄金梦最耀眼的巅峰军团——站在一场史无前例裂变爆发的前夜。","feelsLike":"Breaking Bad on an interstellar empire scale","zhFeelsLike":"星际帝国尺度的《绝命毒师》","tone":"Golden optimism · Looming doom","zhTone":"辉煌理想 · 宿命暗涌","hookMoment":"Watching legendary heroes joke like brothers on the eve of a civil war","zhHookMoment":"在内战降临前夜，见证传奇英雄如手足般并肩欢笑"},"night-lords":{"pitch":"Bitter, hilarious, horrifying space-pirate assassins living in a broken cruiser — the most human monsters in 40K.","zhPitch":"蜷缩在破旧巡洋舰上的毒舌恐怖海盗刺客——全战锤最有人味的怪物。","feelsLike":"The Sopranos meets Batman gone horribly wrong","zhFeelsLike":"《黑道家族》× 堕落蝙蝠侠","tone":"Gallows humor · Tragic outlaws","zhTone":"黑色幽默 · 悲情亡徒","hookMoment":"Razor-sharp squad banter moments before stepping out of the dark","zhHookMoment":"从漆黑廊道现身杀戮前一秒，仍不忘互相刻薄斗嘴"},"iron-warriors":{"pitch":"Bitter industrial siege-breakers powered by sheer spite, artillery math, and zero patience for anyone’s glory speeches.","zhPitch":"由纯粹怨愤、重炮算学与极致实用主义驱动的冷血攻城专家。","feelsLike":"WWI trench nightmare with demonic siege engines","zhFeelsLike":"一战堑壕炼狱 × 恶魔攻城炮","tone":"Cynical · Relentless attrition","zhTone":"冷嘲犬儒 · 钢铁绞肉机","hookMoment":"A fortress world facing invaders willing to grind down mountains inch by inch","zhHookMoment":"整座要塞直面不惜一寸一寸磨平山岳的冷血入侵者"},"world-eaters":{"pitch":"Tragic gladiators nailed into endless fury — not mindless screamers, but a brotherhood broken by impossible grief.","zhPitch":"被钉入永恒狂怒的悲剧角斗士——并非无脑疯子，而是被绝望碾碎的手足。","feelsLike":"Spartacus colliding with unstoppable mythic tragedy","zhFeelsLike":"斯巴达克斯 × 震撼悲剧史诗","tone":"Raw fury · Heartbreaking loyalty","zhTone":"原始狂怒 · 撕心忠诚","hookMoment":"A ferocious arena champion trying to keep a doomed brother sane","zhHookMoment":"最暴烈的角斗士冠军试图在疯癫边缘拉住注定沉沦的兄弟"},"death-guard":{"pitch":"Patient, weirdly serene plague-marines aboard a living, groaning ship — slow inevitability distilled into eerie art.","zhPitch":"乘着会呼吸哀鸣的活体战舰缓缓前行的瘟疫战士——诡谲又奇异安详的宿命感。","feelsLike":"Maritime ghost ship meets gothic decay","zhFeelsLike":"海上幽灵船 × 哥特衰败美学","tone":"Hypnotic dread · Strange grace","zhTone":"催眠寒意 · 异样优雅","hookMoment":"An unhurried veteran counting every drop of rain before a quiet ambush","zhHookMoment":"不疾不徐的老兵细数雨滴，在静谧腐雾中拉开突袭序幕"},"thousand-sons":{"pitch":"Scholarly sorcerer-kings who tried to outthink fate itself — Egyptian-inspired tragics chasing forbidden knowledge.","zhPitch":"企图以智慧逆转命运的学者巫王——追逐禁忌真理的埃及风悲剧军团。","feelsLike":"Arcane tragedy inside shattered glass pyramids","zhFeelsLike":"碎裂水晶金字塔中的奥术悲剧","tone":"Mystic awe · Hubris","zhTone":"神秘宏大 · 傲慢宿命","hookMoment":"When the wisest minds in the room make the one gamble they can’t undo","zhHookMoment":"银河中最聪慧的大脑押下了一生无法回头的致命赌注"},"emperors-children":{"pitch":"Duellists, painters, and obsessive perfectionists drifting from gleaming artistry into dizzying, sensory madness.","zhPitch":"极致的剑术家与完美主义者——从耀眼艺术品一步步滑入眩目癫狂。","feelsLike":"Amadeus spiraling into dark operatic horror","zhFeelsLike":"《莫扎特传》坠入暗黑歌剧恐怖","tone":"Velvet decadence · Sharp hubris","zhTone":"丝绒颓靡 · 锋利狂妄","hookMoment":"A symphony hall where applause literally changes everyone inside","zhHookMoment":"一座掌声足以彻底扭曲所有听众灵魂的宏伟音乐厅"},"fabius-bile":{"pitch":"A razor-witted atheist mad scientist strolling through hell itself — refusing to believe in gods even while daemons stare at him.","zhPitch":"漫步于地狱之中却嗤笑神明的毒舌疯狂科学家——哪怕恶魔就在眼前也绝不低头。","feelsLike":"Frankenstein meets Hannibal Lecter in space","zhFeelsLike":"太空版《弗兰肯斯坦》× 汉尼拔","tone":"Wry genius · Cosmic arrogance","zhTone":"冷嘲鬼才 · 狂傲科学","hookMoment":"A surgical warlord calmly debating theology with literal horrors from beyond reality","zhHookMoment":"手握手术刀的狂人冷静地与来自现实之外的恐怖生物辩论神学"},"alpha-legion":{"pitch":"Spies inside spies running lies inside lies — even they might not remember which side they’re really playing for.","zhPitch":"谍中谍、局中局的千面特工军团——甚至他们自己都未必记得究竟效忠哪一方。","feelsLike":"Tinker Tailor Soldier Spy with power armor","zhFeelsLike":"《锅匠，裁缝，士兵，间谍》战锤版","tone":"Mind games · Paranoia","zhTone":"烧脑博弈 · 疑云重重","hookMoment":"Every ally holds a secret dagger — and every secret has two contradictory answers","zhHookMoment":"每个盟友袖中都藏着利刃，每个秘密都有两个截然相反的答案"},"word-bearers":{"pitch":"Golden-tongued fanatics who asked one forbidden question about the universe — and lit the match that changed everything.","zhPitch":"向宇宙提出禁忌追问的狂热布道者——亲手划燃了改写银河命运的那根火柴。","feelsLike":"Dark theology turning gentle seekers into zealots","zhFeelsLike":"黑暗神学如何将追寻者锻造成狂信徒","tone":"Haunting faith · Forbidden myth","zhTone":"幽深信仰 · 禁忌神话","hookMoment":"A humiliated legion climbing back from ruin with a terrible new certainty","zhHookMoment":"遭逢奇耻大辱的军团带着令银河战栗的新信仰从废墟站起"},"red-corsairs":{"pitch":"Cutthroat space-pirate renegades running a roaring empire of smugglers, mutineers, and stolen warships inside a cosmic storm.","zhPitch":"盘踞于宇宙风暴中的星际海盗霸主——走私犯、叛军与掠夺舰队的嚣张王国。","feelsLike":"Pirates of the Caribbean meets sci-fi cartel drama","zhFeelsLike":"加勒比海盗 × 科幻枭雄争霸","tone":"Swaggering intrigue · Pirate grit","zhTone":"嚣张权谋 · 海盗狠辣","hookMoment":"A charismatic tyrant juggling five backstabbing warlords at the same dinner table","zhHookMoment":"魅力十足的暴君在同一张宴桌上制衡五名各怀鬼胎的军阀"},"astra-militarum":{"pitch":"Zero superpowers. Just muddy boots, flashlights, dark jokes, and stubborn courage staring down literal monsters.","zhPitch":"没有超能力，只有泥泞军靴、激光手电与黑色幽默——以凡人之躯直面真正怪物。","feelsLike":"Band of Brothers meets Blackadder in trenches","zhFeelsLike":"《兄弟连》× 《黑爵士》战壕版","tone":"Human heart · Muddy heroism","zhTone":"凡人温度 · 泥泞英雄","hookMoment":"Ordinary soldiers sharing a joke seconds before the impossible charge begins","zhHookMoment":"凡人士兵在不可能的冲锋开始前一秒仍在彼此打趣"},"inquisition":{"pitch":"Rain-soaked noir detectives licensed to crack open alien conspiracies, corrupt nobles, and forbidden relics in neon-lit hives.","zhPitch":"雨夜冷硬派调查官，持帝国最高特权撬开异形阴谋、腐败贵族与禁忌圣物黑幕。","feelsLike":"Blade Runner meets Sherlock Holmes in gothic cities","zhFeelsLike":"《银翼杀手》× 福尔摩斯哥特版","tone":"Noir tension · Slow corruption","zhTone":"黑色悬疑 · 黑暗侵蚀","hookMoment":"One sharp investigator pulling a tiny thread that unravels an entire planet","zhHookMoment":"一名敏锐的调查官拽出细微线索，竟扯动整颗星球的惊天阴谋"},"adeptus-mechanicus":{"pitch":"Crimson-robed cyber-monks who pray to starships, worship ancient code, and march building-sized war-gods to battle.","zhPitch":"向星舰祈祷、将古老代码奉为圣典的红袍机械修士——驾驭摩天巨神兵出征。","feelsLike":"Dune ritualism meets colossal steampunk mecha","zhFeelsLike":"《沙丘》式宗教仪式 × 巨神兵机甲","tone":"Eerie wonder · Titan scale","zhTone":"诡秘奇观 · 巨神尺度","hookMoment":"A massive walking cathedral sounding a war-horn that shakes an entire city","zhHookMoment":"会行走的钢铁大教堂拉响号角，整座巢都为之震颤"},"adepta-sororitas":{"pitch":"Pipe-organ war hymns, stained glass, flamethrowers, and iron faith — warrior-nuns who refuse to blink when hell opens.","zhPitch":"管风琴战歌、彩绘玻璃、喷火器与钢铁信仰——地狱裂开也绝不眨眼的战斗修女。","feelsLike":"Joan of Arc wielding heavy armor and holy fire","zhFeelsLike":"圣女贞德身披重甲挥舞圣焰","tone":"Blazing conviction · Gothic awe","zhTone":"炽热信念 · 哥特震撼","hookMoment":"Outnumbered sisters singing a war hymn straight into the teeth of an ambush","zhHookMoment":"寡不敌众的修女们唱响战歌，迎着伏击炮火一步不退"},"custodes-terra":{"pitch":"Golden philosopher-demigods guarding the crumbling palace of Earth — trapped amidst rotting bureaucracy and whispered coups.","zhPitch":"守卫泰拉腐朽皇宫的黄金半神哲学家——身陷官僚泥沼与宫廷政变暗流。","feelsLike":"Game of Thrones inside a planet-sized golden fortress","zhFeelsLike":"星球级黄金堡垒里的《权力的游戏》","tone":"Political thriller · Golden dread","zhTone":"政治惊悚 · 黄金压迫","hookMoment":"When the skies above Earth tear open and ancient laws shatter overnight","zhHookMoment":"当地球上空撕裂、延续万年的铁律在一夜之间土崩瓦解"},"grey-knights":{"pitch":"Silver-armored psychic daemon-hunters whose very existence is a lethal secret — sent only when reality itself starts screaming.","zhPitch":"存在本身便是绝密的白银灵能恶魔猎人——唯有现实本身开始尖叫时才会降临。","feelsLike":"Supernatural black-ops exorcists in terminator plate","zhFeelsLike":"终结者重甲版超自然驱魔特种队","tone":"Secret horror · Grim sacrifice","zhTone":"机密惊悚 · 悲壮牺牲","hookMoment":"One rare veteran questioning the brutal secrecy required to win","zhHookMoment":"一名罕见的老兵开始质疑胜利背后那令人窒息的冷酷保密"},"deathwatch":{"pitch":"A black-armored special-forces squad formed from rival Space Marine chapters — forced to trust each other to hunt impossible aliens.","zhPitch":"由彼此敌视的战团精锐拼凑而成的黑甲特种小队——被迫背靠背猎杀最诡异的异形。","feelsLike":"Alien meets Inglourious Basterds in deep space","zhFeelsLike":"《异形》× 《无耻混蛋》深空小队","tone":"Squad friction · Alien dread","zhTone":"小队摩擦 · 异形压迫","hookMoment":"Loud rivals arguing mid-mission right before discovering what hides in the dark","zhHookMoment":"傲慢宿敌在任务途中争执不断，转眼却撞见黑暗里的真正恐怖"},"imperial-knights":{"pitch":"Feudal aristocratic houses duelling for thrones while piloting 40-foot armored mecha titans through misty gothic courts.","zhPitch":"一边在哥特宫廷内明争暗斗，一边驾驶十余米高骑士机甲决斗的封建贵族家族。","feelsLike":"Succession meets Pacific Rim with assassins on the roof","zhFeelsLike":"《继承之战》× 《环太平洋》加屋顶刺客","tone":"Spycraft · Towering duels","zhTone":"谍战权谋 · 巨甲决斗","hookMoment":"A royal tournament where half the nobles are secretly hunting an assassin","zhHookMoment":"一场盛大皇家比武中，半数贵族都在暗中搜捕潜伏的刺客"},"necrons":{"pitch":"Immortal metallic space-pharaohs who already conquered death — and now spend millennia ruining each other’s museums out of pure pettiness.","zhPitch":"早已战胜死亡的金属星际法老——如今却花上几千年互相拆台收藏馆，荒诞又沧桑。","feelsLike":"Grumpy Old Men meets ancient Egyptian sci-fi","zhFeelsLike":"《欢喜冤家》× 远古埃及科幻","tone":"Dry comedy · Hollow tragedy","zhTone":"冷面幽默 · 失魂悲剧","hookMoment":"Two ancient rivals turning a planet into a centuries-long prank war","zhHookMoment":"两位远古宿敌把一整颗星球变成了跨越数百年的恶作剧战场"},"orks":{"pitch":"Cockney football-hooligan fungal giants who think guns work better if you paint them red — pure joyful mayhem in a bleak universe.","zhPitch":"坚信刷成红漆就跑得更快的狂暴绿皮乐子人——绝望银河中最纯粹的爆笑混乱。","feelsLike":"Mad Max Fury Road narrated by hilarious hooligans","zhFeelsLike":"一群爆笑狂徒主演的《疯狂的麦克斯》","tone":"Loud laughs · Pure adrenaline","zhTone":"爆笑嗨爽 · 极致肾上腺素","hookMoment":"A rookie warboss looting a rival fortress simply because it looks dead shiny","zhHookMoment":"新晋兽人老大突袭敌方要塞，理由仅仅是“那东西看起来贼亮堂”"},"tyranids":{"pitch":"An unknowable galactic locust swarm that blots out the stars, eats oceans, and turns courage into pure survival horror.","zhPitch":"遮蔽星辰、吞干海洋的未知蝗虫星海巨潮——将一切勇气压榨为纯粹求生恐惧。","feelsLike":"Starship Troopers turning into cosmic dread","zhFeelsLike":"《星河战队》直转宇宙级窒息恐怖","tone":"Relentless horror · Last stand","zhTone":"无休压迫 · 末日死守","hookMoment":"A sky suddenly going silent — and realizing the shadows are moving toward you","zhHookMoment":"整片天空骤然寂静——而阴影正朝你席卷而来"},"aeldari":{"pitch":"Dying star-elf monks riding planet-sized ships, weaving fragile futures through haunted poetry and lightning elegance.","zhPitch":"乘着星球级方舟舰的没落星灵苦修者——在幽邃诗意与雷电优雅间编织脆弱未来。","feelsLike":"Tolkien elves exiled aboard fragile glass starships","zhFeelsLike":"托尔金精灵流亡于脆弱玻璃方舟","tone":"Bittersweet grace · Psychic mystery","zhTone":"哀婉优雅 · 灵能迷雾","hookMoment":"One ordinary sculptor pulled onto a path where every emotion becomes a weapon","zhHookMoment":"一名普通雕塑家踏上战士之路，连每一次情绪都要化作利刃"},"ynnari":{"pitch":"A daring splinter faction trying to cheat an ancient cosmic curse by waking a whispering god of death.","zhPitch":"企图唤醒死神低语、与古老宇宙诅咒对赌的大胆分裂派系。","feelsLike":"Heist-scale mythology inside a collapsing galaxy","zhFeelsLike":"崩塌银河里的神话级豪赌","tone":"Desperate hope · Ancient stakes","zhTone":"孤注一掷 · 古老豪赌","hookMoment":"Former enemies forming an uneasy truce around a single fragile relic","zhHookMoment":"昔日死敌围绕一件脆弱圣物勉强结成如履薄冰的同盟"},"drukhari":{"pitch":"Backstabbing dark-elf aristocrats living inside a knife-spired twilight city where every smile hides three poison vials.","zhPitch":"盘踞在利刃高塔暮色魔都中的暗灵族贵族——每一个微笑背后都藏着三瓶毒药。","feelsLike":"Wicked palace heist in a neon nightmare city","zhFeelsLike":"霓虹噩梦魔都中的极致黑吃黑","tone":"Wicked wit · Razor intrigue","zhTone":"邪魅毒舌 · 刀尖权谋","hookMoment":"A lethal street duel turning into an empire-shaking double-cross","zhHookMoment":"一场致命街头决斗转瞬间演变为震动魔都的连环背刺"},"tau-empire":{"pitch":"Optimistic young sci-fi idealists in sleek railgun mecha — suddenly realizing the rest of the galaxy runs on nightmares.","zhPitch":"驾驭流线型磁轨机甲的年轻理想主义者——骤然惊觉整片银河都运转在噩梦之上。","feelsLike":"Gundam diplomacy colliding with grimdark reality","zhFeelsLike":"《高达》式理想外交撞上残酷黑暗现实","tone":"Smart tension · Culture clash","zhTone":"烧脑张力 · 文明碰撞","hookMoment":"A sharp council racing to understand an enemy whose logic breaks every manual","zhHookMoment":"锐利的议会团队争分夺秒解读一个违背全部兵法的诡异强敌"},"genestealer-cults":{"pitch":"Hard-scrabble factory workers secretly building a revolutionary uprising — unaware of the haunting truth guiding their prayers.","zhPitch":"在黑暗厂矿中秘密酝酿起义的底层工人——全然不知指引祈祷的究竟是什么真相。","feelsLike":"Class-war thriller crashing into body-horror dread","zhFeelsLike":"阶级起义惊悚 × 异形体骇","tone":"Empathetic suspense · Eerie reveal","zhTone":"共情悬疑 · 寒意揭秘","hookMoment":"A desperate sister dreaming of stars while rebellion ignites beneath the forge","zhHookMoment":"绝望的少女仰望星空，而熔炉地底的革命火种悄然点燃"},"leagues-of-votann":{"pitch":"Stubborn, contract-minded space dwarves mining volatile core worlds beside sarcastic sentient robot kin.","zhPitch":"讲究契约、性格倔强的深空矮人——与毒舌智能铁人同伴一起开采狂暴星核。","feelsLike":"Deep Rock Galactic meets rugged frontier sci-fi","zhFeelsLike":"《深岩银河》× 硬核边疆科幻","tone":"Stubborn grit · Frontier craft","zhTone":"硬朗实在 · 边疆传奇","hookMoment":"An expedition crew risking everything over a lucrative salvage inside a dying void","zhHookMoment":"一支远征矿队为了一单高危打捞驶入垂死星渊"}},"vibes":{"xenos":{"pitch":"Rain-slicked hive cities, hidden cults, and morally gray detectives peeling back conspiracies layer by layer.","zhPitch":"雨夜巢都、秘密邪教与亦正亦邪的调查官，层层剥开惊天阴谋。","feelsLike":"Blade Runner × True Detective","zhFeelsLike":"《银翼杀手》×《真探》","tone":"Noir mystery · Slow burn","zhTone":"黑色悬疑 · 慢热入魂","hookMoment":"A routine hunt for one relic spiraling across worlds","zhHookMoment":"一次例行圣物追猎竟牵扯出横跨数个星球的风暴"},"first-and-only":{"pitch":"Pure siege electricity — chainswords roaring on crumbling walls while defenders refuse to take a single step backward.","zhPitch":"燃到极点的围城史诗——崩塌城墙上链锯剑轰鸣，守军寸步不退。","feelsLike":"300 × Saving Private Ryan","zhFeelsLike":"《斯巴达300》×《拯救大兵瑞恩》","tone":"High-impact · Heroic grit","zhTone":"高燃震撼 · 铁血群像","hookMoment":"Seconds before an ocean of enemies hits the final gate","zhHookMoment":"如海敌潮撞上最后城门前的那一秒寂静"},"for-the-emperor":{"pitch":"A charming coward desperate to survive keeps accidentally stumbling into the biggest heroic victories in the galaxy.","zhPitch":"一心只想保命摸鱼的迷人胆小鬼，偏偏阴差阳错屡立银河级不世奇功。","feelsLike":"Blackadder × Catch-22 in space","zhFeelsLike":"《黑爵士》×《第22条军规》","tone":"Sharp satire · Breezy fun","zhTone":"辛辣讽刺 · 轻松上头","hookMoment":"Volunteering for the safest posting — and discovering what lives underneath","zhHookMoment":"主动挑了个最安全的后方岗位，结果挖开了地底大雷"},"infinite-and-divine":{"pitch":"Two petty, immortal alien aristocrats turning ten thousand years of history into the funniest rivalry in sci-fi.","zhPitch":"两位小气又永恒的异形贵族，硬是把一万年历史打成了科幻史上最爆笑的宿敌冤家。","feelsLike":"Museum heist × Ancient cosmic comedy","zhFeelsLike":"博物馆窃宝 × 远古宇宙喜剧","tone":"Witty · Oddly poignant","zhTone":"机智幽默 · 余韵悠长","hookMoment":"Arguing over a stolen artifact while civilizations rise and crumble outside","zhHookMoment":"为了一件失窃藏品拌嘴百年，窗外文明起落如尘"},"soul-hunter":{"pitch":"Ride shotgun with razor-tongued outlaws on the losing side of a dark universe — villains you accidentally root for.","zhPitch":"跟着黑暗宇宙中注定败北的毒舌亡徒同行——不知不觉竟替反派揪起心来。","feelsLike":"The Sopranos × Rogue pirate thriller","zhFeelsLike":"《黑道家族》× 亡命海盗惊悚","tone":"Dark wit · Reluctant brotherhood","zhTone":"毒舌冷幽默 · 残缺情谊","hookMoment":"Broken squadmates trading insults before pulling off an impossible raid","zhHookMoment":"残兵小队在出发干一票不可能的突袭前互损斗嘴"},"horus-rising":{"pitch":"Fast-moving outcasts and soaring empires at the height of myth — where wit, poetry, and rebellion ride shoulder to shoulder.","zhPitch":"极速驰骋的流亡者与如日中天的黄金帝国——机锋、诗意与反叛并肩同行。","feelsLike":"Epic myth × Lightning-fast warfare","zhFeelsLike":"宏大神话 × 闪电奇袭","tone":"Sweeping · Electric pacing","zhTone":"大气磅礴 · 节奏凌厉","hookMoment":"Refusing to pick a side until the truth hits like a thunderclap","zhHookMoment":"冷眼拒不站队，直到真相如惊雷劈开苍穹"}},"overview":{"pitch":"Start with 3 unstoppable crowd-pleasers that unlock the whole galaxy — one universe-shattering war, one mythic prequel, and one hilarious alien feud.","zhPitch":"只需 3 本零门槛神作即可瞬间打通战锤全宇宙——一场撕裂银河的大战、一段神话起源、外加一场爆笑万年冤家。"}};
-
-    function getFactionArtInfo(fid) {
-      const m = START_FACTION_ART[fid] || { key: 'space-marine-siege', tint: '#3b82f6' };
-      const key = SCENE_ART_DATA[m.key] ? m.key : 'space-marine-siege';
-      return { key, src: SCENE_ART_DATA[key] || '', tint: m.tint };
+    function getStartGroupForFaction(fid) {
+      for (const g of START_GROUPS) {
+        if (g.ids.includes(fid)) return g.id;
+      }
+      return 'imperium';
     }
 
-    function getVibeArtInfo(vid) {
-      const m = START_VIBE_ART[vid] || { key: 'heresy-siege', tint: '#3b82f6' };
-      const key = SCENE_ART_DATA[m.key] ? m.key : 'heresy-siege';
-      return { key, src: SCENE_ART_DATA[key] || '', tint: m.tint };
+    function resolveStartPick(raw) {
+      const clean = (raw || '').trim().toLowerCase();
+      if (!clean) return 'main-galaxy';
+      const mapped = START_PICK_ALIASES[clean] || clean;
+      if (mapped === 'main-galaxy' || FACTION_GUIDE_MAP[mapped]) return mapped;
+      return 'main-galaxy';
+    }
+
+    const START_M42_PATHS = {
+      'main-galaxy': {
+        mode: 'arc',
+        author: 'Guy Haley',
+        bookIds: ['dark-imperium', 'plague-war', 'godblight'],
+        formatLabel: '3-Book Trilogy',
+        zhFormatLabel: '三部曲',
+        statusM42: 'Roboute Guilliman has returned to lead the Indomitus Crusade across a galaxy split in two by the Great Rift.',
+        zhStatusM42: '罗伯特·基里曼苏醒并率领不屈远征，试图挽救被大裂隙劈成两半的人类帝国。',
+        statusSafe: 'A legendary Imperial commander returns to launch a galaxy-wide crusade right after the Great Rift opens.',
+        zhStatusSafe: '大裂隙撕裂银河后，一位传奇帝国统帅回归并发起横跨星海的反攻远征。',
+        pitch: 'The single cleanest front door into modern M42: introduces Guilliman, Primaris Space Marines, Mortarion’s Death Guard, and the Indomitus Crusade in one continuous trilogy.',
+        zhPitch: '踏入现代 M42 剧情最直接的主线入口：一部完整三部曲讲清基里曼回归、原铸星际战士与瘟疫战争。',
+        bookPitches: {
+          'dark-imperium': ['Sets the entire modern M42 baseline: Guilliman’s return, Primaris Marines, and the Plague Wars erupting in Ultramar.', '确立现代 M42 全部基调：基里曼回归、原铸星际战士亮相与瘟疫战争爆发。'],
+          'plague-war': ['Escalates the Ultramar front as faith, imperial politics, and Mortarion’s plague hosts collide head-on.', '极限星域战局升级，信仰、帝国政治与莫塔里安的瘟疫军团正面碰撞。'],
+          'godblight': ['Brings the Indomitus opening trilogy to a galaxy-shaking climax between two demigod brothers.', '为不屈远征开篇三部曲画下震撼银河的兄弟决战高潮。']
+        }
+      },
+      'ultramarines': {
+        mode: 'arc',
+        author: 'Guy Haley',
+        bookIds: ['dark-imperium', 'plague-war', 'godblight'],
+        formatLabel: '3-Book Trilogy',
+        zhFormatLabel: '三部曲',
+        statusM42: 'With Primarch Roboute Guilliman back at their head, the Ultramarines anchor the Indomitus Crusade and defend Ultramar from Nurgle’s Plague Wars.',
+        zhStatusM42: '在原体基里曼亲率之下，极限战士成为不屈远征中流砥柱，在极限星域抵御纳垢瘟疫战争。',
+        statusSafe: 'Ultramarines lead the Imperium’s massive M42 counter-offensive while defending their home realm from a creeping Chaos invasion.',
+        zhStatusSafe: '极限战士引领帝国 M42 反攻大业，同时保卫家园星域抵御混沌入侵。',
+        pitch: 'One continuous Guy Haley trilogy covering Ultramar, Guilliman, Primaris Space Marines, and the flagship M42 frontline.',
+        zhPitch: '盖伊·哈利单人执笔的完整三部曲，一站式看懂极限星域、基里曼与现代 M42 主战线。',
+        bookPitches: {
+          'dark-imperium': ['Introduces Guilliman, the Primaris reinforcements, and the opening blow of the Plague Wars in Ultramar.', '介绍基里曼、原铸星际战士增援以及极限星域瘟疫战争的第一击。'],
+          'plague-war': ['Ultramar’s defenders strain under Nurgle’s assault while Guilliman wrestles with the Emperor’s rising cult.', '极限星域在纳垢攻势下苦苦支撑，基里曼同时直面帝皇国教的剧烈冲突。'],
+          'godblight': ['The decisive finale of the Plague Wars and the springboard for Ultramar’s ongoing M42 campaigns.', '瘟疫战争的决战终章，直接引出后续极限星域的现代战役。']
+        }
+      },
+      'blood-angels': {
+        mode: 'omnibus',
+        author: 'Guy Haley',
+        omniId: 'omni-lords-of-blood',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        statusM42: 'Commander Dante has been named Regent of Imperium Nihilus after surviving the Tyranid siege of Baal and the opening of the Great Rift.',
+        zhStatusM42: '在巴尔惨烈血战与大裂隙爆发后，但丁战团长被任命为暗面帝国摄政，独撑半壁江山。',
+        statusSafe: 'The Blood Angels face an existential swarm invasion on their desert homeworld right as the galaxy tears apart.',
+        zhStatusSafe: '就在银河撕裂之际，圣血天使在赤红母星上迎来关乎存亡的虫群大军。',
+        pitch: 'Buy 1 book and get the entire modern Blood Angels M42 saga — from Dante’s origins to the siege of Baal and the Primaris era.',
+        zhPitch: '一本合集打包整个现代 M42 圣血天使主线：从但丁崛起、巴尔毁灭战一直读到原铸纪元。'
+      },
+      'inquisition': {
+        mode: 'omnibus',
+        author: 'Chris Wraight',
+        omniId: 'omni-vaults-of-terra',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        statusM42: 'On Holy Terra itself, Inquisitor Erasmus Crowl uncovers a conspiracy tied to the failing Golden Throne as the Great Rift plunges Earth into darkness.',
+        zhStatusM42: '在神圣泰拉本地，审判官伊拉斯谟·克劳尔在大裂隙笼罩地球之际，揭开直指黄金王座衰竭的惊天阴谋。',
+        statusSafe: 'A street-level Terra Inquisitor pulls on a hidden conspiracy inside the Imperial Palace just as catastrophe strikes the galaxy.',
+        zhStatusSafe: '一名扎根泰拉的审判官在银河剧变前夕，顺藤摸瓜挖出深藏皇宫的致命阴谋。',
+        pitch: 'Chris Wraight’s complete 2026 omnibus collects all three Vaults of Terra novels plus companion stories — noir Inquisition mystery right at the M42 turning point.',
+        zhPitch: '克里斯·赖特 2026 完整合集一次收录《泰拉宝库》三部曲与配套短篇，在 M42 转折点上演冷硬审判庭悬疑大戏。',
+        nextByAuthor: {
+          pick: 'custodes-terra',
+          en: 'Next by Chris Wraight: Watchers of the Throne (parallel Terra storyline from the Custodes & High Lords POV) →',
+          zh: '克里斯·赖特同作者续读：《王座守望者》（禁军与高领主视角的泰拉平行主线） →'
+        }
+      },
+      'custodes-terra': {
+        mode: 'arc',
+        author: 'Chris Wraight',
+        bookIds: ['emperors-legion', 'regents-shadow'],
+        formatLabel: '2-Book Arc',
+        zhFormatLabel: '2 部曲',
+        statusM42: 'For the first time in 10,000 years, the Adeptus Custodes step beyond the Imperial Palace walls to defend Terra and enforce Guilliman’s reforms.',
+        zhStatusM42: '万年来首次走出皇宫高墙的黄金禁军，在泰拉内乱与恶魔入侵中守护帝国心脏。',
+        statusSafe: 'As the skies over Earth break open, the Emperor’s golden bodyguards are forced to leave the Palace and intervene in galactic war.',
+        zhStatusSafe: '地球上空剧变爆发，帝皇的黄金亲卫被迫打破万年铁律，踏出皇宫介入银河战局。',
+        pitch: 'Chris Wraight’s razor-sharp duology shows the exact moment the Great Rift hits Earth through Custodes, Sisters of Silence, and High Lords politics.',
+        zhPitch: '克里斯·赖特紧凑双部曲，从禁军、寂静修女与泰拉权谋视角直击大裂隙降临地球的关键时刻。',
+        bookPitches: {
+          'emperors-legion': ['Chronicles the night the Great Rift strikes Holy Terra and the Custodes march to war again.', '直击大裂隙撕裂神圣泰拉之夜，见证黄金禁军万年后再赴战场。'],
+          'regents-shadow': ['Follows the political coup on Terra as traditionalist High Lords move against the Indomitus reforms.', '紧接泰拉宫廷政变暗流，看禁军如何在不屈远征启程后稳住帝国中枢。']
+        }
+      },
+      'dark-angels': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['lion-son-of-forest'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Primarch Lion El’Jonson has awoken in Imperium Nihilus, forgiving repentant Fallen as the Risen and rallying fractured worlds.',
+        zhStatusM42: '原体莱恩·艾尔庄森在暗面帝国苏醒，宽恕悔悟的堕落天使并重塑暗黑天使的命运。',
+        statusSafe: 'An ancient, legendary knight awakens alone in a darkened half of the galaxy with only fragments of memory and a mission to protect the weak.',
+        zhStatusSafe: '一位古老的传奇骑士在陷入黑暗的半片银河中独自苏醒，踏上守护弱者与寻找故人的旅程。',
+        pitch: 'Zero prior Dark Angels homework required — Mike Brooks delivers the modern M42 return of Lion El’Jonson in one crisp standalone.',
+        zhPitch: '零前置门槛——迈克·布鲁克斯用一本精彩单行本完整呈现狮王莱恩的现代 M42 归来。',
+        bookPitches: {
+          'lion-son-of-forest': ['A clean, self-contained M42 milestone: Lion El’Jonson wakes up in Imperium Nihilus and redefines his sons.', '干净利落的 M42 里程碑单行本：见证狮王在暗面帝国苏醒并重塑子嗣。']
+        }
+      },
+      'death-guard': {
+        mode: 'arc',
+        author: 'Chris Wraight',
+        bookIds: ['lords-of-silence', 'realm-of-silence'],
+        formatLabel: '2-Book Arc',
+        zhFormatLabel: '2 部曲',
+        statusM42: 'Following the Fall of Cadia, Death Guard warbands carve out sprawling plague realms across Imperium Nihilus while Mortarion wars in Ultramar.',
+        zhStatusM42: '卡迪亚陷落后，死亡守卫战团在暗面帝国开辟瘟疫领地，成为现代 M42 最具压迫感的混沌劲敌之一。',
+        statusSafe: 'A patient, eerie Death Guard warband navigates the chaotic aftermath of the Great Rift aboard a living plague warship.',
+        zhStatusSafe: '在大裂隙后的混乱星海间，一支诡谲而沉稳的瘟疫战团乘着活体战舰缓缓锁定猎物。',
+        pitch: 'Chris Wraight’s direct two-book chronicle of Warlord Vorx — widely praised as the definitive modern Chaos Space Marine POV.',
+        zhPitch: '克里斯·赖特执笔的沃克斯领主直系双部曲，被公认为现代 M42 混沌星际战士视角的巅峰之作。',
+        bookPitches: {
+          'lords-of-silence': ['Follows Warlord Vorx’s vectorium right after Cadia’s fall — hypnotic, unsettling, and zero prior lore needed.', '紧接卡迪亚陷落后的沃克斯战团故事——氛围诡秘入魂，零前置即可入坑。'],
+          'realm-of-silence': ['Direct 2026 sequel continuing Vorx and Dragan’s struggle to hold and expand their M42 plague domain.', '2026 年正统续作，延续沃克斯与德拉甘在现代 M42 经营瘟疫领地的权力博弈。']
+        }
+      },
+      'necrons': {
+        mode: 'omnibus',
+        author: 'Nate Crowley',
+        omniId: 'omni-twice-dead-king',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        statusM42: 'Awakening tomb worlds expand the Pariah Nexus under the Silent King while fractured dynasties fight imperial crusades and their own ancient curses.',
+        zhStatusM42: '苏醒的墓穴世界在寂静王率领下扩张贱民星域，而各大家族同时对抗帝国远征与自身古老诅咒。',
+        statusSafe: 'An exiled Necron lord must save his crumbling dynasty from an oncoming Imperial crusade and a terrifying curse of flesh.',
+        zhStatusSafe: '流亡的太空死灵领主必须面对逼近的帝国远征与吞噬理智的血肉诅咒，力挽家族狂澜。',
+        pitch: 'Nate Crowley’s 2025 omnibus bundles Ruin, Reign, and 4 companion stories into one complete, emotionally unforgettable Necron saga.',
+        zhPitch: '内特·克劳利 2025 合集一次打包《倾覆》《统治》与 4 篇配套故事，呈现震撼人心的现代死灵史诗。'
+      },
+      'orks': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['brutal-kunnin', 'da-big-dakka'],
+        formatLabel: '2-Book Arc',
+        zhFormatLabel: '2 部曲',
+        statusM42: 'Empowered by the Great Rift’s endless war, Ork Waaaghs! smash into forge worlds and Drukhari arenas alike under rising warbosses.',
+        zhStatusM42: '大裂隙带来的无休战火让绿皮 Waaagh! 空前壮大，从帝国铸造世界一路砸进暗灵族竞技场。',
+        statusSafe: 'An ambitious, hilariously reckless Ork upstart loots his way across M42 warzones in a gloriously chaotic rise to power.',
+        zhStatusSafe: '一名脑回路清奇又狂野爆笑的绿皮新星在 M42 战场一路抢掠，掀起停不下来的混乱狂潮。',
+        pitch: 'Mike Brooks’s direct Ufthak Blackhawk M42 two-book arc — laugh-out-loud Ork mayhem with zero homework required.',
+        zhPitch: '迈克·布鲁克斯执笔的乌夫萨克双部曲，从头笑到尾的现代 M42 绿皮爆爽入坑路线。',
+        bookPitches: {
+          'brutal-kunnin': ['Ufthak Blackhawk crashes an Adeptus Mechanicus forge world in the funniest modern 40K opener.', '乌夫萨克大闹机械修会铸造世界，现代 40K 最爆笑爽快的开局。'],
+          'da-big-dakka': ['Direct sequel throwing Ufthak’s mob straight into the neon nightmare city of Commorragh.', '正统续作，把乌夫萨克帮派直接丢进暗灵族魔都科摩罗大闹天宫。']
+        }
+      },
+      'black-templars': {
+        mode: 'arc',
+        author: 'Marc Collins',
+        bookIds: ['helbrecht-knight-of-the-throne'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'High Marshal Helbrecht crosses the Rubicon Primaris and leads the Black Templars’ eternal crusades across the burning fronts of Era Indomitus.',
+        zhStatusM42: '大元帅海尔布雷希特跨越原铸手术，率领黑色圣堂在不屈纪元的烽火前线永不停歇地圣战。',
+        statusSafe: 'The Black Templars’ fanatical supreme commander embarks on a high-stakes pilgrimage to recover a sacred relic in M42.',
+        zhStatusSafe: '黑色圣堂狂热的最高统帅在 M42 踏上一场孤注一掷的圣物夺回圣战。',
+        pitch: 'Marc Collins’s standalone M42 character spotlight puts you straight inside the zealotry and chainsword fury of the modern Black Templars.',
+        zhPitch: '马克·柯林斯的现代 M42 单行本，直接体验原铸时代黑色圣堂的极致狂热与链锯热血。',
+        bookPitches: {
+          'helbrecht-knight-of-the-throne': ['Follows High Marshal Helbrecht in Era Indomitus — pure Black Templars crusade energy in one self-contained read.', '聚焦原铸纪元的大元帅海尔布雷希特，一本独立成篇、战意拉满。']
+        }
+      },
+      'space-wolves': {
+        mode: 'omnibus',
+        author: 'Chris Wraight',
+        omniId: 'omni-legends-of-the-wolf',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        statusM42: 'Rebuilding after catastrophic wars on Fenris, the Space Wolves welcome Primaris Greyshields and strike out into the Great Rift.',
+        zhStatusM42: '经历芬里斯浩劫后，太空野狼接纳原铸增援并再度挥斧杀入大裂隙战区。',
+        statusSafe: 'A tight-knit pack of Space Wolves fights across three connected campaigns bridging the old era straight into M42.',
+        zhStatusSafe: '一支羁绊深厚的太空野狼战群历经三场相连战役，无缝串联旧纪元与现代 M42。',
+        pitch: 'Chris Wraight’s 2025 omnibus collects Blood of Asaheim, Stormcaller, and The Helwinter Gate — one unbroken saga carrying straight into Era Indomitus.',
+        zhPitch: '克里斯·赖特 2025 完整合集收录《阿萨海姆之血》三部曲，一条连贯主线直接跨入现代 M42。'
+      },
+      'imperial-fists': {
+        mode: 'arc',
+        author: 'Andy Clark',
+        bookIds: ['fist-of-the-imperium'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Fortifying Holy Terra and the Indomitus frontlines, the Imperial Fists deploy Primaris strike forces to break entrenched rebellions.',
+        zhStatusM42: '帝国之拳在固守神圣泰拉的同时，派遣原铸打击部队奔赴不屈远征前线镇压叛乱。',
+        statusSafe: 'An Imperial Fists strike force lands on a vital hive world to crush a hidden uprising with unyielding siege discipline.',
+        zhStatusSafe: '帝国之拳打击部队降临关键巢都世界，以钢铁般的纪律镇压潜伏叛乱。',
+        pitch: 'Clean, modern M42 Primaris Imperial Fists standalone by Andy Clark — stoic siege warfare with zero baggage.',
+        zhPitch: '安迪·克拉克执笔的现代 M42 原铸帝国之拳单行本，零门槛体验坚不可摧的钢铁意志。',
+        bookPitches: {
+          'fist-of-the-imperium': ['Modern M42 Imperial Fists in action against an escalating hive-world insurgency.', '现代 M42 帝国之拳正面迎战失控巢都起义的硬派实战。']
+        }
+      },
+      'crimson-fists': {
+        mode: 'arc',
+        author: 'Steve Parker',
+        bookIds: ['rynns-world'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        preRift: true,
+        statusM42: 'Rebuilt by Guilliman’s Primaris reinforcements after surviving near-extinction, the Crimson Fists remain the Imperium’s ultimate underdog defenders.',
+        zhStatusM42: '在濒临灭团的绝境中幸存并获基里曼原铸增援后，猩红之拳依然是帝国最顽强的孤军传奇。',
+        statusSafe: 'When catastrophe wipes out almost the entire chapter overnight, a handful of Crimson Fists veterans fight to save their homeworld.',
+        zhStatusSafe: '一夜之间几近全灭的猩红之拳残部，在焦土废墟中为保卫母星展开绝地反击。',
+        pitch: 'The iconic single-author Crimson Fists novel — still canon, zero prerequisites, and unmatched last-stand tension.',
+        zhPitch: '猩红之拳无可替代的单人经典之作——完全正史、零前置，孤城死守的张力拉满。',
+        bookPitches: {
+          'rynns-world': ['Pedro Kantor and his shattered chapter hold New Rynn City against an overwhelming Ork invasion.', '佩德罗·坎托率领残存战友在绿皮狂潮下死守新林恩城。']
+        }
+      },
+      'soul-drinkers': {
+        mode: 'omnibus',
+        author: 'Ben Counter',
+        omniId: 'omni-soul-drinkers-1',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Refounded with Primaris Marines in M42, the Soul Drinkers’ name still echoes from their legendary outlaw rebellion against Imperial corruption.',
+        zhStatusM42: '尽管在 M42 获原铸重建，饮魂者最传奇的篇章依然是当年反抗帝国腐败却拒绝混沌的亡命史诗。',
+        statusSafe: 'Branded renegades by the Imperium they bled for, a proud chapter refuses Chaos and fights on its own defiant terms.',
+        zhStatusSafe: '被效忠的帝国斥为叛徒，却断然拒绝混沌——一支孤高战团走出自己的叛逆之路。',
+        pitch: 'Ben Counter’s classic omnibus collects the first three Soul Drinkers novels in one unbroken renegade-loyalist arc.',
+        zhPitch: '本·康特合集一次收录饮魂者前三部曲，完整呈现最独特的“反帝国不反帝皇”传奇。'
+      },
+      'white-scars': {
+        mode: 'arc',
+        author: 'Robbie MacNiven',
+        bookIds: ['the-last-hunt'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'With Chogoris under relentless threat in the Era Indomitus, the White Scars strike at lightning speed across the Eastern Fringe.',
+        zhStatusM42: '面对不屈纪元对巧高里斯的威胁，白色疤痕以闪电奇袭驰骋于东部星域战线。',
+        statusSafe: 'A White Scars brotherhood races to defend a vital world from a relentless alien swarm with speed and cunning.',
+        zhStatusSafe: '白色疤痕战团以极速与智谋迎战席卷而来的异形巨潮。',
+        pitch: 'Robbie MacNiven’s modern M42 White Scars standalone — fast-paced jetbike warfare right as the Great Rift opens.',
+        zhPitch: '罗比·麦克尼文执笔的现代 M42 白色疤痕单行本，大裂隙开启之际的极速奇袭战。',
+        bookPitches: {
+          'the-last-hunt': ['High-velocity M42 White Scars warfare against Tyranids with zero prior series baggage.', '零前置门槛的 M42 白色疤痕对抗泰伦虫族极速大战。']
+        }
+      },
+      'raven-guard': {
+        mode: 'arc',
+        author: 'George Mann',
+        bookIds: ['shrike'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Led into the Era Indomitus by Chapter Master Kayvaan Shrike, the Raven Guard wage shadow wars behind enemy lines.',
+        zhStatusM42: '在凯万·施莱克带领下，暗鸦守卫于不屈纪元深入敌后展开暗影游击战。',
+        statusSafe: 'Follow the rise of the Raven Guard’s stealthiest commander through brutal guerrilla campaigns.',
+        zhStatusSafe: '跟随暗鸦守卫最具传奇色彩的暗影统帅，亲历敌后特种作战的惊险征程。',
+        pitch: 'George Mann’s standalone spotlight on Kayvaan Shrike — crisp, stealth-focused Space Marine fiction with no prerequisites.',
+        zhPitch: '乔治·曼执笔的凯万·施莱克单行本，干净利落的暗影特种作战入坑作。',
+        bookPitches: {
+          'shrike': ['Tracks Kayvaan Shrike’s guerrilla tactics and leadership philosophy in one focused novel.', '一本读懂凯万·施莱克的暗影战术与暗鸦守卫战团精神。']
+        }
+      },
+      'salamanders': {
+        mode: 'omnibus',
+        author: 'Nick Kyme',
+        omniId: 'omni-lords-of-nocturne',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Reinforced by Primaris battle-brothers in M42, the Salamanders remain the rare Space Marines who put human lives above cold tactics.',
+        zhStatusM42: '在 M42 获得原铸增援的火蜥蜴，依然是银河中罕见肯为凡人性命拼死相护的火焰工匠。',
+        statusSafe: 'Follow the volcanic forge-warriors of Nocturne across their complete flagship trilogy and companion tales.',
+        zhStatusSafe: '走进夜曲星的火山锻造战士，一口气读完火蜥蜴最经典的完整三部曲与短篇集。',
+        pitch: 'Nick Kyme’s 2024 modern omnibus edition bundles the complete Tome of Fire trilogy plus 10 short stories in one volume.',
+        zhPitch: '尼克·凯姆 2024 现代合集版一次打包《火焰之书》完整三部曲外加 10 篇短篇。'
+      },
+      'iron-hands': {
+        mode: 'arc',
+        author: 'Chris Wraight',
+        bookIds: ['wrath-of-iron'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        preRift: true,
+        statusM42: 'Cold, cybernetic, and ruthlessly logical, the Iron Hands wage unyielding wars of attrition across the darkest M42 fronts.',
+        zhStatusM42: '冰冷、机械化且冷酷理性的钢铁之手，在现代 M42 最黑暗的前线执行毫不动摇的消耗战。',
+        statusSafe: 'An Iron Hands strike force descends on a corrupted hive world where mercy is treated as a tactical flaw.',
+        zhStatusSafe: '钢铁之手降临腐化巢都世界，将冷酷算学推向极致。',
+        pitch: 'Chris Wraight’s acclaimed standalone captures the chilling essence of the Iron Hands better than any other single book.',
+        zhPitch: '克里斯·赖特广受好评的单行本，一本书将钢铁之手的冰冷美学与震撼尺度刻画到极致。',
+        bookPitches: {
+          'wrath-of-iron': ['Unflinching, self-contained showcase of Iron Hands doctrine and industrial grimdark warfare.', '毫不留情的独立佳作，完美展现钢铁之手的冷酷教义。']
+        }
+      },
+      'astra-militarum': {
+        mode: 'arc',
+        author: 'Justin D. Hill',
+        bookIds: ['cadia-stands', 'cadian-honour', 'traitor-rock'],
+        formatLabel: '3-Book Trilogy',
+        zhFormatLabel: '三部曲',
+        statusM42: 'Cadia broke before the Guard did — surviving Cadian regiments now fight across Era Indomitus carrying their shattered homeworld’s defiance.',
+        zhStatusM42: '卡迪亚碎裂，但星界军永不屈服——幸存卡迪亚军团在不屈纪元各条战线延续不灭荣光。',
+        statusSafe: 'Follow ordinary Cadian soldiers from the apocalyptic fall of their homeworld into the brutal campaigns of the new era.',
+        zhStatusSafe: '追随卡迪亚凡人士兵从母星末日死战一路迈入全新纪元的残酷征程。',
+        pitch: 'Justin D. Hill’s continuous Minka Lesk M42 trilogy takes you straight from Cadia’s fall into the modern Imperial Guard frontline.',
+        zhPitch: '贾斯汀·D·希尔执笔的明卡·莱斯克三部曲，从卡迪亚陷落一路无缝衔接现代 M42 星界军前线。',
+        bookPitches: {
+          'cadia-stands': ['Witness the Fall of Cadia from the muddy boots of ordinary Imperial Guard defenders.', '从普通凡人士兵的视角亲历卡迪亚陷落的末日血战。'],
+          'cadian-honour': ['Surviving Cadians fight to keep their identity alive in the chaotic aftermath of the Great Rift.', '幸存卡迪亚战士在大裂隙后的混乱战场中捍卫军团荣光。'],
+          'traitor-rock': ['Minka Lesk’s regiment faces a brutal fortress assault in the Era Indomitus.', '明卡·莱斯克率部在不屈纪元向绝险要塞发起硬仗攻坚。']
+        }
+      },
+      'adeptus-mechanicus': {
+        mode: 'arc',
+        author: 'Guy Haley',
+        bookIds: ['cawl-great-work', 'genefather', 'archmagos'],
+        formatLabel: '3-Book Trilogy',
+        zhFormatLabel: '三部曲',
+        statusM42: 'Archmagos Belisarius Cawl — creator of the Primaris Marines — hunts ancient Necron blackstone secrets to seal the Great Rift itself.',
+        zhStatusM42: '原铸计划缔造者贝利撒留·考尔奔走于星海，追寻远古黑石秘辛以求修补大裂隙。',
+        statusSafe: 'The Imperium’s most brilliant and controversial tech-priest embarks on daring expeditions into dead worlds and ancient alien tech.',
+        zhStatusSafe: '帝国最具天才与争议的大贤者踏上深入死寂星球与远古异形科技的惊险远征。',
+        pitch: 'Guy Haley’s continuous Belisarius Cawl M42 trilogy — essential modern Mechanicus lore that directly advances the main galactic plot.',
+        zhPitch: '盖伊·哈利执笔的贝利撒留·考尔完整三部曲，既读懂现代机械修会，又直击银河主线推进。',
+        bookPitches: {
+          'cawl-great-work': ['Cawl leads an expedition to the ruined world of Sotha, blending ancient mysteries with witty Mechanicus banter.', '考尔率队探索毁灭的索萨星，兼具宏大秘辛与毒舌机油佬幽默。'],
+          'genefather': ['Cawl’s grand scientific conclave collides with Chaos’s most infamous mad scientist, Fabius Bile.', '考尔的学术盛会撞上混沌最著名的疯狂科学家法比乌斯·拜尔。'],
+          'archmagos': ['The 2025 continuation pushing Cawl’s blackstone crusade deeper into the M42 endgame.', '2025 年最新续作，将考尔的黑石远征推向更深层的 M42 主线。']
+        }
+      },
+      'adepta-sororitas': {
+        mode: 'arc',
+        author: 'Jude Reid',
+        bookIds: ['morvenn-vahl-spear-of-faith'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Led by Abbess Sanctorum Morvenn Vahl — a High Lord of Terra — the Adepta Sororitas blaze across Era Indomitus in wars of living faith.',
+        zhStatusM42: '在泰拉高领主、圣女大修女长莫雯·瓦尔率领下，战斗修女于不屈纪元燃起炽烈信仰圣火。',
+        statusSafe: 'The supreme leader of the Sisters of Battle rides to break a terrifying siege in a blazing showcase of modern Sororitas warfare.',
+        zhStatusSafe: '战斗修女最高领袖亲赴危城，在炽烈圣火与重甲冲锋中正面击碎强敌。',
+        pitch: 'Jude Reid’s 2024 M42 standalone puts Morvenn Vahl front and center — zero prerequisites, maximum gothic grandeur.',
+        zhPitch: '裘德·里德 2024 现代 M42 单行本，聚焦最高领袖莫雯·瓦尔，零门槛感受极致哥特震撼。',
+        bookPitches: {
+          'morvenn-vahl-spear-of-faith': ['High-stakes M42 siege warfare starring the Abbess Sanctorum in her Paragon Warsuit.', '大修女长驾驭圣范战甲出阵的高燃现代 M42 围城大战。']
+        }
+      },
+      'imperial-knights': {
+        mode: 'arc',
+        author: 'Robert Rath',
+        bookIds: ['assassinorum-kingmaker'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Feudal Knight Houses hold vital warp routes across a fractured Imperium, balancing aristocratic politics with 40-foot war-walker duels.',
+        zhStatusM42: '封建骑士家族驾驭巨型战争机甲守护破碎帝国的航道，在宫廷权谋与机甲决斗间维系荣耀。',
+        statusSafe: 'An elite team of Imperial assassins infiltrates a proud Knight World’s royal tournament to prevent a civil war.',
+        zhStatusSafe: '精锐帝国刺客潜入骑士世界的盛大皇家比武，试图在暗流涌动的宫廷中阻止内战。',
+        pitch: 'Robert Rath’s wildly acclaimed M42 spy-thriller doubles as the single best introduction to Imperial Knight culture.',
+        zhPitch: '罗伯特·拉斯口碑炸裂的 M42 谍战神作，同时也是了解帝国骑士贵族与机甲决斗的最佳入口。',
+        bookPitches: {
+          'assassinorum-kingmaker': ['Espionage, succession intrigue, and towering Knight duels in one razor-sharp standalone.', '谍战权谋、王位继承与巨甲决斗融为一炉的独立神作。']
+        }
+      },
+      'grey-knights': {
+        mode: 'arc',
+        author: 'Aaron Dembski-Bowden',
+        bookIds: ['emperors-gift'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        preRift: true,
+        statusM42: 'With daemonic incursions surging through the Great Rift, the secretive silver-armored Grey Knights fight an endless shadow war.',
+        zhStatusM42: '大裂隙引发恶魔入侵潮，绝密的白银恶魔猎人灰骑士在暗影中打响永无止境的驱魔之战。',
+        statusSafe: 'A young Grey Knight psyker confronts both a terrifying daemonic invasion and the ruthless secrecy of the Imperium itself.',
+        zhStatusSafe: '一名年轻灰骑士灵能者直面恐怖恶魔入侵与帝国最冷酷的保密铁律。',
+        pitch: 'Aaron Dembski-Bowden’s standalone masterpiece remains the undisputed best entry into Grey Knights lore.',
+        zhPitch: '亚伦·登布斯基-鲍登执笔的独立神作，至今仍是灰骑士入坑无可争议的第一选择。',
+        bookPitches: {
+          'emperors-gift': ['Combines cosmic daemon-hunting with the explosive clash between Grey Knights and Space Wolves.', '兼具震撼驱魔大战与灰骑士、太空野狼的激烈碰撞。']
+        }
+      },
+      'deathwatch': {
+        mode: 'arc',
+        author: 'Ed. Christian Dunn',
+        bookIds: ['deathwatch-xenos-hunters'],
+        formatLabel: '1 Anthology',
+        zhFormatLabel: '1 本短篇集',
+        preRift: true,
+        statusM42: 'Elite kill-teams drawn from rival Space Marine Chapters stand watch over alien-infested sectors across the fractured galaxy.',
+        zhStatusM42: '由各战团精锐组成的黑甲死亡守望杀戮小队，在破碎银河各处执行高危异形猎杀任务。',
+        statusSafe: 'Black-armored special-forces Space Marines from rival chapters must overcome distrust to hunt the galaxy’s deadliest aliens.',
+        zhStatusSafe: '来自不同战团的黑甲特种战士被迫放下成见，深入绝境猎杀最致命的异形。',
+        pitch: 'Our catalog’s cleanest entry into Deathwatch kill-team missions — compact self-contained alien-hunting ops.',
+        zhPitch: '目录中最直接的死亡守望入坑选集，紧凑独立的异形猎杀特种任务。',
+        bookPitches: {
+          'deathwatch-xenos-hunters': ['Fast-moving kill-team missions showcasing how rival Space Marine chapters fight as one squad.', '节奏紧凑的杀戮小队任务，展现不同战团战士如何磨合成一体。']
+        }
+      },
+      'black-legion': {
+        mode: 'arc',
+        author: 'Aaron Dembski-Bowden',
+        bookIds: ['talon-of-horus', 'black-legion'],
+        formatLabel: '2-Book Arc',
+        zhFormatLabel: '2 部曲',
+        preRift: true,
+        statusM42: 'Abaddon the Despoiler shattered Cadia to open the Great Rift and now allies with Vashtorr the Arkifane to reshape the galaxy.',
+        zhStatusM42: '掠夺者阿巴顿击碎卡迪亚撕开大裂隙，如今更与瓦什托尔联手重塑银河格局。',
+        statusSafe: 'Witness how broken exiles inside the Eye of Terror forged the most feared Chaos Legion in the galaxy.',
+        zhStatusSafe: '见证流亡恐惧之眼的败军残部如何重铸银河最令人生畏的混沌军团。',
+        pitch: 'Aaron Dembski-Bowden’s definitive two-book arc — still canon and by far the best way to understand Abaddon and modern Chaos.',
+        zhPitch: '亚伦·登布斯基-鲍登执笔的巅峰双部曲——正史必读，理解阿巴顿与现代混沌阵营的最佳起点。',
+        bookPitches: {
+          'talon-of-horus': ['Introduces Iskandar Khayon and the birth of the Black Legion inside the surreal Eye of Terror.', '通过伊斯坎达尔·卡扬的视角见证黑色军团在恐惧之眼中的诞生。'],
+          'black-legion': ['Follows the Legion’s explosive breakout from the Eye in the First Black Crusade.', '紧接黑色军团冲破恐惧之眼、掀起第一次黑色远征的震撼篇章。']
+        }
+      },
+      'night-lords': {
+        mode: 'omnibus',
+        author: 'Aaron Dembski-Bowden',
+        omniId: 'omni-night-lords',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Fractured into pirate warbands stalking Imperium Nihilus, the Night Lords remain 40K’s sharpest dark-comedy villain POV.',
+        zhStatusM42: '化整为零潜行于暗面帝国的午夜领主，至今仍是战锤 40K 最富人味的毒舌反派群像。',
+        statusSafe: 'Follow a battered squad of bitter, darkly funny traitor Space Marines scraping by aboard a dying cruiser.',
+        zhStatusSafe: '追随一支毒舌、悲情又冷酷的叛徒小队，在破旧巡洋舰上挣扎求生。',
+        pitch: 'Widely ranked as one of the greatest omnibuses Black Library ever published — 3 novels + shorts by one author, zero homework needed.',
+        zhPitch: '公认黑图书馆史上最佳合集之一——单作者完整三部曲加短篇，零门槛入坑神作。'
+      },
+      'iron-warriors': {
+        mode: 'omnibus',
+        author: 'Graham McNeill',
+        omniId: 'omni-iron-warriors',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Bitter industrial siege-masters of the Iron Warriors continue grinding Imperial fortresses to dust across the Great Rift’s warzones.',
+        zhStatusM42: '冷血的钢铁勇士攻城大师在大裂隙各条战线持续以重炮与算学碾碎帝国要塞。',
+        statusSafe: 'An Iron Warriors warband descends on a mighty Imperial fortress world in an unrelenting industrial siege.',
+        zhStatusSafe: '钢铁勇士军团逼近固若金汤的帝国要塞，展开令人窒息的工业级绞肉围城战。',
+        pitch: 'Graham McNeill’s complete Honsou omnibus anchors the Iron Warriors with Storm of Iron and 7 connected follow-ups.',
+        zhPitch: '格雷厄姆·麦克尼尔执笔的洪索完整合集，以《钢铁风暴》领衔收录全部连贯续篇。'
+      },
+      'world-eaters': {
+        mode: 'arc',
+        author: 'David Guymer',
+        bookIds: ['angron-red-angel'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Daemon Primarch Angron has returned to realspace in M42, carving bloody trails across Era Indomitus warzones.',
+        zhStatusM42: '恶魔原体安格隆在 M42 重返现实宇宙，于不屈纪元战场掀起猩红狂潮。',
+        statusSafe: 'As a terrifying crimson tide gathers in M42, rival World Eaters warbands converge on the return of their unstoppable primarch.',
+        zhStatusSafe: '猩红狂潮在 M42 汇聚，各路吞世者战帮迎向不可阻挡的血神化身回归。',
+        pitch: 'David Guymer’s modern M42 standalone brings the World Eaters’ current-era fury straight to the page.',
+        zhPitch: '大卫·盖默执笔的现代 M42 单行本，直接感受吞世者军团在当代战场的狂暴血战。',
+        bookPitches: {
+          'angron-red-angel': ['Modern M42 World Eaters spotlight following the Legion’s shattering return under Angron.', '现代 M42 吞世者独立力作，直击安格隆回归后的血腥风暴。']
+        }
+      },
+      'thousand-sons': {
+        mode: 'omnibus',
+        author: 'John French',
+        omniId: 'omni-ahriman',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Magnus the Red rules a psychic empire from the Planet of the Sorcerers while exiled arch-sorcerer Ahriman hunts forbidden power in M42.',
+        zhStatusM42: '马格努斯在巫师之星建立灵能国度，而流亡首席巫师阿里曼在 M42 继续追寻改写命运的禁忌力量。',
+        statusSafe: 'An exiled sorcerer-lord schemes to undo an ancient curse that turned his entire Legion into armored dust.',
+        zhStatusSafe: '流亡的千子巫师领主步步为营，企图逆转将整个军团化为尘埃的古老诅咒。',
+        pitch: 'John French’s Ahriman omnibus bundles Exile, Sorcerer, and Unchanged into one gripping arcane saga that feeds directly into his M42 sequels.',
+        zhPitch: '约翰·法兰奇的《阿里曼合集》收录前三部曲，直接衔接他在 M42 的最新续作。',
+        nextByAuthor: {
+          bookId: 'ahriman-eternal',
+          en: 'Next by John French (M42): Ahriman: Eternal → Ahriman: Undying →',
+          zh: '约翰·法兰奇同作者 M42 续作：《阿里曼：永恒》→《阿里曼：不死》 →'
+        }
+      },
+      'emperors-children': {
+        mode: 'arc',
+        author: 'Jude Reid',
+        bookIds: ['fulgrim-the-perfect-son'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Daemon Primarch Fulgrim has stepped back onto the M42 stage, challenging his fractured Emperor’s Children champions in a deadly contest.',
+        zhStatusM42: '恶魔原体福格瑞姆于 M42 再度登台，向四分五裂的帝皇之子冠军们抛出致命试炼。',
+        statusSafe: 'Obsessive Chaos duellists and warlords vie for their returned Primarch’s favor on a besieged Imperial world.',
+        zhStatusSafe: '痴迷完美的混沌剑术大师与军阀在被围攻的帝国世界上竞逐原体青睐。',
+        pitch: 'Jude Reid’s 2025 M42 standalone brings Fulgrim and the modern Emperor’s Children into sharp focus with zero homework.',
+        zhPitch: '裘德·里德 2025 现代 M42 单行本，零前置直击福格瑞姆与帝皇之子的华丽回归。',
+        bookPitches: {
+          'fulgrim-the-perfect-son': ['Flagship 2025 M42 Emperor’s Children novel spotlighting Fulgrim’s modern return.', '2025 旗舰级 M42 帝皇之子单行本，聚焦福格瑞姆的当代回归。']
+        }
+      },
+      'fabius-bile': {
+        mode: 'omnibus',
+        author: 'Josh Reynolds',
+        omniId: 'omni-fabius-bile',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Now clashing directly with Belisarius Cawl in M42 (Genefather), Fabius Bile remains Chaos’s most razor-witted atheist mad scientist.',
+        zhStatusM42: '如今已在 M42 与考尔正面交锋（《基因之父》），法比乌斯·拜尔依然是混沌中最毒舌的无神论疯狂科学家。',
+        statusSafe: 'A brilliant renegade geneticist strolls through the Eye of Terror refusing to bow to gods or daemons.',
+        zhStatusSafe: '一名才华横溢的叛徒基因科学家漫步恐惧之眼，既不信神明也不向恶魔低头。',
+        pitch: 'Josh Reynolds’s complete 3-novel omnibus is darkly hilarious, self-contained, and the ultimate setup for Bile’s M42 appearances.',
+        zhPitch: '乔什·雷诺兹完整三部曲合集，冷嘲幽默又独立完整，是理解拜尔现代 M42 登场的完美基石。'
+      },
+      'alpha-legion': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['renegades-harrowmaster'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Splintered into dozens of rival spy-cells across Era Indomitus, the Alpha Legion tests whether any warlord can unite the Hydra.',
+        zhStatusM42: '在不屈纪元分裂为数十支互相算计的特工战帮，阿尔法军团正面临能否重聚九头蛇的权谋博弈。',
+        statusSafe: 'A sharp Alpha Legion commander plays Imperial defenders and rival traitor cells against each other in a brilliant M42 heist-war.',
+        zhStatusSafe: '精明的阿尔法军团指挥官在 M42 同时操弄帝国守军与敌对叛徒，上演烧脑谍战大戏。',
+        pitch: 'Mike Brooks’s standalone M42 Alpha Legion thriller — clever, funny, and completely accessible to newcomers.',
+        zhPitch: '迈克·布鲁克斯执笔的现代 M42 阿尔法军团烧脑单行本，机智过瘾、零门槛入坑。',
+        bookPitches: {
+          'renegades-harrowmaster': ['Modern M42 Alpha Legion spycraft, double-crosses, and warband politics in one crisp book.', '一本囊括现代 M42 阿尔法军团谍战、反水与战帮权谋的精彩单行本。']
+        }
+      },
+      'word-bearers': {
+        mode: 'omnibus',
+        author: 'Anthony Reynolds',
+        omniId: 'omni-word-bearers',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        preRift: true,
+        statusM42: 'Fanatical Dark Apostles preach Chaos across Imperium Nihilus while pursuing sinister schemes against the Indomitus Crusade.',
+        zhStatusM42: '狂热的黑暗使徒在暗面帝国散播混沌福音，暗中阻击不屈远征。',
+        statusSafe: 'Step inside the ruthless dark theology and internal power struggles of a Word Bearers warhost.',
+        zhStatusSafe: '深入怀言者军团冷酷的黑暗神学与步步惊心的内部权力斗争。',
+        pitch: 'Anthony Reynolds’s complete 3-novel omnibus gives you the full, unvarnished Word Bearers villain experience in one purchase.',
+        zhPitch: '安东尼·雷诺兹完整三部曲合集，一本读透怀言者狂信徒的黑暗史诗。'
+      },
+      'red-corsairs': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['huron-blackheart-maelstrom'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'From his pirate empire inside the Maelstrom, Huron Blackheart commands the largest non-Legion Chaos fleet in M42.',
+        zhStatusM42: '盘踞大漩涡的休伦·黑心统领着现代 M42 规模最庞大的非军团混沌海盗帝国。',
+        statusSafe: 'A charismatic space-pirate tyrant juggles mutinous lieutenants and rival raids inside a raging warp storm.',
+        zhStatusSafe: '魅力十足的星际海盗暴君在狂暴大漩涡内周旋于各怀鬼胎的副官与敌对劫掠者之间。',
+        pitch: 'Mike Brooks’s standalone M42 pirate-cartel thriller puts Huron Blackheart’s swagger and cunning front and center.',
+        zhPitch: '迈克·布鲁克斯执笔的现代 M42 星际海盗枭雄单行本，尽显休伦·黑心的嚣张权谋。',
+        bookPitches: {
+          'huron-blackheart-maelstrom': ['Fast, punchy M42 Chaos pirate intrigue with zero prior reading required.', '节奏凌厉的现代 M42 混沌海盗权谋佳作，零前置即可畅读。']
+        }
+      },
+      'sons-of-horus': {
+        mode: 'arc',
+        author: 'Dan Abnett',
+        bookIds: ['horus-rising'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        origin30k: true,
+        statusM42: 'The Sons of Horus belong to 30K — their fall sparked the Horus Heresy and eventually gave birth to M42’s Black Legion.',
+        zhStatusM42: '荷鲁斯之子属于 30K 起源纪元——他们的堕落点燃了荷鲁斯之乱，并最终演化为 M42 的黑色军团。',
+        statusSafe: 'Meet the galaxy’s brightest, proudest Space Marine Legion at the height of humanity’s golden crusade — right before everything cracks.',
+        zhStatusSafe: '在人类大远征最辉煌的巅峰时刻，结识最耀眼的星际战士军团——就在一切裂变爆发前夜。',
+        pitch: 'Because the Sons of Horus are a 30K Legion, Dan Abnett’s iconic Horus Rising is their one true front door.',
+        zhPitch: '荷鲁斯之子为 30K 专属军团，丹·阿布内特的传奇开山作《荷鲁斯崛起》是唯一正统入口。',
+        bookPitches: {
+          'horus-rising': ['The legendary opener of the Horus Heresy — sharp character drama before the galaxy burns.', '荷鲁斯之乱的传奇开篇，在银河焚毁前夜展现扣人心弦的人物群像。']
+        }
+      },
+      'tyranids': {
+        mode: 'arc',
+        author: 'Darius Hinks',
+        bookIds: ['leviathan-hinks'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Hive Fleet Leviathan has erupted into the galactic west, launching the catastrophic Fourth Tyrannic War of 10th Edition M42.',
+        zhStatusM42: '利维坦虫巢舰队突袭银河西部，掀起现代 M42 第十版核心战线“第四次泰伦战争”。',
+        statusSafe: 'An Ultramarines veteran force races to save an unsuspecting Imperial world as a massive Tyranid hive fleet blots out the sky.',
+        zhStatusSafe: '当遮天蔽日的泰伦虫巢舰队降临，极限战士精锐部队必须在绝望虫潮中守住关键世界。',
+        pitch: 'Darius Hinks’s official 10th Edition tie-in standalone drops you straight into the active Fourth Tyrannic War.',
+        zhPitch: '达柳斯·辛克斯执笔的十版官方主线单行本，直接空降现代第四次泰伦战争前线。',
+        bookPitches: {
+          'leviathan-hinks': ['Direct M42 Fourth Tyrannic War survival horror — zero homework needed.', '直击 M42 第四次泰伦战争的末日求生硬仗，零前置入坑。']
+        }
+      },
+      'aeldari': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['voidscarred'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Navigating a galaxy torn open by the Great Rift, Craftworld Aeldari and Corsair fleets fight to outmaneuver Chaos and survive extinction.',
+        zhStatusM42: '在大裂隙撕裂的银河中，方舟艾达与海盗舰队凭灵巧机动与预言在灭绝边缘周旋。',
+        statusSafe: 'A daring band of Aeldari Corsairs plunges into high-stakes M42 void-raiding and faction intrigue.',
+        zhStatusSafe: '大胆桀骜的艾达星际海盗在现代 M42 掀起高风险虚空劫掠与阵营博弈。',
+        pitch: 'Mike Brooks’s 2025 standalone delivers sleek, modern M42 Aeldari action with zero multi-book baggage.',
+        zhPitch: '迈克·布鲁克斯 2025 现代单行本，轻快犀利地呈现 M42 艾达星灵冒险，零前置门槛。',
+        bookPitches: {
+          'voidscarred': ['Fresh 2025 M42 Aeldari standalone packed with pirate swagger and sharp character work.', '2025 年最新 M42 艾达独立力作，兼具星际海盗洒脱与鲜活群像。']
+        }
+      },
+      'ynnari': {
+        mode: 'arc',
+        author: 'Gav Thorpe',
+        bookIds: ['ghost-warrior', 'wild-rider'],
+        formatLabel: '2-Book Arc',
+        zhFormatLabel: '2 部曲',
+        statusM42: 'Born from the Gathering Storm, the Ynnari unite Craftworlders, Drukhari, and Harlequins in a desperate quest to awaken the God of the Dead.',
+        zhStatusM42: '诞生于风暴聚集的死神军联合方舟、暗灵与丑角，孤注一掷试图唤醒死神打破诅咒。',
+        statusSafe: 'A fragile alliance of rival Aeldari factions hunts ancient relics across the newly fractured galaxy.',
+        zhStatusSafe: '昔日敌对的艾达各派结成脆弱同盟，在撕裂的银河中追寻古老圣物。',
+        pitch: 'Gav Thorpe’s Rise of the Ynnari duology is the complete, self-contained M42 chronicle of the faction.',
+        zhPitch: '加夫·索普执笔的《死神军崛起》双部曲，完整涵盖死神军的现代 M42 核心故事。',
+        bookPitches: {
+          'ghost-warrior': ['Introduces Yvraine, the Visarch, and the Ynnari’s perilous mission to a lost Craftworld.', '介绍伊芙蕾妮与死神军深入失落方舟世界的惊险启程。'],
+          'wild-rider': ['Direct sequel diving into Saim-Hann and ancient Aeldari–Necron history.', '正统续作，深入赛姆汉方舟与远古艾达—死灵秘辛。']
+        }
+      },
+      'drukhari': {
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['lelith-hesperax-queen-of-knives'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Inside the twilight metropolis of Commorragh, Supreme Overlord Vect’s lethal politics collide with Ynnari plots and arena legends.',
+        zhStatusM42: '在暮色魔都科摩罗中，霸主维克特的致命权谋与竞技场传奇人物激烈交锋。',
+        statusSafe: 'The deadliest gladiator in the Dark City returns to Commorragh and walks straight into a deadly palace trap.',
+        zhStatusSafe: '暗黑之城最致命的女角斗士重返科摩罗，一脚踏入步步杀机的宫廷陷阱。',
+        pitch: 'Mike Brooks’s 2024 M42 standalone puts Drukhari blade-artistry and Commorragh intrigue into one razor-sharp read.',
+        zhPitch: '迈克·布鲁克斯 2024 现代 M42 单行本，一本尽享暗灵族刀锋美学与科摩罗黑吃黑权谋。',
+        bookPitches: {
+          'lelith-hesperax-queen-of-knives': ['Lelith Hesperax returns to Commorragh in a fast, lethal M42 standalone.', '莉莉丝·赫斯佩拉克斯重返科摩罗的凌厉现代 M42 单行本。']
+        }
+      },
+      'tau-empire': {
+        mode: 'arc',
+        author: 'Noah Van Nguyen',
+        bookIds: ['elemental-council'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Expanding into the Fifth Sphere across the Startide Nexus, the T’au Empire confronts Space Marine insurgents and grimdark realities.',
+        zhStatusM42: '穿越星潮裂隙推进第五球体扩张的钛帝国，在边境正面遭遇星际战士与黑暗银河现实。',
+        statusSafe: 'A five-caste T’au council must outthink a deadly guerrilla threat on a newly annexed Imperial world.',
+        zhStatusSafe: '由五大种姓组成的钛族议会团队必须在刚接管的边境星球上智斗致命游击强敌。',
+        pitch: 'Noah Van Nguyen’s acclaimed 2024 M42 standalone showcases every T’au caste at its sharpest — zero prior lore needed.',
+        zhPitch: '诺亚·范·阮 2024 高分现代单行本，零门槛全面展现钛帝国五大种姓的智慧碰撞。',
+        bookPitches: {
+          'elemental-council': ['Smart, tense M42 counter-insurgency thriller widely praised as the best modern T’au novel.', '广受赞誉的现代 M42 钛帝国反游击智斗佳作。']
+        }
+      },
+      'genestealer-cults': {
+        mode: 'arc',
+        author: 'Adrian Tchaikovsky',
+        bookIds: ['day-of-ascension'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Hidden beneath Imperial forge worlds and hives across M42, Genestealer Cults spark desperate worker uprisings to herald the Star Children.',
+        zhStatusM42: '潜伏于帝国铸造世界与巢都底层的基因窃取者教派，在 M42 频频点燃底层起义暗火。',
+        statusSafe: 'Oppressed factory workers on a brutal Mechanicus world plan a secret revolution — with a haunting alien twist.',
+        zhStatusSafe: '在冷酷机械修会世界饱受压迫的底层工人秘密筹划起义，却藏着令人脊背发凉的异形真相。',
+        pitch: 'Hugo-winner Adrian Tchaikovsky’s tight, empathetic M42 standalone is one of Black Library’s best single-book intros.',
+        zhPitch: '雨果奖得主阿德里安·柴可夫斯基执笔的 M42 独立神作，共情与寒意拉满的绝佳单本入口。',
+        bookPitches: {
+          'day-of-ascension': ['Class-war suspense meets cosmic horror on a grimdark Mechanicus forge world.', '阶级起义悬疑与宇宙级寒意在铸造世界激烈碰撞。']
+        }
+      },
+      'leagues-of-votann': {
+        mode: 'arc',
+        author: 'Gav Thorpe',
+        bookIds: ['the-high-kahls-oath'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        statusM42: 'Emerging from the volatile Galactic Core as the Great Rift destabilizes their Ancestor Cores, the Kin strike lucrative deals and fierce grudges.',
+        zhStatusM42: '随着大裂隙动摇银河核心的先祖核心，沃坦联盟的族人走出星核，在星海展开契约远征。',
+        statusSafe: 'A newly minted Kin commander leads her crew on a high-stakes salvage expedition into a lethal cosmic frontier.',
+        zhStatusSafe: '新任族人指挥官率领船员驶入危机四伏的深空边疆，执行一单高风险打捞契约。',
+        pitch: 'Gav Thorpe’s 2024 debut novel is the first-ever Leagues of Votann book — zero homework and pure frontier grit.',
+        zhPitch: '加夫·索普 2024 首部沃坦联盟官方长篇小说——零前置、硬朗边疆科幻风味十足。',
+        bookPitches: {
+          'the-high-kahls-oath': ['The official M42 introduction to Kin culture, Ironkin companions, and high-stakes core salvage.', '官方 M42 沃坦联盟入门首作，带你认识族人文化与铁人同伴。']
+        }
+      }
+    };
+
+    function getStartAccent(pick) {
+      return START_ACCENTS[pick] || '#E11D48';
     }
 
     function syncStartUrl(replace) {
       const sp = new URLSearchParams();
-      const isDefault = state.startGoal === 'first' && state.startMode === 'faction' && state.startPick === 'black-templars' && !state.startIncludeLineage;
+      const pick = resolveStartPick(state.startPick);
+      const isDefault = pick === 'main-galaxy';
       if (!isDefault) {
         sp.set('view', 'start');
-        if (state.startGoal !== 'first') sp.set('goal', state.startGoal);
-        if (state.startMode !== 'faction') sp.set('mode', state.startMode);
-        if (state.startPick && !(state.startMode === 'faction' && state.startPick === 'black-templars')) sp.set('pick', state.startPick);
-        if (state.startIncludeLineage) sp.set('lineage', '1');
+        sp.set('pick', pick);
+      }
+      const curSp = new URLSearchParams(window.location.search || '');
+      const curSpoiler = curSp.get('spoiler');
+      if (curSpoiler === 'safe' || curSpoiler === 'full') {
+        sp.set('view', 'start');
+        sp.set('spoiler', curSpoiler);
       }
       const q = sp.toString();
       const nextUrl = q ? ('?' + q) : window.location.pathname;
@@ -3447,118 +4098,58 @@
       } catch (e) {}
     }
 
-    function getStartRecommendations() {
-      const goal = state.startGoal || 'first';
-      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
-      const includeLin = Boolean(state.startIncludeLineage) || goal === '30k';
-
-      if (goal === 'overview') {
-        const picks = ['fall-of-cadia', 'horus-rising', 'infinite-and-divine'].map(id => BOOK_MAP[id]).filter(Boolean);
-        return { primary: picks[0] || null, next: picks.slice(1), fg: null, parentFg: null, isOverview: true };
-      }
-
-      if (mode === 'vibe') {
-        const vibeObj = STARTER_VIBES.find(v => v.id === state.startPick) || STARTER_VIBES[0];
-        const vc = START_VIBE_COPY[vibeObj.id] || {};
-        const primaryId = (goal === '30k' && vibeObj.id === 'horus-rising') ? 'horus-rising' : (vc.overrideStart || vibeObj.id);
-        const primary = BOOK_MAP[primaryId] || BOOK_MAP[vibeObj.id];
-        const nextEdges = primary ? (ADJ_OUT[primary.id] || []).filter(e => BOOK_MAP[e.to]).map(e => BOOK_MAP[e.to]) : [];
-        return { primary, next: nextEdges.slice(0, 2), fg: null, parentFg: null, vibeObj, isOverview: false };
-      }
-
-      const fg = FACTION_GUIDE_MAP[state.startPick] || FACTION_GUIDE_MAP['black-templars'] || FACTION_GUIDES[0];
-      const parentFg = fg.parentLineage ? FACTION_GUIDE_MAP[fg.parentLineage] : null;
-      const pool = getFactionGuideBooks(fg, { includeLineage: includeLin });
-
-      let ranked = pool.slice();
-      if (goal === 'first') {
-        ranked.sort((a, b) => {
-          const sa = (a.id === fg.startId ? -100 : 0) + (a.entryPoint ? -20 : 0) + ((a.loreRole || []).includes('standalone') ? -5 : 0);
-          const sb = (b.id === fg.startId ? -100 : 0) + (b.entryPoint ? -20 : 0) + ((b.loreRole || []).includes('standalone') ? -5 : 0);
-          return sa - sb || a.order - b.order;
-        });
-      } else if (goal === 'm42') {
-        ranked = pool.filter(b => b.era === 'era6' || b.era === 'era7' || (b.loreRole || []).includes('core'));
-        if (!ranked.length) ranked = pool.slice();
-        ranked.sort((a, b) => {
-          const sa = ((a.era === 'era6' || a.era === 'era7') ? -30 : 0) + ((a.loreRole || []).includes('core') ? -20 : 0) + (a.id === fg.startId ? -10 : 0);
-          const sb = ((b.era === 'era6' || b.era === 'era7') ? -30 : 0) + ((b.loreRole || []).includes('core') ? -20 : 0) + (b.id === fg.startId ? -10 : 0);
-          return sa - sb || a.order - b.order;
-        });
-      } else if (goal === '30k') {
-        const early = pool.filter(b => b.era === 'era1' || b.era === 'era2' || b.era === 'era3');
-        ranked = early.length ? early : pool.slice();
-        ranked.sort((a, b) => ((b.loreRole || []).includes('core') ? 1 : 0) - ((a.loreRole || []).includes('core') ? 1 : 0) || a.order - b.order);
-      }
-
-      const primary = ranked[0] || BOOK_MAP[fg.startId];
-      const next = ranked.filter(b => !primary || b.id !== primary.id).slice(0, 2);
-      return { primary, next, fg, parentFg, isOverview: false };
-    }
-
-    const START_SAFE_BLURBS = {
-      'betrayer': ['Two volatile legions ride shoulder-to-shoulder into Ultramar — testing loyalty, rage, and brotherhood at the breaking point.', '两支暴烈的军团并肩杀入极限星域，忠诚、怒火与手足情谊在临界点上激烈碰撞。'],
-      'lords-of-silence': ['Aboard a slow, living plague cruiser after a galaxy-changing war, a weary warband chooses its next target.', '在改写银河的大战余波中，一支疲惫的瘟疫战团乘着活体战舰缓缓锁定下一个猎物。'],
-      'thousand-sons': ['Brilliant scholar-warriors chase forbidden psychic knowledge — unaware of how high the cost will be.', '博学的灵能学者战士追寻禁忌真理，浑然不知代价远超想象。'],
-      'fulgrim': ['Obsessive artists and swordmasters push perfection further than any human mind can safely hold.', '痴迷完美的艺术与剑术大师们不断超越界限，逐渐滑向失控的漩涡。'],
-      'lion-son-of-forest': ['An ancient knight wakes alone in a darkened galaxy and begins gathering scattered brothers.', '一位古老骑士在黑暗裂隙中独自苏醒，开始召集失散的昔日兄弟。'],
-      'helsreach': ['A grim chaplain is ordered to hold a sprawling hive city beside ordinary mortal defenders against overwhelming odds.', '冷峻的牧师奉命与凡人士兵并肩死守巨型巢都，直面如海般的绿皮狂潮。'],
-      'wrath-of-iron': ['Cold, cybernetic warriors arrive to break a corrupted hive world — calculating victory without mercy.', '冰冷的机械改造战士降临腐化巢都，以毫无怜悯的算学换取胜利。'],
-      'talon-of-horus': ['Broken veterans drifting inside the Eye of Terror search for a purpose worth swearing a new oath to.', '流亡恐惧之眼的败军残部在废墟间寻找值得再次立誓的全新旗帜。'],
-      'storm-of-iron': ['An industrial siege company arrives at an unbreakable fortress world ready to grind its walls to dust.', '冷血攻城连队逼近坚不可摧的要塞世界，誓要将其城墙一寸寸碾成灰烬。'],
-      'huron-blackheart-maelstrom': ['A scarred pirate tyrant balances treacherous lieutenants and rival raids inside a raging warp storm.', '盘踞于亚空间风暴中的海盗暴君周旋于各怀鬼胎的副官与敌对劫掠者之间。'],
-      'first-and-only': ['A tough commissar leads a tight-knit regiment of ordinary soldiers into ruthless trench warfare.', '硬派政委率领一群命运相连的凡人士兵踏入残酷星际堑壕战场。'],
-      'emperors-gift': ['A secretive daemon-hunter stands on the razor line between terrifying victory and harsh Imperial secrecy.', '神秘的恶魔猎人站在惊险胜利与冷酷保密铁律之间的刀刃上。'],
-      'path-of-the-renegade': ['Inside a lethal twilight metropolis, an ambitious outcast sets a dangerous palace intrigue in motion.', '在危机四伏的暮色魔都中，一名野心勃勃的流亡者掀开了致命的宫廷暗局。']
-    };
-
-    function getFactionMonogram(fg) {
-      const words = fg.name.replace(/['’/]/g, ' ').trim().split(/\s+/).filter(Boolean);
-      if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
-      return fg.name.slice(0, 2).toUpperCase();
-    }
-
-    function renderStartFactionGrid(container) {
+    function renderStartFactionPills(container) {
       if (!container) return;
       const zh = isZh();
       const q = (state.startSearch || '').trim().toLowerCase();
-      const shownFactions = FACTION_GUIDES.filter(f => {
-        if (q) return [f.name, f.zhName, f.vibe, f.zhVibe, f.id, f.lineageLabel || ''].join(' ').toLowerCase().includes(q);
-        return f.category === state.startCat;
-      });
-      container.innerHTML = shownFactions.map(f => {
-        const cnt = getFactionGuideBooks(f, { includeLineage: false }).length;
-        const act = state.startPick === f.id;
-        const artInfo = getFactionArtInfo(f.id);
-        const badgeLabel = zh
-          ? (f.zhVibe || f.vibe).split(/[与·/]/)[0].trim().slice(0, 8)
-          : f.vibe.split(/\s*[&·/,]\s*/)[0].trim().split(/\s+/).slice(0, 2).join(' ');
+      const activePick = resolveStartPick(state.startPick);
+      let ids = [];
+      if (q) {
+        for (const g of START_GROUPS) {
+          for (const fid of g.ids) {
+            const fg = FACTION_GUIDE_MAP[fid];
+            if (!fg) continue;
+            const hay = [fg.name, fg.zhName, fg.id, fg.lineageLabel || ''].join(' ').toLowerCase();
+            if (hay.includes(q)) ids.push(fid);
+          }
+        }
+      } else {
+        const grp = START_GROUPS.find(g => g.id === state.startCat) || START_GROUPS[0];
+        ids = grp.ids.filter(fid => Boolean(FACTION_GUIDE_MAP[fid]));
+      }
+
+      if (!ids.length) {
+        container.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-2">${ui('No factions match your filter. Try another name or clear search.', '没有匹配的阵营，请清空搜索词重试。')}</div>`;
+        return;
+      }
+
+      container.innerHTML = ids.map(fid => {
+        const fg = FACTION_GUIDE_MAP[fid];
+        const cfg = START_M42_PATHS[fid];
+        const accent = getStartAccent(fid);
+        const isSel = activePick === fid;
+        const name = zh ? (fg.zhName || fg.name) : fg.name;
+        const tag = cfg && cfg.mode === 'omnibus'
+          ? ui('Omnibus', '合集')
+          : (cfg && cfg.preRift ? ui('Classic', '经典') : (cfg && cfg.origin30k ? '30K' : ''));
         return `
-          <button type="button" data-start-pick-faction="${escapeHtml(f.id)}" aria-pressed="${act}" style="--fc: ${f.color || 'var(--primary)'};" class="start-visual-card${act ? ' is-active' : ''}">
-            <div class="start-visual-media">
-              ${artInfo.src ? `<img src="${artInfo.src}" alt="" loading="lazy" />` : ''}
-              <div class="start-visual-tint" style="background: ${artInfo.tint};"></div>
-              <div class="start-visual-scrim"></div>
-              <span class="start-monogram" aria-hidden="true">${escapeHtml(getFactionMonogram(f))}</span>
-              <span class="start-visual-count">${cnt} ${ui('books', '部')}</span>
-              <span class="start-visual-emblem">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${f.color || 'var(--primary)'}; box-shadow: 0 0 6px ${f.color || 'var(--primary)'};"></span>
-                <span>${escapeHtml(badgeLabel)}</span>
-              </span>
-            </div>
-            <div class="p-2.5 flex flex-col gap-0.5 flex-1">
-              <span class="text-xs sm:text-[13px] font-bold text-[var(--foreground)] leading-tight truncate">${escapeHtml(zh ? (f.zhName || f.name) : f.name)}</span>
-              <span class="text-[11px] text-[var(--muted-foreground)] leading-snug line-clamp-1">${escapeHtml(zh ? (f.zhVibe || f.vibe) : f.vibe)}</span>
-              ${f.parentLineage ? `<span class="text-[10px] font-medium truncate mt-auto pt-0.5" style="color: var(--warning);">↳ ${escapeHtml(zh ? (f.zhLineageLabel || f.lineageLabel) : f.lineageLabel)}</span>` : ''}
-            </div>
+          <button type="button"
+            data-start-pick="${escapeHtml(fid)}"
+            aria-pressed="${isSel}"
+            style="--faction-accent:${escapeHtml(accent)};"
+            class="start-fcard ${isSel ? 'is-selected' : ''}">
+            <span class="start-fcard-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(name)}</span>
+            ${tag ? `<span class="start-fcard-subtag">${escapeHtml(tag)}</span>` : ''}
           </button>
         `;
-      }).join('') || `<div class="col-span-full py-6 text-center text-xs text-[var(--muted-foreground)]">${ui('No matching factions found.', '未找到匹配阵营。')}</div>`;
+      }).join('');
 
-      container.querySelectorAll('[data-start-pick-faction]').forEach(btn => {
+      container.querySelectorAll('[data-start-pick]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.startPick = btn.dataset.startPickFaction;
-          state.startIncludeLineage = false;
+          const nextPick = resolveStartPick(btn.dataset.startPick);
+          state.startPick = nextPick;
+          if (nextPick !== 'main-galaxy') state.startCat = getStartGroupForFaction(nextPick);
           syncStartUrl(true);
           renderStartHome();
         });
@@ -3569,341 +4160,336 @@
       const root = document.getElementById('view-start');
       if (!root) return;
       const zh = isZh();
-      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
-      const goal = state.startGoal || 'first';
-      const rec = getStartRecommendations();
-      const fg = rec.fg;
-      const parentFg = rec.parentFg;
+      const shieldOn = Boolean(state.spoilerShield);
+      const activePick = resolveStartPick(state.startPick);
+      state.startPick = activePick;
+      if (activePick !== 'main-galaxy' && !state.startSearch) {
+        state.startCat = getStartGroupForFaction(activePick);
+      }
 
-      const goalsHtml = START_GOALS.map(g => `
-        <button type="button" data-start-goal="${g.id}" aria-pressed="${goal === g.id}" style="--goal-accent: ${g.accent};" class="start-goal-card${goal === g.id ? ' is-active' : ''}">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="start-goal-icon" style="background: color-mix(in srgb, ${g.accent} 18%, transparent); color: ${g.accent}; border: 1px solid color-mix(in srgb, ${g.accent} 34%, transparent);">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">${g.icon}</svg>
-            </span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide" style="background: color-mix(in srgb, ${g.accent} 14%, transparent); color: ${g.accent};">${escapeHtml(zh ? g.zhTag : g.tag)}</span>
-          </div>
-          <div class="space-y-0.5">
-            <div class="text-sm font-bold text-[var(--foreground)] leading-tight">${escapeHtml(zh ? g.zhLabel : g.label)}</div>
-            <div class="text-[11px] font-semibold" style="color: ${g.accent};">${escapeHtml(zh ? g.zhSub : g.sub)}</div>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(zh ? g.zhDesc : g.desc)}</p>
-        </button>
-      `).join('');
+      const cfg = START_M42_PATHS[activePick] || START_M42_PATHS['main-galaxy'];
+      const accent = getStartAccent(activePick);
+      const fg = activePick === 'main-galaxy' ? null : FACTION_GUIDE_MAP[activePick];
+      const factionTitle = activePick === 'main-galaxy'
+        ? ui('Main Galaxy Story', '银河主线剧情')
+        : (zh ? (fg.zhName || fg.name) : fg.name);
+      const statusText = shieldOn
+        ? (zh ? (cfg.zhStatusSafe || cfg.statusSafe) : cfg.statusSafe)
+        : (zh ? (cfg.zhStatusM42 || cfg.statusM42) : cfg.statusM42);
+      const formatLabel = zh ? (cfg.zhFormatLabel || cfg.formatLabel) : cfg.formatLabel;
+      const pitchText = zh ? (cfg.zhPitch || cfg.pitch) : cfg.pitch;
 
-      let pickerBodyHtml = '';
-      if (mode === 'faction') {
-        const q = (state.startSearch || '').trim().toLowerCase();
-        const catTabsHtml = START_CATEGORIES.map(c => {
-          const cnt = FACTION_GUIDES.filter(f => f.category === c.id).length;
-          const act = !q && state.startCat === c.id;
-          return `
-            <button type="button" role="tab" aria-selected="${act}" data-start-cat="${c.id}" class="ui-seg-btn shrink-0 px-3 text-xs ${act ? 'is-active' : ''}">
-              <span>${escapeHtml(zh ? c.zhLabel : c.label)}</span>
-              <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">${cnt}</span>
-            </button>
-          `;
-        }).join('');
+      const isMainSel = activePick === 'main-galaxy';
 
-        pickerBodyHtml = `
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-            <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
-              <div id="start-cat-tabs" class="ui-seg-group shrink-0">${catTabsHtml}</div>
+      // Build Mode A (Omnibus) or Mode B (1-3 single-author books)
+      let pathContentHtml = '';
+      let graphJumpTarget = { faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick };
+      let prereqBookId = null;
+
+      if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
+        const omni = OMNI_MAP[cfg.omniId];
+        const includedBooks = (omni.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
+        const capstoneBook = includedBooks[includedBooks.length - 1] || includedBooks[0] || null;
+        prereqBookId = capstoneBook ? capstoneBook.id : null;
+        graphJumpTarget = { omni: omni.id };
+
+        const includedListHtml = includedBooks.length
+          ? `<ol class="space-y-1.5 mt-2">
+              ${includedBooks.map((b, i) => `
+                <li class="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)] shrink-0">${i + 1}</span>
+                    <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] truncate text-left cursor-pointer">${escapeHtml(tBookTitle(b))}</button>
+                  </div>
+                  <span class="text-[10.5px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(b.format === 'Novel' ? ui('Novel', '长篇') : b.format)}</span>
+                </li>
+              `).join('')}
+            </ol>`
+          : (omni.extraContents ? `<p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">${escapeHtml(omni.extraContents)}</p>` : '');
+
+        pathContentHtml = `
+          <div class="start-omni-layout">
+            <div class="start-book-tile">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="start-step-badge">${ui('Buy 1 Book · Full Arc', '买 1 本 · 全篇章')}</span>
+                  ${omni.pubYear ? `<span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(omni.pubYear)}</span>` : ''}
+                </div>
+                <div>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-[var(--foreground)] leading-snug">${escapeHtml(omni.title)}</h3>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${ui('By', '作者：')} <strong class="text-[var(--foreground)]">${escapeHtml(cfg.author)}</strong></div>
+                </div>
+                <p class="text-xs sm:text-[13px] text-[var(--foreground)]/90 leading-relaxed">
+                  <strong class="text-[var(--muted-foreground)] font-semibold">${ui('Why start here:', '推荐理由：')}</strong> ${escapeHtml(pitchText)}
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+                <button type="button" id="start-open-graph-btn" class="ui-btn ui-btn-primary text-xs px-3.5 py-2 cursor-pointer">${ui('Open in Chronology Graph →', '在编年史图谱中打开 →')}</button>
+                ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Prerequisites', '查看前置阅读路径')}</button>` : ''}
+              </div>
             </div>
-            <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${escapeHtml(ui('Search 41 factions…', '搜索 41 个阵营…'))}"
-              class="w-full md:w-52 px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] border border-[var(--border)] focus:outline-none focus:border-[var(--primary)]" />
+
+            <div class="start-book-tile">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                  ${ui(`Included Inside This Omnibus (${includedBooks.length})`, `合集收录内容（${includedBooks.length} 篇）`)}
+                </div>
+                ${includedListHtml}
+              </div>
+              ${cfg.nextByAuthor ? `
+                <div class="pt-2 mt-1 border-t border-[var(--card-border)]">
+                  <button type="button"
+                    ${cfg.nextByAuthor.pick ? `data-start-jump-pick="${escapeHtml(cfg.nextByAuthor.pick)}"` : `data-start-open-book="${escapeHtml(cfg.nextByAuthor.bookId)}"`}
+                    class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
+                    ${escapeHtml(zh ? cfg.nextByAuthor.zh : cfg.nextByAuthor.en)}
+                  </button>
+                </div>
+              ` : ''}
+            </div>
           </div>
-          <div id="start-faction-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
         `;
       } else {
-        pickerBodyHtml = `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            ${STARTER_VIBES.map(v => {
-              const vc = START_VIBE_COPY[v.id] || {};
-              const act = state.startPick === v.id;
-              const artInfo = getVibeArtInfo(v.id);
-              const vh = (START_HOOKS.vibes && START_HOOKS.vibes[v.id]) || {};
-              return `
-                <button type="button" data-start-pick-vibe="${escapeHtml(v.id)}" aria-pressed="${act}" style="--fc: ${v.color};" class="start-visual-card${act ? ' is-active' : ''}">
-                  <div class="start-visual-media">
-                    ${artInfo.src ? `<img src="${artInfo.src}" alt="" loading="lazy" />` : ''}
-                    <div class="start-visual-tint" style="background: ${artInfo.tint};"></div>
-                    <div class="start-visual-scrim"></div>
-                    <span class="start-visual-emblem">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${v.color}; box-shadow: 0 0 8px ${v.color};"></span>
-                      <span>${escapeHtml(zh ? (vh.zhFeelsLike || v.vibe) : (vh.feelsLike || v.vibe))}</span>
-                    </span>
-                  </div>
-                  <div class="p-3 space-y-1">
-                    <span class="block text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? (vc.zhLabel || v.vibe) : (vc.label || v.vibe))}</span>
-                    <span class="block text-xs text-[var(--muted-foreground)] leading-snug">${escapeHtml(zh ? (vh.zhPitch || v.hook) : (vh.pitch || v.hook))}</span>
-                  </div>
-                </button>
-              `;
-            }).join('')}
+        const books = (cfg.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
+        const firstBook = books[0] || null;
+        const lastBook = books[books.length - 1] || firstBook;
+        prereqBookId = lastBook ? lastBook.id : null;
+        graphJumpTarget = {
+          faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick,
+          book: firstBook ? firstBook.id : undefined
+        };
+
+        pathContentHtml = `
+          <div class="space-y-3">
+            <p class="text-xs sm:text-[13px] text-[var(--foreground)]/90 leading-relaxed">
+              <strong class="text-[var(--muted-foreground)] font-semibold">${ui('Why start here:', '推荐理由：')}</strong> ${escapeHtml(pitchText)}
+            </p>
+            <div class="start-arc-grid" style="--book-cols:${Math.max(1, Math.min(3, books.length))};">
+              ${books.map((b, idx) => {
+                const bp = cfg.bookPitches && cfg.bookPitches[b.id];
+                const bWhy = bp ? (zh ? bp[1] : bp[0]) : (zh ? tBookField(b, 'synopsis') : b.synopsis);
+                const stepLbl = books.length === 1
+                  ? ui('Standalone Read', '独立单行本')
+                  : ui(`Book ${idx + 1} of ${books.length}`, `第 ${idx + 1} / ${books.length} 部`);
+                return `
+                  <article class="start-book-tile">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="start-step-badge">${escapeHtml(stepLbl)}</span>
+                        <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(b.pubYear || '')}</span>
+                      </div>
+                      <div>
+                        <h3 class="text-base font-extrabold text-[var(--foreground)] leading-snug">${escapeHtml(tBookTitle(b))}</h3>
+                        <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(b.author)}</div>
+                      </div>
+                      <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(bWhy)}</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
+                      <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--primary)] hover:underline cursor-pointer">${ui('Inspect in Graph →', '图谱定位 →')}</button>
+                      <button type="button" data-start-prereq="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer ml-auto">${ui('See Prerequisites', '前置路径')}</button>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" id="start-open-graph-btn" class="ui-btn ui-btn-primary text-xs px-3.5 py-2 cursor-pointer">${ui('Open in Chronology Graph →', '在编年史图谱中打开 →')}</button>
+              ${prereqBookId ? `<button type="button" data-start-prereq="${escapeHtml(prereqBookId)}" class="ui-btn ui-btn-ghost text-xs px-3 py-2 cursor-pointer">${ui('See Prerequisites', '查看前置阅读路径')}</button>` : ''}
+            </div>
           </div>
         `;
       }
 
-      const primary = rec.primary;
-      const hook = rec.isOverview
-        ? {
-            pitch: START_HOOKS.overview.pitch,
-            zhPitch: START_HOOKS.overview.zhPitch,
-            feelsLike: '3-book crash course into the entire universe',
-            zhFeelsLike: '3 本破局神作速通战锤全宇宙',
-            tone: 'Apocalypse · Myth · Comedy',
-            zhTone: '末日大战 · 神话起源 · 爆笑冤家',
-            hookMoment: 'From Cadia to ancient Necron rivalries — zero prior lore required',
-            zhHookMoment: '从卡迪亚到远古死灵宿怨——全程零前置门槛'
-          }
-        : (fg
-          ? (START_HOOKS.factions[fg.id] || {
-              pitch: fg.tagline || fg.overview,
-              zhPitch: fg.zhTagline || fg.zhOverview,
-              feelsLike: fg.vibe,
-              zhFeelsLike: fg.zhVibe || fg.vibe,
-              tone: fg.vibe,
-              zhTone: fg.zhVibe || fg.vibe,
-              hookMoment: primary ? primary.loreSignificance : '',
-              zhHookMoment: primary ? tBookField(primary, 'loreSignificance') : ''
-            })
-          : ((rec.vibeObj && START_HOOKS.vibes[rec.vibeObj.id]) || {}));
+      const orient2Body = shieldOn
+        ? ui('Legendary Imperial commanders have returned to rally a fractured humanity across both halves of the galaxy.', '传奇帝国统帅回归，试图在分裂的银河两岸重整人类防线。')
+        : ui('Guilliman and Lion El’Jonson are back to lead a fractured Imperium.', '基里曼与狮王莱恩·艾尔庄森先后回归，统领分裂的人类帝国。');
+      const orient3Body = shieldOn
+        ? ui('The Indomitus Crusade pushes outward while massive alien and Chaos threats converge on key worlds.', '不屈远征向星海推进，各大异形与混沌强敌在关键战区交汇。')
+        : ui('The Indomitus Crusade, the Fourth Tyrannic War, 500 Worlds, and Armageddon.', '不屈远征、第四次泰伦战争、五百世界重光与阿米吉多顿战线。');
 
-      const safeBlurb = primary && START_SAFE_BLURBS[primary.id]
-        ? (zh ? START_SAFE_BLURBS[primary.id][1] : START_SAFE_BLURBS[primary.id][0])
-        : (primary ? tBookField(primary, 'synopsis') : '');
-
-      const posterArt = rec.isOverview
-        ? { src: SCENE_ART_DATA['heresy-siege'] || '', tint: '#f59e0b' }
-        : (fg ? getFactionArtInfo(fg.id) : (rec.vibeObj ? getVibeArtInfo(rec.vibeObj.id) : getSceneArt(primary)));
-      const accentColor = fg ? (fg.color || 'var(--primary)') : (rec.vibeObj ? rec.vibeObj.color : 'var(--warning)');
-
-      const lineageChipHtml = fg && (fg.parentLineage || fg.lineageLabel) ? `
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="start-lineage-chip">↳ ${escapeHtml(zh ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>
-          ${parentFg ? `
-            <button type="button" id="start-toggle-lineage-btn" aria-pressed="${Boolean(state.startIncludeLineage || goal === '30k')}" class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold cursor-pointer border transition-colors ${(state.startIncludeLineage || goal === '30k') ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
-              ${(state.startIncludeLineage || goal === '30k')
-                ? ui(`✓ +30K ${parentFg.name}`, `✓ 含 30K ${parentFg.zhName || parentFg.name}`)
-                : ui(`+ 30K ${parentFg.name}`, `+ 30K ${parentFg.zhName || parentFg.name}`)}
-            </button>
-          ` : ''}
-        </div>
-      ` : '';
-
-      const recCardHtml = primary ? `
-        <div id="start-step3-card" class="start-rec-card space-y-3.5" style="--fc: ${accentColor};">
-          <div class="start-poster-frame aspect-[3/2]">
-            ${posterArt.src ? `<img src="${posterArt.src}" alt="" class="w-full h-full object-cover object-top" />` : ''}
-            <div class="start-visual-scrim"></div>
-            <div class="absolute top-2.5 left-2.5">
-              <span class="start-safe-pill">
-                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                ${ui('Zero Spoilers', '全程无剧透')}
-              </span>
-            </div>
-            <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between gap-2 text-[11px] font-mono text-slate-100">
-              <span class="truncate">${escapeHtml(primary.inUniverseDate)}</span>
-              <span class="shrink-0 opacity-85">${escapeHtml(tFormat(getBookFormat(primary)))}</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color: ${accentColor};">
-                ${rec.isOverview
-                  ? ui('Top 3 Bridge Books', '3 本速通桥梁')
-                  : (fg ? ui(`Start Here · ${fg.name}`, `入坑起点 · ${fg.zhName || fg.name}`) : ui('Your Vibe Match', '风格匹配推荐'))}
-              </div>
-              <div class="flex flex-wrap items-center gap-1">${renderLoreRoleBadgesHtml(primary, { compact: true, max: 2 })}</div>
-            </div>
-            <h3 class="text-xl font-extrabold text-[var(--foreground)] leading-snug tracking-tight">
-              ${escapeHtml(tBookTitle(primary))}
-            </h3>
-            <div class="text-xs text-[var(--muted-foreground)]">
-              ${escapeHtml(primary.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(primary.pubYear))}</span>
-            </div>
-            ${lineageChipHtml}
-          </div>
-
-          ${(zh ? hook.zhPitch : hook.pitch) ? `
-            <p class="text-xs sm:text-sm font-semibold text-[var(--foreground)] leading-relaxed">
-              “${escapeHtml(zh ? hook.zhPitch : hook.pitch)}”
-            </p>
-          ` : ''}
-
-          <div class="grid grid-cols-1 gap-1.5">
-            <div class="start-hook-tile">
-              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Feels Like', '像什么作品')}</div>
-              <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhFeelsLike || '') : (hook.feelsLike || ''))}</div>
-            </div>
-            <div class="start-hook-tile">
-              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Vibe / Energy', '气质与爽点')}</div>
-              <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhTone || '') : (hook.tone || ''))}</div>
-            </div>
-            <div class="start-hook-tile">
-              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('What Hooks You', '高能开局钩子')}</div>
-              <div class="text-xs font-semibold text-[var(--foreground)] mt-0.5 leading-snug">${escapeHtml(zh ? (hook.zhHookMoment || '') : (hook.hookMoment || ''))}</div>
-            </div>
-          </div>
-
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(safeBlurb)}</p>
-
-          ${rec.next.length ? `
-            <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
-              <div class="ui-section-label">${ui('Then Ride Straight Into', '读完紧接')}</div>
-              <div class="space-y-1.5">
-                ${rec.next.map((nb, idx) => {
-                  const nbArt = getSceneArt(nb);
-                  return `
-                    <button type="button" data-start-next-book="${escapeHtml(nb.id)}" class="w-full flex items-center gap-2.5 text-left px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors min-w-0">
-                      ${nbArt.src ? `<img src="${nbArt.src}" alt="" width="38" height="38" loading="lazy" class="w-9 h-9 rounded-md object-cover shrink-0" />` : ''}
-                      <div class="min-w-0 flex-1">
-                        <div class="text-xs font-bold text-[var(--foreground)] truncate">${idx + 2}. ${escapeHtml(tBookTitle(nb))}</div>
-                        <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(nb.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(nb.pubYear))}</span></div>
-                      </div>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          ` : ''}
-
-          <div class="pt-2.5 border-t border-[var(--card-border)] flex flex-col gap-2">
-            ${rec.isOverview ? `
-              <button type="button" id="start-open-shifts-btn" class="ui-btn-primary text-xs sm:text-sm w-full justify-center">
-                ${ui('Open Major Shifts Overview →', '查看重大剧变总览 →')}
-              </button>
-            ` : ''}
-            <button type="button" id="start-open-graph-btn" class="${rec.isOverview ? 'ui-btn-secondary' : 'ui-btn-primary'} text-xs sm:text-sm w-full justify-center">
-              ${ui('Open in Chronology Graph', '在编年史图谱中打开')}
-            </button>
-            <button type="button" id="start-open-table-btn" class="ui-btn-secondary text-xs w-full justify-center">
-              ${ui('Inspect Full Book List', '查看完整书目表')}
-            </button>
-          </div>
-        </div>
-      ` : '';
+      const classicOmnis = ['omni-eisenhorn', 'omni-gaunts-founding', 'omni-cain-hero', 'omni-night-lords']
+        .map(id => OMNI_MAP[id]).filter(Boolean);
+      const origin30kBooks = [
+        { id: 'horus-rising', label: ui('Horus Rising (30K Start)', '《荷鲁斯崛起》（30K 起点）') },
+        { id: 'end-and-the-death', label: ui('Siege of Terra: The End and the Death', '《泰拉围城：终结与死亡》') },
+        { id: 'ashes-of-imperium', label: ui('The Scouring: Ashes of the Imperium', '《大清洗：帝国灰烬》') }
+      ].filter(x => Boolean(BOOK_MAP[x.id]));
 
       root.innerHTML = `
-        <div class="start-hero space-y-5">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
-            <div class="space-y-2 max-w-[66ch]">
-              <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
-                <span>★ ${ui('Start Here · First Book in 30 Seconds', '新手入口 · 30秒选定首本书')}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${BOOKS.length} ${ui('works', '部作品')} · ${FACTION_GUIDES.length} ${ui('factions', '个阵营')}</span>
+        <div class="start-m42-shell">
+          <!-- 1. Hero + 15-Second State of the Galaxy Orientation Strip -->
+          <section class="start-hero-band">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div class="space-y-1.5 max-w-3xl">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] leading-tight">
+                  ${ui('Get Caught Up on Modern Warhammer 40,000, Fast.', '快速入坑现代战锤 40,000（M42）。')}
+                </h1>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  ${ui('Skip the 30-year backlog. Pick a faction below for one simple, connected path into the current M42 timeline. Classic pre-Rift novels stay unlocked at the bottom whenever you’re ready.', '跳过 30 年庞杂旧坑。在下方选一个阵营，获取一条单作者连贯的现代 M42 入门路线；大裂隙前的经典神作与 30K 起源随时可在页底展开。')}
+                </p>
               </div>
-              <h2 class="tracking-tight text-[var(--foreground)]">
-                <span class="block text-2xl sm:text-4xl font-extrabold leading-tight">${ui('New to Warhammer 40,000?', '初入战锤 40,000？')}</span>
-                <span class="block mt-2.5 text-lg sm:text-2xl font-bold text-[var(--secondary-foreground)] leading-snug">${ui('Pick a faction to dive into — or start by vibe', '选一个阵营深挖——或按风格直接开始')}</span>
-              </h2>
-            </div>
-            ${primary ? `
-              <button type="button" id="start-mobile-jump-btn" class="lg:hidden ui-btn-primary text-xs px-3.5 justify-between w-full sm:w-auto">
-                <span class="truncate">${ui('Your Pick: ', '当前推荐：')}${escapeHtml(tBookTitle(primary, true))}</span>
-                <span class="ml-2 shrink-0">↓</span>
+              <button type="button" id="start-spoiler-toggle-btn" aria-pressed="${shieldOn}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 shrink-0 cursor-pointer ${shieldOn ? 'border-[var(--warning)] text-[var(--warning)]' : ''}">
+                ${shieldOn ? ui('🛡️ Spoiler-Shield: ON', '🛡️ 防剧透护盾：已开启') : ui('🛡️ Spoiler-Shield: OFF', '🛡️ 防剧透护盾：关闭')}
               </button>
-            ` : ''}
-          </div>
+            </div>
 
-          <!-- Desktop Side-by-Side: Steps 1 & 2 (left) + Sticky Step 3 Poster (right) -->
-          <div class="start-two-col space-y-5 lg:space-y-0">
-            <div class="space-y-5 min-w-0">
-              <!-- Step 1 -->
-              <div class="space-y-2">
-                <div class="ui-section-label">${ui('Step 1 · How Do You Want to Start?', '第 1 步 · 你想怎么开局？')}</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${goalsHtml}</div>
-              </div>
-
-              <!-- Step 2 -->
-              <div class="ui-panel p-4 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div class="space-y-0.5">
-                    <div class="ui-section-label">${ui('Step 2 · Choose Your Entry', '第 2 步 · 选择视觉入口')}</div>
-                    <p class="text-[11px] text-[var(--muted-foreground)]">${ui('Click whichever artwork catches your eye first.', '哪一张画面最戳中你，就从哪里开始。')}</p>
-                  </div>
-                  <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Discovery mode', '探索方式')}">
-                    <button type="button" role="tab" aria-selected="${mode === 'faction'}" data-start-mode="faction" class="ui-seg-btn px-3 text-xs ${mode === 'faction' ? 'is-active' : ''}">${ui('By Faction', '按阵营')}</button>
-                    <button type="button" role="tab" aria-selected="${mode === 'vibe'}" data-start-mode="vibe" class="ui-seg-btn px-3 text-xs ${mode === 'vibe' ? 'is-active' : ''}">${ui('By Vibe', '按风格')}</button>
-                  </div>
+            <details class="start-orient-details"${window.innerWidth > 720 ? ' open' : ''}>
+              <summary class="start-orient-summary">
+                <span>${ui('15-Second State of the Galaxy (3 Key Shifts)', '15 秒看懂现代银河格局（3 个关键节点）')}</span>
+                <span class="text-[var(--muted-foreground)] text-xs">▾</span>
+              </summary>
+              <div class="start-orient-grid">
+                <div class="start-orient-card">
+                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('1. The Great Rift (2017 Reset)', '1. 大裂隙（2017 设定重启）')}</div>
+                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${ui('Cadia fell and tore the galaxy in two. This is where modern 40K starts.', '卡迪亚陷落并将银河劈成两半，这就是现代 40K 的起点。')}</p>
                 </div>
-                ${pickerBodyHtml}
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs pt-1">
-                <div class="flex flex-wrap items-center gap-3">
-                  <button type="button" id="start-open-ranked-btn" class="font-semibold text-[var(--warning)] hover:underline underline-offset-4 cursor-pointer">
-                    ${ui(`★ Complete Catalog Ranked by Reviews (${BOOKS.length}) →`, `★ 查看全目录读者口碑总榜（${BOOKS.length} 部） →`)}
-                  </button>
-                  <button type="button" id="start-open-paths-btn" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] underline underline-offset-4 cursor-pointer">
-                    ${ui('Browse Curated Multi-Book Reading Paths →', '浏览精选多书阅读路线 →')}
-                  </button>
+                <div class="start-orient-card">
+                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('2. The Primarchs Return', '2. 原体归来')}</div>
+                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient2Body)}</p>
                 </div>
-                <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--primary)] hover:underline cursor-pointer">
-                  ${ui('Already know 40K? Jump to Chronology Graph →', '老粉直达编年史图谱 →')}
+                <div class="start-orient-card">
+                  <div class="text-xs font-extrabold text-[var(--foreground)]">${ui('3. Current Fronts (M42)', '3. 当前战线（M42）')}</div>
+                  <p class="text-[11.5px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(orient3Body)}</p>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- 2. Compact Faction Selector with Animated Faction-Color Border Beam -->
+          <section class="start-selector-box" aria-label="${ui('Faction selector', '阵营选择器')}">
+            <div class="start-selector-top">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                  data-start-pick="main-galaxy"
+                  aria-pressed="${isMainSel}"
+                  style="--faction-accent:#E11D48;"
+                  class="start-fcard ${isMainSel ? 'is-selected' : ''}">
+                  <span class="start-fcard-dot" aria-hidden="true"></span>
+                  <span>${ui('★ Main Galaxy Story', '★ 银河主线剧情')}</span>
                 </button>
+                <div class="ui-seg-group" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
+                  ${START_GROUPS.map(g => {
+                    const isAct = !state.startSearch && state.startCat === g.id;
+                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${g.ids.length}</span></button>`;
+                  }).join('')}
+                </div>
               </div>
+              <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${ui('Filter 41 factions...', '筛选 41 个阵营...')}" class="ui-input text-xs py-1.5 px-2.5 w-full sm:w-48" aria-label="${ui('Filter factions', '筛选阵营')}" />
             </div>
 
-            <!-- Step 3: Always visible side-by-side on desktop -->
-            <div class="start-rec-sticky space-y-2">
-              <div class="ui-section-label">${ui('Step 3 · Your Spoiler-Free First Read', '第 3 步 · 你的零剧透首本推荐')}</div>
-              ${recCardHtml}
+            <div id="start-faction-grid" class="start-fcard-grid"></div>
+          </section>
+
+          <!-- 3. Core Output: The Simple M42 Path Card (Omnibus-First, Single Author) -->
+          <section id="start-path-card" class="start-path-card" style="--path-accent:${escapeHtml(accent)};" aria-live="polite">
+            <div class="start-path-accent-bar" aria-hidden="true"></div>
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1 max-w-3xl">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)] tracking-tight">${escapeHtml(factionTitle)}</h2>
+                    ${cfg.preRift ? `<span class="start-prerift-badge">${ui('Pre-Rift Classic (Still Canon, Best Entry)', '大裂隙前经典（正史最佳入口）')}</span>` : ''}
+                    ${cfg.origin30k ? `<span class="start-prerift-badge">${ui('30K Origin (Horus Heresy)', '30K 起源纪元')}</span>` : ''}
+                  </div>
+                  <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(statusText)}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] font-semibold">${ui('Author:', '单作者：')} ${escapeHtml(cfg.author)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] font-semibold">${ui('Format:', '形式：')} ${escapeHtml(formatLabel)}</span>
+                  <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)] font-semibold">${ui('Prerequisites: None', '前置要求：无')}</span>
+                </div>
+              </div>
+
+              ${pathContentHtml}
             </div>
+          </section>
+
+          <!-- 4. Secondary Collapsed Drawer: Ready for the Classics & 30k Origins? -->
+          <details id="start-classic-drawer" class="start-classic-drawer">
+            <summary>
+              <div class="space-y-0.5">
+                <div class="text-sm font-extrabold text-[var(--foreground)]">
+                  ${ui('Want the All-Time Classics or 30k Origins Instead? (Optional)', '想看大裂隙前永恒经典或 30K 荷鲁斯之乱起源？（可选）')}
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  ${ui('These are legendary standalone stories and the 10,000-year prequel. You don’t need them to understand modern M42, so save them for after your first series.', '这些都是传奇独立神作与一万年前的前传，理解现代 M42 并不强制要求先读它们，建议读完首个现代系列后再来探索。')}
+                </p>
+              </div>
+              <span class="start-drawer-chev text-sm text-[var(--muted-foreground)]" aria-hidden="true">▾</span>
+            </summary>
+            <div class="start-classic-grid">
+              <div class="start-book-tile">
+                <div class="space-y-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('Classic Pre-Rift Omnibuses', '大裂隙前经典合集')}</div>
+                  <ul class="space-y-1.5">
+                    ${classicOmnis.map(o => `
+                      <li class="flex items-center justify-between gap-2 text-xs">
+                        <button type="button" data-start-open-omni="${escapeHtml(o.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] text-left cursor-pointer">${escapeHtml(o.title)}</button>
+                        <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">${escapeHtml(o.author)}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+                <div class="pt-2 border-t border-[var(--card-border)]">
+                  <button type="button" id="start-explore-classic-btn" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer">${ui('Explore Classic 40k in Graph →', '在图谱中探索经典 40K →')}</button>
+                </div>
+              </div>
+
+              <div class="start-book-tile">
+                <div class="space-y-2">
+                  <div class="text-xs font-extrabold uppercase tracking-wider text-[var(--muted-foreground)]">${ui('The Origin Story (30k)', '起源史诗（30K 荷鲁斯之乱）')}</div>
+                  <ol class="space-y-1.5">
+                    ${origin30kBooks.map((item, i) => `
+                      <li class="flex items-center gap-2 text-xs">
+                        <span class="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${i + 1}</span>
+                        <button type="button" data-start-open-book="${escapeHtml(item.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] text-left cursor-pointer">${escapeHtml(item.label)}</button>
+                      </li>
+                    `).join('')}
+                  </ol>
+                </div>
+                <div class="pt-2 border-t border-[var(--card-border)]">
+                  <button type="button" id="start-explore-30k-btn" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer">${ui('Explore 30k Spine in Graph →', '在图谱中探索 30K 主线 →')}</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Compact Utility Footer Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5 text-xs pt-0.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="start-open-ranked-btn" class="font-semibold text-[var(--warning)] hover:underline underline-offset-4 cursor-pointer">
+                ${ui(`★ Complete Catalog Ranked by Reviews (${BOOKS.length}) →`, `★ 查看全目录读者口碑总榜（${BOOKS.length} 部） →`)}
+              </button>
+              <button type="button" id="start-open-paths-btn" class="font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline underline-offset-4 cursor-pointer">
+                ${ui('Curated Multi-Book Paths →', '精选多书阅读路线 →')}
+              </button>
+              <button type="button" id="start-open-shifts-btn" class="font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] underline underline-offset-4 cursor-pointer">
+                ${ui('Major Lore Shifts →', '银河重大设定剧变 →')}
+              </button>
+            </div>
+            <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+              ${ui('Already know 40K? Jump to Chronology Graph →', '老粉直达编年史图谱 →')}
+            </button>
           </div>
         </div>
       `;
 
-      if (mode === 'faction') {
-        renderStartFactionGrid(root.querySelector('#start-faction-grid'));
-      }
+      // Render compact faction pills
+      renderStartFactionPills(root.querySelector('#start-faction-grid'));
 
-      const mobJump = root.querySelector('#start-mobile-jump-btn');
-      if (mobJump) {
-        mobJump.addEventListener('click', () => {
-          const el = document.getElementById('start-step3-card');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-      }
-      const openPathsBtn = root.querySelector('#start-open-paths-btn');
-      if (openPathsBtn) {
-        openPathsBtn.addEventListener('click', () => switchTab('primer'));
-      }
-      const openRankedBtn = root.querySelector('#start-open-ranked-btn');
-      if (openRankedBtn) {
-        openRankedBtn.addEventListener('click', () => {
-          state.tierMode = 'ranked';
-          switchTab('tiers');
-          try { history.replaceState(null, '', '?view=tiers&mode=ranked#tiers'); } catch (e) {}
-        });
-      }
-
-      // Bind Goal pills
-      root.querySelectorAll('[data-start-goal]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.startGoal = btn.dataset.startGoal || 'first';
+      // Bind Main Galaxy Story pill
+      const mainBtn = root.querySelector('[data-start-pick="main-galaxy"]');
+      if (mainBtn) {
+        mainBtn.addEventListener('click', () => {
+          state.startPick = 'main-galaxy';
           syncStartUrl(true);
           renderStartHome();
         });
-      });
+      }
 
-      // Bind By Faction / By Vibe toggle
-      root.querySelectorAll('[data-start-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const next = btn.dataset.startMode === 'vibe' ? 'vibe' : 'faction';
-          if (state.startMode === next) return;
-          state.startMode = next;
-          state.startPick = next === 'vibe' ? STARTER_VIBES[0].id : 'black-templars';
-          syncStartUrl(true);
-          renderStartHome();
-        });
-      });
-
-      // Bind category tabs & IME-safe search (updates ONLY #start-faction-grid!)
+      // Bind 3 Category tabs
       root.querySelectorAll('[data-start-cat]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.startCat = btn.dataset.startCat || 'loyalist';
+          state.startCat = btn.dataset.startCat || 'imperium';
           state.startSearch = '';
           const si = root.querySelector('#start-faction-search');
           if (si) si.value = '';
@@ -3912,65 +4498,91 @@
             tb.classList.toggle('is-active', act);
             tb.setAttribute('aria-selected', String(act));
           });
-          renderStartFactionGrid(root.querySelector('#start-faction-grid'));
+          renderStartFactionPills(root.querySelector('#start-faction-grid'));
         });
       });
+
+      // IME-safe search (updates only #start-faction-grid)
       const searchEl = root.querySelector('#start-faction-search');
       if (searchEl) {
         searchEl.addEventListener('input', (ev) => {
           state.startSearch = ev.target.value;
-          const qActive = Boolean(state.startSearch.trim());
+          const qAct = Boolean(state.startSearch.trim());
           root.querySelectorAll('[data-start-cat]').forEach(tb => {
-            const act = !qActive && tb.dataset.startCat === state.startCat;
+            const act = !qAct && tb.dataset.startCat === state.startCat;
             tb.classList.toggle('is-active', act);
             tb.setAttribute('aria-selected', String(act));
           });
-          renderStartFactionGrid(root.querySelector('#start-faction-grid'));
+          renderStartFactionPills(root.querySelector('#start-faction-grid'));
         });
       }
 
-      root.querySelectorAll('[data-start-pick-vibe]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.startPick = btn.dataset.startPickVibe;
-          syncStartUrl(true);
-          renderStartHome();
-        });
-      });
-
-      const linBtn = root.querySelector('#start-toggle-lineage-btn');
-      if (linBtn) {
-        linBtn.addEventListener('click', () => {
-          state.startIncludeLineage = !state.startIncludeLineage;
-          syncStartUrl(true);
+      // Bind Spoiler-Shield toggle
+      const shieldBtn = root.querySelector('#start-spoiler-toggle-btn');
+      if (shieldBtn) {
+        shieldBtn.addEventListener('click', () => {
+          state.spoilerShield = !state.spoilerShield;
+          if (state.spoilerShield) {
+            state.revealedSpoilers = new Set();
+            state.pathRevealedSpoilers = new Set();
+          }
+          try { localStorage.setItem('w40k_spoiler_shield', state.spoilerShield ? '1' : '0'); } catch (e) {}
           renderStartHome();
         });
       }
 
-      const openShiftsBtn = root.querySelector('#start-open-shifts-btn');
-      if (openShiftsBtn) openShiftsBtn.addEventListener('click', () => switchTab('shifts'));
+      // Bind Path Card primary actions
       const openGraphBtn = root.querySelector('#start-open-graph-btn');
       if (openGraphBtn) {
-        openGraphBtn.addEventListener('click', () => {
-          if (mode === 'faction' && fg) navigateToGraphSelection({ faction: fg.id, book: primary ? primary.id : undefined });
-          else if (primary) navigateToGraphSelection({ vibe: primary.id, book: primary.id });
-          else switchTab('graph');
-        });
+        openGraphBtn.addEventListener('click', () => navigateToGraphSelection(graphJumpTarget));
       }
-      const openTableBtn = root.querySelector('#start-open-table-btn');
-      if (openTableBtn) {
-        openTableBtn.addEventListener('click', () => {
-          if (mode === 'faction' && fg) {
-            state.activeFactionGuideId = fg.id;
-            state.scopeMode = 'all';
-            state.autoExpandedNotice = { kind: 'faction', id: fg.id, scope: 'all' };
-          }
-          if (primary) { state.selectedId = primary.id; state.drawerOpen = true; }
-          switchTab('table');
+      root.querySelectorAll('[data-start-prereq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.startPrereq;
+          if (bid && BOOK_MAP[bid]) openPathSlicer(bid, { tab: 'graph', coreOnly: false });
         });
-      }
-      root.querySelectorAll('[data-start-next-book]').forEach(btn => {
-        btn.addEventListener('click', () => navigateToGraphSelection({ book: btn.dataset.startNextBook }));
       });
+      root.querySelectorAll('[data-start-open-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.startOpenBook;
+          if (bid && BOOK_MAP[bid]) navigateToGraphSelection({ book: bid });
+        });
+      });
+      root.querySelectorAll('[data-start-open-omni]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oid = btn.dataset.startOpenOmni;
+          if (oid && OMNI_MAP[oid]) navigateToGraphSelection({ omni: oid });
+        });
+      });
+      root.querySelectorAll('[data-start-jump-pick]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const np = resolveStartPick(btn.dataset.startJumpPick);
+          state.startPick = np;
+          if (np !== 'main-galaxy') state.startCat = getStartGroupForFaction(np);
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      });
+
+      // Bind Classic & 30k Drawer graph buttons
+      const expClassic = root.querySelector('#start-explore-classic-btn');
+      if (expClassic) expClassic.addEventListener('click', () => navigateToGraphSelection({ era: 'era4' }));
+      const exp30k = root.querySelector('#start-explore-30k-btn');
+      if (exp30k) exp30k.addEventListener('click', () => navigateToGraphSelection({ era: 'era1' }));
+
+      // Bind utility footer links
+      const openRankedBtn = root.querySelector('#start-open-ranked-btn');
+      if (openRankedBtn) {
+        openRankedBtn.addEventListener('click', () => {
+          state.tierMode = 'ranked';
+          switchTab('tiers');
+          try { history.replaceState(null, '', '?view=tiers&mode=ranked#tiers'); } catch (e) {}
+        });
+      }
+      const openPathsBtn = root.querySelector('#start-open-paths-btn');
+      if (openPathsBtn) openPathsBtn.addEventListener('click', () => switchTab('primer'));
+      const openShiftsBtn = root.querySelector('#start-open-shifts-btn');
+      if (openShiftsBtn) openShiftsBtn.addEventListener('click', () => switchTab('shifts'));
       const vetBtn = root.querySelector('#start-veteran-bypass-btn');
       if (vetBtn) vetBtn.addEventListener('click', () => switchTab('graph'));
     }
