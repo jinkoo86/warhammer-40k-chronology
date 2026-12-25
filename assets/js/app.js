@@ -1818,7 +1818,12 @@
     function openPathSlicer(bookId, opts) {
       const o = opts || {};
       const resolved = window.W40K_SLICER ? window.W40K_SLICER.resolveTargetBook(BOOKS, bookId) : BOOK_MAP[bookId];
-      if (!resolved) return;
+      if (!resolved) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[W40K] Prerequisite target book not found in catalog:', bookId);
+        }
+        return;
+      }
       const prevTarget = state.pathTargetId;
       state.pathTargetId = resolved.id;
       state.pathNotice = null;
@@ -1829,35 +1834,68 @@
       state.focusedGraphId = resolved.id;
       state.pinnedOmniId = null;
       state.selectedFactionGuideId = null;
+      state.activeFactionGuideId = null;
       state.activePathId = null;
+      state.activeVibeGlowId = null;
 
-      // Ensure target and any visible sliced path books are not hidden by scopeMode
-      ensureBookVisibleForJump(resolved.id);
-      if (!state.pathCoreOnly && state.scopeMode !== 'all') {
-        state.scopeMode = 'all';
-      } else if (state.scopeMode === 'essential') {
-        const sl = getActivePathSlice();
-        if (sl && [sl.targetId, ...sl.required, ...sl.context].some(id => BOOK_MAP[id] && !bookMatchesScope(BOOK_MAP[id], 'essential'))) {
-          state.scopeMode = 'core';
-        }
-      }
-
+      // Clear any conflicting filters so the target node & prerequisite chain cannot be occluded
       const targetTab = (o.tab === 'table' || o.tab === 'graph')
         ? o.tab
         : ((state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph');
+      if (targetTab === 'graph' || o.tab === 'graph') {
+        state.search = '';
+        const si = document.getElementById('search-input');
+        if (si) si.value = '';
+        state.era = 'all';
+        const es = document.getElementById('era-select');
+        if (es) es.value = 'all';
+        state.track = 'all';
+        state.format = 'all';
+        state.formats = new Set(ALL_FORMATS);
+        state.cueFilter = 'all';
+        state.entryOnly = false;
+        const et = document.getElementById('entry-only-toggle');
+        if (et) et.checked = false;
+        state.catalogSort = 'chronological';
+        const cs = document.getElementById('catalog-sort-select');
+        if (cs) cs.value = 'chronological';
+      }
+
+      // Ensure target and all visible sliced path books are not hidden by scopeMode
+      ensureBookVisibleForJump(resolved.id);
+      if (!state.pathCoreOnly && state.scopeMode !== 'all') {
+        state.scopeMode = 'all';
+      } else {
+        const sl = getActivePathSlice();
+        if (sl) {
+          ensureBookVisibleForJump(sl.targetId);
+          sl.required.forEach(id => ensureBookVisibleForJump(id));
+          sl.context.forEach(id => ensureBookVisibleForJump(id));
+        }
+      }
+
       if (targetTab === 'table') state.tableSubTab = 'books';
       if (state.activeTab !== targetTab) {
         switchTab(targetTab, { fromHash: true });
       }
       lastDrawerKey = null;
       openDetailDrawer();
+      renderStartHereBanner(false);
+      renderFormatPills();
+      renderCuePills();
+      renderTrackPills();
       updateAllViews();
       if (!o.skipUrl) {
         const isFilterOnly = prevTarget === resolved.id && Boolean(o.replace);
         syncPathUrl(isFilterOnly);
       }
       if (state.activeTab === 'graph') {
-        requestAnimationFrame(() => scrollToBookInGraph(resolved.id, Boolean(o.instant)));
+        scheduleDrawConnections();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            scrollToBookInGraph(resolved.id, Boolean(o.instant));
+          });
+        });
       }
     }
 
@@ -4228,7 +4266,8 @@
       if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
         const omni = OMNI_MAP[cfg.omniId];
         const includedBooks = (omni.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
-        const capstoneBook = includedBooks[includedBooks.length - 1] || includedBooks[0] || null;
+        const novels = includedBooks.filter(b => b.format === 'Novel');
+        const capstoneBook = novels[novels.length - 1] || includedBooks[includedBooks.length - 1] || includedBooks[0] || null;
         prereqBookId = capstoneBook ? capstoneBook.id : null;
         graphJumpTarget = { omni: omni.id };
 
@@ -10563,27 +10602,74 @@
     }
 
     function scrollToBookInGraph(bookId, instant) {
+      const behavior = instant ? 'auto' : 'smooth';
       if (state.layoutMode === 'horizontal') {
         const scroller = document.getElementById('horiz-node-scroll');
         const canvas = document.getElementById('horiz-canvas');
         const pos = horizLayout.nodePos && horizLayout.nodePos[bookId];
         if (scroller && canvas && pos) {
           const sRect = scroller.getBoundingClientRect();
-          window.scrollTo({ top: Math.max(0, window.scrollY + sRect.top - 16), behavior: instant ? 'auto' : 'smooth' });
+          window.scrollTo({ top: Math.max(0, window.scrollY + sRect.top - 16), behavior });
           const hz = parseFloat(getComputedStyle(canvas).zoom) || 1;
+          const drawerInset = (window.innerWidth >= 1024 && state.drawerOpen) ? 408 : 0;
+          const visibleW = Math.max(240, scroller.clientWidth - drawerInset);
+          const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+          const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+          const rawLeft = (pos.x + pos.w / 2) * hz - (visibleW / 2);
+          const rawTop = (pos.y + pos.h / 2) * hz - (scroller.clientHeight / 2);
           scroller.scrollTo({
-            left: Math.max(0, (pos.x + pos.w / 2) * hz - scroller.clientWidth / 2),
-            top: Math.max(0, (pos.y + pos.h / 2) * hz - scroller.clientHeight / 2),
-            behavior: instant ? 'auto' : 'smooth'
+            left: Math.min(maxLeft, Math.max(0, rawLeft)),
+            top: Math.min(maxTop, Math.max(0, rawTop)),
+            behavior
           });
+          const hCard = canvas.querySelector(`[data-book-card="${bookId}"]`);
+          if (hCard) pulseElement(hCard);
+          return;
+        }
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[W40K] Target node missing from Horizontal Chronology Graph:', bookId);
         }
         return;
       }
-      const card = document.querySelector(`[data-book-card="${bookId}"]`);
-      if (!card) return;
+
+      const card = document.querySelector(`#view-graph [data-book-card="${bookId}"]`)
+        || document.querySelector(`[data-book-card="${bookId}"]`);
+      if (!card) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[W40K] Target node missing from Vertical Chronology Graph:', bookId);
+        }
+        const bk = BOOK_MAP[bookId];
+        const fallbackTrack = bk ? document.getElementById('track-section-' + bk.track) : null;
+        if (fallbackTrack) {
+          const tRect = fallbackTrack.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + tRect.top - 18), behavior });
+          pulseElement(fallbackTrack);
+        }
+        return;
+      }
+
+      // If any inner container overflows horizontally, center X inside it first
+      let parent = card.parentElement;
+      while (parent && parent !== document.body && parent !== document.documentElement) {
+        if (parent.scrollWidth > parent.clientWidth + 4) {
+          const ox = getComputedStyle(parent).overflowX;
+          if (ox === 'auto' || ox === 'scroll') {
+            const pRect = parent.getBoundingClientRect();
+            const cRect = card.getBoundingClientRect();
+            const nextLeft = parent.scrollLeft + (cRect.left - pRect.left) - (parent.clientWidth / 2) + (cRect.width / 2);
+            parent.scrollTo({ left: Math.max(0, nextLeft), behavior });
+          }
+        }
+        parent = parent.parentElement;
+      }
+
       const rect = card.getBoundingClientRect();
-      const targetTop = Math.max(0, window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2));
-      window.scrollTo({ top: targetTop, behavior: instant ? 'auto' : 'smooth' });
+      const maxWinTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const maxWinLeft = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const targetTop = Math.min(maxWinTop, Math.max(0, window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2)));
+      const targetLeft = Math.min(maxWinLeft, Math.max(0, window.scrollX + rect.left - (window.innerWidth / 2) + (rect.width / 2)));
+      window.scrollTo({ top: targetTop, left: targetLeft, behavior });
+      pulseElement(card);
     }
 
     function scrollToOmniInGraph(omniId, instant) {
