@@ -5721,25 +5721,60 @@ window.W40K_CATALOG = {
         books: ['horus-rising', 'false-gods', 'galaxy-in-flames', 'flight-eisenstein', 'fulgrim', 'first-heretic', 'know-no-fear', 'betrayer', 'master-of-mankind', 'end-and-the-death']
       },
       {
+        id: 'scouring-bridge',
+        name: 'Siege Aftermath & The Great Scouring (30K → 40K)',
+        badge: '30K → 40K Bridge',
+        desc: 'Bridges the final collapse of the Horus Heresy straight into the post-Siege counter-offensive and the birth of the Chaos Long War.',
+        books: ['end-and-the-death', 'era-of-ruin', 'ashes-of-imperium', 'wrath-of-terra', 'talon-of-horus']
+      },
+      {
         id: 'indomitus',
         name: 'Modern 40k / Era Indomitus Storyline',
         badge: 'Current Plot (M42)',
-        desc: 'Follows the advancing modern timeline from the Fall of Cadia and Guilliman\'s return on Terra through the Indomitus Crusade, Plague Wars, and the return of Lion El\'Jonson.',
-        books: ['carrion-throne', 'fall-of-cadia', 'emperors-legion', 'avenging-son', 'regents-shadow', 'dark-imperium', 'plague-war', 'godblight', 'lion-son-of-forest']
+        desc: 'Follows the advancing modern timeline from the Fall of Cadia and Dawn of Fire climax through the Plague Wars and the return of Lion El\'Jonson.',
+        books: ['carrion-throne', 'fall-of-cadia', 'emperors-legion', 'avenging-son', 'regents-shadow', 'the-silent-king-novel', 'dark-imperium', 'plague-war', 'godblight', 'lion-son-of-forest']
+      },
+      {
+        id: 'cawl-blackstone-arc',
+        name: 'Belisarius Cawl & The Blackstone Saga',
+        badge: 'M42 Tech-Arc',
+        desc: 'Follows Archmagos Belisarius Cawl\'s verified core-prereq chain from the aftermath of the Plague Wars through Sotha, Fabius Bile\'s ambush, and Archmagos.',
+        books: ['dark-imperium', 'plague-war', 'godblight', 'cawl-great-work', 'genefather', 'archmagos']
       },
       {
         id: 'chaos-long-war',
         name: 'Chaos & Traitor Legions ("The Long War")',
         badge: 'Villain POV',
-        desc: 'Experience 10,000 years of betrayal from the other side—from Lorgar\'s first heresy and the founding of the Black Legion to Night Lords raiders and Death Guard plague fleets.',
-        books: ['first-heretic', 'betrayer', 'talon-of-horus', 'black-legion', 'soul-hunter', 'lords-of-silence']
+        desc: 'Experience 10,000 years of betrayal from the other side—from Lorgar\'s first heresy and Black Legion\'s founding to the M42 returns of Angron and Fulgrim.',
+        books: ['first-heretic', 'betrayer', 'talon-of-horus', 'black-legion', 'soul-hunter', 'lords-of-silence', 'angron-red-angel', 'fulgrim-the-perfect-son']
       },
       {
         id: 'xenos-perspectives',
         name: 'Xenos & Non-Imperial Perspectives',
         badge: 'Alien Worlds',
-        desc: 'Step outside the Imperium to experience Necron dynasties, Craftworld Aeldari warriors, and Ork Waaagh! mayhem.',
-        books: ['infinite-and-divine', 'path-of-warrior', 'twice-dead-king', 'brutal-kunnin']
+        desc: 'Step outside the Imperium to experience Necron dynasties, Craftworld Aeldari warriors, Ork Waaagh! mayhem, and multi-caste T\'au frontier intrigue.',
+        books: ['infinite-and-divine', 'path-of-warrior', 'twice-dead-king', 'brutal-kunnin', 'elemental-council']
+      },
+      {
+        id: 'inquisition-noir-saga',
+        name: 'Eisenhorn, Ravenor & The King in Yellow',
+        badge: 'Inquisition Saga',
+        desc: 'Dan Abnett\'s sprawling noir-thriller trilogy of trilogies linking classic M41 conspiracy straight into one of Warhammer 40K\'s biggest ongoing mysteries.',
+        books: ['xenos', 'malleus', 'hereticus', 'ravenor', 'ravenor-returned', 'ravenor-rogue', 'magos', 'bequin']
+      },
+      {
+        id: 'black-templars-crusade',
+        name: 'Black Templars Eternal Crusade',
+        badge: 'Crusader Zealots',
+        desc: 'Dive into the newly split Black Templars roster—from the iconic defense of Helsreach through Armageddon\'s aftermath and modern Indomitus crusades.',
+        books: ['helsreach', 'the-eternal-crusader', 'blood-and-fire', 'throne-of-light', 'the-iron-kingdom', 'fulgrim-the-perfect-son']
+      },
+      {
+        id: 'terra-and-nihilus',
+        name: 'Holy Terra & Imperium Nihilus Fronts',
+        badge: 'Two Halves (M42)',
+        desc: 'Contrasts the decaying intrigues beneath the Golden Throne with the cut-off survival wars across Imperium Nihilus led by Dante and Morvenn Vahl.',
+        books: ['carrion-throne', 'hollow-dark-city', 'the-dark-city', 'dante', 'devastation-of-baal', 'darkness-in-the-blood', 'morvenn-vahl-spear-of-faith']
       }
     ],
   OMNIBUSES: [
