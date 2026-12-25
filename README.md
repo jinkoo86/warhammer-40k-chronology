@@ -53,4 +53,4 @@ Architected, curated, and maintained by **JIN** using **Google Antigravity** —
 
 ---
 
-*Crafted by JIN · Built with Google Antigravity · v0.04 · © 2026 · W40K-ATL-01*
+*Crafted by JIN · Built with Google Antigravity · v0.04 · © 2026*

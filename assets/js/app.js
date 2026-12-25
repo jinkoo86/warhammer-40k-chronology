@@ -10884,7 +10884,7 @@
       builtWith: 'Built with Antigravity',
       zhBuiltWith: '由 Antigravity 辅助构建',
       year: '© 2026',
-      refId: 'W40K-ATL-01',            // Internal atlas edition ID (Warhammer 40K Atlas 01)
+      refId: '',                       // Optional internal edition ID
       repoUrl: 'https://github.com/jinkoo86/warhammer-40k-chronology',
       repoLabel: 'Source ↗',
       zhRepoLabel: '源码 ↗'
