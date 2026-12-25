@@ -1114,7 +1114,7 @@
       if (sliderSpans[0]) sliderSpans[0].textContent = zh ? '全部 · M30' : 'All · M30';
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.03 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.04 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
@@ -10880,7 +10880,9 @@
       zhLabel: '设计与开发',
       name: 'JIN',
       href: null,                      // Optional: internal path or external https:// URL
-      version: 'v0.03',
+      version: 'v0.04',
+      builtWith: 'Built with Antigravity',
+      zhBuiltWith: '由 Antigravity 辅助构建',
       year: '© 2026',
       refId: 'W40K-ATL-01',            // Internal atlas edition ID (Warhammer 40K Atlas 01)
       repoUrl: 'https://github.com/jinkoo86/warhammer-40k-chronology',
@@ -10898,6 +10900,7 @@
       const name = String(props.name || '').trim() || 'JIN';
       const href = typeof props.href === 'string' && props.href.trim() ? props.href.trim() : null;
       const version = props.version ? String(props.version).trim() : '';
+      const builtWith = String((zh && props.zhBuiltWith) ? props.zhBuiltWith : (props.builtWith || '')).trim();
       const year = props.year ? String(props.year).trim() : '';
       const refId = props.refId ? String(props.refId).trim() : '';
       const repoUrl = typeof props.repoUrl === 'string' && props.repoUrl.trim() ? props.repoUrl.trim() : null;
@@ -10912,7 +10915,7 @@
         ? `<span class="site-colophon-ver"><span class="site-colophon-dot" aria-hidden="true"></span>${escapeHtml(version)}</span>`
         : '';
 
-      const metaParts = [year, refId].filter(Boolean).map(p => `<span>${escapeHtml(p)}</span>`);
+      const metaParts = [builtWith, year, refId].filter(Boolean).map(p => `<span>${escapeHtml(p)}</span>`);
       if (repoUrl) {
         metaParts.push(`<a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" class="site-colophon-repo">${escapeHtml(repoLabel)}</a>`);
       }
@@ -10921,7 +10924,7 @@
         ? `<div class="site-colophon-meta">${metaParts.join(sep)}</div>`
         : '';
 
-      const ariaParts = [label + ' ' + name, version, year, refId].filter(Boolean);
+      const ariaParts = [label + ' ' + name, version, builtWith, year, refId].filter(Boolean);
       return `<div class="site-colophon-credit" data-component="FooterCredit" aria-label="${escapeHtml(ariaParts.join(', '))}"><div class="site-colophon-credit-row"><span class="site-colophon-prefix">${escapeHtml(label)}</span>${nameNode}${verNode}</div>${metaHtml}</div>`;
     }
 

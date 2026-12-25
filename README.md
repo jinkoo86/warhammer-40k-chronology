@@ -1,25 +1,56 @@
-# Warhammer 40,000 Interactive Lore & Chronology Explorer (`v0.02`)
+# Warhammer 40,000 Interactive Lore & Chronology Explorer (`v0.04`)
 
-An interactive web atlas and relationship explorer for Warhammer 40,000 newcomers and lore fans across **353 works**, **24 omnibuses**, **250 story/lore connections**, **7 major eras**, **5 macro tracks**, **34 categorized factions**, **24 galactic sectors**, and **7 structural Major Shifts**.
+**Live App:** [https://jinkoo86.github.io/warhammer-40k-chronology/](https://jinkoo86.github.io/warhammer-40k-chronology/)
+
+An interactive web atlas, beginner onboarding guide, and story-relationship explorer for Warhammer 40,000 and Horus Heresy readers across **430 works**, **43 omnibuses**, **290 verified story/lore connections**, **7 major eras**, **5 macro tracks**, **41 categorized factions & sub-factions**, **10 curated reading paths**, **24 galactic sectors**, **7 structural Major Shifts**, and **39 bespoke scene paintings**.
+
+---
+
+## What's New (`v0.02` → `v0.04`)
+
+- **Newcomer "Start Here" Home Page (`/`):** Dedicated 3-step entry flow with reading goals (*First Book*, *Main M42 Story*, *30K Origins*, *Galaxy Overview*), visual faction/vibe artwork cards (`38/41` unique faction cards + chapter monograms), IME-safe faction search, sticky side-by-side spoiler-free recommendations, and direct deep links into every view.
+- **Complete Catalog Ranked by Reader Reviews (`430` books) & Divided Tier List (`92` picks):** Split *Warhammer 40,000* (`M41–M42`) vs. *The Horus Heresy* (`30K`), added a second mode (`?view=tiers&mode=ranked#tiers`) ranking all **430** works across 8 transparent community consensus bands (no fabricated star ratings), plus a collapsible **Black Library Illustrated & Annotated Edition** spotlight documenting Games Workshop's February 2022 launch with *Eisenhorn: Xenos* (20th anniversary), why GW expanded it into an evergreen collector's line, and verified source links.
+- **Major Catalog Expansion (`353 → 430` works · `24 → 43` omnibuses · `34 → 41` factions):** Completed the *Horus Heresy* `#1–#54` mainline, added *Rogue Trader: The Omnibus*, *Warhammer Crime*, *Warhammer Horror*, *Space Marine Battles*, and `2025–2026` flagships, split culturally distinct sub-factions (*Black Templars*, *Crimson Fists*, *Soul Drinkers*, *Sons of Horus*, *Fabius Bile*, *Deathwatch*, *Ynnari*) with `parentLineage` tracking, and introduced reprint-aware **Era & Print Status** filters (`Current Era (Post-2017)`, `Classic (Pre-Rift)`, `Pre-Retcon`, `Out of Print`).
+- **Target-Book Prerequisite Slicer (`"Path to this book"`) & Shareable URL Deep Links:** Deterministic two-pass Reverse BFS + Kahn's topological sort (`assets/js/prerequisiteSlicer.js`) separating `REQUIRED` vs. `OPTIONAL CONTEXT` prerequisites, full DAG cycle checks (`430/430` zero cycles), `Spoiler-Shield` awareness, and one-click `Copy Path Link` / `Copy Markdown List`.
+- **Data Table `Authors` Sub-Tab & Editorial Lore Guide:** Clean author bucketing (`57` individual authors + `Various / Anthologies`), catalog activity windows, and a collapsible spoiler-free guide explaining how Games Workshop's Studio steers lore.
+- **Major Shifts 3-Sub-Tab Refactor:** Sticky `Causal Chain` / `Canon vs. Retcon` / `M42 Frontlines` sub-tabs synced to `?view=shifts&tab=...#shifts` with persistent `Spoiler-Shield`.
+- **Standardized 4-Badge Taxonomy & Default Scope:** Consistent `Core Spine`, `Entry Point`, `Self-Contained`, and `Pre-Retcon` badges with `Main & Starters` (`159` works) / `Essential 29` / `All 430` scope controls and automatic deep-link reveal.
+- **Artwork, Quick Jump & Static Bundle Architecture:** Expanded to **39** bespoke compressed paintings (`assets/art/*.jpg`), added `Ctrl+K` / `Cmd+K` unified Quick Jump palette, and externalized `assets/js/app.js`, `assets/data/catalog.js`, `assets/js/prerequisiteSlicer.js`, `assets/data/majorShifts.js`, purged minified Tailwind `assets/styles.css`, and lazy-loaded `assets/data/i18n-zh.json`.
+
+---
 
 ## Features & Views
 
-1. **Chronology Graph (Vertical & Horizontal):** Browse all 353 works (Novels, Anthologies, Novellas, and Short Stories) across eras and faction tracks with `30k` / `M31–35` / `40k` / `M42` era badges, visual lore cues (`Entry Point`, `Major Shift`, `Direct Sequel`, `Cross-Faction`), interactive Sequel / Lore / Omnibus transit curves, and faction/vibe glow highlights.
-2. **Data Table:** Fixed-proportion sortable database (`Title & Series`, `Author`, `Pub`, `Era`, `Track`, `Connected To`) with clickable sequel, omnibus, and Galaxy Map pills plus quick `Jump to Graph` and `View on Map` row actions.
-3. **Guide & Paths:** Newcomer primer, 5 curated reading paths, and the synced **34-faction / 6-vibe** selector with bidirectional URL deep-linking (`?view=...&faction=...&vibe=...&path=...&book=...`) and arrival highlights.
-4. **Tier List:** **52** curated community-favorite books and omnibuses organized into S, A, B, and Watchlist tiers with track, starter, and era/link cues.
-5. **Galaxy Map:** Interactive SVG Star Chart mapping all **353** works across 24 canonical worlds and sectors relative to the *Cicatrix Maledictum*, complete with zoom/pan, independent `M30 → M42+` timeline playback, faction homeworld notes, and a Planet & Sector Details drawer.
-6. **Major Shifts:** Two-mode lore command center (`Timeline & Bridges` + `State of the Galaxy (M42)`) featuring a clickable Domino Effect causal bar, collapsible 3-tier Minimum Reading Bridges, a header `Spoiler-Shield` toggle, the M42 Power Matrix (18 Primarchs + 7 Non-Primarch Movers), 6 Unresolved Mysteries, Notable Non-Shifts, and a collapsible Canon vs. Overwritten retcon table.
+1. **Start (`/`):** Newcomer-first 3-step recommender by Reading Goal + Faction (`41`) or Vibe (`6`), with instant spoiler-free starting picks, `parentLineage` 30K origin toggles, and direct links to the Complete Ranked Catalog (`430`) and Curated Reading Paths (`10`).
+2. **Chronology Graph (`?view=graph`):** Vertical & Horizontal layouts across all **430** works and **43** omnibuses with era badges (`30K` / `M31–35` / `40K` / `M42`), interactive Sequel / Lore / Omnibus transit curves, Prerequisite Slicer path highlighting, and faction/vibe glow.
+3. **Data Table (`?view=table`):** Sortable fixed-proportion catalog (`Title & Series`, `Role`, `Author`, `Pub`, `Era`, `Connected To`) plus the **`Authors`** sub-tab (`?view=table&sub=authors`) with activity windows and an editorial guide on GW canon direction.
+4. **Tier List & Complete Ranked (`?view=tiers`):**
+   - **Top Picks (`S–B` Tiers · `92` picks):** Split between *Warhammer 40,000* (`68`) and *The Horus Heresy* (`24`), filterable by setting, edition type, era/print status, track, and `★ Start Here only`.
+   - **Complete Catalog Ranked (`430` works · `?view=tiers&mode=ranked#tiers`):** Every book in the catalog ordered across 8 transparent community consensus bands with IME-safe search, band pills (including `✦ Illustrated & Annotated (5)`), and multi-sort.
+   - **Illustrated & Annotated Spotlight:** Collapsible collector guide tracing GW's flagship hardback line from *Eisenhorn: Xenos* (February 2022) onward with clickable book chips and verified references.
+5. **Galaxy Map (`?view=map`):** Interactive SVG Star Chart mapping all **430** works across 24 canonical worlds and sectors relative to the *Cicatrix Maledictum*, with zoom/pan, independent `M30 → M42+` timeline playback, faction homeworld notes, and a Planet & Sector Details drawer.
+6. **Major Shifts (`?view=shifts#shifts`):** Three-sub-tab lore command center (`Causal Chain` · `Canon vs. Retcon` · `M42 Frontlines`) with a clickable Domino Effect bar, 3-tier Minimum Reading Bridges, persistent `Spoiler-Shield`, M42 Power Matrix (18 Primarchs + 7 Non-Primarch Movers), 6 Unresolved Mysteries, Notable Non-Shifts, and Canon vs. Overwritten retcon diffs.
+7. **Curated Reading Paths (`?view=primer`):** **10** structured multi-book reading paths synced directly to the Chronology Graph and Prerequisite Slicer.
 
-- **Light & Dark Themes:** Toggle seamlessly between Dark and Light modes from the header.
-- **Bilingual (`EN / 简体中文`):** Switch the entire UI, all 353 book entries, 24 omnibuses, 5 reading paths, Tier List, Galaxy Map, and Major Shifts between English and Simplified Chinese.
-- **Static Performance:** Purged minified Tailwind CSS (`assets/styles.css`), lazy-loaded external cover artwork (`assets/art/*.jpg`), and a dedicated `assets/data/majorShifts.js` module.
+- **Unified Quick Jump (`Ctrl+K` / `Cmd+K`):** Instant search across all books, omnibuses, factions, worlds, major shifts, and primarchs.
+- **Light & Dark Themes:** Seamless theme toggle in the header.
+- **Bilingual (`EN / 简体中文`):** Full English and Simplified Chinese UI and catalog translations (`assets/data/i18n-zh.json`, lazy-loaded on demand).
+
+---
+
+## Development & Tooling
+
+Architected, curated, and maintained by **JIN** using **Google Antigravity** — leveraging agentic engineering workflows for iterative UX audits, data-schema & DAG cycle verification (`430/430` zero cycles), bilingual localization, bespoke scene artwork generation, and automated cross-viewport browser QA.
+
+- **Zero-backend static deployment:** Hosted cleanly on GitHub Pages with content-hashed static assets (`assets/styles.css`, `assets/js/app.js`, `assets/js/prerequisiteSlicer.js`, `assets/data/catalog.js`, `assets/data/majorShifts.js`, `assets/data/i18n-zh.json`, and `39` lazy-loaded `assets/art/*.jpg` paintings).
+
+---
 
 ## References & Disclaimer
 
-- Lore, chronology, publication history, and community consensus cross-referenced with [Lexicanum](https://wh40k.lexicanum.com/wiki/Main_Page), [Warhammer 40k Wiki](https://warhammer40k.fandom.com/wiki/Warhammer_40k_Wiki), [Black Library](https://www.blacklibrary.com/), [Warhammer.com](https://www.warhammer.com/), [Track of Words](https://www.trackofwords.com/), [Goodreads](https://www.goodreads.com/), [r/40kLore](https://www.reddit.com/r/40kLore/), and [r/Blacklibrary](https://www.reddit.com/r/Blacklibrary/).
+- Lore, chronology, publication history, and community consensus cross-referenced with [Lexicanum](https://wh40k.lexicanum.com/wiki/Main_Page), [Warhammer 40k Wiki](https://warhammer40k.fandom.com/wiki/Warhammer_40k_Wiki), [Black Library](https://www.blacklibrary.com/), [Warhammer.com](https://www.warhammer.com/), [Track of Words](https://www.trackofwords.com/), [Goodreads](https://www.goodreads.com/), [r/40kLore](https://www.reddit.com/r/40kLore/), [r/Blacklibrary](https://www.reddit.com/r/Blacklibrary/), [Black Library Celebration 2022 Pre-orders (OzDestro)](https://www.ozdestro.com/beardy-hammer-blog/black-library-celebration-2022-pre-orders), and [The Warhammer Wordforge](https://www.warhammerwordforge.com/p/black-library-weekly-black-library).
 - **Unofficial Fan Project:** This site is an unofficial, non-commercial fan-made lore guide. Warhammer 40,000, Black Library, and all associated names, factions, and trademarks are the property of Games Workshop Ltd.
 
 ---
 
-*Designed & built by JIN · v0.02 · © 2026 · W40K-ATL-01*
+*Crafted by JIN · Built with Google Antigravity · v0.04 · © 2026 · W40K-ATL-01*
