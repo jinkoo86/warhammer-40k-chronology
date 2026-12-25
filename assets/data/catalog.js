@@ -4907,6 +4907,7 @@ window.W40K_CATALOG = {
         format: "Novel",
         title: "Savage Scars",
         series: "Space Marine Battles (Damocles)",
+        parentOmnibus: 'omni-rogue-trader',
         author: "Andy Hoare",
         pubYear: "2011",
         pubYearNum: 2011,
@@ -5430,7 +5431,11 @@ window.W40K_CATALOG = {
         keyEvent: "Typhus traps the Death Guard; Mortarion bows to Nurgle",
         synopsis: "As the final Horus Heresy novel before the Siege of Terra, Mortarion’s fleet is becalmed by Typhus inside the Warp while a desperate Malcador moves the Knight-Errants into position on Terra.",
         loreSignificance: "Explains the tragic damnation of the XIV Legion into Plague Marines and directly triggers the Siege of Terra."
-      }
+      },
+      {"id":"rogue-star","order":33.4,"era":"era4","track":"core","format":"Novel","title":"Rogue Star","series":"Rogue Trader #1","parentOmnibus":"omni-rogue-trader","author":"Andy Hoare","pubYear":"2006","pubYearNum":2006,"inUniverseDate":"742.M41","entryPoint":true,"loreRole":["standalone","entry"],"factions":["Rogue Traders","T'au Empire","Astra Militarum"],"secondaryFactions":["tau-empire"],"keyEvent":"House Arcadius xenos-tech gambit on the Eastern Fringe","synopsis":"Struggling to rescue the indebted Arcadius dynasty, Rogue Trader Lucian Gerrit and his children strike a risky archeotech deal on the Eastern Fringe — uncovering quiet defections to the young T’au Empire.","loreSignificance":"Introduces the Rogue Trader frontier series and sets the political fuse for the Damocles Gulf Crusade."},
+      {"id":"star-of-damocles","order":33.45,"era":"era4","track":"core","format":"Novel","title":"Star of Damocles","series":"Rogue Trader #2","parentOmnibus":"omni-rogue-trader","author":"Andy Hoare","pubYear":"2007","pubYearNum":2007,"inUniverseDate":"742.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Rogue Traders","T'au Empire","Inquisition","Astra Militarum"],"secondaryFactions":["tau-empire","inquisition"],"keyEvent":"The Damocles Gulf Crusade erupts against the T’au","synopsis":"Swept into the Imperial war fleet sent to crush T’au expansion, Lucian Gerrit juggles opportunistic trade, zealous Imperial officials, and mounting rivalry between Brielle and Korvane.","loreSignificance":"Bridges House Arcadius’s frontier intrigue directly into the full-scale Damocles Gulf Crusade."},
+      {"id":"ambition-knows-no-bounds","order":33.5,"era":"era4","track":"core","format":"Short Story","title":"Ambition Knows No Bounds","series":"Rogue Trader (Short Story)","parentOmnibus":"omni-rogue-trader","author":"Andy Hoare","pubYear":"2011","pubYearNum":2011,"inUniverseDate":"~742+.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Rogue Traders"],"keyEvent":"Brielle Gerrit claims her dynasty’s destiny","synopsis":"Follows Rogue Trader Brielle Gerrit on a high-stakes venture beyond the core of Imperial oversight. First published as a 2011 Black Library e-short and collected in Rogue Trader: The Omnibus.","loreSignificance":"Extends the Arcadius dynasty story between the core novels and Cold Trade."},
+      {"id":"cold-trade","order":33.55,"era":"era4","track":"core","format":"Short Story","title":"Cold Trade","series":"Rogue Trader (Short Story)","parentOmnibus":"omni-rogue-trader","author":"Andy Hoare","pubYear":"2012","pubYearNum":2012,"inUniverseDate":"~742+.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Rogue Traders"],"keyEvent":"Illicit trade dealings on the frontier world of Quag","synopsis":"Brielle Gerrit pursues dangerous contraband deals on the world of Quag. Originally printed in Hammer and Bolter #25 (2012) and collected in Rogue Trader: The Omnibus.","loreSignificance":"Rounds out the short-fiction side of Andy Hoare’s Rogue Trader omnibus."}
     ],
   EDGES: [
       // Solid: Direct Sequels / Series Spine
@@ -5703,7 +5708,11 @@ window.W40K_CATALOG = {
       { from: 'prospero-burns', to: 'ashes-of-prospero', type: 'dashed', weight: 'soft_context', chronologyConfidence: 'fixed', spoilerSafeRationale: 'Sets up the Horus Heresy Burning of Prospero whose echoes return in M42.' },
       { from: 'ashes-of-prospero', to: 'the-wolftime', type: 'dashed', weight: 'soft_context', chronologyConfidence: 'overlapping', spoilerSafeRationale: 'Follows the Space Wolves\' post-Rift recovery before Guilliman reaches Fenris.' },
       { from: 'avenging-son', to: 'of-honour-and-iron', type: 'dashed', weight: 'soft_context', chronologyConfidence: 'overlapping', spoilerSafeRationale: 'Early Indomitus Crusade deployment of Firstborn and Primaris Ultramarines.' },
-      { from: 'avenging-son', to: 'fist-of-the-imperium', type: 'dashed', weight: 'soft_context', chronologyConfidence: 'overlapping', spoilerSafeRationale: 'Early Indomitus Crusade strike by Primaris-reinforced Imperial Fists.' }
+      { from: 'avenging-son', to: 'fist-of-the-imperium', type: 'dashed', weight: 'soft_context', chronologyConfidence: 'overlapping', spoilerSafeRationale: 'Early Indomitus Crusade strike by Primaris-reinforced Imperial Fists.' },
+      {"from":"rogue-star","to":"star-of-damocles","type":"solid","weight":"hard_prereq","chronologyConfidence":"fixed","spoilerSafeRationale":"Continues Lucian Gerrit and House Arcadius directly into the Damocles Gulf Crusade."},
+      {"from":"star-of-damocles","to":"savage-scars","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shares the 742.M41 Damocles Gulf Crusade theater and Andy Hoare’s Rogue Trader omnibus continuity."},
+      {"from":"star-of-damocles","to":"ambition-knows-no-bounds","type":"dashed","weight":"soft_context","chronologyConfidence":"fixed","spoilerSafeRationale":"Continues Brielle Gerrit’s Rogue Trader story inside the omnibus."},
+      {"from":"ambition-knows-no-bounds","to":"cold-trade","type":"dashed","weight":"soft_context","chronologyConfidence":"fixed","spoilerSafeRationale":"Subsequent Brielle Gerrit short story collected in Rogue Trader: The Omnibus."}
     ],
   READING_PATHS: [
       {
@@ -6041,7 +6050,8 @@ window.W40K_CATALOG = {
         bookIds: ['all-is-dust', 'ahriman-exile', 'hand-of-dust', 'ahriman-sorcerer', 'ahriman-unchanged', 'ahriman-exodus'],
         extraContents: 'Collects Ahriman: Exile, Sorcerer, Unchanged + Ahriman: Exodus anthology (All is Dust, Hand of Dust, etc.). Note: sequel novel Ahriman: Eternal (2022) continues the saga.',
         notes: 'Flagship Thousand Sons post-Heresy trilogy tracing Ahriman\'s doomed quest to undo the Rubric.'
-      }
+      },
+      {"id":"omni-rogue-trader","title":"Rogue Trader: The Omnibus","era":"era4","author":"Andy Hoare","pubYear":"2018","status":"Published","bookIds":["rogue-star","star-of-damocles","savage-scars","ambition-knows-no-bounds","cold-trade"],"extraContents":"Collects Rogue Star (2006), Star of Damocles (2007), Savage Scars (2011), plus short stories Ambition Knows No Bounds (2011) and Cold Trade (2012).","notes":"House Arcadius frontier saga bridging Rogue Trader intrigue and the 742.M41 Damocles Gulf Crusade against the T’au Empire."}
     ],
   STARTER_VIBES: [
       { id: 'xenos', vibe: 'Noir Detective', hook: 'Inquisitor crime thriller', color: 'var(--chart-1)' },
@@ -7815,6 +7825,10 @@ window.W40K_CATALOG = {
       'all-is-dust': 'eye-of-terror',
       'hand-of-dust': 'eye-of-terror',
       'ahriman-exodus': 'eye-of-terror',
-      'the-buried-dagger': 'terra'
+      'the-buried-dagger': 'terra',
+      'rogue-star': 'tau-damocles',
+      'star-of-damocles': 'tau-damocles',
+      'ambition-knows-no-bounds': 'tau-damocles',
+      'cold-trade': 'tau-damocles'
     }
 };
