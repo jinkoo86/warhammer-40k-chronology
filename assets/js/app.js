@@ -1248,6 +1248,8 @@
       startGoal: 'first', // 'first' | 'm42' | '30k' | 'overview'
       startMode: 'faction', // 'faction' | 'vibe'
       startPick: 'main-galaxy',
+      startFactionPick: 'main-galaxy',
+      startVibePick: 'detective-noir',
       startCat: 'imperium',
       startShowClassic: false,
       startSearch: '',
@@ -1875,7 +1877,8 @@
       }
 
       if (targetTab === 'table') state.tableSubTab = 'books';
-      if (state.activeTab !== targetTab) {
+      const wasDifferentTab = state.activeTab !== targetTab;
+      if (wasDifferentTab) {
         switchTab(targetTab, { fromHash: true });
       }
       lastDrawerKey = null;
@@ -1893,7 +1896,7 @@
         scheduleDrawConnections();
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            scrollToBookInGraph(resolved.id, Boolean(o.instant));
+            scrollToBookInGraph(resolved.id, Boolean(o.instant) || wasDifferentTab);
           });
         });
       }
@@ -2011,6 +2014,7 @@
       state.catalogSort = 'chronological';
       const cs = document.getElementById('catalog-sort-select');
       if (cs) cs.value = 'chronological';
+      state.pathTargetId = null;
       state.selectedMapLocId = null;
       state.planetBackId = null;
       state.factionBackId = null;
@@ -2088,13 +2092,12 @@
       updateAllViews();
 
       requestAnimationFrame(() => {
-        if (state.pinnedOmniId) {
-          scrollToOmniInGraph(state.pinnedOmniId, true);
-          pulseElement(document.querySelector(`[data-omni-card="${state.pinnedOmniId}"]`));
-        } else if (targetBookId) {
-          scrollToBookInGraph(targetBookId, true);
-          pulseElement(document.querySelector(`[data-book-card="${targetBookId}"]`));
-        } else if (state.activePathId) {
+        requestAnimationFrame(() => {
+          if (state.pinnedOmniId) {
+            scrollToOmniInGraph(state.pinnedOmniId, true);
+          } else if (targetBookId) {
+            scrollToBookInGraph(targetBookId, true);
+          } else if (state.activePathId) {
           const pObj = READING_PATHS.find(p => p.id === state.activePathId);
           if (pObj && pObj.books[0]) {
             scrollToBookInGraph(pObj.books[0], true);
@@ -2104,14 +2107,15 @@
           const fg = FACTION_GUIDE_MAP[state.activeFactionGuideId];
           scrollToFilteredFactionBooks(state.activeFactionGuideId, { instant: true });
           if (fg) pulseElement(document.querySelector(`[data-faction-guide="${fg.id}"]`));
-        } else if (state.era !== 'all') {
-          const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
-          if (firstTrack) {
-            const rect = firstTrack.getBoundingClientRect();
-            window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
-            pulseElement(firstTrack);
+          } else if (state.era !== 'all') {
+            const firstTrack = document.querySelector('#faction-tracks-container > section[id^="track-section-"]');
+            if (firstTrack) {
+              const rect = firstTrack.getBoundingClientRect();
+              window.scrollTo({ top: Math.max(0, window.scrollY + rect.top - 24), behavior: 'auto' });
+              pulseElement(firstTrack);
+            }
           }
-        }
+        });
       });
     }
 
@@ -2990,7 +2994,9 @@
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
 
       if (tab === 'start' && !hasExplicitRoute) {
+        state.startMode = 'faction';
         state.startPick = 'main-galaxy';
+        state.startFactionPick = 'main-galaxy';
         state.startCat = 'imperium';
         state.startShowClassic = false;
         state.selectedId = null;
@@ -3003,12 +3009,22 @@
       }
       if (tab === 'start') {
         const pParam = (sp.get('pick') || '').trim();
-        const resolved = resolveStartPick(pParam);
-        const classicParam = sp.get('classic') === '1';
-        state.startShowClassic = classicParam || isClassicStartPick(resolved);
-        state.startPick = resolved;
-        if (resolved !== 'main-galaxy') {
-          state.startCat = getStartGroupForFaction(resolved);
+        const mParam = (sp.get('mode') || '').toLowerCase();
+        if (mParam === 'vibe') {
+          const resolvedVibe = resolveStartVibe(pParam);
+          state.startMode = 'vibe';
+          state.startVibePick = resolvedVibe;
+          state.startPick = resolvedVibe;
+        } else {
+          const resolved = resolveStartPick(pParam);
+          const classicParam = sp.get('classic') === '1';
+          state.startMode = 'faction';
+          state.startShowClassic = classicParam || isClassicStartPick(resolved);
+          state.startFactionPick = resolved;
+          state.startPick = resolved;
+          if (resolved !== 'main-galaxy') {
+            state.startCat = getStartGroupForFaction(resolved);
+          }
         }
         state.selectedId = null;
         state.pinnedOmniId = null;
@@ -4112,6 +4128,272 @@
       }
     };
 
+    const START_VIBE_ORDER = [
+      'detective-noir',
+      'dark-comedy',
+      'immortal-rivalry',
+      'villain-pov',
+      'boots-on-ground',
+      'arthurian-myth',
+      'last-stand',
+      'existential-tragedy'
+    ];
+
+    const START_VIBE_ALIASES = {
+      'xenos': 'detective-noir',
+      'detective': 'detective-noir',
+      'noir': 'detective-noir',
+      'for-the-emperor': 'dark-comedy',
+      'comedy': 'dark-comedy',
+      'satire': 'dark-comedy',
+      'infinite-and-divine': 'immortal-rivalry',
+      'rivalry': 'immortal-rivalry',
+      'alien-feud': 'immortal-rivalry',
+      'soul-hunter': 'villain-pov',
+      'villain': 'villain-pov',
+      'chaos': 'villain-pov',
+      'first-and-only': 'boots-on-ground',
+      'military': 'boots-on-ground',
+      'war': 'boots-on-ground',
+      'lone-hero': 'arthurian-myth',
+      'hero': 'arthurian-myth',
+      'tragedy': 'existential-tragedy',
+      'epic-tragedy': 'horus-rising'
+    };
+
+    const START_VIBE_PATHS = {
+      'detective-noir': {
+        id: 'detective-noir',
+        label: 'Grimdark Detective Noir',
+        zhLabel: '冷硬侦探与审判庭阴谋',
+        accent: '#D97706',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Dan Abnett',
+        omniId: 'omni-eisenhorn',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Blade Runner × True Detective',
+        zhFeelsLike: '《银翼杀手》×《真探》',
+        tone: 'Noir mystery · Slow burn',
+        zhTone: '黑色悬疑 · 慢热入魂',
+        statusM42: 'Rain-slicked hive cities, hidden cults, and morally gray detectives peeling back conspiracies across Imperial worlds.',
+        zhStatusM42: '雨夜巢都、秘密邪教与亦正亦邪的调查官，层层剥开横跨星球的惊天阴谋。',
+        statusSafe: 'A sharp Imperial investigator chases a seemingly routine case that spirals across alien ruins and corrupt nobles.',
+        zhStatusSafe: '一名敏锐的帝国调查官追查例行案件，却一步步卷入跨越异形遗迹与腐败贵族的漩涡。',
+        pitch: 'Dan Abnett’s complete Eisenhorn omnibus is the gold-standard 40K onboarding read — noir mystery, razor-sharp pacing, zero homework.',
+        zhPitch: '丹·阿布内特《艾森霍恩完整合集》是战锤 40K 公认的黄金入坑作——冷硬悬疑、节奏利落、零前置门槛。',
+        altNote: {
+          mode: 'faction',
+          pick: 'inquisition',
+          en: 'Prefer modern M42 noir on Holy Terra? See Vaults of Terra (Chris Wraight) →',
+          zh: '想看发生在神圣泰拉的现代 M42 悬疑？查看《泰拉宝库》（克里斯·赖特） →'
+        }
+      },
+      'dark-comedy': {
+        id: 'dark-comedy',
+        label: 'Dark Comedy & Satire',
+        zhLabel: '黑色幽默与辛辣讽刺',
+        accent: '#EAB308',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Sandy Mitchell',
+        omniId: 'omni-cain-hero',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Blackadder × Catch-22 in space',
+        zhFeelsLike: '《黑爵士》×《第22条军规》',
+        tone: 'Sharp satire · Breezy fun',
+        zhTone: '辛辣讽刺 · 轻松上头',
+        statusM42: 'A charming, self-declared coward desperate to stay out of danger keeps accidentally stumbling into galaxy-sized heroism.',
+        zhStatusM42: '一心只想保命摸鱼的迷人胆小鬼，偏偏阴差阳错屡屡立下震动银河的不世奇功。',
+        statusSafe: 'Imperial propaganda paints Commissar Ciaphas Cain as a fearless saint — his private memoirs tell a much funnier story.',
+        zhStatusSafe: '帝国宣传将政委凯恩塑造成无畏圣徒——而他私下的回忆录却爆笑得完全不是一回事。',
+        pitch: 'Sandy Mitchell’s first Ciaphas Cain omnibus bundles 3 hilarious novels and 3 shorts — the lightest, easiest way to fall in love with 40K.',
+        zhPitch: '桑迪·米切尔首部《西亚法斯·凯恩合集》收录 3 部爆笑长篇与 3 篇短篇，最轻松上头的战锤入坑体验。'
+      },
+      'immortal-rivalry': {
+        id: 'immortal-rivalry',
+        label: 'Petty Immortal Rivalry',
+        zhLabel: '万年冤家与古老讽刺',
+        accent: '#10B981',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'arc',
+        author: 'Robert Rath',
+        bookIds: ['infinite-and-divine'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Museum heist × Ancient cosmic comedy',
+        zhFeelsLike: '博物馆窃宝 × 远古宇宙喜剧',
+        tone: 'Witty · Oddly poignant',
+        zhTone: '机智幽默 · 余韵悠长',
+        statusM42: 'Two petty, immortal Necron aristocrats turn ten thousand years of galactic history into the funniest prank war in sci-fi.',
+        zhStatusM42: '两位小气又永恒的太空死灵贵族，硬是把一万年银河史打成了科幻史上最爆笑的宿敌恶作剧。',
+        statusSafe: 'A cosmic museum archivist and a grumpy chronomancer spend millennia ruining each other’s schemes over one hidden relic.',
+        zhStatusSafe: '宇宙级收藏馆长与暴躁时空术士围绕一件神秘圣物互相拆台数千年，窗外文明起落如尘。',
+        pitch: 'Widely hailed as one of Black Library’s sharpest standalones — witty, deeply human despite robotic leads, and completely self-contained.',
+        zhPitch: '公认黑图书馆最惊艳的独立神作之一——妙趣横生、虽为金属主角却极具人性温度，完全独立成篇。',
+        bookPitches: {
+          'infinite-and-divine': ['Trazyn the Infinite vs. Orikan the Diviner across ten millennia of thefts, trials, and absurdly petty escalation.', '无尽者塔拉辛与占星者奥瑞坎跨越一万年的偷窃、审判与离谱升级恶作剧大战。']
+        }
+      },
+      'villain-pov': {
+        id: 'villain-pov',
+        label: 'Villain POV',
+        zhLabel: '反派视角与亡徒情谊',
+        accent: '#7C3AED',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Aaron Dembski-Bowden',
+        omniId: 'omni-night-lords',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'The Sopranos × Rogue pirate thriller',
+        zhFeelsLike: '《黑道家族》× 亡命海盗惊悚',
+        tone: 'Dark wit · Reluctant brotherhood',
+        zhTone: '毒舌冷幽默 · 残缺情谊',
+        statusM42: 'Ride shotgun with bitter, darkly funny traitor Space Marines scraping by aboard a broken cruiser on the losing side of a brutal galaxy.',
+        zhStatusM42: '跟着黑暗宇宙中注定败北的毒舌叛徒小队同行——不知不觉竟替这群怪物揪起心来。',
+        statusSafe: 'A fractured squad of Night Lords raiders struggles to stay loyal to each other while preying on a merciless Imperium.',
+        zhStatusSafe: '一支残破的午夜领主劫掠小队在冷酷帝国的追猎下挣扎求生，彼此毒舌却生死相托。',
+        pitch: 'Aaron Dembski-Bowden’s complete trilogy + shorts is widely ranked the best Chaos omnibus ever published — villains you genuinely care about.',
+        zhPitch: '亚伦·登布斯基-鲍登完整三部曲加短篇，公认史上最佳混沌合集——让你真正牵挂反派命运的神作。'
+      },
+      'boots-on-ground': {
+        id: 'boots-on-ground',
+        label: 'Boots-on-the-Ground War',
+        zhLabel: '铁血步兵与凡人战争',
+        accent: '#64748B',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Dan Abnett',
+        omniId: 'omni-gaunts-founding',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Band of Brothers in space',
+        zhFeelsLike: '太空版《兄弟连》',
+        tone: 'Muddy grit · Found family',
+        zhTone: '泥泞硬核 · 战友羁绊',
+        statusM42: 'No superhuman power armor — just muddy boots, flashlights, hard loyalty, and ordinary soldiers staring down unimaginable war.',
+        zhStatusM42: '没有超人动力甲——只有泥泞军靴、激光手电与钢铁情谊，看凡人士兵直面难以想象的宏大战场。',
+        statusSafe: 'Commissar Ibram Gaunt leads the orphaned Tanith First-and-Only regiment through desperate sieges across the Sabbat Worlds.',
+        zhStatusSafe: '政委冈特率领痛失故土的塔尼斯第一团，在萨巴特星域的残酷围城战中杀出血路。',
+        pitch: 'Collects First and Only, Ghostmaker, and Necropolis — iconic military sci-fi that turns 40K into visceral human drama.',
+        zhPitch: '收录《第一且唯一》《造鬼者》与《死灵之城》——把战锤化作震撼凡人战争群像的经典开篇。'
+      },
+      'arthurian-myth': {
+        id: 'arthurian-myth',
+        label: 'Arthurian Myth / Lone Hero',
+        zhLabel: '亚瑟王神话与孤胆王者',
+        accent: '#15803D',
+        eraPill: 'M42',
+        zhEraPill: 'M42',
+        mode: 'arc',
+        author: 'Mike Brooks',
+        bookIds: ['lion-son-of-forest'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Arthurian knight waking in a dark future',
+        zhFeelsLike: '亚瑟王骑士于黑暗未来苏醒',
+        tone: 'Mythic · Quiet redemption',
+        zhTone: '神话质感 · 沉静救赎',
+        statusM42: 'Primarch Lion El’Jonson awakens alone in Imperium Nihilus, wrestling with age, regret, and a fractured galaxy that forgot mercy.',
+        zhStatusM42: '原体莱恩·艾尔庄森在暗面帝国独自苏醒，直面岁月、悔恨与遗忘怜悯的破碎银河。',
+        statusSafe: 'An ancient, wandering knight wakes into a broken future with only fragments of memory and a quiet vow to protect the weak.',
+        zhStatusSafe: '一位古老的游荡骑士踏入支离破碎的未来，带着残缺记忆重拾守护弱者的沉静誓言。',
+        pitch: 'One crisp, deeply moving M42 standalone with zero prerequisites — epic myth stripped down to character, duty, and forgiveness.',
+        zhPitch: '零前置门槛的 M42 独立力作——剥离繁琐设定，只留厚重神话感、责任与宽恕。',
+        bookPitches: {
+          'lion-son-of-forest': ['A solitary legend steps out of myth to gather scattered sons across the darkened half of the galaxy.', '孤身传奇自神话中苏醒，在陷入黑暗的半片银河里重新凝聚失散子嗣。']
+        }
+      },
+      'last-stand': {
+        id: 'last-stand',
+        label: 'Desperate Last Stand',
+        zhLabel: '绝境死守与悲壮史诗',
+        accent: '#DC2626',
+        eraPill: 'M42',
+        zhEraPill: 'M42',
+        mode: 'omnibus',
+        author: 'Guy Haley',
+        omniId: 'omni-lords-of-blood',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: '300 × Operatic gothic siege',
+        zhFeelsLike: '《斯巴达300》× 歌剧式哥特围城',
+        tone: 'High stakes · Heroic sorrow',
+        zhTone: '生死一线 · 悲壮史诗',
+        statusM42: 'Exhausted angelic warriors face an overwhelming hive fleet on their red desert homeworld as the galaxy splits apart.',
+        zhStatusM42: '疲惫的黄金天使军团在赤红荒漠母星上迎战蔽日虫群，恰逢银河裂变前夕的绝境血战。',
+        statusSafe: 'Follow Commander Dante and the Blood Angels from humble trials to the most desperate defensive siege in their history.',
+        zhStatusSafe: '跟随但丁战团长与圣血天使，从最初试炼一路走向战团史上最绝望的母星保卫战。',
+        pitch: 'Guy Haley’s 5-work omnibus collects Dante, The Devastation of Baal, and Darkness in the Blood — peak modern 40K siege spectacle.',
+        zhPitch: '盖伊·哈利 5 篇合集打包《但丁》《巴尔毁灭战》与《血中暗影》，现代 40K 最燃绝境围城史诗。'
+      },
+      'existential-tragedy': {
+        id: 'existential-tragedy',
+        label: 'Existential Sci-Fi Tragedy',
+        zhLabel: '存在主义科幻悲剧',
+        accent: '#06B6D4',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Nate Crowley',
+        omniId: 'omni-twice-dead-king',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Dying dynasty × Haunted cosmic horror',
+        zhFeelsLike: '没落王朝 × 幽邃宇宙寒意',
+        tone: 'Poignant · Unforgettable dread',
+        zhTone: '苍凉动人 · 窒息压迫',
+        statusM42: 'An exiled Necron lord battles Imperial crusaders, political ruin, and a horrifying curse eroding what remains of his immortal mind.',
+        zhStatusM42: '流亡的太空死灵领主同时面对帝国远征、家族倾覆，以及不断侵蚀不朽心智的恐怖诅咒。',
+        statusSafe: 'Follow Oltyx’s haunting journey to salvage honor and survival as his ancient dynasty collapses around him.',
+        zhStatusSafe: '跟随奥尔提克斯在古老王朝崩塌之际，于绝境中挽救尊严与残存族人的宿命旅程。',
+        pitch: 'Nate Crowley’s complete omnibus delivers Ruin, Reign, and 4 companion tales — haunting, poetic sci-fi tragedy unlike anything else in 40K.',
+        zhPitch: '内特·克劳利完整合集打包《倾覆》《统治》与 4 篇配套故事，战锤中绝无仅有的诗意科幻悲剧。'
+      },
+      'horus-rising': {
+        id: 'horus-rising',
+        label: 'Epic Tragedy (30K)',
+        zhLabel: '30K 史诗悲剧起源',
+        accent: '#F59E0B',
+        eraPill: '30K Origin',
+        zhEraPill: '30K 起源',
+        mode: 'arc',
+        author: 'Dan Abnett',
+        bookIds: ['horus-rising'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Golden empire on the eve of civil war',
+        zhFeelsLike: '黄金帝国崩溃前夜',
+        tone: 'Sweeping myth · Looming doom',
+        zhTone: '宏大神话 · 宿命暗涌',
+        statusM42: 'The legendary opening novel of the Horus Heresy — preserved here from our original Vibe lineup for direct links.',
+        zhStatusM42: '《荷鲁斯之乱》传奇开篇——保留旧版风格直链入口。',
+        statusSafe: 'Meet the brightest, proudest Space Marine Legion at the height of humanity’s golden crusade before everything cracks.',
+        zhStatusSafe: '在人类大远征最辉煌的巅峰时刻结识最耀眼的星际战士军团，就在一切裂变前夜。',
+        pitch: 'Dan Abnett’s iconic series starter remains the single best door into the 30K prequel era.',
+        zhPitch: '丹·阿布内特的传奇开山作，至今仍是踏入 30K 前传纪元的唯一正统入口。',
+        bookPitches: {
+          'horus-rising': ['Sharp brotherhood drama and gleaming optimism on the brink of galaxy-shattering tragedy.', '银河焚毁前夜的手足情谊与辉煌理想，史诗张力拉满。']
+        }
+      }
+    };
+
+    function resolveStartVibe(raw) {
+      const clean = (raw || '').trim().toLowerCase();
+      if (!clean) return START_VIBE_ORDER[0];
+      const mapped = START_VIBE_ALIASES[clean] || clean;
+      if (START_VIBE_PATHS[mapped]) return mapped;
+      return START_VIBE_ORDER[0];
+    }
+
     function isClassicStartPick(fid) {
       const cfg = START_M42_PATHS[fid];
       return Boolean(cfg && (cfg.preRift || cfg.origin30k));
@@ -4128,13 +4410,21 @@
 
     function syncStartUrl(replace) {
       const sp = new URLSearchParams();
-      const pick = resolveStartPick(state.startPick);
-      const showClassic = Boolean(state.startShowClassic);
-      const isDefault = pick === 'main-galaxy' && !showClassic;
-      if (!isDefault) {
+      const mode = state.startMode === 'vibe' ? 'vibe' : 'faction';
+      if (mode === 'vibe') {
+        const vPick = resolveStartVibe(state.startVibePick || state.startPick);
         sp.set('view', 'start');
-        if (pick !== 'main-galaxy') sp.set('pick', pick);
-        if (showClassic) sp.set('classic', '1');
+        sp.set('mode', 'vibe');
+        sp.set('pick', vPick);
+      } else {
+        const pick = resolveStartPick(state.startFactionPick || state.startPick);
+        const showClassic = Boolean(state.startShowClassic);
+        const isDefault = pick === 'main-galaxy' && !showClassic;
+        if (!isDefault) {
+          sp.set('view', 'start');
+          if (pick !== 'main-galaxy') sp.set('pick', pick);
+          if (showClassic) sp.set('classic', '1');
+        }
       }
       const curSp = new URLSearchParams(window.location.search || '');
       const curSpoiler = curSp.get('spoiler');
@@ -4220,8 +4510,45 @@
       container.querySelectorAll('[data-start-pick]').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextPick = resolveStartPick(btn.dataset.startPick);
+          state.startMode = 'faction';
+          state.startFactionPick = nextPick;
           state.startPick = nextPick;
           if (nextPick !== 'main-galaxy') state.startCat = getStartGroupForFaction(nextPick);
+          syncStartUrl(true);
+          renderStartHome();
+        });
+      });
+    }
+
+    function renderStartVibePills(container) {
+      if (!container) return;
+      const zh = isZh();
+      const activeVibe = resolveStartVibe(state.startVibePick || state.startPick);
+      container.innerHTML = START_VIBE_ORDER.map(vid => {
+        const v = START_VIBE_PATHS[vid];
+        if (!v) return '';
+        const isSel = activeVibe === vid;
+        const label = zh ? (v.zhLabel || v.label) : v.label;
+        const eraTxt = zh ? (v.zhEraPill || v.eraPill) : v.eraPill;
+        return `
+          <button type="button"
+            data-start-vibe="${escapeHtml(vid)}"
+            aria-pressed="${isSel}"
+            style="--faction-accent:${escapeHtml(v.accent)};--vibe-accent:${escapeHtml(v.accent)};"
+            class="start-fcard ${isSel ? 'is-selected' : ''}">
+            <span class="start-fcard-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(label)}</span>
+            <span class="start-fcard-subtag">${escapeHtml(eraTxt)}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-start-vibe]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nv = resolveStartVibe(btn.dataset.startVibe);
+          state.startMode = 'vibe';
+          state.startVibePick = nv;
+          state.startPick = nv;
           syncStartUrl(true);
           renderStartHome();
         });
@@ -4233,34 +4560,77 @@
       if (!root) return;
       const zh = isZh();
       const shieldOn = Boolean(state.spoilerShield);
-      let showClassic = Boolean(state.startShowClassic);
-      let activePick = resolveStartPick(state.startPick);
-      if (!showClassic && isClassicStartPick(activePick)) {
-        activePick = 'main-galaxy';
-      }
-      state.startPick = activePick;
-      if (activePick !== 'main-galaxy' && !state.startSearch) {
-        state.startCat = getStartGroupForFaction(activePick);
-      }
-      const totalVisibleCount = START_GROUPS.reduce((acc, g) => acc + getStartGroupVisibleIds(g.id).length, 0);
+      const isVibeMode = state.startMode === 'vibe';
+      let showClassic = !isVibeMode && Boolean(state.startShowClassic);
 
-      const cfg = START_M42_PATHS[activePick] || START_M42_PATHS['main-galaxy'];
-      const accent = getStartAccent(activePick);
-      const fg = activePick === 'main-galaxy' ? null : FACTION_GUIDE_MAP[activePick];
-      const factionTitle = activePick === 'main-galaxy'
-        ? ui('Main Galaxy Story', '银河主线剧情')
-        : (zh ? (fg.zhName || fg.name) : fg.name);
-      const statusText = shieldOn
-        ? (zh ? (cfg.zhStatusSafe || cfg.statusSafe) : cfg.statusSafe)
-        : (zh ? (cfg.zhStatusM42 || cfg.statusM42) : cfg.statusM42);
-      const formatLabel = zh ? (cfg.zhFormatLabel || cfg.formatLabel) : cfg.formatLabel;
-      const pitchText = zh ? (cfg.zhPitch || cfg.pitch) : cfg.pitch;
+      let activePick = '';
+      let cfg = null;
+      let accent = '#E11D48';
+      let cardHeading = '';
+      let statusText = '';
+      let formatLabel = '';
+      let pitchText = '';
+      let totalVisibleCount = 0;
+      let isMainSel = false;
+      let eraBadgeHtml = '';
+      let vibeMetaHtml = '';
 
-      const isMainSel = activePick === 'main-galaxy';
+      if (isVibeMode) {
+        activePick = resolveStartVibe(state.startVibePick || state.startPick);
+        state.startVibePick = activePick;
+        state.startPick = activePick;
+        cfg = START_VIBE_PATHS[activePick] || START_VIBE_PATHS[START_VIBE_ORDER[0]];
+        accent = cfg.accent || '#D97706';
+        cardHeading = zh ? (cfg.zhLabel || cfg.label) : cfg.label;
+        statusText = shieldOn
+          ? (zh ? (cfg.zhStatusSafe || cfg.statusSafe) : cfg.statusSafe)
+          : (zh ? (cfg.zhStatusM42 || cfg.statusM42) : cfg.statusM42);
+        formatLabel = zh ? (cfg.zhFormatLabel || cfg.formatLabel) : cfg.formatLabel;
+        pitchText = zh ? (cfg.zhPitch || cfg.pitch) : cfg.pitch;
+        const eraTxt = zh ? (cfg.zhEraPill || cfg.eraPill) : cfg.eraPill;
+        eraBadgeHtml = `<span class="start-era-pill">${escapeHtml(eraTxt)}</span>`;
+        const feelsTxt = zh ? (cfg.zhFeelsLike || cfg.feelsLike) : cfg.feelsLike;
+        const toneTxt = zh ? (cfg.zhTone || cfg.tone) : cfg.tone;
+        vibeMetaHtml = `
+          <div class="start-vibe-meta">
+            <span><strong class="text-[var(--foreground)]">${ui('Feels like:', '氛围参考：')}</strong> ${escapeHtml(feelsTxt)}</span>
+            <span aria-hidden="true">·</span>
+            <span><strong class="text-[var(--foreground)]">${ui('Tone:', '基调：')}</strong> ${escapeHtml(toneTxt)}</span>
+          </div>
+        `;
+      } else {
+        activePick = resolveStartPick(state.startFactionPick || state.startPick);
+        if (!showClassic && isClassicStartPick(activePick)) {
+          activePick = 'main-galaxy';
+        }
+        state.startFactionPick = activePick;
+        state.startPick = activePick;
+        if (activePick !== 'main-galaxy' && !state.startSearch) {
+          state.startCat = getStartGroupForFaction(activePick);
+        }
+        totalVisibleCount = START_GROUPS.reduce((acc, g) => acc + getStartGroupVisibleIds(g.id).length, 0);
+        cfg = START_M42_PATHS[activePick] || START_M42_PATHS['main-galaxy'];
+        accent = getStartAccent(activePick);
+        const fg = activePick === 'main-galaxy' ? null : FACTION_GUIDE_MAP[activePick];
+        cardHeading = activePick === 'main-galaxy'
+          ? ui('Main Galaxy Story', '银河主线剧情')
+          : (zh ? (fg.zhName || fg.name) : fg.name);
+        statusText = shieldOn
+          ? (zh ? (cfg.zhStatusSafe || cfg.statusSafe) : cfg.statusSafe)
+          : (zh ? (cfg.zhStatusM42 || cfg.statusM42) : cfg.statusM42);
+        formatLabel = zh ? (cfg.zhFormatLabel || cfg.formatLabel) : cfg.formatLabel;
+        pitchText = zh ? (cfg.zhPitch || cfg.pitch) : cfg.pitch;
+        isMainSel = activePick === 'main-galaxy';
+        if (cfg.preRift) {
+          eraBadgeHtml = `<span class="start-prerift-badge">${ui('Pre-Rift Classic (Still Canon, Best Entry)', '大裂隙前经典（正史最佳入口）')}</span>`;
+        } else if (cfg.origin30k) {
+          eraBadgeHtml = `<span class="start-prerift-badge">${ui('30K Origin (Horus Heresy)', '30K 起源纪元')}</span>`;
+        }
+      }
 
       // Build Mode A (Omnibus) or Mode B (1-3 single-author books)
       let pathContentHtml = '';
-      let graphJumpTarget = { faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick };
+      let graphJumpTarget = isVibeMode ? {} : { faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick };
       let prereqBookId = null;
 
       if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
@@ -4284,6 +4654,22 @@
               `).join('')}
             </ol>`
           : (omni.extraContents ? `<p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">${escapeHtml(omni.extraContents)}</p>` : '');
+
+        const footerNoteHtml = cfg.nextByAuthor
+          ? `<div class="pt-2 mt-1 border-t border-[var(--card-border)]">
+              <button type="button"
+                ${cfg.nextByAuthor.pick ? `data-start-jump-pick="${escapeHtml(cfg.nextByAuthor.pick)}"` : `data-start-open-book="${escapeHtml(cfg.nextByAuthor.bookId)}"`}
+                class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
+                ${escapeHtml(zh ? cfg.nextByAuthor.zh : cfg.nextByAuthor.en)}
+              </button>
+            </div>`
+          : (cfg.altNote
+            ? `<div class="pt-2 mt-1 border-t border-[var(--card-border)]">
+                <button type="button" data-start-jump-pick="${escapeHtml(cfg.altNote.pick)}" data-start-jump-mode="${escapeHtml(cfg.altNote.mode || 'faction')}" class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
+                  ${escapeHtml(zh ? cfg.altNote.zh : cfg.altNote.en)}
+                </button>
+              </div>`
+            : '');
 
         pathContentHtml = `
           <div class="start-omni-layout">
@@ -4314,15 +4700,7 @@
                 </div>
                 ${includedListHtml}
               </div>
-              ${cfg.nextByAuthor ? `
-                <div class="pt-2 mt-1 border-t border-[var(--card-border)]">
-                  <button type="button"
-                    ${cfg.nextByAuthor.pick ? `data-start-jump-pick="${escapeHtml(cfg.nextByAuthor.pick)}"` : `data-start-open-book="${escapeHtml(cfg.nextByAuthor.bookId)}"`}
-                    class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
-                    ${escapeHtml(zh ? cfg.nextByAuthor.zh : cfg.nextByAuthor.en)}
-                  </button>
-                </div>
-              ` : ''}
+              ${footerNoteHtml}
             </div>
           </div>
         `;
@@ -4331,10 +4709,15 @@
         const firstBook = books[0] || null;
         const lastBook = books[books.length - 1] || firstBook;
         prereqBookId = lastBook ? lastBook.id : null;
-        graphJumpTarget = {
-          faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick,
-          book: firstBook ? firstBook.id : undefined
-        };
+        graphJumpTarget = isVibeMode
+          ? {
+              book: firstBook ? firstBook.id : undefined,
+              vibe: firstBook && STARTER_VIBES.some(v => v.id === firstBook.id) ? firstBook.id : undefined
+            }
+          : {
+              faction: activePick === 'main-galaxy' ? 'ultramarines' : activePick,
+              book: firstBook ? firstBook.id : undefined
+            };
 
         pathContentHtml = `
           <div class="space-y-3">
@@ -4392,6 +4775,38 @@
         { id: 'ashes-of-imperium', label: ui('The Scouring: Ashes of the Imperium', '《大清洗：帝国灰烬》') }
       ].filter(x => Boolean(BOOK_MAP[x.id]));
 
+      const selectorInnerHtml = isVibeMode
+        ? `<div id="start-vibe-grid" class="start-fcard-grid"></div>`
+        : `
+            <div class="start-selector-top">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button"
+                  data-start-pick="main-galaxy"
+                  aria-pressed="${isMainSel}"
+                  style="--faction-accent:#E11D48;"
+                  class="start-fcard ${isMainSel ? 'is-selected' : ''}">
+                  <span class="start-fcard-dot" aria-hidden="true"></span>
+                  <span>${ui('★ Main Galaxy Story', '★ 银河主线剧情')}</span>
+                </button>
+                <div class="ui-seg-group" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
+                  ${START_GROUPS.map(g => {
+                    const isAct = !state.startSearch && state.startCat === g.id;
+                    const cnt = getStartGroupVisibleIds(g.id).length;
+                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
+                  }).join('')}
+                </div>
+              </div>
+              <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${ui(`Filter ${totalVisibleCount} factions...`, `筛选 ${totalVisibleCount} 个阵营...`)}" class="ui-input text-xs py-1.5 px-2.5 w-full sm:w-48" aria-label="${ui('Filter factions', '筛选阵营')}" />
+            </div>
+            <div id="start-faction-grid" class="start-fcard-grid"></div>
+          `;
+
+      const heroSubtext = isVibeMode
+        ? ui('Era-agnostic, best-in-class picks chosen purely for mood and reader acclaim — jump straight into the story that matches your taste.', '不限纪元、严选高口碑代表作——只按你喜欢的氛围与故事质感推荐最对胃口的一本或合集。')
+        : (showClassic
+          ? ui('Showing Modern M42 alongside Pre-Rift Classics & 30K origins. Toggle Pre-Rift Classics back off anytime for a streamlined M42-only view.', '当前已同时显示现代 M42、大裂隙前经典与 30K 起源路线；可随时关闭右侧开关恢复极简现代 M42 视图。')
+          : ui('Skip the 30-year backlog. Pick a faction for an M42 fast-track, or switch to Pick by Vibe for top-reviewed reads across any era.', '跳过 30 年庞杂旧坑。选阵营直通现代 M42 主线，或切换“按风格”不限纪元挑选口碑神作。'));
+
       root.innerHTML = `
         <div class="start-m42-shell">
           <!-- 1. Hero + 15-Second State of the Galaxy Orientation Strip -->
@@ -4402,16 +4817,16 @@
                   ${ui('Get Caught Up on Modern Warhammer 40,000, Fast.', '快速入坑现代战锤 40,000（M42）。')}
                 </h1>
                 <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                  ${showClassic
-                    ? ui('Showing Modern M42 alongside Pre-Rift Classics & 30K origins. Toggle Pre-Rift Classics back off anytime for a streamlined M42-only view.', '当前已同时显示现代 M42、大裂隙前经典与 30K 起源路线；可随时关闭右侧开关恢复极简现代 M42 视图。')
-                    : ui('Skip the 30-year backlog. Pick a faction below for one simple, connected path into the current M42 timeline.', '跳过 30 年庞杂旧坑。在下方选一个阵营，获取一条单作者连贯的现代 M42 入门路线。')}
+                  ${heroSubtext}
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" id="start-classic-toggle-btn" role="switch" aria-checked="${showClassic}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${showClassic ? 'border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--content))]' : ''}" title="${ui('Enable or disable older Pre-Rift Classic factions, 30K origins, and classic omnibuses', '开启或隐藏大裂隙前经典阵营、30K 起源与经典合集')}">
-                  <span class="inline-block w-2 h-2 rounded-full mr-1.5 ${showClassic ? 'bg-[var(--warning)]' : 'bg-[var(--muted-foreground)]/50'}" aria-hidden="true"></span>
-                  ${showClassic ? ui('Pre-Rift Classics: ON', '大裂隙前经典：已开启') : ui('Pre-Rift Classics: OFF', '大裂隙前经典：已隐藏')}
-                </button>
+                ${!isVibeMode ? `
+                  <button type="button" id="start-classic-toggle-btn" role="switch" aria-checked="${showClassic}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${showClassic ? 'border-[var(--warning)] text-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--content))]' : ''}" title="${ui('Enable or disable older Pre-Rift Classic factions, 30K origins, and classic omnibuses', '开启或隐藏大裂隙前经典阵营、30K 起源与经典合集')}">
+                    <span class="inline-block w-2 h-2 rounded-full mr-1.5 ${showClassic ? 'bg-[var(--warning)]' : 'bg-[var(--muted-foreground)]/50'}" aria-hidden="true"></span>
+                    ${showClassic ? ui('Pre-Rift Classics: ON', '大裂隙前经典：已开启') : ui('Pre-Rift Classics: OFF', '大裂隙前经典：已隐藏')}
+                  </button>
+                ` : ''}
                 <button type="button" id="start-spoiler-toggle-btn" aria-pressed="${shieldOn}" class="ui-btn ui-btn-ghost text-xs px-3 py-1.5 cursor-pointer ${shieldOn ? 'border-[var(--warning)] text-[var(--warning)]' : ''}">
                   ${shieldOn ? ui('🛡️ Spoiler-Shield: ON', '🛡️ 防剧透护盾：已开启') : ui('🛡️ Spoiler-Shield: OFF', '🛡️ 防剧透护盾：关闭')}
                 </button>
@@ -4440,44 +4855,39 @@
             </details>
           </section>
 
-          <!-- 2. Compact Faction Selector with Animated Faction-Color Border Beam -->
-          <section class="start-selector-box" aria-label="${ui('Faction selector', '阵营选择器')}">
-            <div class="start-selector-top">
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button"
-                  data-start-pick="main-galaxy"
-                  aria-pressed="${isMainSel}"
-                  style="--faction-accent:#E11D48;"
-                  class="start-fcard ${isMainSel ? 'is-selected' : ''}">
-                  <span class="start-fcard-dot" aria-hidden="true"></span>
-                  <span>${ui('★ Main Galaxy Story', '★ 银河主线剧情')}</span>
+          <!-- 2. Unified [ Pick by Faction | Pick by Vibe ] Compact Selector with Animated Border Beam -->
+          <section class="start-selector-box" aria-label="${ui('Starter selector', '入门选择器')}">
+            <div class="start-mode-bar">
+              <div class="ui-seg-group" role="tablist" aria-label="${ui('Selection mode', '选择方式')}">
+                <button type="button" role="tab" aria-selected="${!isVibeMode}" data-start-mode="faction" class="ui-seg-btn px-3.5 text-xs ${!isVibeMode ? 'is-active' : ''}">
+                  ${ui('Pick by Faction', '按阵营挑选')}
                 </button>
-                <div class="ui-seg-group" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
-                  ${START_GROUPS.map(g => {
-                    const isAct = !state.startSearch && state.startCat === g.id;
-                    const cnt = getStartGroupVisibleIds(g.id).length;
-                    return `<button type="button" role="tab" aria-selected="${isAct}" data-start-cat="${g.id}" class="ui-seg-btn px-3 text-xs ${isAct ? 'is-active' : ''}">${escapeHtml(zh ? g.zhLabel : g.label)} <span class="opacity-65 font-mono text-[10.5px]">${cnt}</span></button>`;
-                  }).join('')}
-                </div>
+                <button type="button" role="tab" aria-selected="${isVibeMode}" data-start-mode="vibe" class="ui-seg-btn px-3.5 text-xs ${isVibeMode ? 'is-active' : ''}">
+                  ${ui('Pick by Vibe', '按风格挑选')}
+                </button>
               </div>
-              <input id="start-faction-search" type="search" value="${escapeHtml(state.startSearch || '')}" placeholder="${ui(`Filter ${totalVisibleCount} factions...`, `筛选 ${totalVisibleCount} 个阵营...`)}" class="ui-input text-xs py-1.5 px-2.5 w-full sm:w-48" aria-label="${ui('Filter factions', '筛选阵营')}" />
+              <span class="text-[11.5px] text-[var(--muted-foreground)]">
+                ${isVibeMode
+                  ? ui('Era-agnostic · Best-reviewed mood picks across Classic 40k & M42', '不限纪元 · 严选经典 40K 与现代 M42 最高口碑氛围佳作')
+                  : ui('M42 Fast-Track · Post-Great Rift single-author starting paths', 'M42 速通 · 大裂隙后的单作者连贯入门路线')}
+              </span>
             </div>
 
-            <div id="start-faction-grid" class="start-fcard-grid"></div>
+            ${selectorInnerHtml}
           </section>
 
-          <!-- 3. Core Output: The Simple M42 Path Card (Omnibus-First, Single Author) -->
+          <!-- 3. Shared Simple Starter Path Card (Omnibus-First, Single Author) -->
           <section id="start-path-card" class="start-path-card" style="--path-accent:${escapeHtml(accent)};" aria-live="polite">
             <div class="start-path-accent-bar" aria-hidden="true"></div>
             <div class="p-4 sm:p-5 space-y-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="space-y-1 max-w-3xl">
                   <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)] tracking-tight">${escapeHtml(factionTitle)}</h2>
-                    ${cfg.preRift ? `<span class="start-prerift-badge">${ui('Pre-Rift Classic (Still Canon, Best Entry)', '大裂隙前经典（正史最佳入口）')}</span>` : ''}
-                    ${cfg.origin30k ? `<span class="start-prerift-badge">${ui('30K Origin (Horus Heresy)', '30K 起源纪元')}</span>` : ''}
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--foreground)] tracking-tight">${escapeHtml(cardHeading)}</h2>
+                    ${eraBadgeHtml}
                   </div>
                   <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(statusText)}</p>
+                  ${vibeMetaHtml}
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span class="px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] font-semibold">${ui('Author:', '单作者：')} ${escapeHtml(cfg.author)}</span>
@@ -4490,13 +4900,13 @@
             </div>
           </section>
 
-          ${showClassic ? `
-          <!-- 4. Pre-Rift Classics & 30k Origins Drawer (enabled by toggle) -->
-          <details id="start-classic-drawer" class="start-classic-drawer" open>
+          ${!isVibeMode && showClassic ? `
+          <!-- 4. Collapsed-by-Default Pre-Rift Classics & 30k Origins Drawer (Faction mode, enabled by toggle) -->
+          <details id="start-classic-drawer" class="start-classic-drawer">
             <summary>
               <div class="space-y-0.5">
                 <div class="text-sm font-extrabold text-[var(--foreground)]">
-                  ${ui('Pre-Rift Classics & 30k Origins', '大裂隙前永恒经典与 30K 荷鲁斯之乱起源')}
+                  ${ui('Want the All-Time Classics or 30k Origins Instead? (Optional)', '想看大裂隙前永恒经典或 30K 荷鲁斯之乱起源？（可选）')}
                 </div>
                 <p class="text-xs text-[var(--muted-foreground)]">
                   ${ui('These are legendary standalone stories and the 10,000-year prequel. You don’t need them to understand modern M42, so save them for after your first series.', '这些都是传奇独立神作与一万年前的前传，理解现代 M42 并不强制要求先读它们，建议读完首个现代系列后再来探索。')}
@@ -4562,61 +4972,81 @@
         </div>
       `;
 
-      // Render compact faction pills
-      renderStartFactionPills(root.querySelector('#start-faction-grid'));
-
-      // Bind Main Galaxy Story pill
-      const mainBtn = root.querySelector('[data-start-pick="main-galaxy"]');
-      if (mainBtn) {
-        mainBtn.addEventListener('click', () => {
-          state.startPick = 'main-galaxy';
+      // Bind unified [ Pick by Faction | Pick by Vibe ] mode toggle
+      root.querySelectorAll('[data-start-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.startMode === 'vibe' ? 'vibe' : 'faction';
+          if (state.startMode === nextMode) return;
+          state.startMode = nextMode;
+          state.startPick = nextMode === 'vibe'
+            ? resolveStartVibe(state.startVibePick)
+            : resolveStartPick(state.startFactionPick);
           syncStartUrl(true);
           renderStartHome();
-        });
-      }
-
-      // Bind 3 Category tabs
-      root.querySelectorAll('[data-start-cat]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.startCat = btn.dataset.startCat || 'imperium';
-          state.startSearch = '';
-          const si = root.querySelector('#start-faction-search');
-          if (si) si.value = '';
-          root.querySelectorAll('[data-start-cat]').forEach(tb => {
-            const act = tb.dataset.startCat === state.startCat;
-            tb.classList.toggle('is-active', act);
-            tb.setAttribute('aria-selected', String(act));
-          });
-          renderStartFactionPills(root.querySelector('#start-faction-grid'));
         });
       });
 
-      // IME-safe search (updates only #start-faction-grid)
-      const searchEl = root.querySelector('#start-faction-search');
-      if (searchEl) {
-        searchEl.addEventListener('input', (ev) => {
-          state.startSearch = ev.target.value;
-          const qAct = Boolean(state.startSearch.trim());
-          root.querySelectorAll('[data-start-cat]').forEach(tb => {
-            const act = !qAct && tb.dataset.startCat === state.startCat;
-            tb.classList.toggle('is-active', act);
-            tb.setAttribute('aria-selected', String(act));
-          });
-          renderStartFactionPills(root.querySelector('#start-faction-grid'));
-        });
-      }
+      if (isVibeMode) {
+        renderStartVibePills(root.querySelector('#start-vibe-grid'));
+      } else {
+        renderStartFactionPills(root.querySelector('#start-faction-grid'));
 
-      // Bind Pre-Rift Classics toggle button
-      const classicToggleBtn = root.querySelector('#start-classic-toggle-btn');
-      if (classicToggleBtn) {
-        classicToggleBtn.addEventListener('click', () => {
-          state.startShowClassic = !state.startShowClassic;
-          if (!state.startShowClassic && isClassicStartPick(state.startPick)) {
+        // Bind Main Galaxy Story pill
+        const mainBtn = root.querySelector('[data-start-pick="main-galaxy"]');
+        if (mainBtn) {
+          mainBtn.addEventListener('click', () => {
+            state.startMode = 'faction';
+            state.startFactionPick = 'main-galaxy';
             state.startPick = 'main-galaxy';
-          }
-          syncStartUrl(true);
-          renderStartHome();
+            syncStartUrl(true);
+            renderStartHome();
+          });
+        }
+
+        // Bind 3 Category tabs
+        root.querySelectorAll('[data-start-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.startCat = btn.dataset.startCat || 'imperium';
+            state.startSearch = '';
+            const si = root.querySelector('#start-faction-search');
+            if (si) si.value = '';
+            root.querySelectorAll('[data-start-cat]').forEach(tb => {
+              const act = tb.dataset.startCat === state.startCat;
+              tb.classList.toggle('is-active', act);
+              tb.setAttribute('aria-selected', String(act));
+            });
+            renderStartFactionPills(root.querySelector('#start-faction-grid'));
+          });
         });
+
+        // IME-safe search (updates only #start-faction-grid)
+        const searchEl = root.querySelector('#start-faction-search');
+        if (searchEl) {
+          searchEl.addEventListener('input', (ev) => {
+            state.startSearch = ev.target.value;
+            const qAct = Boolean(state.startSearch.trim());
+            root.querySelectorAll('[data-start-cat]').forEach(tb => {
+              const act = !qAct && tb.dataset.startCat === state.startCat;
+              tb.classList.toggle('is-active', act);
+              tb.setAttribute('aria-selected', String(act));
+            });
+            renderStartFactionPills(root.querySelector('#start-faction-grid'));
+          });
+        }
+
+        // Bind Pre-Rift Classics toggle button
+        const classicToggleBtn = root.querySelector('#start-classic-toggle-btn');
+        if (classicToggleBtn) {
+          classicToggleBtn.addEventListener('click', () => {
+            state.startShowClassic = !state.startShowClassic;
+            if (!state.startShowClassic && isClassicStartPick(state.startFactionPick)) {
+              state.startFactionPick = 'main-galaxy';
+              state.startPick = 'main-galaxy';
+            }
+            syncStartUrl(true);
+            renderStartHome();
+          });
+        }
       }
 
       // Bind Spoiler-Shield toggle
@@ -4658,9 +5088,21 @@
       });
       root.querySelectorAll('[data-start-jump-pick]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const np = resolveStartPick(btn.dataset.startJumpPick);
-          state.startPick = np;
-          if (np !== 'main-galaxy') state.startCat = getStartGroupForFaction(np);
+          const jm = btn.dataset.startJumpMode === 'vibe' ? 'vibe' : 'faction';
+          state.startMode = jm;
+          if (jm === 'vibe') {
+            const nv = resolveStartVibe(btn.dataset.startJumpPick);
+            state.startVibePick = nv;
+            state.startPick = nv;
+          } else {
+            const np = resolveStartPick(btn.dataset.startJumpPick);
+            state.startFactionPick = np;
+            state.startPick = np;
+            if (np !== 'main-galaxy') {
+              if (isClassicStartPick(np)) state.startShowClassic = true;
+              state.startCat = getStartGroupForFaction(np);
+            }
+          }
           syncStartUrl(true);
           renderStartHome();
         });
@@ -10673,11 +11115,56 @@
     }
 
     function scrollToOmniInGraph(omniId, instant) {
-      const card = document.querySelector(`[data-omni-card="${omniId}"]`);
-      if (!card) return;
+      const behavior = instant ? 'auto' : 'smooth';
+      if (state.layoutMode === 'horizontal') {
+        const scroller = document.getElementById('horiz-node-scroll');
+        const canvas = document.getElementById('horiz-canvas');
+        const pos = horizLayout.omniPos && horizLayout.omniPos[omniId];
+        if (scroller && canvas && pos) {
+          const sRect = scroller.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + sRect.top - 16), behavior });
+          const hz = parseFloat(getComputedStyle(canvas).zoom) || 1;
+          const drawerInset = (window.innerWidth >= 1024 && state.drawerOpen) ? 408 : 0;
+          const visibleW = Math.max(240, scroller.clientWidth - drawerInset);
+          const maxLeft = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+          const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+          const rawLeft = (pos.x + pos.w / 2) * hz - (visibleW / 2);
+          const rawTop = (pos.y + pos.h / 2) * hz - (scroller.clientHeight / 2);
+          scroller.scrollTo({
+            left: Math.min(maxLeft, Math.max(0, rawLeft)),
+            top: Math.min(maxTop, Math.max(0, rawTop)),
+            behavior
+          });
+          const hCard = canvas.querySelector(`[data-omni-card="${omniId}"]`);
+          if (hCard) pulseElement(hCard);
+          return;
+        }
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[W40K] Omnibus node missing from Horizontal Chronology Graph:', omniId);
+        }
+        return;
+      }
+      const card = document.querySelector(`#view-graph [data-omni-card="${omniId}"]`)
+        || document.querySelector(`[data-omni-card="${omniId}"]`);
+      if (!card) {
+        if (typeof console !== 'undefined' && console.warn) {
+          console.warn('[W40K] Omnibus node missing from Vertical Chronology Graph:', omniId);
+        }
+        const shelf = document.getElementById('omnibus-shelf');
+        if (shelf) {
+          const sr = shelf.getBoundingClientRect();
+          window.scrollTo({ top: Math.max(0, window.scrollY + sr.top - 18), behavior });
+          pulseElement(shelf);
+        }
+        return;
+      }
       const rect = card.getBoundingClientRect();
-      const targetTop = Math.max(0, window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2));
-      window.scrollTo({ top: targetTop, behavior: instant ? 'auto' : 'smooth' });
+      const maxWinTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const maxWinLeft = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      const targetTop = Math.min(maxWinTop, Math.max(0, window.scrollY + rect.top - (window.innerHeight / 2) + (rect.height / 2)));
+      const targetLeft = Math.min(maxWinLeft, Math.max(0, window.scrollX + rect.left - (window.innerWidth / 2) + (rect.width / 2)));
+      window.scrollTo({ top: targetTop, left: targetLeft, behavior });
+      pulseElement(card);
     }
 
     function scrollToTrack(trackId) {
