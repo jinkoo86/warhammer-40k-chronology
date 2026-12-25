@@ -1931,13 +1931,27 @@
       background: color-mix(in srgb, var(--foreground) 6%, transparent);
       border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
     }
-    .gw-badge--outdated {
+    .gw-badge--pre-retcon {
       color: #fbbf24;
       background: rgba(245, 158, 11, 0.14);
       border: 1px solid rgba(251, 191, 36, 0.38);
     }
+    .gw-badge--oop {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.38);
+    }
+    .gw-disclaimer {
+      width: 100%;
+      font-size: 10.5px;
+      color: var(--muted-foreground);
+      opacity: 0.85;
+      line-height: 1.35;
+      margin-top: 2px;
+    }
     :root[data-theme="light"] .gw-badge--current, html.light .gw-badge--current { color: #1d4ed8; background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.3); }
-    :root[data-theme="light"] .gw-badge--outdated, html.light .gw-badge--outdated { color: #b45309; background: rgba(217, 119, 6, 0.1); border-color: rgba(217, 119, 6, 0.32); }
+    :root[data-theme="light"] .gw-badge--pre-retcon, html.light .gw-badge--pre-retcon { color: #b45309; background: rgba(217, 119, 6, 0.1); border-color: rgba(217, 119, 6, 0.32); }
+    :root[data-theme="light"] .gw-badge--oop, html.light .gw-badge--oop { color: #b91c1c; background: rgba(220, 38, 38, 0.09); border-color: rgba(185, 28, 28, 0.3); }
     /* Start Page Visual Upgrade (Goal Icons, Image Cards & Dopamine Poster) */
     .start-goal-icon {
       width: 34px;
@@ -3478,7 +3492,7 @@
   </div>
 
   <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=8ab76c17';</script>
-  <script src="./assets/data/catalog.js?v=767d9053"></script>
+  <script src="./assets/data/catalog.js?v=52353f30"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
   <script>
@@ -7539,26 +7553,59 @@
       `;
     }
 
+    function getLatestEditionYear(obj) {
+      const text = String((obj && obj.pubYear) || '') + ' ' + String((obj && obj.editionNote) || '');
+      const yrs = [...text.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map(m => parseInt(m[1], 10));
+      if (obj && Number.isFinite(obj.pubYearNum)) yrs.push(obj.pubYearNum);
+      return yrs.length ? Math.max(...yrs) : 0;
+    }
     function getBookGwStatus(b) {
       if (!b) return 'classic';
-      if (b.gwStatus === 'current' || b.gwStatus === 'classic' || b.gwStatus === 'outdated') return b.gwStatus;
-      if ((b.loreRole || []).includes('pre-retcon')) return 'outdated';
+      if (b.gwStatus === 'oop') return 'oop';
+      if (b.gwStatus === 'pre-retcon' || b.gwStatus === 'outdated') return 'pre-retcon';
+      if (b.gwStatus === 'current' || b.gwStatus === 'classic') return b.gwStatus;
+      if ((b.loreRole || []).includes('pre-retcon')) return 'pre-retcon';
       if (b.era === 'era1' || b.era === 'era2' || b.era === 'era3' || b.era === 'era6' || b.era === 'era7') return 'current';
-      if ((b.pubYearNum || 0) >= 2017) return 'current';
+      if (getLatestEditionYear(b) >= 2017) return 'current';
       return 'classic';
     }
     function getOmniGwStatus(o) {
       if (!o) return 'classic';
-      if (o.gwStatus === 'current' || o.gwStatus === 'classic' || o.gwStatus === 'outdated') return o.gwStatus;
-      if (/out of print/i.test(o.status || '')) return 'outdated';
+      if (o.gwStatus === 'oop' || /out of print/i.test(o.status || '')) return 'oop';
+      if (o.gwStatus === 'pre-retcon' || o.gwStatus === 'outdated') return 'pre-retcon';
+      if (o.gwStatus === 'current' || o.gwStatus === 'classic') return o.gwStatus;
       if (o.era === 'era1' || o.era === 'era2' || o.era === 'era3' || o.era === 'era6' || o.era === 'era7') return 'current';
-      if (/202[0-9]|201[89]/.test(String(o.pubYear || ''))) return 'current';
+      if (getLatestEditionYear(o) >= 2017) return 'current';
       return 'classic';
     }
     function renderGwBadgeHtml(status) {
-      if (status === 'current') return `<span class="gw-badge gw-badge--current" title="${escapeHtml(ui('Active GW continuity (M42, 30K/Scouring, or modern era)', 'GW 现行活跃主线（M42、30K/清剿或近年重点）'))}">${ui('GW Active', 'GW 现行')}</span>`;
-      if (status === 'outdated') return `<span class="gw-badge gw-badge--outdated" title="${escapeHtml(ui('Outdated / pre-retcon lore or out-of-print edition', '早期旧设定或已绝版/停印系列'))}">${ui('Outdated / OOP', '旧设定/绝版')}</span>`;
+      if (status === 'current') return `<span class="gw-badge gw-badge--current" title="${escapeHtml(ui('Post-2017 M42/30K era or recently reprinted edition (editorial classification, not live store stock)', '2017年后现行纪元或近年再版作品（编辑分类，非实时官网库存）'))}">${ui('Current Era (Post-2017)', '现行纪元 (2017+)')}</span>`;
+      if (status === 'pre-retcon') return `<span class="gw-badge gw-badge--pre-retcon" title="${escapeHtml(ui('Contains classic lore superseded by later editions (may still be reprinted as a collector edition)', '含已被新版设定覆盖的早期旧设定（仍可能推出纪念再版）'))}">${ui('Pre-Retcon', '旧设定')}</span>`;
+      if (status === 'oop') return `<span class="gw-badge gw-badge--oop" title="${escapeHtml(ui('Discontinued or pulled from active Black Library circulation', '已被黑图书馆停印或移出活跃目录'))}">${ui('Out of Print', '已绝版')}</span>`;
       return `<span class="gw-badge gw-badge--classic" title="${escapeHtml(ui('Classic pre-Rift M41 heritage fiction (valid background, optional for M42)', '大裂隙前经典 M41 作品（背景有效，非 M42 主线前置）'))}">${ui('Classic', '经典')}</span>`;
+    }
+    function renderGwFilterBarHtml(counts, activeFilter, dataAttr, labelEn, labelZh) {
+      const disclaimer = ui(
+        'Note: Classification reflects edition era, original/reprint year & retcon history — not live Warhammer.com store stock.',
+        '说明：分类依据版本纪元、首版/再版年份与吃书历史，非官网实时库存状态。'
+      );
+      const pill = (key, en, zh) => {
+        if (key !== 'all' && !counts[key]) return '';
+        const act = activeFilter === key;
+        const cls = act
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold'
+          : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]';
+        return `<button type="button" data-${dataAttr}="${key}" aria-pressed="${act}" class="filter-pill text-xs ${cls}">${ui(en, zh)} <span class="font-mono tabular-nums opacity-80">${counts[key]}</span></button>`;
+      };
+      return `
+        <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui(labelEn, labelZh)}</span>
+        ${pill('all', 'All', '全部')}
+        ${pill('current', 'Current Era (Post-2017)', '现行纪元 (2017+)')}
+        ${pill('classic', 'Classic (Pre-Rift)', '经典（裂隙前）')}
+        ${pill('pre-retcon', 'Pre-Retcon', '旧设定')}
+        ${pill('oop', 'Out of Print', '已绝版')}
+        <div class="gw-disclaimer">${escapeHtml(disclaimer)}</div>
+      `;
     }
 
     function renderOmnibusShelf() {
@@ -7572,18 +7619,11 @@
         if (state.scopeMode !== 'all' && !o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesScope(BOOK_MAP[bid]))) return false;
         return true;
       });
-      const oGwCounts = { all: baseOmnis.length, current: 0, classic: 0, outdated: 0 };
+      const oGwCounts = { all: baseOmnis.length, current: 0, classic: 0, 'pre-retcon': 0, oop: 0 };
       baseOmnis.forEach(o => { oGwCounts[getOmniGwStatus(o)]++; });
       const ogBar = document.getElementById('omni-gw-bar');
       if (ogBar) {
-        const ogf = state.omniGwFilter || 'all';
-        ogBar.innerHTML = `
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-1">${ui('GW Continuity:', 'GW 关联度：')}</span>
-          <button type="button" data-omni-gw="all" aria-pressed="${ogf === 'all'}" class="filter-pill text-xs ${ogf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.all}</span></button>
-          <button type="button" data-omni-gw="current" aria-pressed="${ogf === 'current'}" class="filter-pill text-xs ${ogf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.current}</span></button>
-          <button type="button" data-omni-gw="classic" aria-pressed="${ogf === 'classic'}" class="filter-pill text-xs ${ogf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.classic}</span></button>
-          <button type="button" data-omni-gw="outdated" aria-pressed="${ogf === 'outdated'}" class="filter-pill text-xs ${ogf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${oGwCounts.outdated}</span></button>
-        `;
+        ogBar.innerHTML = renderGwFilterBarHtml(oGwCounts, state.omniGwFilter || 'all', 'omni-gw', 'Era & Print Status:', '纪元与再版：');
         ogBar.querySelectorAll('[data-omni-gw]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.omniGwFilter = btn.dataset.omniGw;
@@ -9468,19 +9508,12 @@
 
       const tbody = document.getElementById('books-table-body');
       const baseFiltered = getFilteredBooks().slice();
-      const gwCounts = { all: baseFiltered.length, current: 0, classic: 0, outdated: 0 };
+      const gwCounts = { all: baseFiltered.length, current: 0, classic: 0, 'pre-retcon': 0, oop: 0 };
       baseFiltered.forEach(b => { gwCounts[getBookGwStatus(b)]++; });
       const gwBar = document.getElementById('table-gw-bar');
       if (gwBar) {
         gwBar.classList.toggle('hidden', isAuthors);
-        const gf = state.tableGwFilter || 'all';
-        gwBar.innerHTML = `
-          <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('GW Continuity:', 'GW 关联度：')}</span>
-          <button type="button" data-gw-filter="all" aria-pressed="${gf === 'all'}" class="filter-pill text-[11px] ${gf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${gwCounts.all}</span></button>
-          <button type="button" data-gw-filter="current" aria-pressed="${gf === 'current'}" class="filter-pill text-[11px] ${gf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${gwCounts.current}</span></button>
-          <button type="button" data-gw-filter="classic" aria-pressed="${gf === 'classic'}" class="filter-pill text-[11px] ${gf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${gwCounts.classic}</span></button>
-          <button type="button" data-gw-filter="outdated" aria-pressed="${gf === 'outdated'}" class="filter-pill text-[11px] ${gf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${gwCounts.outdated}</span></button>
-        `;
+        gwBar.innerHTML = renderGwFilterBarHtml(gwCounts, state.tableGwFilter || 'all', 'gw-filter', 'Era & Print Status:', '纪元与再版：');
         gwBar.querySelectorAll('[data-gw-filter]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.tableGwFilter = btn.dataset.gwFilter;
@@ -9948,17 +9981,10 @@
         return true;
       });
       const getTierEntryGw = (e) => e.kind === 'omni' ? getOmniGwStatus(OMNI_MAP[e.id]) : getBookGwStatus(BOOK_MAP[e.id]);
-      const tGwCounts = { all: preGwEntries.length, current: 0, classic: 0, outdated: 0 };
+      const tGwCounts = { all: preGwEntries.length, current: 0, classic: 0, 'pre-retcon': 0, oop: 0 };
       preGwEntries.forEach(e => { tGwCounts[getTierEntryGw(e)]++; });
       if (tierGwPillsEl) {
-        const tgf = state.tierGwFilter || 'all';
-        tierGwPillsEl.innerHTML = `
-          <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('GW Continuity:', 'GW 关联度：')}</span>
-          <button type="button" data-tier-gw="all" aria-pressed="${tgf === 'all'}" class="filter-pill text-xs ${tgf === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('All', '全部')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.all}</span></button>
-          <button type="button" data-tier-gw="current" aria-pressed="${tgf === 'current'}" class="filter-pill text-xs ${tgf === 'current' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('GW Active', 'GW 现行')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.current}</span></button>
-          <button type="button" data-tier-gw="classic" aria-pressed="${tgf === 'classic'}" class="filter-pill text-xs ${tgf === 'classic' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Classic (Pre-Rift)', '经典（裂隙前）')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.classic}</span></button>
-          ${tGwCounts.outdated ? `<button type="button" data-tier-gw="outdated" aria-pressed="${tgf === 'outdated'}" class="filter-pill text-xs ${tgf === 'outdated' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${ui('Outdated / OOP', '旧设定/绝版')} <span class="font-mono tabular-nums opacity-80">${tGwCounts.outdated}</span></button>` : ''}
-        `;
+        tierGwPillsEl.innerHTML = renderGwFilterBarHtml(tGwCounts, state.tierGwFilter || 'all', 'tier-gw', 'Era & Print Status:', '纪元与再版：');
         tierGwPillsEl.querySelectorAll('[data-tier-gw]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.tierGwFilter = btn.dataset.tierGw;
@@ -10026,7 +10052,7 @@
         ? baseEntries
         : baseEntries.filter(e => getTierEntryRealm(e) === state.tierRealm);
 
-      if (badgeEl) badgeEl.textContent = isZh() ? `${validEntries.length} 部精选` : `${validEntries.length} picks`;
+      if (badgeEl) badgeEl.textContent = isZh() ? `${validEntries.length} 部精选` : `${validEntries.length} ${validEntries.length === 1 ? 'pick' : 'picks'}`;
 
       if (!validEntries.length) {
         rowsEl.innerHTML = `<div class="ui-panel p-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No tier list picks match these filters. Try switching to Both Settings / All or clearing Start Here only.', '当前筛选下没有符合条件的榜单作品，请切换回“全部时代/全部”或取消“仅看推荐入门”。')}</div>`;
