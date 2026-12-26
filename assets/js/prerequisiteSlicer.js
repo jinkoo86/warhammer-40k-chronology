@@ -331,8 +331,11 @@
       if (p.includeContext === false || p.ctx === '0' || p.ctx === 0) sp.set('ctx', '0');
       if (p.coreOnly === false || p.core === '0' || p.core === 0) sp.set('core', '0');
       if (p.spoiler === 'safe') sp.set('spoiler', 'safe');
+      else if (p.spoiler === 'full') sp.set('spoiler', 'full');
     } else if (p.spoiler === 'safe') {
       sp.set('spoiler', 'safe');
+    } else if (p.spoiler === 'full') {
+      sp.set('spoiler', 'full');
     }
 
     const q = sp.toString();

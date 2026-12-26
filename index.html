@@ -185,16 +185,34 @@
       box-shadow: 0 0 0 2px var(--chart-6), 0 8px 20px color-mix(in srgb, var(--chart-6) 22%, transparent);
     }
     .horiz-node.is-related-upstream {
-      z-index: 16;
+      z-index: 17;
       border-style: solid;
       border-color: var(--warning);
-      box-shadow: 0 0 0 1.5px var(--warning);
+      background-color: color-mix(in srgb, var(--warning) 14%, var(--card));
+      background-image: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--warning) 6%, transparent) 0%,
+        color-mix(in srgb, var(--warning) 30%, transparent) 46%,
+        color-mix(in srgb, var(--warning) 8%, transparent) 72%,
+        transparent 100%
+      );
+      background-size: 240% 100%;
+      animation: relBeforeSweep 2.1s linear infinite, relBeforePulse 2.1s ease-in-out infinite;
     }
     .horiz-node.is-related-trace {
-      z-index: 16;
+      z-index: 17;
       border-style: solid;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1.5px var(--primary);
+      border-color: var(--link);
+      background-color: color-mix(in srgb, var(--primary) 15%, var(--card));
+      background-image: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--link) 6%, transparent) 0%,
+        color-mix(in srgb, var(--link) 30%, transparent) 46%,
+        color-mix(in srgb, var(--primary) 10%, transparent) 72%,
+        transparent 100%
+      );
+      background-size: 240% 100%;
+      animation: relNextSweep 2.1s linear infinite, relNextPulse 2.1s ease-in-out infinite;
     }
     .horiz-node.is-edge-hover {
       z-index: 19;
@@ -297,6 +315,12 @@
     .ui-seg-btn:hover {
       color: var(--foreground);
     }
+    html:not(.ui-ready) .ui-seg-btn,
+    html:not(.ui-ready) .tab-btn,
+    html:not(.ui-ready) .theme-btn,
+    html:not(.ui-ready) .lang-btn {
+      transition: none !important;
+    }
     .ui-seg-btn.is-active {
       background: var(--primary);
       color: var(--primary-foreground);
@@ -382,7 +406,7 @@
       color: var(--foreground);
     }
     .ui-btn-ghost.is-active {
-      color: var(--primary);
+      color: var(--link);
       background: var(--content);
       font-weight: 600;
     }
@@ -763,21 +787,111 @@
         0 0 0 2px var(--chart-6),
         0 10px 24px color-mix(in srgb, var(--chart-6) 20%, transparent);
     }
+    @keyframes relBeforeSweep {
+      0% { background-position: 140% 0; }
+      100% { background-position: -100% 0; }
+    }
+    @keyframes relNextSweep {
+      0% { background-position: 140% 0; }
+      100% { background-position: -100% 0; }
+    }
+    @keyframes relBeforePulse {
+      0%, 100% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--warning) 35%, transparent),
+          0 0 0 1.5px var(--warning),
+          0 6px 18px color-mix(in srgb, var(--warning) 22%, transparent);
+      }
+      50% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--warning) 55%, transparent),
+          0 0 0 2.5px var(--warning),
+          0 10px 28px color-mix(in srgb, var(--warning) 42%, transparent);
+      }
+    }
+    @keyframes relNextPulse {
+      0%, 100% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--link) 35%, transparent),
+          0 0 0 1.5px var(--link),
+          0 6px 18px color-mix(in srgb, var(--primary) 24%, transparent);
+      }
+      50% {
+        box-shadow:
+          inset 0 1px 0 color-mix(in srgb, var(--link) 55%, transparent),
+          0 0 0 2.5px var(--link),
+          0 10px 28px color-mix(in srgb, var(--link) 40%, transparent);
+      }
+    }
+    .book-card.is-related-upstream,
+    .book-card.is-related-trace {
+      position: relative;
+      z-index: 12;
+      overflow: visible;
+    }
     .book-card.is-related-upstream {
       border-style: solid;
       border-color: var(--warning);
-      box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--foreground) 22%, transparent),
-        0 0 0 1.5px var(--warning),
-        0 8px 20px color-mix(in srgb, var(--warning) 18%, transparent);
+      background-color: color-mix(in srgb, var(--warning) 14%, var(--card));
+      background-image: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--warning) 6%, transparent) 0%,
+        color-mix(in srgb, var(--warning) 30%, transparent) 46%,
+        color-mix(in srgb, var(--warning) 8%, transparent) 72%,
+        transparent 100%
+      );
+      background-size: 240% 100%;
+      animation: relBeforeSweep 2.1s linear infinite, relBeforePulse 2.1s ease-in-out infinite;
     }
     .book-card.is-related-trace {
       border-style: solid;
-      border-color: var(--primary);
-      box-shadow:
-        inset 0 1px 0 color-mix(in srgb, var(--foreground) 22%, transparent),
-        0 0 0 1.5px var(--primary),
-        0 8px 20px color-mix(in srgb, var(--primary) 16%, transparent);
+      border-color: var(--link);
+      background-color: color-mix(in srgb, var(--primary) 15%, var(--card));
+      background-image: linear-gradient(
+        105deg,
+        color-mix(in srgb, var(--link) 6%, transparent) 0%,
+        color-mix(in srgb, var(--link) 30%, transparent) 46%,
+        color-mix(in srgb, var(--primary) 10%, transparent) 72%,
+        transparent 100%
+      );
+      background-size: 240% 100%;
+      animation: relNextSweep 2.1s linear infinite, relNextPulse 2.1s ease-in-out infinite;
+    }
+    .book-card[data-rel-badge]::after,
+    .horiz-node[data-rel-badge]::after {
+      content: attr(data-rel-badge);
+      position: absolute;
+      top: -13px;
+      right: 10px;
+      z-index: 25;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      line-height: 1.25;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .book-card.is-related-upstream[data-rel-badge]::after,
+    .horiz-node.is-related-upstream[data-rel-badge]::after {
+      background: var(--warning);
+      color: #0f1115;
+    }
+    .book-card.is-related-trace[data-rel-badge]::after,
+    .horiz-node.is-related-trace[data-rel-badge]::after {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .book-card.is-related-upstream,
+      .book-card.is-related-trace,
+      .horiz-node.is-related-upstream,
+      .horiz-node.is-related-trace {
+        animation: none !important;
+        background-image: none;
+      }
     }
     .book-card.is-edge-hover {
       border-style: solid;
@@ -894,39 +1008,57 @@
       background: transparent;
       border-color: transparent;
     }
-    .graph-legend-sticky {
+    .graph-sticky-hud {
+      position: -webkit-sticky;
       position: sticky;
       top: 12px;
       z-index: 35;
-      background: color-mix(in srgb, var(--content) 88%, var(--card));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .graph-sticky-hud > * {
+      pointer-events: auto;
+    }
+    .graph-legend-sticky,
+    .conn-jump-sticky {
+      background: color-mix(in srgb, var(--content) 90%, var(--card));
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
       box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.34);
     }
-    html[data-theme="light"] .graph-legend-sticky {
+    html[data-theme="light"] .graph-legend-sticky,
+    html[data-theme="light"] .conn-jump-sticky {
       box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.2);
     }
     #omnibus-shelf,
     #faction-tracks-container > section[id^="track-section-"],
     [data-track-era] {
-      scroll-margin-top: 76px;
+      scroll-margin-top: 168px;
     }
     @media (max-width: 639px) {
-      .graph-legend-sticky {
+      .graph-sticky-hud {
         top: 8px;
+        gap: 6px;
+      }
+      .graph-legend-sticky,
+      .conn-jump-sticky {
         flex-wrap: nowrap !important;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         white-space: nowrap;
-        gap: 10px;
+        gap: 8px;
         padding: 6px 10px;
         scrollbar-width: none;
       }
-      .graph-legend-sticky::-webkit-scrollbar {
+      .graph-legend-sticky::-webkit-scrollbar,
+      .conn-jump-sticky::-webkit-scrollbar {
         display: none;
       }
-      .graph-legend-sticky > * {
+      .graph-legend-sticky > *,
+      .conn-jump-sticky > * {
         flex-shrink: 0;
         flex-wrap: nowrap !important;
       }
@@ -1021,6 +1153,7 @@
       }
       .detail-drawer-root {
         inset: auto;
+        position: -webkit-sticky;
         position: sticky;
         top: 16px;
         align-self: flex-start;
@@ -2641,6 +2774,17 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+    @media (max-width: 639px) {
+      .shifts-subtab-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+      }
+      .shifts-subtab-bar .shifts-mode-group {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
     .canon-compare-card {
       background: var(--card);
       border: 1px solid var(--card-border);
@@ -2832,10 +2976,10 @@
     .domino-node {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 5px 9px;
       border-radius: 9999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
@@ -3049,10 +3193,123 @@
       }
       .shifts-mode-group .ui-seg-btn {
         flex: 1 1 auto;
+        padding-left: 7px;
+        padding-right: 7px;
+        font-size: 11px;
+      }
+      .shifts-filter-strip,
+      .shifts-filter-strip .ui-seg-group {
+        max-width: 100%;
+        flex-wrap: wrap;
+        border-radius: 14px;
+      }
+      #graph-legend-bar .legend-toggle-btn {
+        padding: 3px 6px;
+        font-size: 10.5px;
+        gap: 4px;
       }
     }
 
     /* Skip Link & Mobile Touch Targets (WCAG 2.5.5 / 2.5.8) */
+    /* Decision-First Book & Lore Details Drawer */
+    .drawer-hook {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--foreground);
+    }
+    .drawer-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--content);
+      border: 1px solid color-mix(in srgb, var(--foreground) 8%, transparent);
+    }
+    .drawer-quick-cell {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .drawer-quick-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+    .drawer-quick-value {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--foreground);
+      overflow-wrap: anywhere;
+    }
+    .drawer-conn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .drawer-conn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--foreground);
+      background: var(--content);
+      border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+    }
+    .drawer-conn-chip--clickable {
+      cursor: pointer;
+      color: var(--link);
+      border-color: color-mix(in srgb, var(--link) 36%, transparent);
+      background: color-mix(in srgb, var(--primary) 10%, var(--content));
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .drawer-conn-chip--clickable:hover {
+      border-color: var(--link);
+      background: color-mix(in srgb, var(--primary) 18%, var(--content));
+    }
+    .drawer-conn-chip--prereq {
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--warning) 48%, transparent);
+      background: color-mix(in srgb, var(--warning) 10%, var(--content));
+    }
+    .drawer-conn-chip--prereq:hover {
+      border-color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 18%, var(--content));
+    }
+    .drawer-conn-chip--antagonist {
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--chart-4) 38%, transparent);
+      background: color-mix(in srgb, var(--chart-4) 9%, var(--content));
+    }
+    .drawer-vibe-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      background: transparent;
+      border: 1px dashed color-mix(in srgb, var(--muted-foreground) 42%, transparent);
+    }
+    .drawer-impact-callout {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--content) 75%, transparent);
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--primary);
+    }
     .skip-link {
       position: fixed;
       top: 8px;
@@ -3129,7 +3386,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=946cf281" />
+  <link rel="stylesheet" href="./assets/styles.css?v=4023850d" />
 <style>
 :root {
   --background: #0f1115;
@@ -3155,6 +3412,13 @@
 }
 </style>
   <link rel="canonical" href="https://jinkoo86.github.io/warhammer-40k-chronology/" />
+  <meta property="og:url" content="https://jinkoo86.github.io/warhammer-40k-chronology/" />
+  <meta property="og:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/art/ultramarines-primarch.jpg" />
+  <meta property="og:image:alt" content="Warhammer 40,000 Chronology & Universe Atlas" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas" />
+  <meta name="twitter:description" content="Explore 475 Warhammer 40,000 novels, anthologies, novellas, and short stories across Start Here, Chronology Graph, Data Table, Tier List, Galaxy Map, and Major Shifts." />
+  <meta name="twitter:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/art/ultramarines-primarch.jpg" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -3384,13 +3648,13 @@
           <div class="px-4 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2 min-w-0" id="track-jump-bar">
               <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Jump to:</span>
-              <button type="button" id="jump-omni-btn" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--foreground)] hover:text-[var(--primary)] cursor-pointer transition-colors">
+              <button type="button" id="jump-omni-btn" class="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--content)] text-[var(--foreground)] hover:text-[var(--link)] cursor-pointer transition-colors">
                 Omnibus Editions
               </button>
             </div>
 
             <!-- Locked right-hand controls: never pushed or shifted by hover/selection status -->
-            <div class="flex items-center gap-2 shrink-0 whitespace-nowrap">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 max-w-full sm:shrink-0 whitespace-nowrap">
               <div class="ui-seg-group shrink-0" role="group" aria-label="Content layout">
                 <button type="button" data-layout="vertical" class="layout-btn ui-seg-btn is-active" aria-pressed="true">
                   Vertical
@@ -3420,48 +3684,6 @@
           </div>
         </div>
 
-        <!-- Compact Grouped Interactive Legend Bar (click Sequel / Lore / Omnibus to toggle!) -->
-        <div id="graph-legend-bar" class="graph-legend-sticky ui-panel px-4 py-2 flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)] bg-[var(--content)]">
-          <div class="inline-flex flex-wrap items-center gap-2">
-            <button type="button" id="toggle-sequel-btn" data-link-type="sequel" class="legend-toggle-btn" aria-pressed="true" title="Direct next book in the same series or trilogy">
-              <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--foreground)" stroke-width="2" /><polygon points="17,3 23,6 17,9" fill="var(--foreground)" /></svg>
-              <span>Sequel</span>
-              <span id="count-sequel" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
-            </button>
-            <button type="button" id="toggle-lore-btn" data-link-type="lore" class="legend-toggle-btn" aria-pressed="true" title="Connected universe event or character crossover across series">
-              <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="4 3" /><polygon points="17,3 23,6 17,9" fill="var(--muted-foreground)" /></svg>
-              <span>Lore link</span>
-              <span id="count-lore" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
-            </button>
-            <button type="button" id="toggle-omni-link-btn" data-link-type="omni" class="legend-toggle-btn" aria-pressed="true" title="Shows which individual works are bundled inside an Omnibus collection">
-              <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--chart-6)" stroke-width="2" stroke-dasharray="4 3" /><polygon points="17,3 23,6 17,9" fill="var(--chart-6)" /></svg>
-              <span>Omnibus link</span>
-              <span id="count-omni" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
-            </button>
-          </div>
-          <span class="hidden sm:inline-block ui-divider-v"></span>
-          <div class="inline-flex items-center gap-3">
-            <span class="inline-flex items-center gap-1" title="When a book is selected, incoming links glow amber">
-              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--warning);"></span>
-              ← Before
-            </span>
-            <span class="inline-flex items-center gap-1" title="When a book is selected, outgoing links glow primary">
-              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--primary);"></span>
-              Next →
-            </span>
-          </div>
-          <span class="hidden md:inline-block ui-divider-v"></span>
-          <div class="inline-flex items-center gap-3">
-            <span class="inline-flex items-center gap-1" title="Great first book — no prior 40k knowledge needed">
-              <span class="font-bold" style="color: var(--warning);">★</span>
-              Start Here
-            </span>
-          </div>
-          <span class="ml-auto text-xs text-[var(--muted-foreground)] hidden lg:inline">
-            Hover or click any card to animate its links
-          </span>
-        </div>
-
         <!-- Slim link back to Start Here (single source of truth; no duplicate picker on Graph!) -->
         <section id="start-here-banner" class="ui-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2" aria-label="Newcomer starting guide link">
           <div class="flex items-center gap-2 text-xs text-[var(--muted-foreground)] min-w-0">
@@ -3473,8 +3695,53 @@
           </button>
         </section>
 
-        <!-- Dynamic Connection Quick-Jump Strip (shown when a book or omnibus is selected) -->
-        <div id="conn-jump-strip" class="hidden ui-panel px-4 py-2 flex flex-wrap items-center gap-2 text-xs bg-[var(--content)]"></div>
+        <!-- Unified Sticky HUD: Legend Bar + Dynamic Before / Up next / Omnibus Strip follow the user while scrolling -->
+        <div id="graph-sticky-hud" class="graph-sticky-hud">
+          <!-- Compact Grouped Interactive Legend Bar (click Sequel / Lore / Omnibus to toggle!) -->
+          <div id="graph-legend-bar" class="graph-legend-sticky ui-panel px-4 py-2 flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)] bg-[var(--content)]">
+            <div class="inline-flex flex-wrap items-center gap-2">
+              <button type="button" id="toggle-sequel-btn" data-link-type="sequel" class="legend-toggle-btn" aria-pressed="true" title="Direct next book in the same series or trilogy">
+                <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--foreground)" stroke-width="2" /><polygon points="17,3 23,6 17,9" fill="var(--foreground)" /></svg>
+                <span>Sequel</span>
+                <span id="count-sequel" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+              </button>
+              <button type="button" id="toggle-lore-btn" data-link-type="lore" class="legend-toggle-btn" aria-pressed="true" title="Connected universe event or character crossover across series">
+                <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--muted-foreground)" stroke-width="1.8" stroke-dasharray="4 3" /><polygon points="17,3 23,6 17,9" fill="var(--muted-foreground)" /></svg>
+                <span>Lore link</span>
+                <span id="count-lore" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+              </button>
+              <button type="button" id="toggle-omni-link-btn" data-link-type="omni" class="legend-toggle-btn" aria-pressed="true" title="Shows which individual works are bundled inside an Omnibus collection">
+                <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--chart-6)" stroke-width="2" stroke-dasharray="4 3" /><polygon points="17,3 23,6 17,9" fill="var(--chart-6)" /></svg>
+                <span>Omnibus link</span>
+                <span id="count-omni" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+              </button>
+            </div>
+            <span class="hidden sm:inline-block ui-divider-v"></span>
+            <div class="inline-flex items-center gap-3">
+              <span class="inline-flex items-center gap-1" title="When a book is selected, incoming links glow amber">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--warning);"></span>
+                ← Before
+              </span>
+              <span class="inline-flex items-center gap-1" title="When a book is selected, outgoing links glow primary">
+                <span class="w-2.5 h-2.5 rounded-full" style="background: var(--primary);"></span>
+                Next →
+              </span>
+            </div>
+            <span class="hidden md:inline-block ui-divider-v"></span>
+            <div class="inline-flex items-center gap-3">
+              <span class="inline-flex items-center gap-1" title="Great first book — no prior 40k knowledge needed">
+                <span class="font-bold" style="color: var(--warning);">★</span>
+                Start Here
+              </span>
+            </div>
+            <span class="ml-auto text-xs text-[var(--muted-foreground)] hidden lg:inline">
+              Hover or click any card to animate its links
+            </span>
+          </div>
+
+          <!-- Dynamic Connection Quick-Jump Strip (shown when a book is selected; sticks right under legend!) -->
+          <div id="conn-jump-strip" class="hidden conn-jump-sticky ui-panel px-4 py-2 flex flex-wrap items-center gap-2 text-xs bg-[var(--content)]" role="region" aria-label="Selected book Before, Up next, and Omnibus links"></div>
+        </div>
 
         <!-- Connection Stage: holds Omnibus Shelf, Faction Tracks & dynamic SVG connector overlay -->
         <div id="graph-conn-stage" class="relative space-y-6">
@@ -3551,6 +3818,7 @@
           </table>
         </div>
         <div id="table-subview-authors" class="hidden p-4 space-y-4"></div>
+        <div id="table-subview-author" class="hidden p-4 space-y-4"></div>
       </section>
 
       <!-- TAB 3: UNIVERSE PRIMER & READING PATHS -->
@@ -3661,7 +3929,7 @@
               <button type="button" role="tab" id="tier-mode-tiers-btn" data-tier-mode="tiers" class="tier-mode-btn ui-seg-btn is-active px-3" aria-selected="true">Top Picks (S–B Tiers)</button>
               <button type="button" role="tab" id="tier-mode-ranked-btn" data-tier-mode="ranked" class="tier-mode-btn ui-seg-btn px-3" aria-selected="false">Complete Catalog Ranked (475)</button>
             </div>
-            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to Complete Catalog Ranked to browse all 474 books ordered by reader consensus.</span>
+            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to Complete Catalog Ranked to browse all 475 books ordered by reader consensus.</span>
           </div>
 
           <div class="flex flex-wrap items-start justify-between gap-4">
@@ -3814,7 +4082,7 @@
             <span class="site-colophon-sep" aria-hidden="true">·</span>
             <a href="https://warhammer40k.fandom.com/wiki/Warhammer_40k_Wiki" target="_blank" rel="noopener noreferrer" class="site-colophon-link">Warhammer 40k Wiki</a>
             <span class="site-colophon-sep" aria-hidden="true">·</span>
-            <a href="https://www.blacklibrary.com/" target="_blank" rel="noopener noreferrer" class="site-colophon-link">Black Library</a>
+            <a href="https://www.warhammer.com/en-GB/explore/black-library/black-library-app" target="_blank" rel="noopener noreferrer" class="site-colophon-link">Black Library</a>
             <span class="site-colophon-sep" aria-hidden="true">·</span>
             <a href="https://www.warhammer.com/" target="_blank" rel="noopener noreferrer" class="site-colophon-link">Warhammer.com</a>
             <span class="site-colophon-sep" aria-hidden="true">·</span>
@@ -3882,13 +4150,13 @@
     <div id="map-tt-name" class="text-xs font-bold text-[var(--foreground)] leading-snug mt-0.5"></div>
     <div id="map-tt-home" class="text-xs font-semibold text-[var(--foreground)] mt-0.5"></div>
     <div id="map-tt-desc" class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5"></div>
-    <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--primary);"></div>
+    <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--link);"></div>
   </div>
 
   <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=7f2c79a2';</script>
-  <script src="./assets/data/catalog.js?v=84125950"></script>
-  <script src="./assets/js/prerequisiteSlicer.js?v=ae2c7ec7"></script>
+  <script src="./assets/data/catalog.js?v=9df413e8"></script>
+  <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
   <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
-  <script src="./assets/js/app.js?v=444b629e"></script>
+  <script src="./assets/js/app.js?v=30aee8fa"></script>
 </body>
 </html>

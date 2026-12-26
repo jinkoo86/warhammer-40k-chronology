@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jinkoo86.github.io/warhammer-40k-chronology/sitemap.xml

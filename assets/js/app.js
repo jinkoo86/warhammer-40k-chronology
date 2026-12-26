@@ -931,6 +931,7 @@
       }
 
       const tabText = {
+        start: [zh ? '入坑' : 'Start', zh ? '入坑' : 'Start'],
         graph: [zh ? '图谱' : 'Graph', zh ? '编年史图谱' : 'Chronology Graph'],
         table: [zh ? '表格' : 'Table', zh ? '完整数据表' : 'Data Table'],
         primer: [zh ? '指南' : 'Guide', zh ? '入坑指南与路线' : 'Guide & Paths'],
@@ -1180,6 +1181,8 @@
         : 'Snapshot: Dec 2026 · Role tags (Essential / Core Spine / Entry Point / Pre-Retcon) follow 10th-Ed canon; updated manually.');
       setText('#cmd-trigger-label', zh ? '全局跳转…' : 'Quick jump…');
       setText('#mobile-legend-toggle-text', zh ? '图例' : 'Badges');
+      setText('#graph-open-start-btn', zh ? '打开入坑指南 →' : 'Open Start Here →');
+      setText('#primer-open-start-btn', zh ? '打开入坑指南 →' : 'Open Start Here →');
       setAttr('#cmd-palette-input', 'placeholder', zh ? '搜索书目、合集、阵营、星区、重大剧变或基因原体…' : 'Jump to any book, omnibus, faction, planet, shift, or primarch…');
       setText('#cmd-palette-hint', zh ? '↑↓ 选择 · Enter 跳转 · Esc 关闭' : '↑↓ Navigate · Enter Jump · Esc Close');
       renderFooterCredit();
@@ -1256,6 +1259,13 @@
       startSearch: '',
       startIncludeLineage: false,
       tableSubTab: 'books',
+      tableAuthorName: null,
+      tableAuthorPrevSub: 'authors',
+      tableAuthorSearch: '',
+      tableAuthorFormat: 'all',
+      tableAuthorCoreOnly: false,
+      tableAuthorSortKey: 'order',
+      tableAuthorSortDir: 'asc',
       tableGwFilter: 'all',
       omniGwFilter: 'all', // 'books' | 'authors'
       authorStatusFilter: 'all', // 'all' | 'active' | 'quiet' | 'legacy' | 'legacy_quiet'
@@ -3065,7 +3075,7 @@
           cleanSp.delete('ctx');
           cleanSp.delete('core');
           const cq = cleanSp.toString();
-          history.replaceState(null, '', (cq ? '?' + cq : '') + (window.location.hash || ''));
+          history.replaceState(null, '', (cq ? '?' + cq : window.location.pathname) + (window.location.hash || ''));
         } catch (e) {}
       } else if (parsedPath && parsedPath.targetId) {
         state.pathNotice = null;
@@ -3132,8 +3142,25 @@
 
       if (tab === 'table') {
         const subParam = (sp.get('sub') || '').toLowerCase();
+        const authorParam = (sp.get('author') || '').trim();
         const authorStatusParam = (sp.get('authorStatus') || '').toLowerCase();
         const coreParam = sp.get('core');
+        if (authorParam) {
+          const allBuckets = new Set([VARIOUS_AUTHORS_BUCKET]);
+          BOOKS.forEach(bk => parseBookAuthorBuckets(bk.author).forEach(n => allBuckets.add(n)));
+          const lower = authorParam.toLowerCase();
+          const matched = [...allBuckets].find(n => n.toLowerCase() === lower);
+          if (matched) {
+            state.tableSubTab = 'author';
+            state.tableAuthorName = matched;
+            state.selectedId = (book && BOOK_MAP[book]) ? book : null;
+            state.drawerOpen = Boolean(state.selectedId);
+            switchTab('table', { fromHash: true });
+            renderStartHereBanner(false);
+            updateAllViews();
+            return;
+          }
+        }
         if (subParam === 'authors') {
           state.tableSubTab = 'authors';
           state.authorStatusFilter = ['active', 'quiet', 'legacy', 'legacy_quiet'].includes(authorStatusParam) ? authorStatusParam : 'all';
@@ -3323,7 +3350,7 @@
               </div>
               <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-full flex items-center justify-between gap-1">
                 <span class="truncate">${escapeHtml(countText)}</span>
-                ${isFilt ? `<span class="shrink-0 font-sans font-semibold" style="color: var(--primary);">${ui('Filtered', '已筛选')}</span>` : '<span class="shrink-0 opacity-70">→</span>'}
+                ${isFilt ? `<span class="shrink-0 font-sans font-semibold" style="color: var(--link);">${ui('Filtered', '已筛选')}</span>` : '<span class="shrink-0 opacity-70">→</span>'}
               </span>
             </button>
           `;
@@ -4473,6 +4500,63 @@
       'dark-angels': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。']
     };
 
+    function parseBookPageRange(scopeStr) {
+      if (!scopeStr) return null;
+      const m = String(scopeStr).match(/~?(\d[\d,]*)(?:\s*[–-]\s*(\d[\d,]*))?\s*p(\+)?/i);
+      if (!m) return null;
+      const min = parseInt(m[1].replace(/,/g, ''), 10);
+      const max = m[2] ? parseInt(m[2].replace(/,/g, ''), 10) : min;
+      if (!Number.isFinite(min) || min <= 0) return null;
+      return { min, max: Math.max(min, max), plus: Boolean(m[3]) };
+    }
+
+    function getOmnibusPageTotals(omni) {
+      if (!omni || !Array.isArray(omni.bookIds)) return null;
+      let min = 0;
+      let max = 0;
+      let counted = 0;
+      let uncounted = 0;
+      let hasPlus = false;
+      omni.bookIds.forEach(bid => {
+        const bk = BOOK_MAP[bid];
+        const pr = bk ? parseBookPageRange(bk.scope) : null;
+        if (pr) {
+          min += pr.min;
+          max += pr.max;
+          if (pr.plus) hasPlus = true;
+          counted++;
+        } else if (bk) {
+          uncounted++;
+        }
+      });
+      if (counted === 0) return null;
+      const partial = uncounted > 0 || hasPlus;
+      const fmtNum = n => n.toLocaleString('en-US');
+      const rangeText = min === max ? `~${fmtNum(min)}p` : `~${fmtNum(min)}–${fmtNum(max)}p`;
+      const label = `${rangeText}${partial ? '+' : ''}`;
+      const noteEn = uncounted > 0
+        ? `Sum of ${counted} counted ${counted === 1 ? 'title' : 'titles'} (+${uncounted} uncounted short/novella/anthology)`
+        : (hasPlus
+          ? `Sum of ${counted} counted ${counted === 1 ? 'title' : 'titles'} (lower-bound total)`
+          : `Combined from all ${counted} collected ${counted === 1 ? 'title' : 'titles'}`);
+      const noteZh = uncounted > 0
+        ? `按 ${counted} 部已知页数作品合计（另含 ${uncounted} 篇未统计短篇/中篇/故事集）`
+        : (hasPlus
+          ? `按 ${counted} 部已知页数作品下限合计`
+          : `按全部 ${counted} 部收录作品页数合计`);
+      const shortNoteEn = uncounted > 0
+        ? `${counted} of ${counted + uncounted} titles counted`
+        : (hasPlus
+          ? `${counted} titles (lower bound)`
+          : `All ${counted} titles combined`);
+      const shortNoteZh = uncounted > 0
+        ? `已计 ${counted}/${counted + uncounted} 部`
+        : (hasPlus
+          ? `${counted} 部下限合计`
+          : `全部 ${counted} 部合计`);
+      return { min, max, counted, uncounted, total: counted + uncounted, hasPlus, partial, label, noteEn, noteZh, shortNoteEn, shortNoteZh };
+    }
+
     function getStartCommitmentMeta(cfg, omni, books) {
       if (cfg.mode === 'omnibus' && omni) {
         const inc = (omni.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
@@ -4484,9 +4568,11 @@
         if (nOther) zhParts.push(`${nOther} 篇中短篇`);
         const heftEn = nNovels >= 4 ? 'Thick brick omnibus' : (nNovels === 3 ? 'Chunky omnibus' : 'Compact omnibus');
         const heftZh = nNovels >= 4 ? '大部头合集' : (nNovels === 3 ? '厚实合集' : '精巧合集');
+        const omniPages = getOmnibusPageTotals(omni);
+        const pgSuffix = omniPages ? ` · ${omniPages.label}` : '';
         return ui(
-          `${enParts.length ? enParts.join(' + ') + ' · ' : ''}${heftEn}`,
-          `${zhParts.length ? zhParts.join(' + ') + ' · ' : ''}${heftZh}`
+          `${enParts.length ? enParts.join(' + ') + ' · ' : ''}${heftEn}${pgSuffix}`,
+          `${zhParts.length ? zhParts.join(' + ') + ' · ' : ''}${heftZh}${pgSuffix}`
         );
       }
       const list = books || [];
@@ -4531,7 +4617,8 @@
       us: { label: 'US', wh: 'https://www.warhammer.com/en-US/shop/black-library', amz: 'www.amazon.com', aud: 'www.audible.com' },
       uk: { label: 'UK', wh: 'https://www.warhammer.com/en-GB/shop/black-library', amz: 'www.amazon.co.uk', aud: 'www.audible.co.uk' },
       au: { label: 'AU', wh: 'https://www.warhammer.com/en-AU/shop/black-library', amz: 'www.amazon.com.au', aud: 'www.audible.com.au' },
-      eu: { label: 'EU', wh: 'https://www.warhammer.com/en-EU/shop/black-library', amz: 'www.amazon.de', aud: 'www.audible.de' }
+      eu: { label: 'EU', wh: 'https://www.warhammer.com/en-EU/shop/black-library', amz: 'www.amazon.de', aud: 'www.audible.de' },
+      jp: { label: 'JP', wh: 'https://www.warhammer.com/en-JP/shop/black-library', amz: 'www.amazon.co.jp', aud: 'www.audible.co.jp' }
     };
 
     function getActiveStoreRegion() {
@@ -4811,7 +4898,7 @@
           state.startFactionPick = nextPick;
           state.startPick = nextPick;
           if (nextPick !== 'main-galaxy') state.startCat = getStartGroupForFaction(nextPick);
-          syncStartUrl(true);
+          syncStartUrl(false);
           renderStartHome();
         });
       });
@@ -4846,7 +4933,7 @@
           state.startMode = 'vibe';
           state.startVibePick = nv;
           state.startPick = nv;
-          syncStartUrl(true);
+          syncStartUrl(false);
           renderStartHome();
         });
       });
@@ -4945,6 +5032,7 @@
 
       if (cfg.mode === 'omnibus' && OMNI_MAP[cfg.omniId]) {
         const omni = OMNI_MAP[cfg.omniId];
+        const omniPages = getOmnibusPageTotals(omni);
         const includedBooks = (omni.bookIds || []).map(id => BOOK_MAP[id]).filter(Boolean);
         const novels = includedBooks.filter(b => b.format === 'Novel');
         const capstoneBook = novels[novels.length - 1] || includedBooks[includedBooks.length - 1] || includedBooks[0] || null;
@@ -4953,15 +5041,19 @@
 
         const includedListHtml = includedBooks.length
           ? `<ol class="space-y-1.5 mt-2">
-              ${includedBooks.map((b, i) => `
+              ${includedBooks.map((b, i) => {
+                const bp = b.scope ? parseBookPageRange(b.scope) : null;
+                const bpTxt = bp ? (bp.min === bp.max ? `~${bp.min.toLocaleString('en-US')}p` : `~${bp.min.toLocaleString('en-US')}–${bp.max.toLocaleString('en-US')}p`) + (bp.plus ? '+' : '') : '';
+                return `
                 <li class="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)] shrink-0">${i + 1}</span>
-                    <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] truncate text-left cursor-pointer">${escapeHtml(tBookTitle(b))}</button>
+                    <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--link)] truncate text-left cursor-pointer">${escapeHtml(tBookTitle(b))}</button>
                   </div>
-                  <span class="text-[10.5px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(b.format === 'Novel' ? ui('Novel', '长篇') : b.format)}</span>
+                  <span class="text-[10.5px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(b.format === 'Novel' ? ui('Novel', '长篇') : b.format)}${bpTxt ? ` · ${escapeHtml(bpTxt)}` : ''}</span>
                 </li>
-              `).join('')}
+              `;
+              }).join('')}
             </ol>`
           : (omni.extraContents ? `<p class="text-xs text-[var(--muted-foreground)] mt-2 leading-relaxed">${escapeHtml(omni.extraContents)}</p>` : '');
 
@@ -4969,13 +5061,13 @@
           ? `<div class="pt-2 mt-1 border-t border-[var(--card-border)]">
               <button type="button"
                 ${cfg.nextByAuthor.pick ? `data-start-jump-pick="${escapeHtml(cfg.nextByAuthor.pick)}"` : `data-start-open-book="${escapeHtml(cfg.nextByAuthor.bookId)}"`}
-                class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
+                class="text-xs font-semibold text-[var(--link)] hover:underline text-left cursor-pointer">
                 ${escapeHtml(zh ? cfg.nextByAuthor.zh : cfg.nextByAuthor.en)}
               </button>
             </div>`
           : (cfg.altNote
             ? `<div class="pt-2 mt-1 border-t border-[var(--card-border)]">
-                <button type="button" data-start-jump-pick="${escapeHtml(cfg.altNote.pick)}" data-start-jump-mode="${escapeHtml(cfg.altNote.mode || 'faction')}" class="text-xs font-semibold text-[var(--primary)] hover:underline text-left cursor-pointer">
+                <button type="button" data-start-jump-pick="${escapeHtml(cfg.altNote.pick)}" data-start-jump-mode="${escapeHtml(cfg.altNote.mode || 'faction')}" class="text-xs font-semibold text-[var(--link)] hover:underline text-left cursor-pointer">
                   ${escapeHtml(zh ? cfg.altNote.zh : cfg.altNote.en)}
                 </button>
               </div>`
@@ -4988,6 +5080,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="start-step-badge">${ui('Buy 1 Book · Full Arc', '买 1 本 · 全篇章')}</span>
                   ${omni.pubYear ? `<span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(omni.pubYear)}</span>` : ''}
+                  ${omniPages ? `<span class="text-[11px] font-mono font-semibold text-[var(--foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}">${escapeHtml(omniPages.label)}</span>` : ''}
                 </div>
                 <div>
                   <h3 class="text-lg sm:text-xl font-extrabold text-[var(--foreground)] leading-snug">${escapeHtml(omni.title)}</h3>
@@ -5055,7 +5148,7 @@
                       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(bWhy)}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)]">
-                      <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--primary)] hover:underline cursor-pointer">${ui('Inspect in Graph →', '图谱定位 →')}</button>
+                      <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Inspect in Graph →', '图谱定位 →')}</button>
                       <button type="button" data-start-prereq="${escapeHtml(b.id)}" class="text-[11.5px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer ml-auto">${ui('Connections', '关联图')}</button>
                     </div>
                   </article>
@@ -5258,7 +5351,7 @@
                   <ul class="space-y-1.5">
                     ${classicOmnis.map(o => `
                       <li class="flex items-center justify-between gap-2 text-xs">
-                        <button type="button" data-start-open-omni="${escapeHtml(o.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] text-left cursor-pointer">${escapeHtml(o.title)}</button>
+                        <button type="button" data-start-open-omni="${escapeHtml(o.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--link)] text-left cursor-pointer">${escapeHtml(o.title)}</button>
                         <span class="text-[11px] text-[var(--muted-foreground)] shrink-0">${escapeHtml(o.author)}</span>
                       </li>
                     `).join('')}
@@ -5276,7 +5369,7 @@
                     ${origin30kBooks.map((item, i) => `
                       <li class="flex items-center gap-2 text-xs">
                         <span class="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${i + 1}</span>
-                        <button type="button" data-start-open-book="${escapeHtml(item.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--primary)] text-left cursor-pointer">${escapeHtml(item.label)}</button>
+                        <button type="button" data-start-open-book="${escapeHtml(item.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--link)] text-left cursor-pointer">${escapeHtml(item.label)}</button>
                       </li>
                     `).join('')}
                   </ol>
@@ -5302,7 +5395,7 @@
                 ${ui('Major Lore Shifts →', '银河重大设定剧变 →')}
               </button>
             </div>
-            <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+            <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">
               ${ui('Already know 40K? Jump to Chronology Graph →', '老粉直达编年史图谱 →')}
             </button>
           </div>
@@ -5318,7 +5411,7 @@
           state.startPick = nextMode === 'vibe'
             ? resolveStartVibe(state.startVibePick)
             : resolveStartPick(state.startFactionPick);
-          syncStartUrl(true);
+          syncStartUrl(false);
           renderStartHome();
         });
       });
@@ -5335,7 +5428,7 @@
             state.startMode = 'faction';
             state.startFactionPick = 'main-galaxy';
             state.startPick = 'main-galaxy';
-            syncStartUrl(true);
+            syncStartUrl(false);
             renderStartHome();
           });
         }
@@ -5919,7 +6012,7 @@
       if (ogBar && hiddenByScopeCount > 0) {
         const showBtn = document.createElement('button');
         showBtn.type = 'button';
-        showBtn.className = 'filter-pill text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--card)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors';
+        showBtn.className = 'filter-pill text-xs font-semibold border border-[var(--primary)] text-[var(--link)] bg-[var(--card)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] transition-colors';
         showBtn.textContent = ui(`+${hiddenByScopeCount} hidden by scope (Show all)`, `有 ${hiddenByScopeCount} 部因精简模式隐藏（显示全部）`);
         showBtn.addEventListener('click', () => {
           state.scopeMode = 'all';
@@ -5949,6 +6042,7 @@
         const era = tEra(ERA_MAP[o.era]);
         const accent = isNew ? 'var(--warning)' : 'var(--chart-6)';
         const cntLabel = isZh() ? `${o.bookIds.length} 部` : (o.bookIds.length === 1 ? '1 work' : `${o.bookIds.length} works`);
+        const omniPages = getOmnibusPageTotals(o);
         const yearLabel = tPubYear(o.pubYear.split('(')[0].trim());
         const omniAuthor = o.author.includes(',') ? o.author.split(',')[0].trim() + '+' : o.author;
         const relBg = isNew ? 'color-mix(in srgb, var(--warning) 24%, transparent)' : 'color-mix(in srgb, var(--primary) 22%, transparent)';
@@ -5968,9 +6062,12 @@
                 <div class="text-[16px] font-bold text-[var(--secondary-foreground)] leading-snug line-clamp-1">${escapeHtml(omniAuthor)}</div>
                 <div class="pt-0.5">${renderGwBadgeHtml(getOmniGwStatus(o))}</div>
               </div>
-              <div class="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--secondary-foreground)] pt-2 border-t border-[var(--card-border)]">
-                <span class="truncate">${escapeHtml(era ? era.short : '')}</span>
-                <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--foreground)]">${cntLabel}</span>
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
+                <div class="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--secondary-foreground)]">
+                  <span class="truncate">${escapeHtml(era ? era.short : '')}</span>
+                  <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--foreground)]">${cntLabel}</span>
+                </div>
+                ${omniPages ? `<div class="flex items-center justify-between gap-2 text-[13px] font-mono tabular-nums text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}"><span>${ui('Pages (sum)', '页数合计')}</span><span class="font-bold text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span></div>` : ''}
               </div>
             </div>
           </button>
@@ -6127,13 +6224,13 @@
               <span class="era-milestone-dot" style="background: ${track.colorVar};"></span>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-baseline gap-2.5">
-                  <span class="text-[16px] font-mono font-bold text-[var(--primary)]">${escapeHtml(lEra.range)}</span>
+                  <span class="text-[16px] font-mono font-bold text-[var(--link)]">${escapeHtml(lEra.range)}</span>
                   <h3 class="text-[20px] font-extrabold text-[var(--foreground)]">${escapeHtml(lEra.name)}</h3>
                   <span class="text-[15px] font-medium text-[var(--secondary-foreground)] hidden sm:inline">${escapeHtml(lEra.subtitle)}</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
                   <span class="text-[15px] font-mono font-bold tabular-nums text-[var(--secondary-foreground)]">${isZh() ? `${booksInEra.length} 部` : `${booksInEra.length} ${booksInEra.length === 1 ? 'work' : 'works'}`}</span>
-                  <button type="button" class="back-to-top-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-[14px] font-bold bg-[var(--content)] text-[var(--foreground)] hover:text-[var(--primary)] border border-transparent hover:border-[var(--border)] cursor-pointer transition-colors">
+                  <button type="button" class="back-to-top-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-[14px] font-bold bg-[var(--content)] text-[var(--foreground)] hover:text-[var(--link)] border border-transparent hover:border-[var(--border)] cursor-pointer transition-colors">
                     ${ui('↑ Back to top', '↑ 返回顶部')}
                   </button>
                 </div>
@@ -6239,7 +6336,7 @@
       const badgeLabel = isShort ? ui('SHORT', '短篇') : (isNovella ? ui('NOV', '中篇') : (isAnthology ? ui('ANTH', '故事集') : `#${b.order}`));
       const writerLabel = b.author.includes(',') ? b.author.split(',')[0].trim() + '+' : b.author;
       const metaLeft = (!isShort && b.series && isNumberedSeries)
-        ? `<span class="font-bold text-[var(--primary)] truncate">${escapeHtml(dispSeries)}</span>`
+        ? `<span class="font-bold text-[var(--link)] truncate">${escapeHtml(dispSeries)}</span>`
         : `<span class="inline-flex items-center gap-1.5 font-mono font-bold tabular-nums shrink-0 text-[var(--foreground)]"><span class="w-2 h-2 rounded-full shrink-0" style="background: ${badgeColor};"></span>${escapeHtml(badgeLabel)}</span>`;
 
       const cardCues = getBookLoreCues(b);
@@ -6312,14 +6409,77 @@
       bookCards.forEach(el => {
         el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary', 'is-path-required', 'is-path-context');
         el.style.removeProperty('--glow-color');
+        el.removeAttribute('data-rel-badge');
         el.setAttribute('aria-pressed', 'false');
       });
       hideEdgeTooltip();
 
       const jumpStrip = document.getElementById('conn-jump-strip');
+      const stickyBookId = (state.focusedGraphId && BOOK_MAP[state.focusedGraphId])
+        ? state.focusedGraphId
+        : (state.drawerOpen && !state.pinnedOmniId && state.selectedId && BOOK_MAP[state.selectedId] ? state.selectedId : null);
       if (jumpStrip) {
-        jumpStrip.classList.add('hidden');
-        jumpStrip.innerHTML = '';
+        if (stickyBookId) {
+          const sIn = ADJ_IN[stickyBookId] || [];
+          const sOut = ADJ_OUT[stickyBookId] || [];
+          const sOmnis = BOOK_TO_OMNIS[stickyBookId] || [];
+          if (sIn.length || sOut.length || sOmnis.length) {
+            const beforeChips = sIn.map(e => {
+              const bk = BOOK_MAP[e.from];
+              return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--warning);" title="${e.type === 'solid' ? ui('Direct prequel', '直接前作') : ui('Lore context', '背景铺垫')}"><span style="color: var(--warning);">←</span>${escapeHtml(tBookTitle(bk))}</button>` : '';
+            }).join('');
+            const nextChips = sOut.map(e => {
+              const bk = BOOK_MAP[e.to];
+              return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] cursor-pointer transition-colors" title="${e.type === 'solid' ? ui('Direct sequel', '直接续作') : ui('Lore consequence', '后续影响')}">${escapeHtml(tBookTitle(bk))} →</button>` : '';
+            }).join('');
+            const omniChips = sOmnis.map(o =>
+              `<button type="button" data-conn-omni="${escapeHtml(o.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--chart-6);">${escapeHtml(tOmniTitle(o))}</button>`
+            ).join('');
+            const nextKey = `${stickyBookId}:${state.lang}`;
+            jumpStrip.classList.remove('hidden');
+            if (jumpStrip.dataset.bookKey !== nextKey) {
+              jumpStrip.dataset.bookKey = nextKey;
+              jumpStrip.innerHTML = `
+                ${sIn.length ? `<span class="text-xs font-semibold shrink-0" style="color: var(--warning);">${ui('Before:', '前置：')}</span>${beforeChips}` : ''}
+                ${sIn.length && (sOut.length || omniChips) ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
+                ${sOut.length ? `<span class="text-xs font-semibold text-[var(--link)] shrink-0">${ui('Up next:', '后续：')}</span>${nextChips}` : ''}
+                ${sOut.length && omniChips ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
+                ${omniChips ? `<span class="text-xs font-semibold shrink-0" style="color: var(--chart-6);">${ui('Omnibus:', '合集：')}</span>${omniChips}` : ''}
+              `;
+              jumpStrip.querySelectorAll('[data-conn-jump]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  const bid = btn.dataset.connJump;
+                  const expanded = ensureBookVisibleForJump(bid);
+                  if (expanded) {
+                    updateAllViews();
+                    pushAppUrl({ tab: state.activeTab, book: bid, scope: 'all' });
+                  }
+                  toggleBookSelection(bid);
+                  requestAnimationFrame(() => scrollToBookInGraph(bid));
+                });
+              });
+              jumpStrip.querySelectorAll('[data-conn-omni]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  const oid = btn.dataset.connOmni;
+                  ensureOmniVisibleForJump(oid);
+                  toggleOmniSelection(oid);
+                  updateStats();
+                  requestAnimationFrame(() => scrollToOmniInGraph(oid));
+                });
+              });
+            }
+          } else {
+            jumpStrip.classList.add('hidden');
+            jumpStrip.innerHTML = '';
+            delete jumpStrip.dataset.bookKey;
+          }
+        } else {
+          jumpStrip.classList.add('hidden');
+          jumpStrip.innerHTML = '';
+          delete jumpStrip.dataset.bookKey;
+        }
       }
 
       const activeSlice = (!state.hoveredOmniId && !state.hoveredBookId) ? getActivePathSlice() : null;
@@ -6444,8 +6604,10 @@
             }
           } else if (upstreamIds.has(bid)) {
             el.classList.add('is-related-upstream');
+            el.setAttribute('data-rel-badge', ui('← BEFORE', '← 前置'));
           } else if (downstreamIds.has(bid)) {
             el.classList.add('is-related-trace');
+            el.setAttribute('data-rel-badge', ui('NEXT →', '后续 →'));
           } else {
             el.classList.add('is-dimmed');
           }
@@ -6459,50 +6621,6 @@
           isPreview ? 'var(--warning)' : 'var(--primary)',
           true
         );
-        if (jumpStrip && state.focusedGraphId && !state.hoveredBookId && (directIn.length || directOut.length || parentOmniIds.size)) {
-          jumpStrip.classList.remove('hidden');
-          const beforeChips = directIn.map(e => {
-            const bk = BOOK_MAP[e.from];
-            return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--warning);" title="${e.type === 'solid' ? ui('Direct prequel', '直接前作') : ui('Lore context', '背景铺垫')}"><span style="color: var(--warning);">←</span>${escapeHtml(tBookTitle(bk))}</button>` : '';
-          }).join('');
-          const nextChips = directOut.map(e => {
-            const bk = BOOK_MAP[e.to];
-            return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] cursor-pointer transition-colors" title="${e.type === 'solid' ? ui('Direct sequel', '直接续作') : ui('Lore consequence', '后续影响')}">${escapeHtml(tBookTitle(bk))} →</button>` : '';
-          }).join('');
-          const omniChips = (BOOK_TO_OMNIS[activeBookId] || []).map(o =>
-            `<button type="button" data-conn-omni="${escapeHtml(o.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--chart-6);">${escapeHtml(tOmniTitle(o))}</button>`
-          ).join('');
-          jumpStrip.innerHTML = `
-            ${directIn.length ? `<span class="text-xs font-semibold" style="color: var(--warning);">${ui('Before:', '前置：')}</span>${beforeChips}` : ''}
-            ${directIn.length && (directOut.length || omniChips) ? `<span class="ui-divider-v mx-1"></span>` : ''}
-            ${directOut.length ? `<span class="text-xs font-semibold text-[var(--primary)]">${ui('Up next:', '后续：')}</span>${nextChips}` : ''}
-            ${directOut.length && omniChips ? `<span class="ui-divider-v mx-1"></span>` : ''}
-            ${omniChips ? `<span class="text-xs font-semibold" style="color: var(--chart-6);">${ui('Omnibus:', '合集：')}</span>${omniChips}` : ''}
-          `;
-          jumpStrip.querySelectorAll('[data-conn-jump]').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              const bid = btn.dataset.connJump;
-              const expanded = ensureBookVisibleForJump(bid);
-              if (expanded) {
-                updateAllViews();
-                pushAppUrl({ tab: state.activeTab, book: bid, scope: 'all' });
-              }
-              toggleBookSelection(bid);
-              requestAnimationFrame(() => scrollToBookInGraph(bid));
-            });
-          });
-          jumpStrip.querySelectorAll('[data-conn-omni]').forEach(btn => {
-            btn.addEventListener('click', (ev) => {
-              ev.stopPropagation();
-              const oid = btn.dataset.connOmni;
-              ensureOmniVisibleForJump(oid);
-              toggleOmniSelection(oid);
-              updateStats();
-              requestAnimationFrame(() => scrollToOmniInGraph(oid));
-            });
-          });
-        }
       } else {
         if (state.drawerOpen && state.selectedId) {
           bookCards.forEach(el => {
@@ -6891,7 +7009,7 @@
             const dy = Math.max(44, Math.min(200, (by - oy) * 0.42)) + idx * 18;
             const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
             const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 2.4, 'url(#conn-omni)', staggerIdx++ * 50);
-            attachEdgeInteractions(activeGroup, d, p, 2.4, 0.94, o.id, activeBookId, ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`), 'var(--chart-6)', true);
+            attachEdgeInteractions(activeGroup, d, p, 2.4, 0.94, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
           });
         }
       }
@@ -7085,7 +7203,7 @@
         const ex = eraX[e.id];
         html += `
           <div class="horiz-era-hdr" style="position:absolute;left:${ex.x}px;top:0;width:${ex.w}px;height:${HEADER_H}px;border-top:3px solid var(--primary);pointer-events:auto;">
-            <span class="text-xs font-mono font-semibold text-[var(--primary)] leading-tight">${escapeHtml(le.range)}</span>
+            <span class="text-xs font-mono font-semibold text-[var(--link)] leading-tight">${escapeHtml(le.range)}</span>
             <span class="text-xs font-bold text-[var(--foreground)] truncate">${escapeHtml(le.name)}</span>
             <span class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(le.subtitle)}</span>
           </div>
@@ -7123,6 +7241,7 @@
         const isNew = o.status === 'New / Announced';
         const accent = isNew ? 'var(--warning)' : 'var(--chart-6)';
         const yearLabel = tPubYear(o.pubYear.split('(')[0].trim());
+        const omniPages = getOmnibusPageTotals(o);
         const omniAuthor = o.author.includes(',') ? o.author.split(',')[0].trim() + '+' : o.author;
         const relBg = isNew ? 'color-mix(in srgb, var(--warning) 24%, transparent)' : 'color-mix(in srgb, var(--primary) 22%, transparent)';
         const relFg = isNew ? 'var(--warning)' : 'var(--primary)';
@@ -7135,9 +7254,9 @@
             </div>
             <div class="min-w-0 w-full space-y-1">
               <div class="text-[17px] font-extrabold text-[var(--foreground)] leading-tight line-clamp-2">${escapeHtml(tOmniTitle(o))}</div>
-              <div class="flex items-center justify-between gap-1.5 text-[14px] font-bold text-[var(--secondary-foreground)]">
+              <div class="flex items-center justify-between gap-1.5 text-[13px] font-bold text-[var(--secondary-foreground)]">
                 <span class="truncate">${escapeHtml(omniAuthor)}</span>
-                <span class="font-mono font-extrabold shrink-0" style="color:${accent};">${o.bookIds.length}${ui('w', '部')}</span>
+                <span class="font-mono font-extrabold shrink-0 whitespace-nowrap" style="color:${accent};" title="${omniPages ? escapeHtml(ui(omniPages.noteEn, omniPages.noteZh)) : ''}">${o.bookIds.length}${ui('w', '部')}${omniPages ? ` · ${escapeHtml(omniPages.label)}` : ''}</span>
               </div>
             </div>
           </button>
@@ -7172,7 +7291,7 @@
                 <span class="text-[13px] font-mono font-extrabold text-[var(--secondary-foreground)] leading-none">${escapeHtml(fmtChip)}</span>
                 ${cueDot}
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[13px] font-mono tabular-nums font-extrabold leading-tight" style="background:color-mix(in srgb, var(--primary) 22%, transparent);color:var(--primary);">${escapeHtml(tPubYear(b.pubYear))}</span>
+              <span class="px-2 py-0.5 rounded-full text-[13px] font-mono tabular-nums font-extrabold leading-tight" style="background:color-mix(in srgb, var(--primary) 22%, transparent);color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
             </div>
             <div class="min-w-0 w-full space-y-0.5">
               <div class="${isShort ? 'text-[14px]' : 'text-[16px]'} font-extrabold text-[var(--foreground)] leading-tight line-clamp-2">${escapeHtml(cleanTitle)}</div>
@@ -7382,7 +7501,7 @@
             const dy = Math.max(48, Math.min(220, (by - oy) * 0.42)) + idx * 18;
             const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
             const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 2.4, 'url(#h-omni)', staggerIdx++ * 50);
-            attachEdgeInteractions(actG, d, p, 2.4, 0.94, o.id, activeBookId, ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`), 'var(--chart-6)', true);
+            attachEdgeInteractions(actG, d, p, 2.4, 0.94, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
           });
         }
       }
@@ -7396,7 +7515,9 @@
     function syncAuthorsUrl(replace) {
       const sp = new URLSearchParams();
       sp.set('view', 'table');
-      if (state.tableSubTab === 'authors') {
+      if (state.tableSubTab === 'author' && state.tableAuthorName) {
+        sp.set('author', state.tableAuthorName);
+      } else if (state.tableSubTab === 'authors') {
         sp.set('sub', 'authors');
         if (state.authorStatusFilter && state.authorStatusFilter !== 'all') {
           sp.set('authorStatus', state.authorStatusFilter);
@@ -7534,25 +7655,25 @@
         const flagHtml = a.flagships.map(b => escapeHtml(tBookTitle(b, true))).join(' · ');
         return `
           <tr class="hover:bg-[var(--content)] transition-colors">
-            <td class="px-3 py-2.5 font-semibold text-[var(--foreground)] whitespace-nowrap">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</td>
-            <td class="px-3 py-2.5 whitespace-nowrap">
+            <td class="px-2.5 py-2 font-semibold whitespace-nowrap"><button type="button" data-author-books="${escapeHtml(a.name)}" class="text-left text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</button></td>
+            <td class="px-2.5 py-2 whitespace-nowrap">
               <span class="author-status-badge ${sm.cls}">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${sm.dot};"></span>
                 ${escapeHtml(sm.label)}
               </span>
             </td>
-            <td class="px-3 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
-            <td class="px-3 py-2.5 text-right font-mono tabular-nums text-xs whitespace-nowrap">
+            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
+            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs whitespace-nowrap">
               <span class="font-bold text-[var(--foreground)]">${a.core}</span>
               <span class="text-[var(--muted-foreground)]"> / ${a.total}</span>
             </td>
-            <td class="px-3 py-2.5 text-xs text-[var(--muted-foreground)]">
-              <div class="truncate max-w-[280px] text-[var(--foreground)]">${flagHtml || '—'}</div>
-              <div class="text-[11px] truncate max-w-[280px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
+            <td class="px-2.5 py-2 text-xs text-[var(--muted-foreground)]">
+              <div class="truncate max-w-[200px] text-[var(--foreground)]">${flagHtml || '—'}</div>
+              <div class="text-[11px] truncate max-w-[200px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
             </td>
-            <td class="px-3 py-2.5 text-right whitespace-nowrap">
-              <button type="button" data-author-books="${escapeHtml(a.name)}" class="ui-btn-secondary text-xs px-2.5 py-1">
-                ${ui('View Books →', '查看作品 →')}
+            <td class="px-2.5 py-2 text-right whitespace-nowrap">
+              <button type="button" data-author-books="${escapeHtml(a.name)}" class="ui-btn-secondary text-xs px-2 py-1">
+                ${ui('Books →', '作品 →')}
               </button>
             </td>
           </tr>
@@ -7605,7 +7726,7 @@
                   </p>
                 </div>
                 <div class="rounded-lg p-3 bg-[var(--card)] border border-[var(--card-border)] space-y-1">
-                  <div class="text-xs font-bold" style="color: var(--primary);">${ui('Foundational Classics', '历久弥新的基石经典')}</div>
+                  <div class="text-xs font-bold" style="color: var(--link);">${ui('Foundational Classics', '历久弥新的基石经典')}</div>
                   <p class="text-xs text-[var(--muted-foreground)] leading-relaxed editorial-guide-prose">
                     ${ui(
                       'Enduring pillars written by authors whose catalog peak sits in earlier years or who are currently quiet in Black Library schedules. Their characters, prose, and worldbuilding still anchor modern 40K—publication recency never diminishes foundational canon.',
@@ -7692,15 +7813,15 @@
 
         <!-- Sortable Authors Table -->
         <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="text-xs uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
-                <th data-author-sort="name" class="px-3 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
-                <th data-author-sort="status" class="px-3 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Catalog Activity', '编目活跃度')}${sortArrow('status')}</th>
-                <th data-author-sort="maxYear" class="px-3 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Pub Span', '出版跨度')}${sortArrow('maxYear')}</th>
-                <th data-author-sort="core" class="px-3 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core / Total', '核心 / 总计')}${sortArrow('core')}</th>
-                <th class="px-3 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
-                <th class="px-3 py-2.5 text-right whitespace-nowrap">${ui('Books', '作品')}</th>
+              <tr class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
+                <th data-author-sort="name" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
+                <th data-author-sort="status" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Activity', '活跃度')}${sortArrow('status')}</th>
+                <th data-author-sort="maxYear" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Span', '跨度')}${sortArrow('maxYear')}</th>
+                <th data-author-sort="core" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core/Tot', '核心/总')}${sortArrow('core')}</th>
+                <th class="px-2.5 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
+                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Books', '作品')}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)]">
@@ -7772,18 +7893,317 @@
         });
       });
 
-      // Wire View Books -> jump to Books sub-tab filtered to that author
+      // Wire Author name & Books -> open dedicated Author Works sub-page
       root.querySelectorAll('[data-author-books]').forEach(btn => {
         btn.addEventListener('click', () => {
           const authorName = btn.dataset.authorBooks || '';
-          const query = authorName === VARIOUS_AUTHORS_BUCKET ? 'Anthology' : authorName;
-          state.tableSubTab = 'books';
-          state.scopeMode = 'all';
-          state.search = query;
-          const si = document.getElementById('search-input');
-          if (si) si.value = query;
+          if (authorName) openAuthorWorksPage(authorName, { fromSub: 'authors' });
+        });
+      });
+    }
+
+    function openAuthorWorksPage(authorName, opts) {
+      const o = opts || {};
+      if (!authorName) return;
+      if (state.tableSubTab !== 'author') {
+        state.tableAuthorPrevSub = o.fromSub || (state.tableSubTab === 'authors' ? 'authors' : 'books');
+      }
+      state.tableSubTab = 'author';
+      state.tableAuthorName = authorName;
+      state.tableAuthorSearch = '';
+      state.tableAuthorFormat = 'all';
+      state.tableAuthorCoreOnly = false;
+      state.tableAuthorSortKey = 'order';
+      state.tableAuthorSortDir = 'asc';
+      if (state.activeTab !== 'table') switchTab('table', { fromHash: true });
+      syncAuthorsUrl(Boolean(o.replace));
+      renderTable();
+      const tbl = document.getElementById('view-table');
+      if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderAuthorWorksSubPage() {
+      const root = document.getElementById('table-subview-author');
+      if (!root) return;
+      const authorName = state.tableAuthorName;
+      if (!authorName) {
+        state.tableSubTab = 'authors';
+        renderTable();
+        return;
+      }
+
+      const authorBooks = BOOKS.filter(b => parseBookAuthorBuckets(b.author).includes(authorName));
+      const years = authorBooks.map(b => b.pubYearNum).filter(y => typeof y === 'number' && y > 0);
+      const minYear = years.length ? Math.min(...years) : null;
+      const maxYear = years.length ? Math.max(...years) : null;
+      const span = minYear && maxYear ? (minYear === maxYear ? String(maxYear) : `${minYear}–${maxYear}`) : '—';
+      const coreCount = authorBooks.filter(b => getBookLoreRoles(b).includes('core')).length;
+      const statusKey = !maxYear ? 'legacy' : (maxYear >= DATA_AS_OF_YEAR - 3 ? 'active' : (maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy'));
+      const statusMeta = {
+        active: { label: ui(`Active (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR})`, `活跃（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）`), cls: 'author-status-badge--active', dot: 'var(--chart-2)' },
+        quiet: { label: ui(`Quiet (${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4})`, `沉寂期（${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4}）`), cls: 'author-status-badge--quiet', dot: 'var(--warning)' },
+        legacy: { label: ui(`Legacy (≤${DATA_AS_OF_YEAR - 8})`, `早期编目（≤${DATA_AS_OF_YEAR - 8}）`), cls: 'author-status-badge--legacy', dot: 'var(--muted-foreground)' }
+      }[statusKey];
+
+      const fmtCounts = {};
+      authorBooks.forEach(b => {
+        const f = getBookFormat(b);
+        fmtCounts[f] = (fmtCounts[f] || 0) + 1;
+      });
+      const availableFmts = ALL_FORMATS.filter(f => fmtCounts[f] > 0);
+      const eraLabels = [...new Set(authorBooks.map(b => tEra(ERA_MAP[b.era]).short))].filter(Boolean);
+      const authorOmniCount = OMNIBUSES.filter(o => (o.bookIds || []).some(bid => authorBooks.some(b => b.id === bid))).length;
+
+      // Filter & sort author's works locally
+      const q = normalizeSearchText(state.tableAuthorSearch || '');
+      let filtered = authorBooks.filter(b => {
+        if (state.tableAuthorFormat !== 'all' && getBookFormat(b) !== state.tableAuthorFormat) return false;
+        if (state.tableAuthorCoreOnly && !getBookLoreRoles(b).includes('core')) return false;
+        if (q) {
+          const hay = normalizeSearchText([b.title, tBookTitle(b), b.series, tBookSeries(b), b.inUniverseDate, b.pubYear, b.keyEvent].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const dir = state.tableAuthorSortDir === 'desc' ? -1 : 1;
+      filtered.sort((a, b) => {
+        const k = state.tableAuthorSortKey;
+        if (k === 'title') return dir * tBookTitle(a, true).localeCompare(tBookTitle(b, true));
+        if (k === 'pubYearNum') return dir * ((a.pubYearNum || 0) - (b.pubYearNum || 0)) || (a.order - b.order);
+        return dir * (a.order - b.order);
+      });
+
+      const countEl = document.getElementById('table-count-label');
+      if (countEl) {
+        countEl.textContent = isZh()
+          ? `显示 ${filtered.length} / ${authorBooks.length} 部（作者页）`
+          : `Showing ${filtered.length} of ${authorBooks.length} works`;
+      }
+
+      const dispName = authorName === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : authorName;
+      const backLabel = state.tableAuthorPrevSub === 'books'
+        ? ui('← Back to Books', '← 返回书目列表')
+        : ui('← Back to Authors', '← 返回作者总览');
+
+      const rowsHtml = filtered.length ? filtered.map(b => {
+        const era = tEra(ERA_MAP[b.era]);
+        const track = tTrack(TRACK_MAP[b.track]);
+        const dispTitle = tBookTitle(b, true);
+        const seriesLine = tBookSeries(b);
+        const selectedCls = state.selectedId === b.id ? 'bg-[var(--content)]' : '';
+        const scopeTxt = (typeof b.scope === 'string' && b.scope.trim()) ? b.scope.trim() : '';
+        return `
+          <tr data-author-row-id="${escapeHtml(b.id)}" class="table-row-item cursor-pointer transition-colors hover:bg-[var(--content)] ${selectedCls}">
+            <td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${b.order}</td>
+            <td class="px-2.5 py-2.5 text-left min-w-[220px]">
+              <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(dispTitle)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate max-w-[340px]" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)}${scopeTxt ? ` · <span class="font-mono">${escapeHtml(scopeTxt)}</span>` : ''}</div>
+            </td>
+            <td class="px-2.5 py-2.5 text-left whitespace-nowrap">
+              <div class="flex flex-col items-start gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}</div>
+            </td>
+            <td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(tPubYear(b.pubYear))}</td>
+            <td class="px-2.5 py-2.5 text-left text-xs text-[var(--muted-foreground)] whitespace-nowrap">
+              <div class="flex items-center gap-1.5">${renderEraBadgeHtml(b)}<span class="font-medium text-[var(--foreground)]">${escapeHtml(era.short)}</span></div>
+            </td>
+            <td class="px-2.5 py-2.5 text-left text-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 text-[var(--foreground)]">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${track.colorVar};"></span>
+                <span>${escapeHtml(track.name)}</span>
+              </span>
+            </td>
+            <td class="px-2.5 py-2.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-author-row-path="${escapeHtml(b.id)}" class="px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--link)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">${ui('Path', '路线')}</button>
+                <button type="button" data-author-row-graph="${escapeHtml(b.id)}" class="px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">${ui('Graph →', '图谱 →')}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') : `
+        <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No works by this author match the current filter.', '当前筛选下暂无该作者的匹配作品。')}</td></tr>
+      `;
+
+      const sortVal = `${state.tableAuthorSortKey}:${state.tableAuthorSortDir}`;
+      const prevFocus = root.querySelector('#author-page-search');
+      const hadFocus = Boolean(prevFocus && document.activeElement === prevFocus);
+      const selStart = hadFocus && typeof prevFocus.selectionStart === 'number' ? prevFocus.selectionStart : null;
+
+      root.innerHTML = `
+        <!-- Back Navigation Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="author-page-back-btn" class="ui-btn-secondary text-xs">${backLabel}</button>
+            ${state.tableAuthorPrevSub === 'books' ? `<button type="button" id="author-page-all-authors-btn" class="ui-btn-ghost text-xs">${ui('All Authors →', '查看全部作者 →')}</button>` : ''}
+          </div>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${ui('Author Bibliography', '作者作品专页')}</span>
+        </div>
+
+        <!-- Author Summary Header Card -->
+        <div class="rounded-xl p-4 sm:p-5 bg-[var(--content)] border border-[var(--card-border)] space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg sm:text-xl font-bold text-[var(--foreground)]">${escapeHtml(dispName)}</h2>
+                <span class="author-status-badge ${statusMeta.cls}">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${statusMeta.dot};"></span>
+                  ${escapeHtml(statusMeta.label)}
+                </span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(eraLabels.join(' · '))}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <div class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <span class="text-[var(--muted-foreground)]">${ui('Works:', '作品：')}</span>
+                <strong class="ml-1 font-mono tabular-nums text-[var(--foreground)]">${authorBooks.length}</strong>
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <span class="text-[var(--muted-foreground)]">${ui('Core:', '核心：')}</span>
+                <strong class="ml-1 font-mono tabular-nums text-[var(--link)]">${coreCount}</strong>
+              </div>
+              <div class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                <span class="text-[var(--muted-foreground)]">${ui('Span:', '跨度：')}</span>
+                <strong class="ml-1 font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(span)}</strong>
+              </div>
+              ${authorOmniCount ? `
+                <div class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+                  <span class="text-[var(--muted-foreground)]">${ui('Omnibuses:', '合集：')}</span>
+                  <strong class="ml-1 font-mono tabular-nums text-[var(--foreground)]">${authorOmniCount}</strong>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Author Local Filter Bar -->
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-[240px]">
+            <input id="author-page-search" type="text" autocomplete="off" spellcheck="false"
+              value="${escapeHtml(state.tableAuthorSearch || '')}"
+              placeholder="${ui('Filter works by title, series, or date…', '按书名、系列或年代筛选该作者作品…')}"
+              class="ui-control px-3 w-full sm:w-64 shrink-0" />
+            <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto" role="group" aria-label="${ui('Filter author works by format', '按体裁筛选作者作品')}">
+              <button type="button" data-author-fmt="all" aria-pressed="${state.tableAuthorFormat === 'all'}" class="filter-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-full cursor-pointer border ${state.tableAuthorFormat === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'}">${ui('All', '全部')} ${authorBooks.length}</button>
+              ${availableFmts.map(f => `
+                <button type="button" data-author-fmt="${escapeHtml(f)}" aria-pressed="${state.tableAuthorFormat === f}" class="filter-pill whitespace-nowrap text-xs px-2.5 py-1 rounded-full cursor-pointer border ${state.tableAuthorFormat === f ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)]'}">${escapeHtml(tFormat(f))} ${fmtCounts[f]}</button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <button type="button" id="author-page-core-btn" aria-pressed="${Boolean(state.tableAuthorCoreOnly)}" class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${state.tableAuthorCoreOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+              ${ui('Core Spine Only', '仅核心主线')}
+            </button>
+            <select id="author-page-sort" aria-label="${ui('Sort author works', '排序作者作品')}" class="ui-control px-2.5 text-xs">
+              <option value="order:asc"${sortVal === 'order:asc' ? ' selected' : ''}>${ui('In-Universe Order', '故事内顺序')}</option>
+              <option value="pubYearNum:desc"${sortVal === 'pubYearNum:desc' ? ' selected' : ''}>${ui('Newest First', '最新出版')}</option>
+              <option value="pubYearNum:asc"${sortVal === 'pubYearNum:asc' ? ' selected' : ''}>${ui('Oldest First', '最早出版')}</option>
+              <option value="title:asc"${sortVal === 'title:asc' ? ' selected' : ''}>${ui('Title A–Z', '按书名')}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Author Works Table -->
+        <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
+                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">#</th>
+                <th class="px-2.5 py-2.5 text-left whitespace-nowrap">${ui('Title, Series &amp; Length', '书名、系列与篇幅')}</th>
+                <th class="px-2.5 py-2.5 text-left whitespace-nowrap">${ui('Role', '定位')}</th>
+                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Pub', '出版')}</th>
+                <th class="px-2.5 py-2.5 text-left whitespace-nowrap">${ui('Era', '纪元')}</th>
+                <th class="px-2.5 py-2.5 text-left whitespace-nowrap">${ui('Track', '阵营线')}</th>
+                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Actions', '操作')}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)]">${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      const backBtn = root.querySelector('#author-page-back-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', () => {
+          state.tableSubTab = state.tableAuthorPrevSub === 'books' ? 'books' : 'authors';
+          state.tableAuthorName = null;
           syncAuthorsUrl(false);
+          renderTable();
+        });
+      }
+      const allAuthBtn = root.querySelector('#author-page-all-authors-btn');
+      if (allAuthBtn) {
+        allAuthBtn.addEventListener('click', () => {
+          state.tableSubTab = 'authors';
+          state.tableAuthorName = null;
+          syncAuthorsUrl(false);
+          renderTable();
+        });
+      }
+      const sInp = root.querySelector('#author-page-search');
+      if (sInp) {
+        let composing = false;
+        sInp.addEventListener('compositionstart', () => { composing = true; });
+        sInp.addEventListener('compositionend', (ev) => { composing = false; state.tableAuthorSearch = ev.target.value; renderAuthorWorksSubPage(); });
+        sInp.addEventListener('input', (ev) => {
+          if (composing || ev.isComposing) return;
+          state.tableAuthorSearch = ev.target.value;
+          renderAuthorWorksSubPage();
+        });
+        if (hadFocus) {
+          sInp.focus();
+          if (selStart !== null) {
+            try { sInp.setSelectionRange(selStart, selStart); } catch (e) {}
+          }
+        }
+      }
+      root.querySelectorAll('[data-author-fmt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tableAuthorFormat = btn.dataset.authorFmt;
+          renderAuthorWorksSubPage();
+        });
+      });
+      const coreBtn = root.querySelector('#author-page-core-btn');
+      if (coreBtn) {
+        coreBtn.addEventListener('click', () => {
+          state.tableAuthorCoreOnly = !state.tableAuthorCoreOnly;
+          renderAuthorWorksSubPage();
+        });
+      }
+      const sortSel = root.querySelector('#author-page-sort');
+      if (sortSel) {
+        sortSel.addEventListener('change', (ev) => {
+          const [k, d] = ev.target.value.split(':');
+          state.tableAuthorSortKey = k || 'order';
+          state.tableAuthorSortDir = d === 'desc' ? 'desc' : 'asc';
+          renderAuthorWorksSubPage();
+        });
+      }
+      root.querySelectorAll('[data-author-row-id]').forEach(tr => {
+        tr.addEventListener('click', () => toggleBookSelection(tr.dataset.authorRowId));
+      });
+      root.querySelectorAll('[data-author-row-path]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openPathSlicer(btn.dataset.authorRowPath, { tab: 'table' });
+        });
+      });
+      root.querySelectorAll('[data-author-row-graph]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const bid = btn.dataset.authorRowGraph;
+          const expanded = ensureBookVisibleForJump(bid);
+          state.selectedId = bid;
+          state.focusedGraphId = bid;
+          state.pinnedOmniId = null;
+          state.activePathId = null;
+          switchTab('graph');
+          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
+          else pushAppUrl({ tab: 'graph', book: bid });
+          if (window.innerWidth >= 1024) openDetailDrawer();
+          else { state.drawerOpen = false; syncDrawerDom(); }
           updateAllViews();
+          requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph(bid, true)));
         });
       });
     }
@@ -7791,27 +8211,34 @@
     function renderTable() {
       const booksWrap = document.getElementById('table-subview-books');
       const authorsWrap = document.getElementById('table-subview-authors');
+      const authorPageWrap = document.getElementById('table-subview-author');
       const bTab = document.getElementById('table-subtab-books');
       const aTab = document.getElementById('table-subtab-authors');
       const subHint = document.getElementById('table-sub-hint');
       const isAuthors = state.tableSubTab === 'authors';
+      const isAuthorPage = state.tableSubTab === 'author' && Boolean(state.tableAuthorName);
 
       if (bTab) {
-        bTab.classList.toggle('is-active', !isAuthors);
-        bTab.setAttribute('aria-selected', String(!isAuthors));
+        bTab.classList.toggle('is-active', !isAuthors && !isAuthorPage);
+        bTab.setAttribute('aria-selected', String(!isAuthors && !isAuthorPage));
         bTab.textContent = ui('Books', '书目列表');
       }
       if (aTab) {
-        aTab.classList.toggle('is-active', isAuthors);
-        aTab.setAttribute('aria-selected', String(isAuthors));
+        aTab.classList.toggle('is-active', isAuthors || isAuthorPage);
+        aTab.setAttribute('aria-selected', String(isAuthors || isAuthorPage));
         aTab.textContent = ui('Authors', '作者总览');
       }
-      if (booksWrap) booksWrap.classList.toggle('hidden', isAuthors);
+      if (booksWrap) booksWrap.classList.toggle('hidden', isAuthors || isAuthorPage);
       if (authorsWrap) authorsWrap.classList.toggle('hidden', !isAuthors);
+      if (authorPageWrap) authorPageWrap.classList.toggle('hidden', !isAuthorPage);
       const gwBarPre = document.getElementById('table-gw-bar');
-      if (gwBarPre) gwBarPre.classList.toggle('hidden', isAuthors);
-      if (subHint) subHint.classList.toggle('sm:hidden', isAuthors);
+      if (gwBarPre) gwBarPre.classList.toggle('hidden', isAuthors || isAuthorPage);
+      if (subHint) subHint.classList.toggle('sm:hidden', isAuthors || isAuthorPage);
 
+      if (isAuthorPage) {
+        renderAuthorWorksSubPage();
+        return;
+      }
       if (isAuthors) {
         renderAuthorsSubTab();
         return;
@@ -7949,7 +8376,7 @@
             <td class="col-role text-left">
               <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}</div>
             </td>
-            <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${escapeHtml(b.author)}</td>
+            <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${parseBookAuthorBuckets(b.author).map(an => `<button type="button" data-open-author="${escapeHtml(an)}" class="text-left font-medium text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(an === VARIOUS_AUTHORS_BUCKET ? b.author : an)}</button>`).join(', ')}</td>
             <td class="col-pub text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(tPubYear(b.pubYear))}</td>
             <td class="col-era text-left text-xs text-[var(--muted-foreground)] break-words">
               <div class="flex flex-col items-start gap-0.5">
@@ -7967,10 +8394,10 @@
             <td class="col-actions text-right relative whitespace-nowrap">
               <div class="inline-flex items-center justify-end gap-1">
                 <button type="button" data-row-path="${b.id}" title="${escapeHtml(ui('Path to this book', '查看前置阅读路线'))}" aria-label="${escapeHtml(ui(`Path to ${b.title}`, `查看《${dispTitle}》前置路线`))}"
-                  class="row-action-path -mt-1 inline-flex items-center justify-center px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--primary)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
+                  class="row-action-path -mt-1 inline-flex items-center justify-center px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--link)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">
                   ${ui('Path', '路线')}
                 </button>
-                <button type="button" data-row-menu="${b.id}" aria-label="${ui(`More actions for ${b.title}`, `更多操作：${dispTitle}`)}"
+                <button type="button" data-row-menu="${b.id}" aria-label="${escapeHtml(ui(`More actions for ${b.title}`, `更多操作：${dispTitle}`))}"
                   class="row-menu-btn -mt-1 inline-flex items-center justify-center w-8 h-8 rounded-md text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)] cursor-pointer">
                   ···
                 </button>
@@ -7990,6 +8417,12 @@
       tbody.querySelectorAll('.table-row-item').forEach(tr => {
         tr.addEventListener('click', () => {
           toggleBookSelection(tr.dataset.id);
+        });
+      });
+      tbody.querySelectorAll('[data-open-author]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          openAuthorWorksPage(btn.dataset.openAuthor, { fromSub: 'books' });
         });
       });
 
@@ -8870,8 +9303,9 @@
                 const authorStr = obj.author.includes(',') ? obj.author.split(',')[0].trim() + '+' : obj.author;
                 const yearStr = tPubYear(String(obj.pubYear).split('(')[0].trim());
                 const isSelected = state.drawerOpen && (isOmni ? state.pinnedOmniId === obj.id : (!state.pinnedOmniId && state.selectedId === obj.id));
+                const omniPages = isOmni ? getOmnibusPageTotals(obj) : null;
                 const kindPill = isOmni
-                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold leading-tight" style="background: color-mix(in srgb, var(--chart-6) 18%, transparent); color: var(--chart-6);">${ui(`Omnibus · ${obj.bookIds.length}w`, `合集 · ${obj.bookIds.length}部`)}</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold leading-tight" style="background: color-mix(in srgb, var(--chart-6) 18%, transparent); color: var(--chart-6);" title="${omniPages ? escapeHtml(ui(omniPages.noteEn, omniPages.noteZh)) : ''}">${ui(`Omnibus · ${obj.bookIds.length}w`, `合集 · ${obj.bookIds.length}部`)}${omniPages ? ` · ${escapeHtml(omniPages.label)}` : ''}</span>`
                   : `<span class="px-2 py-0.5 rounded-full text-xs font-medium leading-tight bg-[var(--card)] text-[var(--muted-foreground)]">${escapeHtml(tFormat(getBookFormat(obj)))}</span>`;
                 const loreCue = isOmni
                   ? `<span class="font-mono text-[11px] text-[var(--muted-foreground)]">${escapeHtml(tEra(ERA_MAP[obj.era]).short)}</span>`
@@ -9659,7 +10093,7 @@
                         <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr.colorVar};"></span>
                         <span class="truncate">${escapeHtml(tFormat(getBookFormat(b)))} · #${b.order}</span>
                       </span>
-                      <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary);">${escapeHtml(tPubYear(b.pubYear))}</span>
+                      <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
                     </div>
                     <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
                     <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
@@ -9708,7 +10142,7 @@
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${l.color};"></span>
                       <span class="truncate">${escapeHtml(tLoc(l, 'name'))}</span>
                     </span>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--primary)] shrink-0">${cnt}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--link)] shrink-0">${cnt}</span>
                   </div>
                   <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tLoc(l, 'seg'))} · ${escapeHtml(tLoc(l, 'side'))}</div>
                   <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${ui('Home:', '驻守：')} ${escapeHtml(tLoc(l, 'homeOf'))}</div>
@@ -9859,7 +10293,7 @@
                             <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr.colorVar};"></span>
                             <span class="truncate">${escapeHtml(tFormat(getBookFormat(b)))} · #${b.order}</span>
                           </span>
-                          <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--primary)]">${escapeHtml(tPubYear(b.pubYear))}</span>
+                          <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--link)]">${escapeHtml(tPubYear(b.pubYear))}</span>
                         </div>
                         <div class="text-xs sm:text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(cleanTitle)}</div>
                         <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
@@ -9920,7 +10354,7 @@
                     return `
                     <button type="button" data-planet-book="${escapeHtml(ev.id)}" class="w-full text-left bg-[var(--content)] rounded-lg px-3 py-2 border border-transparent hover:border-[var(--primary)] cursor-pointer space-y-0.5 transition-colors">
                       <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-mono font-semibold text-[var(--primary)] truncate">${escapeHtml(ev.date)}</span>
+                        <span class="font-mono font-semibold text-[var(--link)] truncate">${escapeHtml(ev.date)}</span>
                         <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(tEra(ERA_MAP[ev.era]).short)}</span>
                       </div>
                       <div class="text-xs font-bold text-[var(--foreground)] leading-snug">${escapeHtml(evBook ? tBookField(evBook, 'keyEvent') : ev.event)}</div>
@@ -9958,24 +10392,40 @@
     // =========================================================================
     // 10. BOOK & LORE INSPECTOR
     // =========================================================================
+    function matchFactionGuideIdByName(rawName) {
+      if (!rawName || typeof rawName !== 'string') return null;
+      const needle = rawName.trim().toLowerCase();
+      if (!needle) return null;
+      if (FACTION_GUIDE_MAP[needle]) return needle;
+      for (let i = 0; i < FACTION_GUIDES.length; i++) {
+        const fg = FACTION_GUIDES[i];
+        const fn = (fg.name || '').toLowerCase();
+        if (needle === fn || needle.startsWith(fn) || fn.startsWith(needle) || (fg.regex && fg.regex.test(rawName))) {
+          return fg.id;
+        }
+      }
+      return null;
+    }
+
     function buildInspectorHtml(b) {
       if (!b) {
         return `<div class="text-xs sm:text-sm text-[var(--muted-foreground)] py-8 text-center">${ui('Select any book to inspect its full metadata, synopsis, and universe connections.', '请选择任意作品以查看完整元数据、剧情梗概与宇宙关联。')}</div>`;
       }
       const era = ERA_MAP[b.era];
       const track = TRACK_MAP[b.track];
-      const prevEdges = ADJ_IN[b.id];
-      const nextEdges = ADJ_OUT[b.id];
+      const prevEdges = ADJ_IN[b.id] || [];
+      const nextEdges = ADJ_OUT[b.id] || [];
 
       const lEra = tEra(era);
       const lTrack = tTrack(track);
       const renderConnList = (edges, key, arrow) => {
-        if (!edges.length) return `<span class="text-xs text-[var(--muted-foreground)]">${ui('None (standalone or arc boundary)', '无（独立作品或故事弧起点/终点）')}</span>`;
-        return `<div class="flex flex-wrap gap-2">${edges.map(e => {
+        const valid = (edges || []).filter(e => e && BOOK_MAP[e[key]]);
+        if (!valid.length) return '';
+        return `<div class="flex flex-wrap gap-2">${valid.map(e => {
           const target = BOOK_MAP[e[key]];
           const badge = e.type === 'solid' ? ui('Series', '正传') : ui('Lore', '背景');
           return `
-            <button type="button" data-jump-book="${target.id}" class="inspector-jump-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-[var(--content)] hover:bg-[var(--background)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer text-left transition-colors">
+            <button type="button" data-jump-book="${escapeHtml(target.id)}" class="inspector-jump-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-[var(--content)] hover:bg-[var(--background)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer text-left transition-colors">
               <span class="text-[var(--muted-foreground)]">${arrow}</span>
               <span class="font-medium">${escapeHtml(tBookTitle(target))}</span>
               <span class="text-xs text-[var(--muted-foreground)]">· ${badge}</span>
@@ -9985,13 +10435,112 @@
       };
 
       const art = getSceneArt(b);
-      const artKey = BOOK_ART_KEY[b.id] || 'heresy-siege';
+      const artKey = art.key;
       const dispCaption = tCaption(artKey, art.caption);
-      const commitmentLabel = getFormatCommitmentLabel(b);
       const cues = getBookLoreCues(b);
       const backPlanet = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
       const backFaction = !backPlanet && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispTitle = tBookTitle(b);
+
+      // Mapped optional decision-first schema fields (100% backward-compatible)
+      const dispYear = (typeof b.year === 'number' && Number.isFinite(b.year))
+        ? String(b.year)
+        : (b.pubYear ? tPubYear(b.pubYear) : '');
+      const dispFormat = typeof b.format === 'string' ? b.format.trim() : '';
+      const dispHook = (!isZh() && typeof b.hook === 'string' && b.hook.trim())
+        ? b.hook.trim()
+        : (tBookField(b, 'synopsis') || '').trim();
+
+      const gridCells = [];
+      const eraLabel = (era && lEra.short) ? lEra.short : (typeof b.era === 'string' && !/^era\d+$/.test(b.era) ? b.era.trim() : '');
+      if (eraLabel) gridCells.push({ label: ui('Era', '所属纪元'), value: eraLabel });
+      const entryStatusLabel = (typeof b.entryStatus === 'string' && b.entryStatus.trim())
+        ? b.entryStatus.trim()
+        : (b.entryPoint ? ui('★ Start Here', '★ 推荐入门') : '');
+      if (entryStatusLabel) gridCells.push({ label: ui('Entry Status', '入门状态'), value: entryStatusLabel });
+      if (typeof b.scope === 'string' && b.scope.trim()) {
+        gridCells.push({ label: ui('Scope', '篇幅'), value: b.scope.trim() });
+      }
+      if (typeof b.availability === 'string' && b.availability.trim()) {
+        gridCells.push({ label: ui('Availability', '版本与渠道'), value: b.availability.trim() });
+      }
+
+      const povList = (Array.isArray(b.povFactions) && b.povFactions.length)
+        ? b.povFactions.filter(Boolean)
+        : (Array.isArray(b.factions) ? b.factions.filter(Boolean) : []);
+      const antagonistList = Array.isArray(b.antagonists) ? b.antagonists.filter(Boolean) : [];
+      const validPrereqs = Array.isArray(b.prerequisites)
+        ? [...new Set(b.prerequisites)].filter(pid => typeof pid === 'string' && Boolean(BOOK_MAP[pid]))
+        : [];
+      const fallbackLocId = getBookGalaxyLocId(b);
+      const validMapAnchors = (Array.isArray(b.mapAnchors) && b.mapAnchors.length)
+        ? [...new Set(b.mapAnchors)].filter(wid => typeof wid === 'string' && Boolean(GALAXY_LOC_MAP[wid]))
+        : ((fallbackLocId && GALAXY_LOC_MAP[fallbackLocId]) ? [fallbackLocId] : []);
+      const vibeList = Array.isArray(b.vibeTags)
+        ? b.vibeTags.map(v => String(v || '').trim()).filter(Boolean).slice(0, 3)
+        : [];
+
+      const renderFactionChips = (names, isAntag) => names.map(name => {
+        const fgId = matchFactionGuideIdByName(name);
+        const disp = escapeHtml(tFaction(name));
+        if (fgId && !isAntag) {
+          return `<button type="button" data-jump-faction="${escapeHtml(fgId)}" class="drawer-conn-chip drawer-conn-chip--clickable">${disp}</button>`;
+        }
+        return `<span class="drawer-conn-chip${isAntag ? ' drawer-conn-chip--antagonist' : ''}">${disp}</span>`;
+      }).join('');
+
+      const connRowsHtml = [
+        povList.length ? `
+          <div class="drawer-conn-row">
+            <div class="ui-section-label">${ui('POV Factions', '视角阵营')}</div>
+            <div class="flex flex-wrap gap-1.5">${renderFactionChips(povList, false)}</div>
+          </div>
+        ` : '',
+        antagonistList.length ? `
+          <div class="drawer-conn-row">
+            <div class="ui-section-label">${ui('Antagonists', '主要对手')}</div>
+            <div class="flex flex-wrap gap-1.5">${renderFactionChips(antagonistList, true)}</div>
+          </div>
+        ` : '',
+        validPrereqs.length ? `
+          <div class="drawer-conn-row">
+            <div class="ui-section-label">${ui('Prerequisites', '前置阅读')}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${validPrereqs.map(pid => {
+                const pb = BOOK_MAP[pid];
+                return `<button type="button" data-prereq-graph="${escapeHtml(pb.id)}" class="drawer-conn-chip drawer-conn-chip--clickable drawer-conn-chip--prereq"><span aria-hidden="true" style="color: var(--warning);">←</span><span>${escapeHtml(tBookTitle(pb))}</span></button>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '',
+        validMapAnchors.length ? `
+          <div class="drawer-conn-row">
+            <div class="ui-section-label">${ui('Map Anchors', '星图坐标')}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${validMapAnchors.map(wid => {
+                const loc = GALAXY_LOC_MAP[wid];
+                return `<button type="button" data-show-on-map="${escapeHtml(loc.id)}" data-map-focus-book="${escapeHtml(b.id)}" class="inspector-map-btn drawer-conn-chip drawer-conn-chip--clickable"><span class="w-2 h-2 rounded-full shrink-0" style="background: ${loc.color};"></span><span>${escapeHtml(tLoc(loc, 'name'))}</span><span aria-hidden="true">→</span></button>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : '',
+        vibeList.length ? `
+          <div class="drawer-conn-row">
+            <div class="ui-section-label">${ui('Vibe Tags', '风格标签')}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${vibeList.map(tag => `<span class="drawer-vibe-pill">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+          </div>
+        ` : ''
+      ].filter(Boolean).join('');
+
+      const loreImpactText = (typeof b.loreImpact === 'string' && b.loreImpact.trim()) ? b.loreImpact.trim() : '';
+      const prevHtml = renderConnList(prevEdges, 'from', '←');
+      const nextHtml = renderConnList(nextEdges, 'to', '→');
+      const omniList = (BOOK_TO_OMNIS[b.id] && BOOK_TO_OMNIS[b.id].length) ? BOOK_TO_OMNIS[b.id] : [];
+      const hasLegacyWhy = Boolean(b.loreSignificance && String(b.loreSignificance).trim());
+      const hasKeyEvent = Boolean(b.keyEvent && String(b.keyEvent).trim());
+
       return `
         <div class="space-y-4">
           ${backPlanet ? `
@@ -10003,6 +10552,7 @@
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tFactionGuide(backFaction).name)}
             </button>
           ` : '')}
+
           ${art.src ? `
             <div class="space-y-2">
               <img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
@@ -10011,49 +10561,82 @@
             </div>
           ` : ''}
 
-          <!-- Identity -->
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
-              <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-                <span class="w-2 h-2 rounded-full" style="background: ${track.colorVar};"></span>
-                ${escapeHtml(lTrack.name)}
-              </span>
-              <span>·</span>
-              <span class="font-mono tabular-nums">#${b.order}</span>
-              ${b.entryPoint ? `<span>·</span><span class="font-semibold" style="color: var(--warning);">${ui('★ Start Here', '★ 推荐入门')}</span>` : ''}
+          <!-- 1. HEADER: Title, Author, Release Year, Format badge -->
+          <header class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+              ${track ? `
+                <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
+                  <span class="w-2 h-2 rounded-full" style="background: ${track.colorVar};"></span>
+                  ${escapeHtml(lTrack.name)}
+                </span>
+              ` : ''}
+              ${b.series ? `<span>·</span><span>${escapeHtml(tBookSeries(b))}</span>` : ''}
             </div>
-            <h2 class="text-lg leading-snug">
-              <span class="font-bold text-[var(--foreground)]">${escapeHtml(dispTitle)}</span>
-              <span class="text-sm font-normal text-[var(--muted-foreground)]"> · ${escapeHtml(b.author)}</span>
-            </h2>
+            <h2 class="text-lg font-bold leading-snug text-[var(--foreground)]">${escapeHtml(dispTitle)}</h2>
             ${isZh() && dispTitle !== b.title ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(b.title)}</div>` : ''}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono tabular-nums font-bold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${ui('Released ', '出版于 ')}${escapeHtml(tPubYear(b.pubYear))}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(commitmentLabel)}</span>
-              ${b.illustratedAnnotated ? `<span class="ia-edition-badge" title="${escapeHtml(tBookField(b, 'editionNote'))}">✦ ${ui('Illustrated & Annotated', '插图注释精装版')} · ${escapeHtml(b.illustratedAnnotated)}</span>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              ${b.author ? `<span class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(b.author)}</span>` : ''}
+              ${dispYear ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${escapeHtml(dispYear)}</span>` : ''}
+              ${dispFormat ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(tFormat(dispFormat))}</span>` : ''}
+              ${b.illustratedAnnotated ? `<span class="ia-edition-badge" title="${escapeHtml(tBookField(b, 'editionNote'))}">✦ ${ui('I&A', '插图注释')} · ${escapeHtml(b.illustratedAnnotated)}</span>` : ''}
             </div>
-            <div class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(tBookSeries(b))}</div>
-            ${b.editionNote ? `<div class="text-xs font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
-            ${(b.secondaryTracks && b.secondaryTracks.length) ? `<div class="flex flex-wrap items-center gap-2 pt-1"><span class="text-xs text-[var(--muted-foreground)]">${ui('Cross-linked:', '交叉阵营线：')}</span>${b.secondaryTracks.map(st => `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(tTrack(TRACK_MAP[st]).name)}</span>`).join('')}</div>` : ''}
+            ${b.editionNote ? `<div class="text-[11.5px] font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
+          </header>
+
+          <!-- 2. THE HOOK: 1-2 sentence spoiler-free premise -->
+          ${dispHook ? `<p class="drawer-hook prose-measure">${escapeHtml(dispHook)}</p>` : ''}
+
+          <!-- 3. QUICK-SCAN GRID (2x2 compact; omits empty cells, hides if all empty) -->
+          ${gridCells.length ? `
+            <dl class="drawer-quick-grid">
+              ${gridCells.map(c => `
+                <div class="drawer-quick-cell">
+                  <dt class="drawer-quick-label">${escapeHtml(c.label)}</dt>
+                  <dd class="drawer-quick-value">${escapeHtml(c.value)}</dd>
+                </div>
+              `).join('')}
+            </dl>
+          ` : ''}
+
+          <!-- 4. LORE CONNECTIONS (strict omission per row & whole section) -->
+          ${connRowsHtml ? `
+            <div class="space-y-3 pt-1">
+              ${connRowsHtml}
+            </div>
+          ` : ''}
+
+          <!-- 5. LORE IMPACT CALLOUT (subtle single-line muted box; hidden if absent) -->
+          ${loreImpactText ? `
+            <div class="drawer-impact-callout">
+              <strong class="text-[var(--foreground)]">${ui('Lore Impact:', '设定影响：')}</strong> ${escapeHtml(loreImpactText)}
+            </div>
+          ` : ''}
+
+          <!-- Where to Find & Buyer Tip -->
+          <div class="pt-3 border-t border-[var(--card-border)]">
+            ${buildSharedBuyerStripHtml({
+              tip: buildBuyerTipForBook(b),
+              commitment: (typeof b.scope === 'string' && b.scope.trim()) ? b.scope.trim() : (b.format === 'Novel' ? ui('1 standard novel', '1 部标准长篇') : (b.format || '')),
+              links: getStoreLinksForItem(b.title, b.author, { editionTag: getEditionSearchTag(b) }),
+              compact: true
+            })}
           </div>
 
-          <!-- Visual Lore Role & Quick Relationship Cues -->
+          <!-- Role Badges & Secondary Context -->
           <div class="bg-[var(--content)] rounded-xl p-3.5 space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="ui-section-label">${ui('Lore Role &amp; Connections', '宇宙定位与关联线索')}</span>
-              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${cues.totalLinks} ${ui(cues.totalLinks === 1 ? 'link' : 'links', '条关联')}</span>
+              <span class="ui-section-label">${ui('Lore Role &amp; Context', '宇宙定位与背景')}</span>
+              ${b.inUniverseDate ? `<span class="font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(b.inUniverseDate)}</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${renderLoreRoleBadgesHtml(b, { max: 2 })}
+              ${cues.isMajorShift ? `<span class="lore-cue-badge lore-cue-badge--shift">✦ ${ui('Major Shift', '重大剧变')}</span>` : ''}
+              ${cues.hasDirectSequel ? `<span class="lore-cue-badge lore-cue-badge--sequel">→ ${ui('Direct Sequel', '正传续作')} (${cues.sequelCount})</span>` : ''}
+              ${cues.isCrossFaction ? `<span class="lore-cue-badge lore-cue-badge--cross">⇄ ${ui('Cross-Faction', '跨阵营联动')}</span>` : ''}
             </div>
             ${getBookLoreRoles(b).includes('pre-retcon') ? `<p class="text-[11px] leading-relaxed" style="color: var(--warning);">${ui('Classic edition lore — key details were overwritten or revised in later Warhammer 40K editions.', '早期经典版本设定 —— 部分关键情节或背景在后续战锤40K版本中被重写或修订。')}</p>` : ''}
-            ${(cues.isMajorShift || cues.hasDirectSequel || cues.isCrossFaction) ? `
-              <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[var(--card-border)]">
-                ${cues.isMajorShift ? `<span class="lore-cue-badge lore-cue-badge--shift">✦ ${ui('Major Shift', '重大剧变')}</span>` : ''}
-                ${cues.hasDirectSequel ? `<span class="lore-cue-badge lore-cue-badge--sequel">→ ${ui('Direct Sequel', '正传续作')} (${cues.sequelCount})</span>` : ''}
-                ${cues.isCrossFaction ? `<span class="lore-cue-badge lore-cue-badge--cross">⇄ ${ui('Cross-Faction', '跨阵营联动')}</span>` : ''}
-              </div>
-            ` : ''}
+            ${hasKeyEvent ? `<div class="pt-1.5 border-t border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">${ui('Key event:', '关键事件：')}</span> <span class="font-semibold text-[var(--foreground)]">${escapeHtml(tBookField(b, 'keyEvent'))}</span></div>` : ''}
+            ${hasLegacyWhy && !loreImpactText ? `<p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tBookField(b, 'loreSignificance'))}</p>` : ''}
             ${cues.shiftId ? `
               <button type="button" data-open-shift="${escapeHtml(cues.shiftId)}" class="inspector-shift-btn ui-btn-secondary w-full justify-between text-xs">
                 <span>✦ ${ui('Inspect linked Major Shift', '查看关联的重大宇宙剧变')}</span>
@@ -10062,116 +10645,44 @@
             ` : ''}
           </div>
 
-          <!-- Core Facts (single tonal block, zero nested boxes) -->
-          <dl class="grid grid-cols-2 gap-4 bg-[var(--content)] rounded-lg p-4 text-xs">
-            <div class="space-y-1">
-              <dt class="text-[var(--muted-foreground)]">${ui('Author', '作者')}</dt>
-              <dd class="font-semibold text-[var(--foreground)]">${escapeHtml(b.author)}</dd>
-            </div>
-            <div class="space-y-1">
-              <dt class="text-[var(--muted-foreground)]">${ui('Published', '出版年份')}</dt>
-              <dd class="font-semibold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(tPubYear(b.pubYear))}</dd>
-            </div>
-            <div class="space-y-1">
-              <dt class="text-[var(--muted-foreground)]">${ui('In-Universe Date', '故事内年代')}</dt>
-              <dd class="font-semibold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(b.inUniverseDate)}</dd>
-            </div>
-            <div class="space-y-1">
-              <dt class="text-[var(--muted-foreground)]">${ui('Era', '所属纪元')}</dt>
-              <dd class="font-semibold text-[var(--foreground)]">${escapeHtml(lEra.short)}</dd>
-            </div>
-          </dl>
-
-          <!-- Key Event Callout -->
-          <div class="bg-[var(--content)] border-l-4 rounded-r-lg px-4 py-2 text-xs space-y-1" style="border-left-color: ${track.colorVar};">
-            <div class="ui-section-label">${ui('Key Universe Event', '关键宇宙事件')}</div>
-            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(tBookField(b, 'keyEvent'))}</div>
-          </div>
-
-          <!-- Galaxy Location Cross-Link -->
-          ${(() => {
-            const loc = GALAXY_LOC_MAP[getBookGalaxyLocId(b)];
-            if (!loc) return '';
-            return `
-              <button type="button" data-show-on-map="${escapeHtml(loc.id)}" data-map-focus-book="${escapeHtml(b.id)}"
-                class="inspector-map-btn w-full text-left px-3.5 py-2.5 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--primary)] cursor-pointer flex items-center justify-between gap-2 transition-colors">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)] truncate">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${loc.color};"></span>
-                    <span class="truncate">${escapeHtml(tLoc(loc, 'name'))}</span>
+          ${omniList.length ? `
+            <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+              <div class="ui-section-label">${ui('Collected in Omnibus', '合集收录情况')}</div>
+              <div class="space-y-2">${omniList.map(o => `
+                <button type="button" data-pin-omni="${escapeHtml(o.id)}" class="inspector-omni-btn w-full text-left px-4 py-2 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--chart-6)] cursor-pointer space-y-1 transition-colors">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</span>
+                    <span class="font-semibold" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>
                   </div>
-                  <div class="text-[var(--muted-foreground)] truncate">${escapeHtml(tLoc(loc, 'seg'))} · ${escapeHtml(tLoc(loc, 'side'))}</div>
+                  <div class="text-[var(--muted-foreground)]">${escapeHtml(tPubYear(o.pubYear))}${(() => { const op = getOmnibusPageTotals(o); return op ? ` · <span class="font-mono font-semibold text-[var(--foreground)]" title="${escapeHtml(ui(op.noteEn, op.noteZh))}">${escapeHtml(op.label)}</span>` : ''; })()} · ${escapeHtml(tOmniField(o, 'extraContents'))}</div>
+                </button>
+              `).join('')}</div>
+            </div>
+          ` : ''}
+
+          ${(prevHtml || nextHtml) ? `
+            <div class="space-y-3 pt-3 border-t border-[var(--card-border)]">
+              ${prevHtml ? `
+                <div class="space-y-2">
+                  <div class="ui-section-label">${ui('Leads Into This', '前置阅读 / 铺垫')}</div>
+                  ${prevHtml}
                 </div>
-                <span class="text-[var(--primary)] font-semibold shrink-0">${ui('Map →', '星图 →')}</span>
-              </button>
-            `;
-          })()}
-
-          <!-- Factions -->
-          <div class="space-y-2">
-            <div class="ui-section-label">${ui('Primary Factions', '主要阵营')}</div>
-            <div class="flex flex-wrap gap-2">
-              ${b.factions.map(f => `<span class="px-2 py-1 rounded-md text-xs bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(tFaction(f))}</span>`).join('')}
+              ` : ''}
+              ${nextHtml ? `
+                <div class="space-y-2">
+                  <div class="ui-section-label">${ui('Next & Consequences', '后续阅读 / 影响')}</div>
+                  ${nextHtml}
+                </div>
+              ` : ''}
             </div>
-          </div>
+          ` : ''}
 
-          <!-- Synopsis -->
-          <div class="space-y-2">
-            <div class="ui-section-label">${ui('What Happens', '剧情梗概')}</div>
-            <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">${escapeHtml(tBookField(b, 'synopsis'))}</p>
-          </div>
-
-          <!-- Lore Significance -->
-          <div class="space-y-2">
-            <div class="ui-section-label">${ui('Why It Matters', '设定意义')}</div>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(tBookField(b, 'loreSignificance'))}</p>
-          </div>
-
-          <!-- Where to Find & Buyer Tip (shared across all views) -->
-          <div class="pt-4 border-t border-[var(--card-border)]">
-            ${buildSharedBuyerStripHtml({
-              tip: buildBuyerTipForBook(b),
-              commitment: b.format === 'Novel' ? ui('1 standard novel', '1 部标准长篇') : (b.format || ''),
-              links: getStoreLinksForItem(b.title, b.author, { editionTag: getEditionSearchTag(b) }),
-              compact: true
-            })}
-          </div>
-
-          <!-- Omnibus Edition -->
-          <div class="space-y-2 pt-4 border-t border-[var(--card-border)]">
-            <div class="ui-section-label">${ui('Collected in Omnibus', '合集收录情况')}</div>
-            ${(BOOK_TO_OMNIS[b.id] && BOOK_TO_OMNIS[b.id].length)
-              ? `<div class="space-y-2">${BOOK_TO_OMNIS[b.id].map(o => `
-                  <button type="button" data-pin-omni="${o.id}" class="inspector-omni-btn w-full text-left px-4 py-2 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--chart-6)] cursor-pointer space-y-1 transition-colors">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</span>
-                      <span class="font-semibold" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>
-                    </div>
-                    <div class="text-[var(--muted-foreground)]">${escapeHtml(tPubYear(o.pubYear))} · ${escapeHtml(tOmniField(o, 'extraContents'))}</div>
-                  </button>
-                `).join('')}</div>`
-              : `<div class="text-xs text-[var(--muted-foreground)]">${ui('Sold individually (no English omnibus yet)', '单行本出版（暂无英文合集收录）')}</div>`
-            }
-          </div>
-
-          <!-- Connections -->
-          <div class="space-y-4 pt-4 border-t border-[var(--card-border)]">
-            <div class="space-y-2">
-              <div class="ui-section-label">${ui('Leads Into This', '前置阅读 / 铺垫')}</div>
-              ${renderConnList(prevEdges, 'from', '←')}
-            </div>
-            <div class="space-y-2">
-              <div class="ui-section-label">${ui('Next & Consequences', '后续阅读 / 影响')}</div>
-              ${renderConnList(nextEdges, 'to', '→')}
-            </div>
-          </div>
-
-          <!-- Single Primary CTA + Prerequisite Slicer + Reading Guide Cross-Link -->
-          <div class="pt-4 border-t border-[var(--card-border)] space-y-2">
-            <button type="button" id="open-path-slicer-btn" data-book="${b.id}" class="ui-btn-primary w-full">
+          <!-- Primary Actions -->
+          <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+            <button type="button" id="open-path-slicer-btn" data-book="${escapeHtml(b.id)}" class="ui-btn-primary w-full">
               ${ui('Path to this book', '查看本书前置阅读路线')}
             </button>
-            <button type="button" id="locate-in-graph-btn" data-book="${b.id}" class="ui-btn-secondary w-full">
+            <button type="button" id="locate-in-graph-btn" data-book="${escapeHtml(b.id)}" class="ui-btn-secondary w-full">
               ${ui('Locate & Trace in Visual Graph', '在编年史图谱中定位并追踪')}
             </button>
             ${(() => {
@@ -10195,6 +10706,7 @@
       const backPlanetOmni = state.planetBackId && GALAXY_LOC_MAP[state.planetBackId] ? GALAXY_LOC_MAP[state.planetBackId] : null;
       const backFactionOmni = !backPlanetOmni && state.factionBackId && FACTION_GUIDE_MAP[state.factionBackId] ? FACTION_GUIDE_MAP[state.factionBackId] : null;
       const dispOmniTitle = tOmniTitle(o);
+      const omniPages = getOmnibusPageTotals(o);
       return `
         <div class="space-y-4">
           ${backPlanetOmni ? `
@@ -10260,6 +10772,15 @@
               <dt class="text-[var(--muted-foreground)]">${ui('Release / Status', '发行与状态')}</dt>
               <dd class="font-semibold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(tPubYear(o.pubYear))}</dd>
             </div>
+            ${omniPages ? `
+              <div class="col-span-2 pt-3 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-2">
+                <dt class="text-[var(--muted-foreground)]">${ui('Combined Pages', '合计页数')}</dt>
+                <dd class="text-right">
+                  <span class="font-semibold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span>
+                  <span class="block text-[11px] text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}">${escapeHtml(ui(omniPages.shortNoteEn, omniPages.shortNoteZh))}</span>
+                </dd>
+              </div>
+            ` : ''}
           </dl>
 
           <div class="space-y-2">
@@ -10277,6 +10798,8 @@
             <div class="space-y-2">
               ${o.bookIds.map(bid => {
                 const bk = BOOK_MAP[bid];
+                const bp = bk && bk.scope ? parseBookPageRange(bk.scope) : null;
+                const bpTxt = bp ? (bp.min === bp.max ? `~${bp.min.toLocaleString('en-US')}p` : `~${bp.min.toLocaleString('en-US')}–${bp.max.toLocaleString('en-US')}p`) + (bp.plus ? '+' : '') : '';
                 return `
                   <button type="button" data-jump-book="${bk.id}" class="inspector-jump-btn w-full text-left px-4 py-2 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--primary)] cursor-pointer flex items-center justify-between gap-2 transition-colors">
                     <div>
@@ -10284,9 +10807,9 @@
                         <span>${escapeHtml(tBookTitle(bk))}</span>
                       </div>
                       <div class="flex flex-wrap items-center gap-1 py-0.5">${renderLoreRoleBadgesHtml(bk, { compact: true, max: 2 })}</div>
-                      <div class="text-[var(--muted-foreground)]">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}</div>
+                      <div class="text-[var(--muted-foreground)]">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}${bpTxt ? ` · <span class="font-mono text-[var(--foreground)]">${escapeHtml(bpTxt)}</span>` : ''}</div>
                     </div>
-                    <span class="text-[var(--primary)] font-semibold shrink-0">${ui('Inspect →', '详情 →')}</span>
+                    <span class="text-[var(--link)] font-semibold shrink-0">${ui('Inspect →', '详情 →')}</span>
                   </button>
                 `;
               }).join('')}
@@ -10350,7 +10873,7 @@
                 ${escapeHtml(tf.vibe)}
               </span>
               ${(fg.parentLineage || fg.lineageLabel) ? `<span class="start-lineage-chip">↳ ${escapeHtml(isZh() ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>` : ''}
-              ${isFiltered ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary);">${ui('Filter Active', '已启用筛选')}</span>` : ''}
+              ${isFiltered ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${ui('Filter Active', '已启用筛选')}</span>` : ''}
             </div>
             <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">${escapeHtml(tf.tagline)}</p>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(tf.overview)}</p>
@@ -10412,7 +10935,7 @@
                       <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tBookSeries(bk))} · ${escapeHtml(bk.inUniverseDate)}</div>
                     </div>
                   </div>
-                  <span class="text-xs text-[var(--primary)] font-semibold shrink-0">→</span>
+                  <span class="text-xs text-[var(--link)] font-semibold shrink-0">→</span>
                 </button>
               `).join('')}
             </div>
@@ -10444,7 +10967,7 @@
                   <button type="button" data-faction-world="${escapeHtml(loc.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
                     <span class="w-2 h-2 rounded-full shrink-0" style="background: ${loc.color};"></span>
                     <span>${escapeHtml(tLoc(loc, 'short'))}</span>
-                    <span class="text-[var(--primary)]">→</span>
+                    <span class="text-[var(--link)]">→</span>
                   </button>
                 `).join('')}
               </div>
@@ -10457,7 +10980,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div class="ui-section-label">${ui(`More Related Works (${extraWorks.length})`, `更多相关作品（${extraWorks.length}）`)}</div>
                 ${extraWorks.length > 6 ? `
-                  <button type="button" id="faction-toggle-all-books" class="text-xs font-semibold text-[var(--primary)] hover:underline cursor-pointer">
+                  <button type="button" id="faction-toggle-all-books" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">
                     ${state.factionShowAllBooks ? ui('Show fewer', '收起') : ui(`Show all ${extraWorks.length}`, `展开全部 ${extraWorks.length}`)}
                   </button>
                 ` : ''}
@@ -10730,7 +11253,12 @@
           state.activePathId = null;
           switchTab('graph');
           if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
-          openDetailDrawer();
+          if (window.innerWidth < 1024) {
+            state.drawerOpen = false;
+            syncDrawerDom();
+          } else {
+            openDetailDrawer();
+          }
           updateAllViews();
           requestAnimationFrame(() => {
             scrollToBookInGraph(bid);
@@ -10973,6 +11501,32 @@
         });
       }
 
+      rootEl.querySelectorAll('[data-prereq-graph]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.prereqGraph;
+          if (!bid || !BOOK_MAP[bid]) return;
+          const expanded = ensureBookVisibleForJump(bid);
+          state.selectedId = bid;
+          state.focusedGraphId = bid;
+          state.activePathId = null;
+          state.pinnedOmniId = null;
+          state.selectedFactionGuideId = null;
+          state.pathTargetId = null;
+          lastDrawerKey = null;
+          switchTab('graph');
+          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
+          else pushAppUrl({ tab: 'graph', book: bid });
+          openDetailDrawer();
+          updateAllViews();
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              scrollToBookInGraph(bid, true);
+              pulseElement(document.querySelector(`[data-book-card="${bid}"]`));
+            });
+          });
+        });
+      });
+
       const locateBtn = rootEl.querySelector('#locate-in-graph-btn');
       if (locateBtn) {
         locateBtn.addEventListener('click', () => {
@@ -10984,7 +11538,12 @@
           state.pinnedOmniId = null;
           switchTab('graph');
           if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
-          openDetailDrawer();
+          if (window.innerWidth < 1024) {
+            state.drawerOpen = false;
+            syncDrawerDom();
+          } else {
+            openDetailDrawer();
+          }
           updateAllViews();
           requestAnimationFrame(() => {
             scrollToBookInGraph(bid);
@@ -11063,7 +11622,7 @@
                       <div class="text-xs font-semibold text-[var(--foreground)] truncate">${escapeHtml(s.title)}</div>
                       <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(s.meta)}</div>
                     </div>
-                    <span class="text-xs font-semibold text-[var(--primary)] shrink-0">${ui('Open →', '打开 →')}</span>
+                    <span class="text-xs font-semibold text-[var(--link)] shrink-0">${ui('Open →', '打开 →')}</span>
                   </button>`
               ).join('')}
             </div>
@@ -11106,7 +11665,7 @@
               <button type="button" data-path-jump-book="${escapeHtml(bid)}" class="text-left min-w-0 flex-1 cursor-pointer group">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded bg-[var(--card)] text-[var(--foreground)]">${idx + 1}</span>
-                  <span class="text-xs sm:text-sm font-bold text-[var(--foreground)] group-hover:text-[var(--primary)] leading-snug">${escapeHtml(tBookTitle(b))}</span>
+                  <span class="text-xs sm:text-sm font-bold text-[var(--foreground)] group-hover:text-[var(--link)] leading-snug">${escapeHtml(tBookTitle(b))}</span>
                 </div>
                 <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(b.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(b.pubYear))}</span></div>
               </button>
@@ -11178,7 +11737,7 @@
           <!-- REQUIRED -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <div class="ui-section-label" style="color: var(--primary);">${ui('REQUIRED', '必读前置')}</div>
+              <div class="ui-section-label" style="color: var(--link);">${ui('REQUIRED', '必读前置')}</div>
               <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${slice.required.length}</span>
             </div>
             ${slice.required.length
@@ -11204,7 +11763,7 @@
           <!-- TARGET BOOK -->
           <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
             <div class="ui-section-label">${ui('TARGET BOOK', '目标书目')}</div>
-            <div class="path-slicer-row" style="border-color: var(--primary);">
+            <div class="path-slicer-row" style="border-color: var(--link);">
               <div class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(tBookTitle(target))}</div>
               <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(target.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(target.pubYear))}</span></div>
               <div class="flex flex-wrap items-center gap-1 mt-1.5">${renderLoreRoleBadgesHtml(target, { compact: true, max: 2, micro: true })}</div>
@@ -12010,7 +12569,7 @@
         const savedShield = localStorage.getItem('w40k_spoiler_shield');
         state.spoilerShield = savedShield === null ? true : (savedShield === '1');
         const savedReg = localStorage.getItem('w40k_store_region');
-        if (savedReg === 'us' || savedReg === 'uk' || savedReg === 'au' || savedReg === 'eu') state.storeRegion = savedReg;
+        if (savedReg === 'us' || savedReg === 'uk' || savedReg === 'au' || savedReg === 'eu' || savedReg === 'jp') state.storeRegion = savedReg;
         const savedStarterMode = localStorage.getItem('w40k_starter_mode');
         if (savedStarterMode === 'vibe' || savedStarterMode === 'faction') state.starterMode = savedStarterMode;
       } catch (e) {}
@@ -12089,6 +12648,7 @@
       } else {
         const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         state.theme = prefersDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
         document.querySelectorAll('.theme-btn').forEach(btn => {
           const active = btn.dataset.themeChoice === state.theme;
           btn.classList.toggle('is-active', active);
@@ -12216,8 +12776,9 @@
       document.querySelectorAll('[data-table-sub]').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.dataset.tableSub === 'authors' ? 'authors' : 'books';
-          if (state.tableSubTab === next) return;
+          if (state.tableSubTab === next && !state.tableAuthorName) return;
           state.tableSubTab = next;
+          state.tableAuthorName = null;
           syncAuthorsUrl(false);
           renderTable();
         });
@@ -12398,6 +12959,8 @@
       // Dismissal Trigger 4: Escape key
       document.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape') {
+          hideEdgeTooltip();
+          hideMapTooltip();
           if (cmdPaletteOpen) { closeCmdPalette(); return; }
           document.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
           if (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.selectedFactionGuideId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId)) {
@@ -12531,6 +13094,7 @@
       renderPrimerStarters();
       renderReadingPaths();
       applyUrlState();
+      requestAnimationFrame(() => document.documentElement.classList.add('ui-ready'));
     }
 
     // =========================================================================
@@ -12780,10 +13344,14 @@
       });
     }
 
+    let lastCmdOpener = null;
     function openCmdPalette() {
       const bd = document.getElementById('cmd-palette-backdrop');
       const inp = document.getElementById('cmd-palette-input');
       if (!bd || !inp) return;
+      if (!cmdPaletteOpen && document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('#cmd-palette-backdrop')) {
+        lastCmdOpener = document.activeElement;
+      }
       cmdPaletteOpen = true;
       cmdPaletteIndex = 0;
       bd.classList.remove('hidden');
@@ -12796,6 +13364,10 @@
       if (!bd) return;
       cmdPaletteOpen = false;
       bd.classList.add('hidden');
+      if (lastCmdOpener && typeof lastCmdOpener.focus === 'function' && document.contains(lastCmdOpener)) {
+        try { lastCmdOpener.focus(); } catch (e) {}
+      }
+      lastCmdOpener = null;
     }
 
     function initCommandPalette() {
@@ -12838,6 +13410,23 @@
           ev.preventDefault();
           if (cmdPaletteOpen) closeCmdPalette();
           else openCmdPalette();
+          return;
+        }
+        if (cmdPaletteOpen && ev.key === 'Tab') {
+          const dlg = document.getElementById('cmd-palette-dialog');
+          if (!dlg) return;
+          const focusables = [...dlg.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+            .filter(el => el.offsetParent !== null);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (ev.shiftKey && (document.activeElement === first || !dlg.contains(document.activeElement))) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && (document.activeElement === last || !dlg.contains(document.activeElement))) {
+            ev.preventDefault();
+            first.focus();
+          }
         }
       });
     }
