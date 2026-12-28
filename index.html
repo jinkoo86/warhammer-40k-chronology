@@ -2211,6 +2211,20 @@
       pointer-events: none;
       transition: stroke-opacity 0.15s ease, stroke-width 0.15s ease;
     }
+    .nav-group-divider {
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .nav-group-divider {
+        display: block;
+        width: 1px;
+        height: 18px;
+        align-self: center;
+        margin: 0 3px;
+        flex-shrink: 0;
+        background: color-mix(in srgb, var(--foreground) 18%, transparent);
+      }
+    }
     @media (max-width: 639px) {
       nav[aria-label="Primary views"] {
         scrollbar-width: none;
@@ -4601,7 +4615,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=45767789" />
+  <link rel="stylesheet" href="./assets/styles.css?v=c0d7023c" />
 <style>
 :root {
   --background: #0f1115;
@@ -4679,14 +4693,6 @@
           <button type="button" role="tab" id="tab-btn-start" aria-controls="view-start" aria-selected="true" data-tab="start" class="tab-btn ui-seg-btn is-active flex-1 sm:flex-initial">
             <span>Start</span>
           </button>
-          <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="false" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Graph</span>
-            <span class="hidden sm:inline">Chronology Graph</span>
-          </button>
-          <button type="button" role="tab" id="tab-btn-table" aria-controls="view-table" aria-selected="false" data-tab="table" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Table</span>
-            <span class="hidden sm:inline">Data Table</span>
-          </button>
           <button type="button" role="tab" id="tab-btn-primer" aria-controls="view-primer" aria-selected="false" data-tab="primer" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Guide</span>
             <span class="hidden sm:inline">Guide &amp; Paths</span>
@@ -4699,9 +4705,18 @@
             <span class="sm:hidden">Map</span>
             <span class="hidden sm:inline">Galaxy Map</span>
           </button>
+          <span class="nav-group-divider" role="presentation" aria-hidden="true"></span>
           <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Major Shifts — Structural Shifts &amp; Special Lore Events" title="Structural Shifts &amp; Special Lore Events">
             <span class="sm:hidden">Shifts</span>
             <span class="hidden sm:inline">Major Shifts</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="false" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
+            <span class="sm:hidden">Graph</span>
+            <span class="hidden sm:inline">Chronology Graph</span>
+          </button>
+          <button type="button" role="tab" id="tab-btn-table" aria-controls="view-table" aria-selected="false" data-tab="table" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
+            <span class="sm:hidden">Table</span>
+            <span class="hidden sm:inline">Data Table</span>
           </button>
         </nav>
 
@@ -5089,10 +5104,10 @@
       </section>
 
       <!-- TAB 3: UNIVERSE PRIMER & READING PATHS -->
-      <section id="view-primer" role="tabpanel" aria-labelledby="tab-btn-primer" class="hidden space-y-6">
+      <section id="view-primer" role="tabpanel" aria-labelledby="tab-btn-primer" class="hidden space-y-5">
         <div id="primer-era-switcher" class="primer-era-bar flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <span id="primer-era-label" class="text-xs font-semibold text-[var(--muted-foreground)]">Timeline Era:</span>
+            <span id="primer-era-label" class="text-xs font-semibold text-[var(--muted-foreground)]">Era:</span>
             <div class="ui-seg-group era-scope-group shrink-0" role="group" aria-label="Guide timeline era scope">
               <button type="button" id="primer-era-40k-btn" data-era-scope="40k" class="era-scope-btn ui-seg-btn is-active" aria-pressed="true">
                 <span class="sm:hidden">40K</span>
@@ -5111,107 +5126,105 @@
               </button>
             </div>
           </div>
-          <span id="primer-era-hint" class="text-xs text-[var(--muted-foreground)]">40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy &amp; Scouring lore.</span>
-        </div>
-        <!-- Three Turning Points -->
-        <div id="primer-turning-points" class="ui-panel p-6 space-y-6">
-          <div class="space-y-2 prose-measure">
-            <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-lg font-bold text-[var(--foreground)]">How to Understand the Warhammer 40,000 Universe</h2><button type="button" onclick="switchTab('start')" class="ui-btn-ghost text-xs">← Start Here</button></div>
-            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              A setting first and a single linear story second. Nearly every novel orbits three turning points:
-            </p>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-[var(--content)] rounded-lg p-4 border-t-4 space-y-2" style="border-top-color: var(--chart-1);">
-              <div class="flex items-center justify-between text-xs font-semibold">
-                <span class="uppercase tracking-wider" style="color: var(--chart-1);">01 · 005–014.M31</span>
-                <span class="text-[var(--muted-foreground)] font-mono">30k</span>
-              </div>
-              <h3 class="text-sm font-bold text-[var(--foreground)]">The Horus Heresy</h3>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
-                Ten thousand years before "40k", humanity was united by the Emperor under a secular ideal. Half of his demigod Primarch sons fell to Chaos under Warmaster Horus. The civil war left the Emperor mortally wounded on the Golden Throne and birthed the fanatical, decaying Imperium.
-              </p>
-            </div>
-            <div class="bg-[var(--content)] rounded-lg p-4 border-t-4 space-y-2" style="border-top-color: var(--chart-4);">
-              <div class="flex items-center justify-between text-xs font-semibold">
-                <span class="uppercase tracking-wider" style="color: var(--chart-4);">02 · 999.M41</span>
-                <span class="text-[var(--muted-foreground)] font-mono">Rift</span>
-              </div>
-              <h3 class="text-sm font-bold text-[var(--foreground)]">The Fall of Cadia</h3>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
-                For decades of real-world publishing, 40k stayed frozen at 999.M41. In the 13th Black Crusade, Abaddon shattered Cadia and tore the galaxy in half with the Cicatrix Maledictum (Great Rift), cutting off half of humanity (Imperium Nihilus) from Terra's light.
-              </p>
-            </div>
-            <div class="bg-[var(--content)] rounded-lg p-4 border-t-4 space-y-2" style="border-top-color: var(--chart-3);">
-              <div class="flex items-center justify-between text-xs font-semibold">
-                <span class="uppercase tracking-wider" style="color: var(--chart-3);">03 · M42</span>
-                <span class="text-[var(--muted-foreground)] font-mono">Current</span>
-              </div>
-              <h3 class="text-sm font-bold text-[var(--foreground)]">Era Indomitus</h3>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
-                The advancing modern timeline: Roboute Guilliman awakens after 10,000 years, unveils Primaris Space Marines, and launches the Indomitus Crusade. Later, his brother Lion El'Jonson returns in the shadowed darkness of Imperium Nihilus.
-              </p>
-            </div>
-          </div>
+          <button type="button" onclick="switchTab('start')" class="ui-btn-ghost text-xs shrink-0">← Start Here</button>
         </div>
 
-        <!-- Imperial Dating System + Chronological vs Reading Order -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="ui-panel p-6 space-y-4">
-            <h3 class="text-base font-bold text-[var(--foreground)]">Decoding the Imperial Dating System</h3>
-            <div class="bg-[var(--content)] rounded-lg p-4 font-mono text-sm flex flex-wrap items-center gap-2">
-              <span class="px-2 py-1 rounded-md bg-[var(--card)]">0</span><span class="text-[var(--muted-foreground)]">.</span>
-              <span class="px-2 py-1 rounded-md bg-[var(--card)]">123</span><span class="text-[var(--muted-foreground)]">.</span>
-              <span class="px-2 py-1 rounded-md bg-[var(--card)] font-bold" style="color: var(--chart-1);">999</span><span class="text-[var(--muted-foreground)]">.</span>
-              <span class="px-2 py-1 rounded-md bg-[var(--card)] font-bold" style="color: var(--chart-2);">M41</span>
-            </div>
-            <ul class="text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 list-disc pl-4 leading-relaxed prose-measure">
-              <li><strong class="text-[var(--foreground)]">M41 = 41st Millennium</strong> (years 40,001 to 41,000 AD). Just as 2026 is in M3, 999.M41 is 40,999.</li>
-              <li><strong class="text-[var(--foreground)]">Check Digit &amp; Year Fraction</strong>: First digit tracks warp-comm accuracy; the 3-digit fraction splits a Terran year into 1,000 parts.</li>
-              <li><strong class="text-[var(--foreground)]">Why M42 Dates Are Approximate</strong>: Warp storms broke galactic time when the Great Rift opened. Guilliman founded the <em>Ordo Chronos</em> to reconcile calendars, and <em>Dark Imperium</em> was retconned from ~100 years post-Rift to ~12 years into Indomitus.</li>
-            </ul>
-          </div>
-
-          <div class="ui-panel p-6 space-y-4">
-            <h3 class="text-base font-bold text-[var(--foreground)]">Chronological Order vs. Reading Order</h3>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">
-              You do <strong class="text-[var(--foreground)]">not</strong> have to start with Book 1 of the Horus Heresy. It was written (2006–2024) as a tragic prequel assuming you already recognize how grim the 41st Millennium becomes.
-            </p>
-            <ul class="text-xs sm:text-sm text-[var(--muted-foreground)] space-y-2 list-disc pl-4 leading-relaxed prose-measure">
-              <li><strong class="text-[var(--foreground)]">Human-scale worldbuilding:</strong> Mid-M41 — <em>Eisenhorn: Xenos</em> or <em>First and Only</em>.</li>
-              <li><strong class="text-[var(--foreground)]">Current ongoing plot:</strong> Late M41 / M42 — <em>The Fall of Cadia</em>, <em>The Emperor's Legion</em>, <em>Avenging Son</em>.</li>
-              <li><strong class="text-[var(--foreground)]">Mythic origin saga:</strong> M30 / M31 — <em>Horus Rising</em> and the condensed Heresy spine below.</li>
-              <li><strong class="text-[var(--foreground)]">Alien or villain POV:</strong> <em>The Infinite and the Divine</em> (Necrons) or <em>Soul Hunter</em> (Night Lords).</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Compact Redirect to Start Here Picker (eliminates duplicate picker UI) -->
-        <div id="primer-starter-section" class="ui-panel p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div class="space-y-1 prose-measure">
-            <div class="text-xs font-bold" style="color: var(--warning);">★ Interactive Picker Moved to Start</div>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              Use the dedicated <strong class="text-[var(--foreground)]">Start</strong> home page to pick a Reading Goal, Faction (including Black Templars, Crimson Fists, Sons of Horus, Fabius Bile &amp; more), or Vibe with instant starter recommendations.
-            </p>
-          </div>
-          <button type="button" id="primer-open-start-btn" class="ui-btn-primary text-xs shrink-0 self-start sm:self-center">
-            Open Start Here →
-          </button>
-        </div>
-
-        <!-- M42 Core Spine (8 Books) & Parallel Tracks Highway -->
+        <!-- M42 Core Spine (8 Books) & Parallel Tracks Highway — promoted above the fold -->
         <div id="m42-spine-parallel-section" class="ui-panel p-5 sm:p-6 space-y-5"></div>
 
-        <!-- Curated Reading Paths -->
-        <div id="primer-paths-section" class="ui-panel p-6 space-y-6">
-          <div class="space-y-2 prose-measure">
-            <h2 id="primer-paths-heading" class="text-lg font-bold text-[var(--foreground)]">10 Curated Reading Paths</h2>
-            <p class="text-sm text-[var(--muted-foreground)]">
-              Click any book to jump to its node in the Chronology Graph, highlight a full path across faction tracks, or open a deterministic prerequisite slice.
-            </p>
+        <!-- Curated Reading Paths — scannable filter pills + compact cards -->
+        <div id="primer-paths-section" class="ui-panel p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="primer-paths-heading" class="text-lg font-bold text-[var(--foreground)]">Curated Reading Paths</h2>
+            <div id="primer-path-filter-bar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter curated reading paths"></div>
           </div>
-          <div id="reading-paths-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-4"></div>
+          <div id="reading-paths-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
         </div>
+
+        <!-- Collapsed 30-Sec Primer (Turning Points + Dating + Reading vs Chrono) -->
+        <details id="primer-quick-drawer" class="ui-panel overflow-hidden group">
+          <summary class="px-5 py-4 flex items-center justify-between gap-3 cursor-pointer list-none select-none hover:bg-[var(--content)]/50 transition-colors">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span id="primer-drawer-title" class="text-sm font-bold text-[var(--foreground)]">New to 40K? 30-Sec Lore &amp; Dating Primer</span>
+              <span id="primer-drawer-sub" class="text-xs text-[var(--muted-foreground)]">3 turning points · Imperial dating (0.123.999.M41) · Order vs. Reading</span>
+            </div>
+            <span aria-hidden="true" class="text-xs font-semibold text-[var(--muted-foreground)] shrink-0 transition-transform group-open:rotate-180">▾</span>
+          </summary>
+          <div class="px-5 pb-5 pt-2 space-y-5 border-t border-[var(--card-border)]">
+            <!-- Three Turning Points -->
+            <div id="primer-turning-points" class="space-y-4">
+              <div class="space-y-1 prose-measure">
+                <h2 class="text-base font-bold text-[var(--foreground)]">How to Understand the Warhammer 40,000 Universe</h2>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                  A setting first and a single linear story second. Nearly every novel orbits three turning points:
+                </p>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="bg-[var(--content)] rounded-lg p-3.5 border-t-4 space-y-1.5" style="border-top-color: var(--chart-1);">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="uppercase tracking-wider" style="color: var(--chart-1);">01 · 005–014.M31</span>
+                    <span class="text-[var(--muted-foreground)] font-mono">30k</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">The Horus Heresy</h3>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    Ten thousand years before "40k", humanity was united by the Emperor under a secular ideal. Half of his demigod Primarch sons fell to Chaos under Warmaster Horus, leaving the Emperor on the Golden Throne.
+                  </p>
+                </div>
+                <div class="bg-[var(--content)] rounded-lg p-3.5 border-t-4 space-y-1.5" style="border-top-color: var(--chart-4);">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="uppercase tracking-wider" style="color: var(--chart-4);">02 · 999.M41</span>
+                    <span class="text-[var(--muted-foreground)] font-mono">Rift</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">The Fall of Cadia</h3>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    In the 13th Black Crusade, Abaddon shattered Cadia and tore the galaxy in half with the Cicatrix Maledictum (Great Rift), cutting off Imperium Nihilus from Terra's light.
+                  </p>
+                </div>
+                <div class="bg-[var(--content)] rounded-lg p-3.5 border-t-4 space-y-1.5" style="border-top-color: var(--chart-3);">
+                  <div class="flex items-center justify-between text-xs font-semibold">
+                    <span class="uppercase tracking-wider" style="color: var(--chart-3);">03 · M42</span>
+                    <span class="text-[var(--muted-foreground)] font-mono">Current</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">Era Indomitus</h3>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                    Roboute Guilliman awakens, unveils Primaris Space Marines, and launches the Indomitus Crusade. Later, Lion El'Jonson returns in Imperium Nihilus.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Imperial Dating System + Chronological vs Reading Order -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-[var(--content)] rounded-xl p-4 space-y-3">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">Decoding the Imperial Dating System</h3>
+                <div class="bg-[var(--card)] rounded-lg p-3 font-mono text-sm flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--content)]">0</span><span class="text-[var(--muted-foreground)]">.</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--content)]">123</span><span class="text-[var(--muted-foreground)]">.</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--content)] font-bold" style="color: var(--chart-1);">999</span><span class="text-[var(--muted-foreground)]">.</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--content)] font-bold" style="color: var(--chart-2);">M41</span>
+                </div>
+                <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed">
+                  <li><strong class="text-[var(--foreground)]">M41 = 41st Millennium</strong> (40,001–41,000 AD).</li>
+                  <li><strong class="text-[var(--foreground)]">Check Digit &amp; Year Fraction</strong>: Warp-comm accuracy + year split into 1,000 parts.</li>
+                  <li><strong class="text-[var(--foreground)]">Approximate M42 Dates</strong>: Warp storms broke calendars; <em>Dark Imperium</em> was revised from ~100 yrs post-Rift to ~12 yrs.</li>
+                </ul>
+              </div>
+
+              <div class="bg-[var(--content)] rounded-xl p-4 space-y-3">
+                <h3 class="text-sm font-bold text-[var(--foreground)]">Chronological Order vs. Reading Order</h3>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                  Skip Book 1 of the Horus Heresy as your first read — it's a tragic prequel written assuming you already know M41.
+                </p>
+                <ul class="text-xs text-[var(--muted-foreground)] space-y-1.5 list-disc pl-4 leading-relaxed">
+                  <li><strong class="text-[var(--foreground)]">Human-scale M41:</strong> <em>Eisenhorn: Xenos</em> or <em>First and Only</em>.</li>
+                  <li><strong class="text-[var(--foreground)]">Modern M42 plot:</strong> <em>Fall of Cadia</em>, <em>The Emperor's Legion</em>, <em>Avenging Son</em>.</li>
+                  <li><strong class="text-[var(--foreground)]">30K origin saga:</strong> <em>Horus Rising</em>.</li>
+                  <li><strong class="text-[var(--foreground)]">Xenos / Villain POV:</strong> <em>The Infinite and the Divine</em> or <em>Soul Hunter</em>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- TAB 4: COMMUNITY TIER LIST & COMPLETE RANKED CATALOG -->
@@ -5451,6 +5464,6 @@
   <script src="./assets/data/catalog.js?v=c106a8af"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
   <script src="./assets/data/majorShifts.js?v=8f0bed9f"></script>
-  <script src="./assets/js/app.js?v=0f2096ab"></script>
+  <script src="./assets/js/app.js?v=0b33b722"></script>
 </body>
 </html>

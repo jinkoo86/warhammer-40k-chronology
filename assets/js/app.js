@@ -1080,7 +1080,9 @@
             : "The advancing modern timeline: Roboute Guilliman awakens after 10,000 years, unveils Primaris Space Marines, and launches the Indomitus Crusade. Later, his brother Lion El'Jonson returns in the shadowed darkness of Imperium Nihilus.";
         }
       }
-      const primerTwoCols = document.querySelectorAll('#view-primer > .grid > .ui-panel');
+      setText('#primer-drawer-title', zh ? '初识 40K？30 秒世界观与纪年速览' : 'New to 40K? 30-Sec Lore & Dating Primer');
+      setText('#primer-drawer-sub', zh ? '三大转折点 · 帝国纪年法（0.123.999.M41）· 时间序 vs 阅读序' : '3 turning points · Imperial dating (0.123.999.M41) · Order vs. Reading');
+      const primerTwoCols = document.querySelectorAll('#primer-quick-drawer .grid > .bg-\\[var\\(--content\\)\\]');
       if (primerTwoCols[0]) {
         primerTwoCols[0].querySelector('h3').textContent = zh ? '解读帝国纪年法' : 'Decoding the Imperial Dating System';
         const lis = primerTwoCols[0].querySelectorAll('li');
@@ -1267,6 +1269,7 @@
       tableParallelFilter: 'all',
       showParallelTracks: false,
       primerParallelCategory: 'all',
+      primerPathFilter: 'all',
       tableAuthorSearch: '',
       tableAuthorFormat: 'all',
       tableAuthorCoreOnly: false,
@@ -2703,7 +2706,7 @@
       renderPrimerStarters();
       renderReadingPaths();
       const urlParams = { tab: 'primer' };
-      let elId = 'primer-starter-section';
+      let elId = 'm42-spine-parallel-section';
       if (target.type === 'faction' && FACTION_GUIDE_MAP[target.id]) {
         state.factionGuideCategory = FACTION_GUIDE_MAP[target.id].category || 'all';
         state.factionGuideSearch = '';
@@ -10781,27 +10784,77 @@
       });
     }
 
+    const PATH_CATEGORY_MAP = {
+      'newcomer': 'starter',
+      'inquisition-noir-saga': 'starter',
+      'indomitus': 'm42',
+      'cawl-blackstone-arc': 'm42',
+      'terra-and-nihilus': 'm42',
+      'heresy-spine': '30k',
+      'scouring-bridge': '30k',
+      'chaos-long-war': 'faction',
+      'xenos-perspectives': 'faction',
+      'black-templars-crusade': 'faction'
+    };
+    const PATH_SHORT_TAGLINES = {
+      'newcomer': ['5 flavors of 40K — zero homework required.', '5 种代表性风味，零门槛入门。'],
+      'heresy-spine': ['64-book Heresy condensed to 10 key milestones.', '将 64 部荷鲁斯之乱浓缩为 10 个核心节点。'],
+      'scouring-bridge': ['From Siege aftermath straight into the Long War.', '从围城余波一路衔接到漫长战争。'],
+      'indomitus': ['Modern M42 plot from Cadia to Lion El’Jonson.', '从卡迪亚到莱昂归来的现代 M42 主线。'],
+      'cawl-blackstone-arc': ['Cawl’s direct sequel chain to Archmagos.', '考尔通往《大贤者》的直连续作链。'],
+      'chaos-long-war': ['10,000 years of betrayal from the traitor side.', '从叛军视角横跨一万年的漫长战争。'],
+      'xenos-perspectives': ['Necrons, Aeldari, Orks & T’au beyond the Imperium.', '帝国之外的死灵、灵族、欧克与钛帝国。'],
+      'inquisition-noir-saga': ['Abnett’s noir trilogy linking to the King in Yellow.', '阿布内特的黑色侦探三部曲。'],
+      'black-templars-crusade': ['Helsreach through modern Indomitus crusades.', '从赫尔斯里奇到现代不屈远征。'],
+      'terra-and-nihilus': ['Golden Throne intrigue vs. darkened Nihilus survival.', '黄金王座阴谋与暗黑帝国求生双线。']
+    };
+
     function renderReadingPaths() {
       renderM42CoreSpineSection();
       const curScope = state.eraScope || '40k';
-      const pathsToShow = READING_PATHS.filter(p => {
+      const curCat = state.primerPathFilter || 'all';
+      const eraPaths = READING_PATHS.filter(p => {
         const cnt30 = p.books.filter(bid => BOOK_MAP[bid] && is30kPrequelBook(BOOK_MAP[bid])).length;
         const cnt40 = p.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid])).length;
         if (curScope === 'all') return true;
         if (curScope === '30k') return cnt30 > 0;
-        // Default 40K view hides strictly/predominantly 30K prequel spines (heresy-spine, scouring-bridge)
         return cnt40 > cnt30;
       });
+      const filterBar = document.getElementById('primer-path-filter-bar');
+      const filterDefs = [
+        { id: 'all', en: 'All', zh: '全部' },
+        { id: 'starter', en: 'Starter', zh: '入门' },
+        { id: 'm42', en: 'M42', zh: 'M42 主线' },
+        { id: '30k', en: '30K', zh: '30K 前传' },
+        { id: 'faction', en: 'Faction', zh: '阵营视角' }
+      ];
+      const pathsToShow = curCat === 'all'
+        ? eraPaths
+        : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'faction') === curCat);
+      if (filterBar) {
+        filterBar.innerHTML = filterDefs.map(fd => {
+          const cnt = fd.id === 'all' ? eraPaths.length : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'faction') === fd.id).length;
+          if (fd.id !== 'all' && cnt === 0) return '';
+          const act = curCat === fd.id;
+          return `<button type="button" data-path-cat="${fd.id}" aria-pressed="${act}" class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${act ? 'bg-[var(--primary)] text-white border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">${isZh() ? fd.zh : fd.en} <span class="font-mono tabular-nums opacity-75">${cnt}</span></button>`;
+        }).join('');
+        filterBar.querySelectorAll('[data-path-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.primerPathFilter = btn.getAttribute('data-path-cat') || 'all';
+            renderReadingPaths();
+          });
+        });
+      }
       const hidden30kPathsCount = curScope === '40k'
-        ? READING_PATHS.length - pathsToShow.length
+        ? READING_PATHS.length - eraPaths.length
         : 0;
       const heading = document.getElementById('primer-paths-heading');
       if (heading) {
         heading.textContent = curScope === '30k'
-          ? (isZh() ? `${pathsToShow.length} 条 30K 前传阅读路线` : `${pathsToShow.length} 30K Prequel Reading Paths`)
+          ? (isZh() ? `${pathsToShow.length} 条 30K 前传路线` : `${pathsToShow.length} 30K Reading Paths`)
           : (curScope === '40k'
-            ? (isZh() ? `${pathsToShow.length} 条 40K 精选阅读路线` : `${pathsToShow.length} 40K Reading Paths`)
-            : (isZh() ? `${pathsToShow.length} 条精选阅读路线` : `${pathsToShow.length} Curated Reading Paths`));
+            ? (isZh() ? `${pathsToShow.length} 条 40K 精选路线` : `${pathsToShow.length} 40K Reading Paths`)
+            : (isZh() ? `${pathsToShow.length} 条精选路线` : `${pathsToShow.length} Curated Reading Paths`));
       }
       const container = document.getElementById('reading-paths-grid');
       const cardsMarkup = pathsToShow.map(rawPath => {
@@ -10813,24 +10866,26 @@
           ? path.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid]))
           : path.books;
         const lastBookId = displayBooks[displayBooks.length - 1] || rawPath.books[rawPath.books.length - 1];
+        const tagPair = PATH_SHORT_TAGLINES[rawPath.id];
+        const shortDesc = tagPair ? (isZh() ? tagPair[1] : tagPair[0]) : path.desc;
         return `
-        <div id="guide-path-${escapeHtml(path.id)}" data-guide-path="${escapeHtml(path.id)}" class="bg-[var(--content)] rounded-xl p-4 border border-[var(--card-border)] flex flex-col justify-between gap-4 transition-colors">
-          <div class="space-y-2">
+        <div id="guide-path-${escapeHtml(path.id)}" data-guide-path="${escapeHtml(path.id)}" class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] flex flex-col justify-between gap-3 transition-colors">
+          <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${escapeHtml(path.name)}</h3>
-              <span class="px-2 py-1 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(path.name)}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
                 ${escapeHtml(path.badge)} · <span class="font-mono tabular-nums">${displayBooks.length}</span>
               </span>
             </div>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(path.desc)}</p>
+            <p class="text-xs text-[var(--muted-foreground)] leading-snug" title="${escapeHtml(path.desc)}">${escapeHtml(shortDesc)}</p>
             ${hidden30Books.length ? `
               <button type="button" data-path-jump-30k="${escapeHtml(hidden30Books[0])}" class="cross-era-pill">
                 <span>↶</span>
-                <span>${isZh() ? `含 ${hidden30Books.length} 部 30K 前传步骤（点击切换查看）` : `+ ${hidden30Books.length} prequel ${hidden30Books.length === 1 ? 'step' : 'steps'} in 30K Era`}</span>
+                <span>${isZh() ? `含 ${hidden30Books.length} 部 30K 前传步骤（点击切换）` : `+${hidden30Books.length} in 30K Era`}</span>
                 <span>→</span>
               </button>
             ` : ''}
-            <div class="flex flex-wrap items-center gap-2 pt-2">
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
               ${displayBooks.map((bid, i) => {
                 const bk = BOOK_MAP[bid];
                 const is30 = is30kPrequelBook(bk);
@@ -10838,23 +10893,23 @@
                   ? '<span class="era-badge era-badge--30k" style="font-size:9px;padding:0 5px;">30K</span>'
                   : (curScope === '30k' && !is30 ? '<span class="era-badge era-badge--40k" style="font-size:9px;padding:0 5px;">40K</span>' : '');
                 return `
-                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" class="path-book-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
                     <span class="font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${i + 1}.</span>
                     <span>${escapeHtml(tBookTitle(bk))}</span>
                     ${eraTag}
                   </button>
                 `;
-              }).join('<span class="text-xs text-[var(--muted-foreground)]">→</span>')}
+              }).join('<span class="text-[11px] text-[var(--muted-foreground)]">→</span>')}
             </div>
           </div>
           <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-end gap-2">
             ${lastBookId ? `
-              <button type="button" data-slice-book="${escapeHtml(lastBookId)}" class="slice-path-btn ui-btn-secondary text-xs">
-                ${ui('Path Slicer to Finale', '切片直达终章')}
+              <button type="button" data-slice-book="${escapeHtml(lastBookId)}" class="slice-path-btn ui-btn-secondary text-xs py-1">
+                ${ui('Slice Finale', '切片终章')}
               </button>
             ` : ''}
-            <button type="button" data-highlight-path="${path.id}" class="highlight-path-btn ui-btn-primary text-xs">
-              ${ui('Highlight Path in Graph →', '在图谱中高亮该路线 →')}
+            <button type="button" data-highlight-path="${path.id}" class="highlight-path-btn ui-btn-primary text-xs py-1">
+              ${ui('Highlight Path →', '高亮路线 →')}
             </button>
           </div>
         </div>
