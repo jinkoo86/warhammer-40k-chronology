@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Interactive Warhammer 40,000 Black Library reading chronology across 475 works, 45 omnibuses, 7 eras, 5 faction tracks, 41 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
-  <meta property="og:title" content="Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas" />
+  <meta name="description" content="Unofficial, non-commercial reading guide and chronology visualizer for Warhammer 40,000 and Black Library novels across 475 works, 45 omnibuses, 7 eras, 5 faction tracks, 41 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
+  <meta property="og:title" content="Unofficial Reading Guide &amp; Chronology for Warhammer 40,000" />
   <meta property="og:description" content="Explore 475 Warhammer 40,000 novels, anthologies, novellas, and short stories across 6 views: Start Here, Chronology Graph, Data Table, Tier List, Galaxy Map, and Major Shifts." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M16 5l2.2 8.8L27 16l-8.8 2.2L16 27l-2.2-8.8L5 16l8.8-2.2z' fill='%232563eb'/%3E%3C/svg%3E" />
-  <title>Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas</title>
+  <title>Unofficial Reading Guide &amp; Chronology for Warhammer 40,000</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -2693,6 +2693,208 @@
       color: var(--muted-foreground);
     }
 
+    /* Data Table -> Author Lanes Sub-Tab */
+    .author-collab-strip {
+      background: color-mix(in srgb, var(--content) 82%, var(--card));
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .author-collab-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .author-collab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .author-collab-chip:hover,
+    .author-collab-chip:focus-visible {
+      border-color: var(--lane-accent, var(--primary));
+      background: color-mix(in srgb, var(--lane-accent, var(--primary)) 12%, var(--card));
+    }
+    .author-collab-sep {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      user-select: none;
+    }
+    .author-lanes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 767px) {
+      .author-lanes-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+    }
+    .author-lane-card {
+      background: color-mix(in srgb, var(--card) 86%, var(--content));
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--lane-accent, var(--primary));
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .author-lane-card:hover {
+      border-color: color-mix(in srgb, var(--lane-accent, var(--primary)) 55%, var(--card-border));
+      border-top-color: var(--lane-accent, var(--primary));
+    }
+    .author-lane-card.is-pulse {
+      box-shadow: 0 0 0 2px var(--lane-accent, var(--primary)), 0 10px 26px -10px color-mix(in srgb, var(--lane-accent, var(--primary)) 45%, transparent);
+    }
+    .author-lane-focus-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--content);
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+    }
+    .author-lane-synergy {
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--content) 75%, transparent);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    /* M42 Core Spine Highway & Parallel Tracks */
+    .m42-highway {
+      position: relative;
+      padding-left: 14px;
+      border-left: 2px solid color-mix(in srgb, var(--primary) 42%, var(--card-border));
+    }
+    .m42-highway-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .m42-highway.is-spine-only .m42-highway-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    @media (max-width: 1023px) {
+      .m42-highway-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .m42-highway {
+        padding-left: 10px;
+      }
+    }
+    .m42-spine-card {
+      background: color-mix(in srgb, var(--card) 92%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--card-border));
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-width: 0;
+    }
+    .m42-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .m42-parallel-desktop {
+      display: none;
+    }
+    .parallel-mobile-accordion {
+      display: block;
+    }
+    @media (min-width: 1024px) {
+      .m42-parallel-desktop {
+        display: flex;
+      }
+      .parallel-mobile-accordion {
+        display: none;
+      }
+      .m42-parallel-branch {
+        position: relative;
+        padding-left: 18px;
+      }
+      .m42-parallel-branch::before {
+        content: "";
+        position: absolute;
+        left: -24px;
+        top: 22px;
+        width: 42px;
+        border-top: 2px dashed color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+      }
+    }
+    .m42-parallel-card {
+      background: color-mix(in srgb, var(--content) 76%, transparent);
+      border: 1px dashed var(--card-border);
+      border-left: 3px solid var(--track-accent, var(--muted-foreground));
+      border-radius: 11px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .parallel-track-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.35;
+      white-space: nowrap;
+      border: 1px dashed color-mix(in srgb, var(--track-accent, var(--muted-foreground)) 55%, transparent);
+      color: var(--track-accent, var(--muted-foreground));
+      background: color-mix(in srgb, var(--track-accent, var(--muted-foreground)) 11%, transparent);
+    }
+    .m42-spine-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--link);
+      white-space: nowrap;
+    }
+    .book-card.is-related-parallel,
+    .horiz-node.is-related-parallel {
+      border-style: dashed !important;
+      border-color: var(--parallel-accent, var(--chart-6)) !important;
+      box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--parallel-accent, var(--chart-6)) 52%, transparent) !important;
+      opacity: 0.96 !important;
+    }
+
     /* Target-Book Prerequisite Slicer */
     .is-path-required {
       border-color: var(--primary) !important;
@@ -3156,6 +3358,259 @@
       background: color-mix(in srgb, var(--status-accent, var(--primary)) 16%, transparent);
       border: 1px solid color-mix(in srgb, var(--status-accent, var(--primary)) 42%, transparent);
     }
+    /* Edition vs. Novel Pacing (The Temporal Lag) — Major Shifts / M42 Frontlines */
+    .pacing-context-banner {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      border-left: 3px solid var(--warning);
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--foreground);
+    }
+    .pacing-gap-wrap {
+      container-type: inline-size;
+      width: 100%;
+    }
+    .pacing-gap-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      text-align: left;
+      font-size: 13px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--card) 72%, transparent);
+    }
+    .pacing-gap-table th {
+      padding: 11px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--content) 86%, transparent);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .pacing-gap-table td {
+      padding: 14px;
+      vertical-align: top;
+      line-height: 1.5;
+      border-bottom: 1px solid var(--card-border);
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+    .pacing-gap-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .pacing-gap-table tbody tr:hover td {
+      background: color-mix(in srgb, var(--content) 46%, transparent);
+    }
+    .pacing-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--pacing-accent, var(--primary)) 16%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--pacing-accent, var(--primary)) 44%, transparent);
+    }
+    .pacing-status-badge--wrapping_up {
+      --pacing-accent: var(--chart-2);
+    }
+    .pacing-status-badge--in_progress {
+      --pacing-accent: var(--warning);
+    }
+    .pacing-status-badge--early_tie_in {
+      --pacing-accent: var(--chart-3);
+    }
+    .pacing-status-badge--pending {
+      --pacing-accent: var(--muted-foreground);
+      border-style: dashed;
+    }
+    .pacing-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+    .pacing-progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 9999px;
+      background: color-mix(in srgb, var(--foreground) 12%, transparent);
+      overflow: hidden;
+    }
+    .pacing-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--pacing-accent, var(--primary));
+      transition: width 0.25s ease;
+    }
+    .pacing-book-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--primary) 14%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--primary) 38%, transparent);
+      cursor: pointer;
+      max-width: 100%;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+    .pacing-book-pill:hover {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 24%, var(--content));
+      transform: translateY(-1px);
+    }
+    .pacing-book-pill:focus-visible,
+    .pacing-spoiler-inline:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .pacing-book-fallback {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px dashed var(--card-border);
+      max-width: 100%;
+    }
+    .pacing-spoiler-inline {
+      display: inline;
+      padding: 0 4px;
+      margin-left: 2px;
+      border-radius: 6px;
+      border: 1px dashed color-mix(in srgb, var(--warning) 50%, transparent);
+      background: color-mix(in srgb, var(--warning) 10%, var(--content));
+      color: var(--foreground);
+      font: inherit;
+      cursor: pointer;
+      filter: blur(5px);
+      user-select: none;
+      transition: filter 0.18s ease;
+    }
+    @media (max-width: 767px) {
+      .pacing-gap-table {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        overflow: visible;
+      }
+      .pacing-gap-table colgroup,
+      .pacing-gap-table thead {
+        display: none;
+      }
+      .pacing-gap-table,
+      .pacing-gap-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+      }
+      .pacing-gap-table tr {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--card) 82%, transparent);
+        border: 1px solid var(--card-border);
+      }
+      .pacing-gap-table tbody tr:hover td {
+        background: transparent;
+      }
+      .pacing-gap-table td {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border-bottom: none;
+      }
+      .pacing-gap-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted-foreground);
+        margin-bottom: 4px;
+      }
+    }
+    @container (max-width: 680px) {
+      .pacing-gap-table {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        overflow: visible;
+      }
+      .pacing-gap-table colgroup,
+      .pacing-gap-table thead {
+        display: none;
+      }
+      .pacing-gap-table,
+      .pacing-gap-table tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+      }
+      .pacing-gap-table tr {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--card) 82%, transparent);
+        border: 1px solid var(--card-border);
+      }
+      .pacing-gap-table tbody tr:hover td {
+        background: transparent;
+      }
+      .pacing-gap-table td {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border-bottom: none;
+      }
+      .pacing-gap-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted-foreground);
+        margin-bottom: 4px;
+      }
+    }
+    @media (max-width: 639px) {
+      .pacing-book-pill {
+        min-height: 44px;
+        padding: 6px 12px;
+      }
+      .pacing-gap-table .spoiler-overlay-btn {
+        min-height: 44px;
+      }
+    }
     .retcon-details > summary {
       list-style: none;
       cursor: pointer;
@@ -3386,7 +3841,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=4023850d" />
+  <link rel="stylesheet" href="./assets/styles.css?v=e42c4ea9" />
 <style>
 :root {
   --background: #0f1115;
@@ -3413,12 +3868,14 @@
 </style>
   <link rel="canonical" href="https://jinkoo86.github.io/warhammer-40k-chronology/" />
   <meta property="og:url" content="https://jinkoo86.github.io/warhammer-40k-chronology/" />
-  <meta property="og:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/art/ultramarines-primarch.jpg" />
-  <meta property="og:image:alt" content="Warhammer 40,000 Chronology & Universe Atlas" />
+  <meta property="og:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Abstract preview card for the Unofficial Reading Guide and Chronology for Warhammer 40,000" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Warhammer 40,000 — Chronological Book Graph &amp; Universe Atlas" />
-  <meta name="twitter:description" content="Explore 475 Warhammer 40,000 novels, anthologies, novellas, and short stories across Start Here, Chronology Graph, Data Table, Tier List, Galaxy Map, and Major Shifts." />
-  <meta name="twitter:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/art/ultramarines-primarch.jpg" />
+  <meta name="twitter:title" content="Unofficial Reading Guide &amp; Chronology for Warhammer 40,000" />
+  <meta name="twitter:description" content="Unofficial, non-commercial reading guide exploring 475 Warhammer 40,000 novels, anthologies, novellas, and short stories across Start Here, Chronology Graph, Data Table, Tier List, Galaxy Map, and Major Shifts." />
+  <meta name="twitter:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/og-card.png" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -3431,8 +3888,11 @@
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
             <h1 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
-              Warhammer 40,000 Chronology
+              Unofficial Chronology for Warhammer 40,000
             </h1>
+            <span id="unofficial-fan-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--warning)] border border-[var(--card-border)]" title="Non-commercial fan-made reading guide — not affiliated with Games Workshop Ltd.">
+              Unofficial Fan Guide
+            </span>
             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-mono font-medium bg-[var(--content)] text-[var(--muted-foreground)]" title="30th to 42nd Millennium — 12,000+ years of in-universe history">
               M30 → M42
             </span>
@@ -3715,6 +4175,11 @@
                 <span>Omnibus link</span>
                 <span id="count-omni" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
               </button>
+              <button type="button" id="toggle-parallel-link-btn" data-link-type="parallel" class="legend-toggle-btn is-off" aria-pressed="false" title="Toggle optional M42 Parallel Tracks anchored alongside the 8-book Core Spine (synced with Scope)">
+                <svg class="w-5 h-3" viewBox="0 0 24 12"><line x1="0" y1="6" x2="19" y2="6" stroke="var(--chart-2)" stroke-width="1.8" stroke-dasharray="3 3" /><polygon points="17,3 23,6 17,9" fill="var(--chart-2)" /></svg>
+                <span>Parallel</span>
+                <span id="count-parallel" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+              </button>
             </div>
             <span class="hidden sm:inline-block ui-divider-v"></span>
             <div class="inline-flex items-center gap-3">
@@ -3788,9 +4253,10 @@
       <section id="view-table" role="tabpanel" aria-labelledby="tab-btn-table" class="hidden ui-panel overflow-hidden">
         <div class="px-4 py-2.5 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--content)]">
           <div class="flex flex-wrap items-center gap-3">
-            <div class="ui-seg-group shrink-0" role="tablist" aria-label="Data Table views">
-              <button type="button" role="tab" id="table-subtab-books" data-table-sub="books" aria-selected="true" class="ui-seg-btn is-active px-3">Books</button>
-              <button type="button" role="tab" id="table-subtab-authors" data-table-sub="authors" aria-selected="false" class="ui-seg-btn px-3">Authors</button>
+            <div class="ui-seg-group shrink-0 flex-wrap" role="tablist" aria-label="Data Table views">
+              <button type="button" role="tab" id="table-subtab-books" data-table-sub="books" aria-selected="true" class="ui-seg-btn is-active px-2.5 sm:px-3">Books</button>
+              <button type="button" role="tab" id="table-subtab-authors" data-table-sub="authors" aria-selected="false" class="ui-seg-btn px-2.5 sm:px-3">Authors</button>
+              <button type="button" role="tab" id="table-subtab-lanes" data-table-sub="author-lanes" aria-selected="false" class="ui-seg-btn px-2.5 sm:px-3">Author Lanes</button>
             </div>
             <div id="table-sub-hint" class="text-xs font-medium text-[var(--foreground)] hidden sm:block">
               Chronological Database <span class="text-[var(--muted-foreground)] font-normal">· Click headers to sort, click row to inspect</span>
@@ -3799,6 +4265,8 @@
           <div id="table-count-label" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
         </div>
         <div id="table-gw-bar" class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center gap-1.5 bg-[var(--content)]/60"></div>
+        <div id="table-parallel-bar" class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center gap-1.5 bg-[var(--content)]/45"></div>
+        <div id="table-author-filter-bar" class="hidden px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs bg-[var(--content)]"></div>
         <div id="table-subview-books" class="w-full table-scroll-wrap custom-scroll">
           <table class="books-data-table w-full text-left border-collapse">
             <thead>
@@ -3819,6 +4287,7 @@
         </div>
         <div id="table-subview-authors" class="hidden p-4 space-y-4"></div>
         <div id="table-subview-author" class="hidden p-4 space-y-4"></div>
+        <div id="table-subview-lanes" class="hidden p-4 space-y-4"></div>
       </section>
 
       <!-- TAB 3: UNIVERSE PRIMER & READING PATHS -->
@@ -3908,6 +4377,9 @@
             Open Start Here →
           </button>
         </div>
+
+        <!-- M42 Core Spine (8 Books) & Parallel Tracks Highway -->
+        <div id="m42-spine-parallel-section" class="ui-panel p-5 sm:p-6 space-y-5"></div>
 
         <!-- Curated Reading Paths -->
         <div id="primer-paths-section" class="ui-panel p-6 space-y-6">
@@ -4074,7 +4546,7 @@
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div class="space-y-1.5 max-w-4xl">
           <p>
-            Unofficial fan-made reading guide &amp; chronology visualizer. Warhammer 40,000, Black Library, and all associated titles and marks belong to Games Workshop Ltd.
+            Unofficial, non-commercial fan-made reading guide &amp; chronology visualizer — not affiliated with, endorsed, or sponsored by Games Workshop Ltd. Warhammer 40,000, Black Library, and all associated titles and trademarks belong to their respective owners.
           </p>
           <p id="colophon-sources" class="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span id="colophon-sources-label">Sources:</span>
@@ -4099,11 +4571,11 @@
           </p>
         </div>
         <div id="footer-credit-mount" class="shrink-0 sm:text-right">
-          <div class="site-colophon-credit" data-component="FooterCredit" aria-label="Crafted by JIN, version 0.04, Built with Antigravity, 2026">
+          <div class="site-colophon-credit" data-component="FooterCredit" aria-label="Crafted by JIN, version 0.05, Built with Antigravity, 2026">
             <div class="site-colophon-credit-row">
               <span class="site-colophon-prefix">Crafted by</span>
               <span class="site-colophon-name">JIN</span>
-              <span class="site-colophon-ver"><span class="site-colophon-dot" aria-hidden="true"></span>v0.04</span>
+              <span class="site-colophon-ver"><span class="site-colophon-dot" aria-hidden="true"></span>v0.05</span>
             </div>
             <div class="site-colophon-meta">
               <span>Built with Antigravity</span>
@@ -4154,9 +4626,9 @@
   </div>
 
   <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=7f2c79a2';</script>
-  <script src="./assets/data/catalog.js?v=9df413e8"></script>
+  <script src="./assets/data/catalog.js?v=6cab5109"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
-  <script src="./assets/data/majorShifts.js?v=3fa8e2e6"></script>
-  <script src="./assets/js/app.js?v=30aee8fa"></script>
+  <script src="./assets/data/majorShifts.js?v=8f0bed9f"></script>
+  <script src="./assets/js/app.js?v=7ff6090b"></script>
 </body>
 </html>

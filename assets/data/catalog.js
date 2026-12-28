@@ -930,6 +930,1691 @@ window.W40K_CATALOG = {
       { id: 'infinite-and-divine', vibe: 'Alien Feud', hook: 'Funny millennia-long rivalry', color: 'var(--chart-3)' },
       { id: 'soul-hunter', vibe: 'Villain POV', hook: 'Anti-hero Chaos renegades', color: 'var(--chart-6)' }
     ],
+  AUTHOR_LANES: [
+  {
+    "id": "guy-haley",
+    "authorName": "Guy Haley",
+    "shortName": "Haley",
+    "laneCategory": "core",
+    "accent": "var(--primary)",
+    "collabRole": "Frontline & Tech",
+    "zhCollabRole": "前线与科技主线",
+    "laneTitle": "M42 Frontline & Macro Spine",
+    "zhLaneTitle": "M42 前线与宏观主线",
+    "focusAreas": [
+      "Indomitus Crusade",
+      "Primaris & Cawl",
+      "Blood Angels & Pariah Nexus"
+    ],
+    "zhFocusAreas": [
+      "不屈远征",
+      "原铸星际战士与考尔",
+      "圣血天使与贱民星域"
+    ],
+    "toneGenre": "Military SF / Macro Plot",
+    "zhToneGenre": "军事科幻 / 宏观主线",
+    "eraStrength": "M42 Primary",
+    "zhEraStrength": "M42 主力",
+    "description": "Drives the forward momentum of modern M42 fiction, handling flagship Indomitus Crusade campaigns, Belisarius Cawl science threads, Blood Angels survival, and Necron Pariah Nexus fronts.",
+    "zhDescription": "推动现代 M42 主线前进的核心执笔，统筹不屈远征旗舰战役、考尔科技暗线、圣血天使存续以及太空死灵贱民星域战线。",
+    "synergyNote": "Hands off post-Crusade political fallout and Terran intrigue to Chris Wraight while building directly on Dan Abnett’s macro bookends.",
+    "zhSynergyNote": "将远征后的帝国政治余波与泰拉权谋交接给克里斯·雷特，并直接承接丹·阿布内特搭起的宏观架构。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "M42 Core Spine",
+      "Dawn of Fire & Dark Imperium",
+      "Belisarius Cawl"
+    ],
+    "zhSpecialty": [
+      "M42 核心主线",
+      "火炬黎明与黑暗帝国",
+      "贝利撒留·考尔"
+    ],
+    "focusNote": "M42 core spine (Dawn of Fire, Dark Imperium, Belisarius Cawl / Archmagos, Raldoron: Revenant).",
+    "zhFocusNote": "M42 核心主线支柱（《火炬黎明》《黑暗帝国》《考尔 / 大贤者》《拉尔多隆：复仇灵》）。"
+  },
+  {
+    "id": "chris-wraight",
+    "authorName": "Chris Wraight",
+    "shortName": "Wraight",
+    "laneCategory": "core",
+    "accent": "var(--warning)",
+    "collabRole": "Terra Politics",
+    "zhCollabRole": "泰拉政治与权谋",
+    "laneTitle": "Terra Politics & Post-Heresy Origins",
+    "zhLaneTitle": "泰拉政治与战后起源",
+    "focusAreas": [
+      "High Lords & Terra",
+      "Custodes, Inquisition & Death Guard",
+      "The Scouring"
+    ],
+    "zhFocusAreas": [
+      "泰拉高领主",
+      "禁军 / 审判庭 / 死亡守卫",
+      "大清洗纪元"
+    ],
+    "toneGenre": "Political Thriller / Gothic Noir",
+    "zhToneGenre": "政治惊悚 / 哥特黑色",
+    "eraStrength": "M31 & M41–M42",
+    "zhEraStrength": "M31 与 M41–M42",
+    "description": "Grounds the Imperium’s inner institutions—High Lords, Adeptus Custodes, and Terran Inquisition—while giving the Death Guard eerie weight and charting the post-Heresy Scouring.",
+    "zhDescription": "刻画帝国中枢机构——泰拉高领主、帝国禁军与泰拉审判庭，同时赋予死亡守卫阴森厚重感并执笔荷鲁斯之乱后的大清洗。",
+    "synergyNote": "Interlocks directly with Guy Haley’s Indomitus frontline from the Terran political side and shares Solar/Inquisition intrigue lanes with John French.",
+    "zhSynergyNote": "从泰拉政治视角与盖伊·黑利的不屈前线紧密咬合，并与约翰·弗伦奇共享太阳系与审判庭谍战线索。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "Terra Politics",
+      "Death Guard",
+      "The Scouring"
+    ],
+    "zhSpecialty": [
+      "泰拉政治",
+      "死亡守卫",
+      "大清洗纪元"
+    ],
+    "focusNote": "Terra politics, Death Guard, and The Scouring (Vaults of Terra, Watchers of the Throne, Horus Lupercal: The Favoured Son).",
+    "zhFocusNote": "泰拉政治、死亡守卫与大清洗（《泰拉地窖》《王座守望者》《荷鲁斯：受宠之子》）。"
+  },
+  {
+    "id": "dan-abnett",
+    "authorName": "Dan Abnett",
+    "shortName": "Abnett",
+    "laneCategory": "core",
+    "accent": "var(--chart-1)",
+    "collabRole": "Arc Bookends",
+    "zhCollabRole": "宏观起承与收官",
+    "laneTitle": "Macro Arcs & Human-Scale Stakes",
+    "zhLaneTitle": "宏观起承与凡人视角",
+    "focusAreas": [
+      "Series Bookends",
+      "Inquisition & Astra Militarum",
+      "Yellow King / Valdor"
+    ],
+    "zhFocusAreas": [
+      "长篇开篇与收官",
+      "审判庭与星界军",
+      "黄衣之王 / 瓦尔多"
+    ],
+    "toneGenre": "Human-Scale Epic / Investigative Noir",
+    "zhToneGenre": "凡人史诗 / 侦探悬疑",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42 全跨度",
+    "description": "Opens and closes universe-defining sagas while anchoring 40K’s human perspective through frontline Guardsmen, Inquisitorial investigations, and long-horizon mysteries around Valdor and the King in Yellow.",
+    "zhDescription": "负责定义时代的大系列开篇与终章，以星界军士兵、审判庭调查线以及瓦尔多与黄衣之王的长线谜团锚定 40K 的人性重量。",
+    "synergyNote": "Sets the tonal foundation and trilogy/saga bookends that Guy Haley, Chris Wraight, and Aaron Dembski-Bowden expand across adjacent theaters.",
+    "zhSynergyNote": "确立基调与关键节点，由盖伊·黑利、克里斯·雷特与亚伦·登布斯基-鲍登在相邻战区展开延展。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "Macro-Arcs & Bookends",
+      "Eisenhorn / Bequin",
+      "Gaunt's Ghosts"
+    ],
+    "zhSpecialty": [
+      "宏观起承收官",
+      "艾森霍恩 / 贝奎因",
+      "冈特的幽灵"
+    ],
+    "focusNote": "Macro-arcs and series bookends (The End and the Death, Eisenhorn/Ravenor/Bequin, Gaunt's Ghosts).",
+    "zhFocusNote": "宏观史诗开篇与收官（《终焉与死亡》、艾森霍恩/拉文纳/贝奎因、《冈特的幽灵》）。"
+  },
+  {
+    "id": "aaron-dembski-bowden",
+    "authorName": "Aaron Dembski-Bowden",
+    "shortName": "ADB",
+    "laneCategory": "core",
+    "accent": "var(--chart-4)",
+    "collabRole": "Traitor Interiority",
+    "zhCollabRole": "叛徒内心与混沌视角",
+    "laneTitle": "Chaos & Traitor Interiority",
+    "zhLaneTitle": "混沌与叛徒内心刻画",
+    "focusAreas": [
+      "Night Lords",
+      "Black Legion",
+      "Humanized Traitor POVs"
+    ],
+    "zhFocusAreas": [
+      "午夜领主",
+      "黑色军团",
+      "立体化叛徒视角"
+    ],
+    "toneGenre": "Tragic Character Study",
+    "zhToneGenre": "悲剧人物深度刻画",
+    "eraStrength": "30K–M41",
+    "zhEraStrength": "30K–M41",
+    "description": "Turns Traitor Legions from flat villains into bitter, recognizable brotherhoods—defining how the Black Legion formed in the Eye of Terror and how broken renegades endure the Long War.",
+    "zhDescription": "将叛徒军团从脸谱化反派重塑为复杂而真实的兄弟连——定义黑色军团在恐惧之眼的崛起，以及破碎叛军在漫长战争中的挣扎。",
+    "synergyNote": "Provides the emotional counter-weight to Dan Abnett’s and John French’s Imperial perspectives across the Heresy, Scouring, and Long War.",
+    "zhSynergyNote": "在荷鲁斯之乱、大清洗与漫长战争中，与丹·阿布内特和约翰·弗伦奇的帝国视角形成强烈情感对照。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "GW Head of Narrative (40K)",
+      "Night Lords",
+      "Black Legion"
+    ],
+    "zhSpecialty": [
+      "GW 40K 叙事负责人",
+      "午夜领主",
+      "黑色军团"
+    ],
+    "focusNote": "GW Head of Narrative (40K); narrative direction and occasional short fiction (Night Lords, Black Legion).",
+    "zhFocusNote": "GW 40K 叙事负责人；把控宏观剧情方向并偶有中短篇佳作（《午夜领主》《黑色军团》）。"
+  },
+  {
+    "id": "john-french",
+    "authorName": "John French",
+    "shortName": "French",
+    "laneCategory": "core",
+    "accent": "var(--chart-6)",
+    "collabRole": "Espionage & Warp",
+    "zhCollabRole": "谍战与亚空间架构",
+    "laneTitle": "Espionage, Warp & Lore Architecture",
+    "zhLaneTitle": "谍战、亚空间与设定架构",
+    "focusAreas": [
+      "The Solar War",
+      "Ahriman & Thousand Sons",
+      "Sabotage & Timeline Precision"
+    ],
+    "zhFocusAreas": [
+      "太阳系之战",
+      "阿里曼与千子",
+      "潜伏破坏与时间线精度"
+    ],
+    "toneGenre": "Espionage / Arcane Thriller",
+    "zhToneGenre": "谍战 / 秘术惊悚",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Specializes in layered covert operations, Warp metaphysics, and tight chronological scaffolding—orchestrating the Siege of Terra’s orbital opening and Ahriman’s labyrinthine quests.",
+    "zhDescription": "擅长多层潜伏行动、亚空间秘术逻辑与严密时间线架构——统筹泰拉围城战的轨道序幕以及阿里曼错综复杂的寻秘之路。",
+    "synergyNote": "Pairs tightly with Chris Wraight on Terran intelligence/Scouring continuity and connects Heresy-era structural setups to M41/M42 chaos plots.",
+    "zhSynergyNote": "与克里斯·雷特在泰拉情报与大清洗衔接上配合紧密，并将 30K 埋线串联至 M41/M42 混沌暗线。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "Horus Heresy / Siege",
+      "Ahriman",
+      "Sigismund"
+    ],
+    "zhSpecialty": [
+      "荷鲁斯之乱 / 围城战",
+      "阿里曼",
+      "西吉斯蒙德"
+    ],
+    "focusNote": "Horus Heresy / Siege of Terra, Ahriman, and Sigismund.",
+    "zhFocusNote": "荷鲁斯之乱与泰拉围城战、阿里曼系列与西吉斯蒙德传记。"
+  },
+  {
+    "id": "graham-mcneill",
+    "authorName": "Graham McNeill",
+    "shortName": "McNeill",
+    "laneCategory": "core",
+    "accent": "var(--chart-3)",
+    "collabRole": "Classic Blockbusters",
+    "zhCollabRole": "经典大片与机械教",
+    "laneTitle": "Classic Blockbusters & Mechanicum",
+    "zhLaneTitle": "经典战争大片与机械教",
+    "focusAreas": [
+      "Armor & Titan Warfare",
+      "Mars Schism",
+      "Classic Ultramarines"
+    ],
+    "zhFocusAreas": [
+      "重装与泰坦会战",
+      "火星内战",
+      "经典极限战士"
+    ],
+    "toneGenre": "Widescreen Blockbuster / Military SF",
+    "zhToneGenre": "宏大战争大片 / 军事科幻",
+    "eraStrength": "30K & Classic 40K",
+    "zhEraStrength": "30K 与经典 40K",
+    "description": "Delivers widescreen set-piece warfare—Titan legions, siege lines, Mars’s Mechanicum schism, and the classic Ultramarines vs. Iron Warriors rivalry that shaped modern 40K scale.",
+    "zhDescription": "擅长大银幕式会战场面——泰坦军团对决、攻城防线、火星机械教分裂，以及奠定经典 40K 格局的极限战士与钢铁勇士宿怨。",
+    "synergyNote": "Established early Heresy, Mechanicum, and Ultramarines pillars that Guy Haley and Chris Wraight later inherited for Era Indomitus.",
+    "zhSynergyNote": "奠定了早期荷鲁斯之乱、机械教与极限战士的经典支柱，后续由盖伊·黑利与克里斯·雷特在不屈纪元中承接延续。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "Uriel Ventris",
+      "Horus Heresy Saga",
+      "Siege of Terra Novellas"
+    ],
+    "zhSpecialty": [
+      "乌列尔·文崔斯",
+      "荷鲁斯之乱",
+      "泰拉围城中篇"
+    ],
+    "focusNote": "Uriel Ventris, Horus Heresy Saga, and Siege of Terra novellas.",
+    "zhFocusNote": "极限战士乌列尔·文崔斯、荷鲁斯之乱经典长篇与泰拉围城中篇。"
+  },
+  {
+    "id": "gav-thorpe",
+    "authorName": "Gav Thorpe",
+    "shortName": "Thorpe",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-2)",
+    "laneTitle": "Aeldari Worldbuilding, Dark Angels & Long-Arc Pillars",
+    "zhLaneTitle": "灵族世界观、暗黑天使与长线基石",
+    "focusAreas": [
+      "Craftworld Aeldari",
+      "Dark Angels & The Unforgiven",
+      "Last Chancers & Heresy"
+    ],
+    "zhFocusAreas": [
+      "方舟灵族设定",
+      "暗黑天使与不可饶恕者",
+      "死囚军团与大叛乱"
+    ],
+    "toneGenre": "Lore-Rich Fantasy SF / Military",
+    "zhToneGenre": "厚重设定科幻 / 军事史诗",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Veteran GW studio designer and prolific novelist who shaped Craftworld Aeldari culture, Dark Angels secrecy, the penal-legion Last Chancers, and key Horus Heresy and Dawn of Fire milestones.",
+    "zhDescription": "资深 GW 工作室设计师兼高产作家，深刻塑造了方舟灵族文化、暗黑天使秘史、死囚军团以及荷鲁斯之乱与火炬黎明的关键节点。",
+    "synergyNote": "Laid foundational Dark Angels and Aeldari lore that Mike Brooks and modern M42 writers build upon.",
+    "zhSynergyNote": "搭建了暗黑天使与方舟灵族的经典设定地基，供迈克·布鲁克斯等现代 M42 作者继续延展。",
+    "status": "active",
+    "tier": "core_pillar",
+    "specialty": [
+      "Dawn of Fire",
+      "Dark Angels & Ynnari",
+      "Wolves of Norsca"
+    ],
+    "zhSpecialty": [
+      "火炬黎明",
+      "暗黑天使与死神军",
+      "诺斯卡之狼"
+    ],
+    "focusNote": "Dawn of Fire, Dark Angels, Ynnari, and Wolves of Norsca.",
+    "zhFocusNote": "《火炬黎明》、暗黑天使、死神军灵族与《诺斯卡之狼》。"
+  },
+  {
+    "id": "robert-rath",
+    "authorName": "Robert Rath",
+    "shortName": "Rath",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-3)",
+    "laneTitle": "High-Concept Xenos, Cadia & Espionage",
+    "zhLaneTitle": "高概念异形、卡迪亚与刺客谍战",
+    "focusAreas": [
+      "The Infinite and the Divine",
+      "Fall of Cadia",
+      "Officio Assassinorum"
+    ],
+    "zhFocusAreas": [
+      "无尽与神圣",
+      "卡迪亚之陨",
+      "刺客庭行动"
+    ],
+    "toneGenre": "Historical Epic / Razor Wit",
+    "zhToneGenre": "历史战役史诗 / 犀利机锋",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "Blends meticulous historical-campaign craft with sharp character comedy—delivering the definitive Necron rivalry in The Infinite and the Divine, the novelization of The Fall of Cadia, and Assassinorum: Kingmaker.",
+    "zhDescription": "将严谨的战史叙事与犀利角色喜剧融为一体——先后写出死灵神作《无尽与神圣》、《卡迪亚之陨》长篇版与《刺客庭：造王者》。",
+    "synergyNote": "Bridges the M41.999 Fall of Cadia hinge directly into Guy Haley and Chris Wraight’s Era Indomitus spine.",
+    "zhSynergyNote": "通过《卡迪亚之陨》将 M41.999 历史拐点直接衔接至盖伊·黑利与克里斯·雷特的不屈纪元主线。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Necrons",
+      "Officio Assassinorum",
+      "Fall of Cadia"
+    ],
+    "zhSpecialty": [
+      "太空死灵",
+      "刺客庭",
+      "卡迪亚之陨"
+    ],
+    "focusNote": "Necrons & Officio Assassinorum (The Infinite and the Divine, Assassinorum: Kingmaker, Assassinorum: Vendetta).",
+    "zhFocusNote": "太空死灵与帝国刺客庭（《无尽与神圣》《刺客庭：造王者》《刺客庭：复仇》）。"
+  },
+  {
+    "id": "mike-brooks",
+    "authorName": "Mike Brooks",
+    "shortName": "Brooks",
+    "laneCategory": "core",
+    "accent": "var(--chart-2)",
+    "collabRole": "Outsiders & Xenos",
+    "zhCollabRole": "异形与边缘回归者",
+    "laneTitle": "Xenos & Returning Outsiders",
+    "zhLaneTitle": "异形视角与回归局外人",
+    "focusAreas": [
+      "Ork POV & Momentum",
+      "Lion El'Jonson Return",
+      "Alpha Legion"
+    ],
+    "zhFocusAreas": [
+      "欧克蛮人视角与节奏",
+      "狮王莱恩回归",
+      "阿尔法军团"
+    ],
+    "toneGenre": "Kinetic Adventure / Dark Humor",
+    "zhToneGenre": "高能冒险 / 黑色幽默",
+    "eraStrength": "M42 Primary",
+    "zhEraStrength": "M42 主力",
+    "description": "Injects pace and irreverent voice into under-explored perspectives—leading modern Ork POV fiction, deceptive Alpha Legion capers, and Lion El’Jonson’s isolated M42 return in Imperium Nihilus.",
+    "zhDescription": "为较少被深入书写的阵营注入明快节奏与黑色幽默——领衔现代欧克视角、阿尔法军团诡计故事，以及狮王莱恩在暗黑帝国的孤身回归。",
+    "synergyNote": "Expands the Imperium Nihilus and Xenos outer fronts parallel to Guy Haley’s Imperium Sanctus campaigns.",
+    "zhSynergyNote": "与盖伊·黑利的神圣帝国主战场并行，向外拓展暗黑帝国与异形边疆叙事。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Orks",
+      "Alpha Legion",
+      "Lion El'Jonson"
+    ],
+    "zhSpecialty": [
+      "欧克蛮人",
+      "阿尔法军团",
+      "狮王莱恩"
+    ],
+    "focusNote": "Orks, Alpha Legion, and Lion El'Jonson (The Lion: Son of the Forest, Brutal Kunnin', Alpharius: Head of the Hydra).",
+    "zhFocusNote": "欧克蛮人、阿尔法军团与狮王莱恩（《森林之子》《粗暴狡猾》《九头蛇之首》）。"
+  },
+  {
+    "id": "nate-crowley",
+    "authorName": "Nate Crowley",
+    "shortName": "Crowley",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-2)",
+    "laneTitle": "Necron Tragedy & Ork Mythos",
+    "zhLaneTitle": "太空死灵悲剧与欧克史诗",
+    "focusAreas": [
+      "Necron Dynasties (Twice-Dead King)",
+      "Ghazghkull Thraka & Orks",
+      "Body Horror & Decay"
+    ],
+    "zhFocusAreas": [
+      "死灵王朝（两次死去的王）",
+      "加兹库尔与欧克蛮人",
+      "躯体异变与衰朽悲剧"
+    ],
+    "toneGenre": "Tragic Sci-Fi / Mythic Satire",
+    "zhToneGenre": "悲剧科幻 / 神话讽刺",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "Transforms Xenos from alien caricatures into unforgettable POV protagonists—charting the Flayer curse and dynastic decay in The Twice-Dead King and framing Ork mythos in Ghazghkull Thraka.",
+    "zhDescription": "将异形从扁平反派重塑为令人难忘的主角——在《两次死去的王》中刻画剥皮诅咒与王朝衰败，并在《加兹库尔·斯拉卡》中构建欧克神话。",
+    "synergyNote": "Pairs alongside Robert Rath as the modern Necron pillar and complements Mike Brooks on Ork POV fiction.",
+    "zhSynergyNote": "与罗伯特·拉斯并列现代太空死灵双璧，并在欧克蛮人视角上与迈克·布鲁克斯形成互补。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Necrons",
+      "Orks",
+      "Twice-Dead King"
+    ],
+    "zhSpecialty": [
+      "太空死灵",
+      "欧克蛮人",
+      "两次死去的王"
+    ],
+    "focusNote": "Necrons & Orks (The Twice-Dead King duology, Ghazghkull Thraka).",
+    "zhFocusNote": "太空死灵与欧克蛮人（《两次死去的王》双部曲、《加兹库尔·斯拉卡》）。"
+  },
+  {
+    "id": "robbie-macniven",
+    "authorName": "Robbie MacNiven",
+    "shortName": "MacNiven",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-3)",
+    "laneTitle": "Chapter Specialists, Void Warfare & Aeronautica",
+    "zhLaneTitle": "特色战团、虚空作战与帝国航空兵",
+    "focusAreas": [
+      "White Scars (The Last Hunt)",
+      "Exorcists (Oaths of Damnation)",
+      "Vagabond Squadron"
+    ],
+    "zhFocusAreas": [
+      "白色疤痕（最后狩猎）",
+      "驱魔人（诅咒之誓）",
+      "流浪者中队"
+    ],
+    "toneGenre": "Tactical Combat / Dark Mystery",
+    "zhToneGenre": "战术交锋 / 暗黑秘仪",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Known for sharp tactical pacing and distinctive Chapter cultures—covering White Scars against Tyranids in The Last Hunt, daemon-possessed Exorcists in Oaths of Damnation, and Imperial flyers in Vagabond Squadron.",
+    "zhDescription": "以凌厉战术节奏与独特战团文化著称——书写白色疤痕抗击泰伦《最后狩猎》、驱魔人战团《诅咒之誓》与帝国空军《流浪者中队》。",
+    "synergyNote": "Deepens loyalist Chapter diversity and Imperial Navy action across the Era Indomitus catalog.",
+    "zhSynergyNote": "在不屈纪元书目中持续丰富忠诚战团多样性与帝国海军航空兵战线。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Carcharodons",
+      "Space Marines",
+      "Vagabond Squadron"
+    ],
+    "zhSpecialty": [
+      "噬人鲨战团",
+      "星际战士",
+      "流浪者中队"
+    ],
+    "focusNote": "Carcharodons & Space Marines (Carcharodons: Grey Harvest, The Last Hunt, Oaths of Damnation).",
+    "zhFocusNote": "噬人鲨与特色星际战士战团（《噬人鲨：灰色收割》《最后狩猎》《诅咒之誓》）。"
+  },
+  {
+    "id": "steve-lyons",
+    "authorName": "Steve Lyons",
+    "shortName": "Lyons",
+    "laneCategory": "guard-horror",
+    "accent": "var(--muted-foreground)",
+    "laneTitle": "Death Korps of Krieg & Attrition Warfare",
+    "zhLaneTitle": "克里格死亡兵团与消耗战",
+    "focusAreas": [
+      "Death Korps of Krieg",
+      "Siege of Vraks",
+      "Grim Attrition"
+    ],
+    "zhFocusAreas": [
+      "克里格死亡兵团",
+      "弗拉克斯围城战",
+      "冷峻堑壕消耗战"
+    ],
+    "toneGenre": "Bleak Trench Warfare / Tragedy",
+    "zhToneGenre": "冷峻堑壕战 / 悲剧写实",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "The defining voice of the Death Korps of Krieg—capturing faceless fatalism, gas-masked trench attrition, and the human cost of industrial war from Dead Men Walking through Krieg and Siege of Vraks.",
+    "zhDescription": "克里格死亡兵团的标志性执笔——从《行尸走肉》到《克里格》与《弗拉克斯围城战》，精准捕捉防毒面具下的宿命主义与工业绞肉机。",
+    "synergyNote": "Broadens the Imperial Guard lane alongside Dan Abnett and Justin D. Hill with stark, unsentimental siege horror.",
+    "zhSynergyNote": "与丹·阿布内特、贾斯汀·D·希尔共同拓宽星界军光谱，呈现最冷酷克制的围城消耗战。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Death Korps of Krieg",
+      "Attrition Warfare",
+      "Siege of Vraks"
+    ],
+    "zhSpecialty": [
+      "克里格死亡兵团",
+      "消耗战",
+      "弗拉克斯围城战"
+    ],
+    "focusNote": "Death Korps of Krieg (Dead Men Walking, Krieg, Siege of Vraks, Cult of Sacrifice).",
+    "zhFocusNote": "克里格死亡兵团（《行尸走肉》《克里格》《弗拉克斯围城战》《献祭教派》）。"
+  },
+  {
+    "id": "jude-reid",
+    "authorName": "Jude Reid",
+    "shortName": "Reid",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-6)",
+    "laneTitle": "Rising M42 Flagships: Sororitas, Cadia & Chaos",
+    "zhLaneTitle": "新生代 M42 旗舰：修女、卡迪亚与混沌",
+    "focusAreas": [
+      "Morvenn Vahl (Sororitas)",
+      "Creed: Ashes of Cadia",
+      "Fulgrim: The Perfect Son"
+    ],
+    "zhFocusAreas": [
+      "莫雯·瓦尔（战斗修女）",
+      "克里德：卡迪亚之灰",
+      "福格瑞姆：完美之子"
+    ],
+    "toneGenre": "High-Stakes Character Epic",
+    "zhToneGenre": "高张力人物史诗",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Fast-rising M42 anchor entrusted with headline faction protagonists—leading Ursula Creed’s return to Cadia’s ruins, Abbess Sanctorum Morvenn Vahl, and Fulgrim’s modern Emperor’s Children showcase.",
+    "zhDescription": "迅速崛起的 M42 核心新锐，接连执笔厄休拉·克里德重返卡迪亚废墟、修女大修女长莫雯·瓦尔以及福格瑞姆现代帝皇之子旗舰长篇。",
+    "synergyNote": "Advances current 10th-Edition faction spotlights across Astra Militarum, Adepta Sororitas, and Chaos.",
+    "zhSynergyNote": "在星界军、战斗修女与混沌三大阵营中同步推进当前第十版焦点人物主线。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Horus Heresy Characters",
+      "Sororitas & Cadia",
+      "M42 Flagships"
+    ],
+    "zhSpecialty": [
+      "大叛乱人物志",
+      "战斗修女与卡迪亚",
+      "M42 旗舰长篇"
+    ],
+    "focusNote": "Horus Heresy characters & 40K (Hibou Khan: Seeker of Atonement, Morvenn Vahl, Fulgrim: The Perfect Son).",
+    "zhFocusNote": "荷鲁斯之乱人物与现代 40K（《希布可汗：赎罪寻觅者》《莫雯·瓦尔》《福格瑞姆：完美之子》）。"
+  },
+  {
+    "id": "james-swallow",
+    "authorName": "James Swallow",
+    "shortName": "Swallow",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-4)",
+    "laneTitle": "Heresy Turning Points, Death Guard & Sororitas",
+    "zhLaneTitle": "大叛乱转折点、死亡守卫与战斗修女",
+    "focusAreas": [
+      "Flight of the Eisenstein & Buried Dagger",
+      "Blood Angels Classics",
+      "Sisters of Battle"
+    ],
+    "zhFocusAreas": [
+      "艾森斯坦号逃亡与埋藏之刃",
+      "经典圣血天使",
+      "战斗修女经典"
+    ],
+    "toneGenre": "Action Thriller / Dramatic Tragedy",
+    "zhToneGenre": "动作惊悚 / 戏剧悲剧",
+    "eraStrength": "30K & M41",
+    "zhEraStrength": "30K 与 M41",
+    "description": "Bookended the Horus Heresy’s Death Guard arc from Nathaniel Garro’s desperate escape in The Flight of the Eisenstein to Mortarion’s fall in The Buried Dagger, alongside landmark Sisters of Battle and Blood Angels novels.",
+    "zhDescription": "以《艾森斯坦号逃亡》与《埋藏之刃》首尾包办大叛乱死亡守卫悲剧弧光，并写就战斗修女与圣血天使的早期经典名篇。",
+    "synergyNote": "Established the Garro/Death Guard foundations that Chris Wraight later evolved in Warhawk and The Lords of Silence.",
+    "zhSynergyNote": "奠定加罗与死亡守卫的早期叙事基石，后续由克里斯·雷特在《战鹰》与《寂静领主》中推向巅峰。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Horus Heresy / Siege",
+      "Garro & Death Guard",
+      "Sisters of Battle"
+    ],
+    "zhSpecialty": [
+      "大叛乱 / 围城战",
+      "加罗与死亡守卫",
+      "战斗修女"
+    ],
+    "focusNote": "Horus Heresy / Siege of Terra (Garro, The Flight of the Eisenstein, Flames of Betrayal).",
+    "zhFocusNote": "荷鲁斯之乱与泰拉围城战（加罗线、《艾森斯坦号逃亡》《背叛之焰》）。"
+  },
+  {
+    "id": "nick-kyme",
+    "authorName": "Nick Kyme",
+    "shortName": "Kyme",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--warning)",
+    "laneTitle": "Salamanders, Dawn of Fire & Anthology Stewardship",
+    "zhLaneTitle": "火蜥蜴、火炬黎明与选集统筹",
+    "focusAreas": [
+      "Salamanders & Vulkan",
+      "Dawn of Fire",
+      "Heresy Anthologies"
+    ],
+    "zhFocusAreas": [
+      "火蜥蜴与伏尔甘",
+      "火炬黎明主线",
+      "大叛乱选集统筹"
+    ],
+    "toneGenre": "Heroic Siege / Mythic Duty",
+    "zhToneGenre": "悲壮守城 / 神话职责",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Longtime Black Library editor and the chief chronicler of the XVIII Legion—spanning the Tome of Fire trilogy, Vulkan’s Horus Heresy arc, and Dawn of Fire: The Iron Kingdom.",
+    "zhDescription": "资深黑图书馆编辑兼第十八军团首席执笔，作品横跨《烈焰之书》三部曲、荷鲁斯之乱伏尔甘线以及《火炬黎明：钢铁王国》。",
+    "synergyNote": "Steered numerous Heresy anthologies while linking classic Chapter lore into Guy Haley’s Dawn of Fire spine.",
+    "zhSynergyNote": "统筹多部荷鲁斯之乱选集，并将经典初创战团脉络无缝接入盖伊·黑利的火炬黎明主线。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Salamanders",
+      "Horus Heresy",
+      "Ultramarines"
+    ],
+    "zhSpecialty": [
+      "火蜥蜴",
+      "荷鲁斯之乱",
+      "极限战士"
+    ],
+    "focusNote": "Salamanders, Horus Heresy, and Ultramarines (Knights of Macragge, Tome of Fire, Dawn of Fire).",
+    "zhFocusNote": "火蜥蜴、荷鲁斯之乱与极限战士（《马库拉格骑士》《烈焰之书》《火炬黎明》）。"
+  },
+  {
+    "id": "david-guymer",
+    "authorName": "David Guymer",
+    "shortName": "Guymer",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-4)",
+    "laneTitle": "Iron Hands, Primarchs & Berserker Chaos",
+    "zhLaneTitle": "钢铁之手、原体传记与狂怒混沌",
+    "focusAreas": [
+      "Iron Hands & Ferrus Manus",
+      "Angron: The Red Angel",
+      "The Beast Arises"
+    ],
+    "zhFocusAreas": [
+      "钢铁之手与费鲁斯",
+      "安格朗：赤红天使",
+      "野兽崛起"
+    ],
+    "toneGenre": "Brutal Transhuman / War",
+    "zhToneGenre": "冷峻超人改造 / 铁血战争",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Explores cold cybernetic logic and relentless fury—charting the Iron Hands’ post-Heresy trauma in Eye of Medusa and Voice of Mars, plus World Eaters savagery in Angron: The Red Angel.",
+    "zhDescription": "深入冰冷机械逻辑与无尽狂怒——在《美杜莎之眼》《火星之声》中刻画钢铁之手创伤，并在《安格朗：赤红天使》中展现吞世者凶威。",
+    "synergyNote": "Connects M31 Legion identity directly into M42 threats like Angron’s Arks of Omen return.",
+    "zhSynergyNote": "将 M31 军团基因创伤与性格底色一路延续至《恶兆方舟》时期安格朗重临等 M42 危机。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Primarchs",
+      "Iron Hands",
+      "Age of Sigmar"
+    ],
+    "zhSpecialty": [
+      "基因原体系列",
+      "钢铁之手",
+      "西格玛时代"
+    ],
+    "focusNote": "Primarchs & Age of Sigmar (Lion El'Jonson: Lord of the First, Ferrus Manus, Angron: The Red Angel).",
+    "zhFocusNote": "基因原体与西格玛时代（《第一军团之主》《费鲁斯·马努斯》《安格朗：赤红天使》）。"
+  },
+  {
+    "id": "david-annandale",
+    "authorName": "David Annandale",
+    "shortName": "Annandale",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-4)",
+    "laneTitle": "Gothic Horror, Yarrick & Multi-Author Events",
+    "zhLaneTitle": "哥特恐怖、亚瑞克与大型联动战役",
+    "focusAreas": [
+      "Commissar Yarrick",
+      "The Beast Arises",
+      "Warhammer Horror & Heresy"
+    ],
+    "zhFocusAreas": [
+      "亚瑞克政委传奇",
+      "野兽崛起系列",
+      "战锤恐怖与大叛乱"
+    ],
+    "toneGenre": "Gothic Horror / Operatic War",
+    "zhToneGenre": "哥特恐怖 / 歌剧式战争",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Brings theatrical gothic dread to major shared-universe events—chronicling Commissar Yarrick’s early campaigns, anchoring The Beast Arises, and writing dark Heresy and Warhammer Horror entries.",
+    "zhDescription": "擅长以戏剧化哥特阴郁氛围驾驭大型联动事件——记述亚瑞克政委早年征程，支撑《野兽崛起》并贡献多部大叛乱与恐怖小说。",
+    "synergyNote": "Fills key bridging chapters across The Beast Arises and Horus Heresy alongside Guy Haley and Gav Thorpe.",
+    "zhSynergyNote": "与盖伊·黑利、加夫·索普共同支撑《野兽崛起》与《荷鲁斯之乱》的多作者联动架构。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Warhammer Horror",
+      "Primarchs",
+      "40K Events"
+    ],
+    "zhSpecialty": [
+      "战锤恐怖",
+      "基因原体",
+      "40K 大型战役"
+    ],
+    "focusNote": "Horror, Primarchs & 40K (The Heretic Saint, Mortarion: The Pale King, Yarrick).",
+    "zhFocusNote": "哥特恐怖、基因原体与 40K（《异端圣人》《莫塔里安：苍白之王》《亚瑞克》）。"
+  },
+  {
+    "id": "darius-hinks",
+    "authorName": "Darius Hinks",
+    "shortName": "Hinks",
+    "laneCategory": "modern-m42",
+    "accent": "var(--primary)",
+    "laneTitle": "Edition Tie-Ins, Frontier Exploration & Spotlights",
+    "zhLaneTitle": "版本主题小说、边疆探索与人物志",
+    "focusAreas": [
+      "Leviathan (10th Ed)",
+      "Blackstone Fortress",
+      "Inquisition & Character Epics"
+    ],
+    "zhFocusAreas": [
+      "利维坦（第十版）",
+      "黑石要塞探索",
+      "审判庭与人物长篇"
+    ],
+    "toneGenre": "Cinematic Action / Pulp Adventure",
+    "zhToneGenre": "电影感动作 / 冒险探秘",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Handles high-profile edition launch tie-ins and frontier adventures—writing the 10th Edition Tyranid tie-in Leviathan, the Blackstone Fortress series, and Inquisitor Torquemada Coteaz in Daemonhammer.",
+    "zhDescription": "担纲重磅版本首发主题与边疆探险小说——执笔第十版泰伦主题作《利维坦》、《黑石要塞》系列以及审判官科特兹长篇《恶魔之锤》。",
+    "synergyNote": "Opens 10th Edition’s Fourth Tyrannic War frontier parallel to Guy Haley’s Indomitus core spine.",
+    "zhSynergyNote": "与盖伊·黑利的不屈远征主线并行，开启第十版第四次泰伦战争前线叙事。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Blood Angels (Mephiston)",
+      "10th Ed. Tie-Ins",
+      "Blackstone Fortress"
+    ],
+    "zhSpecialty": [
+      "圣血天使（墨菲斯顿）",
+      "第十版联动",
+      "黑石要塞"
+    ],
+    "focusNote": "Blood Angels (Mephiston trilogy) & 10th Ed. tie-ins (Leviathan, Blackstone Fortress).",
+    "zhFocusNote": "圣血天使（《墨菲斯顿》三部曲）与第十版主题联动（《利维坦》《黑石要塞》）。"
+  },
+  {
+    "id": "andy-clark",
+    "authorName": "Andy Clark",
+    "shortName": "Clark",
+    "laneCategory": "modern-m42",
+    "accent": "var(--primary)",
+    "laneTitle": "Imperial Knights, Chaos Heists & Dawn of Fire",
+    "zhLaneTitle": "帝国骑士、混沌劫案与火炬黎明",
+    "focusAreas": [
+      "Dawn of Fire: The Gate of Bones",
+      "Imperial Knights",
+      "Alpha Legion (Shroud of Night)"
+    ],
+    "zhFocusAreas": [
+      "火炬黎明：白骨之门",
+      "帝国骑士家族",
+      "阿尔法军团（夜幕之罩）"
+    ],
+    "toneGenre": "Tactical Action / High-Tempo Heist",
+    "zhToneGenre": "战术动作 / 快节奏劫案",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Delivers tight, fast-paced military action across Dawn of Fire Book 2 (The Gate of Bones), chivalric Imperial Knight houses (Kingsblade / Knightsblade), and the fan-favorite Alpha Legion heist Shroud of Night.",
+    "zhDescription": "以紧凑明快的军事动作见长，代表作包括《火炬黎明》第 2 部《白骨之门》、帝国骑士双部曲以及口碑极佳的阿尔法军团突袭《夜幕之罩》。",
+    "synergyNote": "Directly follows Guy Haley’s Avenging Son in Dawn of Fire while anchoring modern Imperial Knights fiction.",
+    "zhSynergyNote": "在《火炬黎明》中紧承盖伊·黑利的《复仇之子》，同时是现代帝国骑士题材的支柱作者。",
+    "status": "active",
+    "tier": "modern_regular",
+    "specialty": [
+      "Dawn of Fire",
+      "Imperial Knights",
+      "Astra Militarum"
+    ],
+    "zhSpecialty": [
+      "火炬黎明",
+      "帝国骑士",
+      "星界军"
+    ],
+    "focusNote": "Dawn of Fire (The Gate of Bones), Imperial Knights, and Astra Militarum.",
+    "zhFocusNote": "《火炬黎明：白骨之门》、帝国骑士家族与星界军。"
+  },
+  {
+    "id": "peter-fehervari",
+    "authorName": "Peter Fehervari",
+    "shortName": "Fehervari",
+    "laneCategory": "guard-horror",
+    "accent": "var(--chart-4)",
+    "laneTitle": "Psychological Cosmic Horror & The Dark Coil",
+    "zhLaneTitle": "心理宇宙恐怖与“黑暗螺旋”",
+    "focusAreas": [
+      "The Dark Coil Cycle",
+      "T'au & Guard Horror",
+      "Unreliable Reality"
+    ],
+    "zhFocusAreas": [
+      "黑暗螺旋系列",
+      "钛族与防卫军恐怖",
+      "不可靠现实与梦魇"
+    ],
+    "toneGenre": "Surreal Cosmic Horror / Literary",
+    "zhToneGenre": "超现实宇宙恐怖 / 文学向",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "Crafts a haunting, interconnected labyrinth of novels—Fire Caste, Requiem Infernal, Cult of the Spiral Dawn, and The Reverie—where Warp corruption erodes memory, faith, and identity.",
+    "zhDescription": "编织出彼此暗中勾连的梦魇迷宫——《火氏族》《地狱安魂曲》《螺旋黎明教派》与《幻梦》，展现亚空间腐化对记忆、信仰与自我的侵蚀。",
+    "synergyNote": "Stands as Black Library’s premier literary horror lane, rewarding cross-novel clue hunting across any faction.",
+    "zhSynergyNote": "堪称黑图书馆文学恐怖标杆，无论主看哪一阵营，都能在跨书草蛇灰线中收获独特回味。",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "specialty": [
+      "Dark Coil",
+      "Fire Caste",
+      "Cosmic Horror"
+    ],
+    "zhSpecialty": [
+      "黑暗螺旋",
+      "火氏族",
+      "宇宙心理恐怖"
+    ],
+    "focusNote": "Dark Coil / Fire Caste (new editions, interconnected short fiction and novels).",
+    "zhFocusNote": "“黑暗螺旋”/《火氏族》宇宙（新版再版、相互勾连的中短篇与长篇）。"
+  },
+  {
+    "id": "denny-flowers",
+    "authorName": "Denny Flowers",
+    "shortName": "Flowers",
+    "laneCategory": "guard-horror",
+    "accent": "var(--chart-2)",
+    "laneTitle": "Aeronautica Satire & Ork Comedy",
+    "zhLaneTitle": "帝国空军讽刺与欧克荒诞喜剧",
+    "focusAreas": [
+      "Imperial Aeronautica",
+      "Lucille von Shard",
+      "Mad Dok Grotsnik"
+    ],
+    "zhFocusAreas": [
+      "帝国航空兵",
+      "露西尔·冯·沙德",
+      "疯医格罗茨尼克"
+    ],
+    "toneGenre": "Dark Satire / Kinetic Action",
+    "zhToneGenre": "黑色讽刺 / 高能空战",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Delivers punchy modern satire across Imperial propaganda and aerial dogfights in Outgunned and Above and Beyond, plus gleeful Ork mayhem in Grotsnik: Da Mad Dok.",
+    "zhDescription": "在《火力压制》与《超越云端》中以辛辣笔触讽刺帝国战时宣传与空战王牌，并在《疯医格罗茨尼克》中献上狂放绿皮喜剧。",
+    "synergyNote": "Joins Mike Brooks and Nate Crowley in energizing modern M42 humor and non-Astartes perspectives.",
+    "zhSynergyNote": "与迈克·布鲁克斯、内特·克劳利一道，为现代 M42 注入鲜活幽默与非星际战士视角。",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "specialty": [
+      "Necromunda",
+      "Astra Militarum",
+      "Outgunned"
+    ],
+    "zhSpecialty": [
+      "涅克罗蒙达",
+      "星界军与空军",
+      "火力压制"
+    ],
+    "focusNote": "Necromunda & Astra Militarum (Outgunned, Above and Beyond, Grotsnik).",
+    "zhFocusNote": "涅克罗蒙达与星界军空战讽刺（《火力压制》《超越云端》《格罗茨尼克》）。"
+  },
+  {
+    "id": "marc-collins",
+    "authorName": "Marc Collins",
+    "shortName": "Collins",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-3)",
+    "laneTitle": "M42 Character Spotlights, Black Templars & Crime",
+    "zhLaneTitle": "M42 人物长篇、黑色圣堂与战锤罪案",
+    "focusAreas": [
+      "Helbrecht & Black Templars",
+      "Dawn of Fire & Void King",
+      "Warhammer Crime"
+    ],
+    "zhFocusAreas": [
+      "赫尔布雷希特与黑色圣堂",
+      "火炬黎明与虚空之王",
+      "战锤罪案系列"
+    ],
+    "toneGenre": "Character Drama / Noir & Crusade",
+    "zhToneGenre": "人物群像 / 罪案黑色与圣战",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Versatile modern M42 writer spanning High Marshal Helbrecht’s crusade, Dawn of Fire: The Martyr’s Tomb, Rogue Trader politics in Void King, and street-level Warhammer Crime in Grim Repast.",
+    "zhDescription": "多面手现代 M42 作者，作品涵盖大元帅赫尔布雷希特圣战、《火炬黎明：殉道者之墓》、行商浪人权谋《虚空之王》及战锤罪案《冷酷盛宴》。",
+    "synergyNote": "Contributes directly to the Dawn of Fire saga and extends modern M42 worldbuilding beyond Space Marines.",
+    "zhSynergyNote": "直接参与《火炬黎明》主线系列，并将现代 M42 世界观延伸至星际战士之外的帝国社会。",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "specialty": [
+      "Horus Heresy Characters",
+      "Black Templars",
+      "Warhammer Crime"
+    ],
+    "zhSpecialty": [
+      "大叛乱人物志",
+      "黑色圣堂",
+      "战锤罪案"
+    ],
+    "focusNote": "Horus Heresy characters & M42 (Eidolon: The Auric Hammer, Helbrecht, Void King).",
+    "zhFocusNote": "荷鲁斯之乱人物与 M42（《艾多隆：金锤》《赫尔布雷希特》《虚空之王》）。"
+  },
+  {
+    "id": "rich-mccormick",
+    "authorName": "Rich McCormick",
+    "shortName": "McCormick",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-6)",
+    "laneTitle": "Horus Heresy Characters & Chaos Renegades",
+    "zhLaneTitle": "荷鲁斯之乱人物志与混沌叛军",
+    "specialty": [
+      "Horus Heresy Characters",
+      "Emperor’s Children",
+      "Word Bearers"
+    ],
+    "zhSpecialty": [
+      "大叛乱人物志",
+      "帝皇之子",
+      "怀言者"
+    ],
+    "focusAreas": [
+      "Zardu Layak: The Crimson Apostle",
+      "Renegades: Lord of Excess",
+      "Chaos Character POV"
+    ],
+    "zhFocusAreas": [
+      "扎尔杜·拉亚克：猩红使徒",
+      "叛军：奢靡之主",
+      "混沌反派人物视角"
+    ],
+    "toneGenre": "Character-Driven Chaos / Grimdark",
+    "zhToneGenre": "人物驱动混沌 / 黑暗冷酷",
+    "eraStrength": "30K & M42",
+    "zhEraStrength": "30K 与 M42",
+    "focusNote": "Horus Heresy characters & Chaos POV (Zardu Layak: The Crimson Apostle, Renegades: Lord of Excess).",
+    "zhFocusNote": "荷鲁斯之乱人物与混沌视角（《扎尔杜·拉亚克：猩红使徒》《叛军：奢靡之主》）。",
+    "description": "Rising Black Library contributor focused on twisted Chaos protagonists across both M31 and M42—from the Word Bearers’ Crimson Apostle to Emperor’s Children warband politics in Renegades: Lord of Excess.",
+    "zhDescription": "新生代黑图书馆作者，专注刻画横跨 30K 与 M42 的扭曲混沌主角——涵盖怀言者猩红使徒与帝皇之子战帮长篇《叛军：奢靡之主》。",
+    "synergyNote": "Expands modern Chaos Space Marine POV fiction alongside Jude Reid and Mike Brooks.",
+    "zhSynergyNote": "与裘德·里德、迈克·布鲁克斯一同拓展现代混沌星际战士视角作品。"
+  },
+  {
+    "id": "james-brogden",
+    "authorName": "James Brogden",
+    "shortName": "Brogden",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-3)",
+    "allowZeroIn40kCatalog": true,
+    "laneTitle": "Age of Sigmar & Old World Fantasy",
+    "zhLaneTitle": "西格玛时代与旧世界奇幻",
+    "specialty": [
+      "Age of Sigmar",
+      "The Old World",
+      "Grombrindal"
+    ],
+    "zhSpecialty": [
+      "西格玛时代",
+      "旧世界",
+      "格罗姆布林达尔"
+    ],
+    "focusAreas": [
+      "Age of Sigmar",
+      "The Old World",
+      "Grombrindal: Doom's End"
+    ],
+    "zhFocusAreas": [
+      "西格玛时代",
+      "旧世界设定",
+      "格罗姆布林达尔：末日终局"
+    ],
+    "toneGenre": "Dark Fantasy / Folklore Horror",
+    "zhToneGenre": "暗黑奇幻 / 民俗惊悚",
+    "eraStrength": "AoS / Old World",
+    "zhEraStrength": "AoS / 旧世界",
+    "focusNote": "Age of Sigmar / Old World active contributor (Grombrindal: Doom's End).",
+    "zhFocusNote": "西格玛时代 / 旧世界活跃作者（《格罗姆布林达尔：末日终局》）。",
+    "description": "Active Black Library dark-fantasy novelist writing primarily in Age of Sigmar and The Old World (including Grombrindal: Doom's End), tracked here for full 2026 roster visibility.",
+    "zhDescription": "活跃于西格玛时代与旧世界战线的黑图书馆暗黑奇幻作者（代表作《格罗姆布林达尔：末日终局》），纳入本表以呈现完整 2026 活跃阵容。",
+    "synergyNote": "Part of Black Library’s broader active fantasy roster alongside cross-setting writers like David Guymer.",
+    "zhSynergyNote": "与大卫·盖默等跨设定作者共同构成黑图书馆 2026 活跃奇幻阵容。"
+  },
+  {
+    "id": "sam-ryan",
+    "authorName": "Sam Ryan",
+    "shortName": "Ryan",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "laneCategory": "modern-m42",
+    "accent": "var(--chart-1)",
+    "allowZeroIn40kCatalog": true,
+    "laneTitle": "2026 Black Library Slate Contributor",
+    "zhLaneTitle": "2026 黑图书馆新锐作者",
+    "specialty": [
+      "2026 Slate",
+      "Burden of Glory",
+      "Newer Contributor"
+    ],
+    "zhSpecialty": [
+      "2026 出版计划",
+      "荣耀之重",
+      "新锐作者"
+    ],
+    "focusAreas": [
+      "2026 Black Library Slate",
+      "Burden of Glory",
+      "Emerging Voices"
+    ],
+    "zhFocusAreas": [
+      "2026 新书档期",
+      "荣耀之重",
+      "新生代执笔"
+    ],
+    "toneGenre": "Modern Black Library Fiction",
+    "zhToneGenre": "现代黑图书馆小说",
+    "eraStrength": "2026 Slate",
+    "zhEraStrength": "2026 新档期",
+    "focusNote": "2026 Black Library slate contributor (Burden of Glory).",
+    "zhFocusNote": "2026 黑图书馆新书档期活跃作者（《荣耀之重》）。",
+    "description": "Part of Black Library’s newer 2026 release slate (Burden of Glory); tracked in the active roster while 40K catalog entries continue to expand.",
+    "zhDescription": "黑图书馆 2026 新书档期的新锐贡献作者（《荣耀之重》），已纳入 2026 活跃名录以便持续追踪后续 40K 书目。",
+    "synergyNote": "Represents Black Library’s fresh 2026 bench alongside Jude Reid, Marc Collins, and Rich McCormick.",
+    "zhSynergyNote": "与裘德·里德、马克·柯林斯、里奇·麦考密克共同代表黑图书馆 2026 新锐梯队。"
+  },
+  {
+    "id": "justin-d-hill",
+    "authorName": "Justin D. Hill",
+    "shortName": "Hill",
+    "laneCategory": "guard-horror",
+    "accent": "var(--chart-1)",
+    "laneTitle": "Post-Rift Cadian Guard & Minka Lesk",
+    "zhLaneTitle": "大裂隙后卡迪亚防卫军与明卡·莱斯克",
+    "focusAreas": [
+      "Minka Lesk Series",
+      "Cadian Survivors",
+      "Warhammer Horror"
+    ],
+    "zhFocusAreas": [
+      "明卡·莱斯克系列",
+      "卡迪亚幸存兵团",
+      "战锤恐怖支线"
+    ],
+    "toneGenre": "Gritty Military SF / Survival",
+    "zhToneGenre": "硬核军事科幻 / 绝境求生",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "Carries the torch of Cadia’s displaced regiments after the planet’s destruction, tracking Cadian 101st officer Minka Lesk from Cadia Stands through Cadian Honour, Traitor Rock, and Hell’s Last.",
+    "zhDescription": "在卡迪亚毁灭后扛起流亡兵团大旗，从《卡迪亚屹立》一路书写至《卡迪亚荣耀》《叛徒岩》与《地狱末日》，记录明卡·莱斯克的成长。",
+    "synergyNote": "Picks up the Astra Militarum human aftermath directly after Robert Rath’s The Fall of Cadia.",
+    "zhSynergyNote": "紧承罗伯特·拉斯《卡迪亚之陨》，延续星界军凡人士兵在大裂隙后的真实余波。",
+    "status": "active",
+    "tier": "specialized_contributor",
+    "specialty": [
+      "Astra Militarum",
+      "Cadians",
+      "Minka Lesk"
+    ],
+    "zhSpecialty": [
+      "星界军",
+      "卡迪亚幸存者",
+      "明卡·莱斯克"
+    ],
+    "focusNote": "Astra Militarum / Cadians (Cadia Stands, Cadian Honour, Minka Lesk series).",
+    "zhFocusNote": "星界军 / 卡迪亚防卫军（《卡迪亚屹立》《卡迪亚荣耀》明卡·莱斯克系列）。"
+  },
+  {
+    "id": "phil-kelly",
+    "authorName": "Phil Kelly",
+    "shortName": "Kelly",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-1)",
+    "laneTitle": "T'au Empire, Farsight & Studio Lore",
+    "zhLaneTitle": "钛帝国、远见与工作室设定桥梁",
+    "focusAreas": [
+      "Commander Farsight & T'au",
+      "Damocles Gulf",
+      "Dawn of Fire"
+    ],
+    "zhFocusAreas": [
+      "远见指挥官与钛帝国",
+      "达摩克利斯湾",
+      "火炬黎明"
+    ],
+    "toneGenre": "Tactical Sci-Fi / Political Friction",
+    "zhToneGenre": "战术科幻 / 理念冲突",
+    "eraStrength": "M41–M42",
+    "zhEraStrength": "M41–M42",
+    "description": "Longtime GW lore architect who anchors the T'au Empire’s ideological fault lines through the Farsight saga while contributing key narrative tie-ins like Dawn of Fire: Hand of Abaddon.",
+    "zhDescription": "资深 GW 背景设定师，借《远见》系列奠定钛帝国的意识形态裂痕，并执笔《火炬黎明：阿巴顿之手》等关键衔接篇章。",
+    "synergyNote": "Connects tabletop codex worldbuilding directly into Black Library’s T'au and Indomitus threads.",
+    "zhSynergyNote": "将桌面圣典背景构建直接转化为黑图书馆的钛帝国与不屈远征小说线。",
+    "status": "active",
+    "tier": "other_active",
+    "specialty": [
+      "T'au Empire",
+      "Commander Farsight",
+      "Dawn of Fire"
+    ],
+    "zhSpecialty": [
+      "钛帝国",
+      "远见指挥官",
+      "火炬黎明"
+    ],
+    "focusNote": "T'au Empire & Farsight Enclaves (Farsight series, Damocles, Dawn of Fire: Hand of Abaddon).",
+    "zhFocusNote": "钛帝国与远见飞地（《远见》系列、《达摩克利斯》、《火炬黎明：阿巴顿之手》）。"
+  },
+  {
+    "id": "sandy-mitchell",
+    "authorName": "Sandy Mitchell",
+    "shortName": "Mitchell",
+    "laneCategory": "guard-horror",
+    "accent": "var(--warning)",
+    "laneTitle": "Satirical Imperial Guard & Newcomer Comedy",
+    "zhLaneTitle": "讽刺星界军与新手喜剧入门",
+    "focusAreas": [
+      "Ciaphas Cain Saga",
+      "Valhallan 597th",
+      "Footnoted Satire"
+    ],
+    "zhFocusAreas": [
+      "凯恩政委系列",
+      "瓦尔哈拉第597团",
+      "审判官批注式讽刺"
+    ],
+    "toneGenre": "Witty Satire / Pulp Adventure",
+    "zhToneGenre": "机智讽刺 / 轻快冒险",
+    "eraStrength": "M41",
+    "zhEraStrength": "M41",
+    "description": "Created Warhammer 40K’s most welcoming comedic gateway—following reluctant hero Commissar Ciaphas Cain across self-contained adventures annotated with dry Inquisitorial footnotes.",
+    "zhDescription": "缔造了战锤 40K 最平易近人的喜剧入坑经典——借贪生怕死却屡建奇功的凯恩政委与冷幽默审判官批注展开一系列独立冒险。",
+    "synergyNote": "Offers the classic light-hearted counterweight to Dan Abnett’s grim Gaunt’s Ghosts frontline drama.",
+    "zhSynergyNote": "与丹·阿布内特沉重写实的《冈特的幽灵》互为明暗对照，提供轻松欢快的帝国防卫军视角。",
+    "status": "active",
+    "tier": "other_active",
+    "specialty": [
+      "Ciaphas Cain",
+      "Satirical Guard",
+      "Newcomer Comedy"
+    ],
+    "zhSpecialty": [
+      "凯恩政委",
+      "星界军讽刺",
+      "新手喜剧入门"
+    ],
+    "focusNote": "Long-running Ciaphas Cain satirical Imperial Guard series (Hero of the Imperium, Vainglorious).",
+    "zhFocusNote": "长青讽刺星界军系列《凯恩政委》（《帝国英雄》《虚荣》）。"
+  },
+  {
+    "id": "danie-ware",
+    "authorName": "Danie Ware",
+    "shortName": "Ware",
+    "laneCategory": "modern-m42",
+    "accent": "var(--warning)",
+    "laneTitle": "Adepta Sororitas & Sisters of Battle",
+    "zhLaneTitle": "战斗修女与帝国国教圣战",
+    "focusAreas": [
+      "Sisters of Battle",
+      "The Triumph of Saint Katherine",
+      "Aestred Thurga"
+    ],
+    "zhFocusAreas": [
+      "战斗修女核心线",
+      "圣凯瑟琳的凯旋",
+      "艾斯特蕾德·瑟加"
+    ],
+    "toneGenre": "Faith-Driven Action / Brotherhood",
+    "zhToneGenre": "信仰驱动动作 / 姐妹情谊",
+    "eraStrength": "M42",
+    "zhEraStrength": "M42",
+    "description": "Modern flagship voice for the Adepta Sororitas—bringing Sisterhood camaraderie, battle-hymn zeal, and relic processions to life in The Triumph of Saint Katherine, The Book of Martyrs, and Aestred Thurga.",
+    "zhDescription": "现代战斗修女旗舰执笔——在《圣凯瑟琳的凯旋》《殉道者之书》与《艾斯特蕾德·瑟加》中生动刻画修女会袍泽情谊与圣歌狂热。",
+    "synergyNote": "Carries modern M42 Sororitas fiction forward from James Swallow’s classic Sisters of Battle foundations.",
+    "zhSynergyNote": "承接詹姆斯·斯沃洛的早期修女会经典，引领现代 M42 战斗修女小说线。",
+    "status": "active",
+    "tier": "other_active",
+    "specialty": [
+      "Adepta Sororitas",
+      "Sisters of Battle",
+      "Aestred Thurga"
+    ],
+    "zhSpecialty": [
+      "战斗修女",
+      "圣凯瑟琳凯旋",
+      "艾斯特蕾德·瑟加"
+    ],
+    "focusNote": "Modern Adepta Sororitas fiction (The Triumph of Saint Katherine, Aestred Thurga: Pyre of Faith).",
+    "zhFocusNote": "现代战斗修女核心作者（《圣凯瑟琳的凯旋》《艾斯特蕾德·瑟加：信仰之火》）。"
+  },
+  {
+    "id": "josh-reynolds",
+    "authorName": "Josh Reynolds",
+    "shortName": "J. Reynolds",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-6)",
+    "laneTitle": "Chaos Science & Antihero Character Studies",
+    "zhLaneTitle": "混沌秘术科学与反英雄群像",
+    "focusAreas": [
+      "Fabius Bile Trilogy",
+      "Primarch Portraits",
+      "Cross-Chapter Team-Ups"
+    ],
+    "zhFocusAreas": [
+      "法比乌斯·拜尔三部曲",
+      "原体人物肖像",
+      "跨战团联合作战"
+    ],
+    "toneGenre": "Gothic Character Study / Dark Wit",
+    "zhToneGenre": "哥特人物志 / 黑色机智",
+    "eraStrength": "30K–M42",
+    "zhEraStrength": "30K–M42",
+    "description": "Specializes in eloquent, morally warped antiheroes and theatrical prose—defining Fabius Bile’s post-Heresy empire and penning acclaimed standalones like Apocalypse and Lukas the Trickster.",
+    "zhDescription": "擅长刻画言辞犀利、道德扭曲的反英雄与戏剧化文风——塑造法比乌斯·拜尔三部曲，并写出《天启》与《诡诈者卢卡斯》等口碑佳作。",
+    "synergyNote": "Provides essential Chaos Consortium context feeding directly into Guy Haley’s Genefather.",
+    "zhSynergyNote": "为盖伊·黑利的《基因之父》提供了不可或缺的拜尔与混沌联会前情铺垫。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Fabius Bile Trilogy",
+      "Primarch Portraits",
+      "Reprints Only"
+    ],
+    "zhSpecialty": [
+      "法比乌斯·拜尔三部曲",
+      "原体人物志",
+      "仅再版/经典目录"
+    ],
+    "focusNote": "No longer writing new Black Library books; reprints and back-catalogue remain available (Fabius Bile trilogy, Apocalypse).",
+    "zhFocusNote": "已不再为黑图书馆创作新作；再版与经典书目仍广受推崇（《法比乌斯·拜尔》三部曲、《天启》）。"
+  },
+  {
+    "id": "anthony-reynolds",
+    "authorName": "Anthony Reynolds",
+    "shortName": "A. Reynolds",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-4)",
+    "laneTitle": "Word Bearers & Zealot Traitor Legions",
+    "zhLaneTitle": "怀言者与狂热叛徒军团",
+    "focusAreas": [
+      "Word Bearers Trilogy",
+      "Dark Apostles & Cults",
+      "Khârn & World Eaters"
+    ],
+    "zhFocusAreas": [
+      "怀言者三部曲",
+      "黑暗使徒与邪教",
+      "卡恩与吞世者"
+    ],
+    "toneGenre": "Grimdark Zealot Horror / War",
+    "zhToneGenre": "黑暗狂热恐怖 / 战争",
+    "eraStrength": "M31 & M41",
+    "zhEraStrength": "M31 与 M41",
+    "description": "Charted the definitive view of Chaos Undivided fanaticism through Marduk and the Word Bearers omnibus, showing the logistical cruelty of Traitor Legion crusades from the inside.",
+    "zhDescription": "借马杜克与《怀言者合集》全面呈现混沌无分狂热信仰，从内部展现叛徒军团圣战的残酷运作。",
+    "synergyNote": "Complements Aaron Dembski-Bowden’s Black Legion and Night Lords by illuminating the religious wing of Chaos.",
+    "zhSynergyNote": "与亚伦·登布斯基-鲍登的黑色军团、午夜领主互补，补全混沌阵营的宗教狂热维度。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Word Bearers Omnibus",
+      "Khârn",
+      "Reprints Only"
+    ],
+    "zhSpecialty": [
+      "怀言者合集",
+      "背叛者卡恩",
+      "仅再版/经典目录"
+    ],
+    "focusNote": "No longer writing new Black Library books; reprints and back-catalogue remain available (Word Bearers trilogy, Khârn).",
+    "zhFocusNote": "已不再为黑图书馆创作新作；经典再版书目仍在流通（《怀言者》三部曲、《卡恩》）。"
+  },
+  {
+    "id": "ben-counter",
+    "authorName": "Ben Counter",
+    "shortName": "Counter",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-3)",
+    "laneTitle": "Classic Grey Knights, Soul Drinkers & Early Heresy",
+    "zhLaneTitle": "经典灰骑士、饮魂者与早期大叛乱",
+    "focusAreas": [
+      "Galaxy in Flames",
+      "Grey Knights Trilogy",
+      "Soul Drinkers Saga"
+    ],
+    "zhFocusAreas": [
+      "燃烧的银河",
+      "灰骑士三部曲",
+      "饮魂者传奇"
+    ],
+    "toneGenre": "Kinetic Action / Grim Tragedy",
+    "zhToneGenre": "硬核动作 / 悲壮悲剧",
+    "eraStrength": "30K & Classic 40K",
+    "zhEraStrength": "30K 与经典 40K",
+    "description": "Penned Isstvan III’s betrayal in Horus Heresy #3 (Galaxy in Flames) and defined two beloved 2000s Space Marine pillars—the daemon-hunting Grey Knights trilogy and the tragic renegade Soul Drinkers.",
+    "zhDescription": "执笔荷鲁斯之乱第 3 部《燃烧的银河》呈现伊斯特凡 III 背叛，并打造 2000 年代两大经典星际战士系列：灰骑士三部曲与饮魂者。",
+    "synergyNote": "Closed the Horus Heresy opening trilogy launched by Dan Abnett and Graham McNeill.",
+    "zhSynergyNote": "紧接丹·阿布内特与格雷厄姆·麦克尼尔，为《荷鲁斯之乱》开篇三部曲画下震撼句点。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Galaxy in Flames",
+      "Grey Knights",
+      "Soul Drinkers"
+    ],
+    "zhSpecialty": [
+      "燃烧的银河",
+      "灰骑士三部曲",
+      "饮魂者传奇"
+    ],
+    "focusNote": "Classic back-catalogue contributor; reprints remain foundational (Galaxy in Flames, Grey Knights, Soul Drinkers).",
+    "zhFocusNote": "经典早期作者，再版书目仍是重要入门支柱（《燃烧的银河》《灰骑士》《饮魂者》）。"
+  },
+  {
+    "id": "william-king",
+    "authorName": "William King",
+    "shortName": "King",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--chart-1)",
+    "laneTitle": "Foundational Space Wolves & Macharian Epics",
+    "zhLaneTitle": "奠基太空野狼与马卡里乌斯远征",
+    "focusAreas": [
+      "Space Wolf / Ragnar Blackmane",
+      "Macharian Crusade",
+      "Classic 40K Adventure"
+    ],
+    "zhFocusAreas": [
+      "太空野狼 / 拉格纳",
+      "马卡里乌斯远征",
+      "经典 40K 冒险"
+    ],
+    "toneGenre": "Coming-of-Age Heroic SF",
+    "zhToneGenre": "成长系英雄科幻",
+    "eraStrength": "Classic M41",
+    "zhEraStrength": "经典 M41",
+    "description": "Introduced a generation of readers to Space Marine recruitment and brotherhood via Ragnar Blackmane’s Space Wolf saga, plus the sweeping Imperial Guard campaigns of the Macharian Crusade.",
+    "zhDescription": "以拉格纳·黑鬃的《太空野狼》引领整整一代读者领略星际战士征募与兄弟情谊，并写出气势恢宏的《马卡里乌斯远征》三部曲。",
+    "synergyNote": "Set the classic Space Wolves template that Chris Wraight and later authors expanded across 30K and M42.",
+    "zhSynergyNote": "确立了经典太空野狼叙事范式，供克里斯·雷特及后续作者在 30K 与 M42 持续深化。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Space Wolf (Ragnar)",
+      "Macharian Crusade",
+      "Classic Back-Catalogue"
+    ],
+    "zhSpecialty": [
+      "太空野狼（拉格纳）",
+      "马卡里乌斯远征",
+      "经典早期目录"
+    ],
+    "focusNote": "Classic back-catalogue author; reprints remain widely read (Space Wolf / Ragnar Blackmane, Macharian Crusade).",
+    "zhFocusNote": "经典早期作者，再版仍广为流传（《太空野狼》拉格纳系列、《马卡里乌斯远征》）。"
+  },
+  {
+    "id": "andy-chambers",
+    "authorName": "Andy Chambers",
+    "shortName": "Chambers",
+    "laneCategory": "xenos-chaos",
+    "accent": "var(--chart-6)",
+    "laneTitle": "Commorragh & Drukhari Dark Intrigue",
+    "zhLaneTitle": "科摩罗与黑暗灵族宫廷权谋",
+    "focusAreas": [
+      "Path of the Dark Eldar",
+      "Commorragh Politics",
+      "Classic 40K Foundations"
+    ],
+    "zhFocusAreas": [
+      "黑暗灵族之道",
+      "科摩罗权谋政治",
+      "经典 40K 设定根基"
+    ],
+    "toneGenre": "Decadent Political Intrigue",
+    "zhToneGenre": "颓废宫廷权谋",
+    "eraStrength": "M41",
+    "zhEraStrength": "M41",
+    "description": "Former GW lead rules designer who built the definitive literary tour of Commorragh across Path of the Renegade, Incubus, and Archon—packed with kabalite schemes, Haemonculi, and Webway perils.",
+    "zhDescription": "前 GW 首席规则设计师，通过《叛逆者/梦魇/执政官之道》三部曲构建最经典的科摩罗全景，充满阴谋团算计、血伶人与网道险境。",
+    "synergyNote": "Complements Gav Thorpe’s Craftworld Aeldari trilogy by mapping the Dark Kin’s mirror civilization.",
+    "zhSynergyNote": "与加夫·索普的方舟灵族三部曲形成镜像对照，完整描绘暗裔文明生态。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Path of the Dark Eldar",
+      "Commorragh",
+      "Classic Studio Era"
+    ],
+    "zhSpecialty": [
+      "黑暗灵族之道",
+      "科摩罗权谋",
+      "经典工作室时期"
+    ],
+    "focusNote": "Former GW lead designer; back-catalogue Drukhari trilogy remains a standout classic (Path of the Dark Eldar).",
+    "zhFocusNote": "前 GW 首席设计师；其黑暗灵族经典三部曲《黑暗灵族之道》仍是科摩罗标杆之作。"
+  },
+  {
+    "id": "andy-hoare",
+    "authorName": "Andy Hoare",
+    "shortName": "Hoare",
+    "laneCategory": "heresy-chapters",
+    "accent": "var(--warning)",
+    "laneTitle": "Rogue Traders & Classic Chapter Campaigns",
+    "zhLaneTitle": "行商浪人与经典战团战役",
+    "focusAreas": [
+      "Rogue Trader Omnibus",
+      "White Scars (Hunt for Voldorius)",
+      "Imperial Fringe"
+    ],
+    "zhFocusAreas": [
+      "行商浪人合集",
+      "白色疤痕（追猎沃多里乌斯）",
+      "帝国边疆拓荒"
+    ],
+    "toneGenre": "Frontier Space Opera / Military",
+    "zhToneGenre": "边疆太空歌剧 / 军事",
+    "eraStrength": "Classic M41",
+    "zhEraStrength": "经典 M41",
+    "description": "Former GW studio writer who mapped the lawless Eastern Fringe in the Rogue Trader trilogy and delivered essential 40K White Scars action in Hunt for Voldorius.",
+    "zhDescription": "前 GW 工作室作者，在《行商浪人》三部曲中描绘法外东境边疆，并在《追猎沃多里乌斯》中写下 40K 白色疤痕经典战记。",
+    "synergyNote": "Established classic White Scars and Rogue Trader groundwork ahead of Chris Wraight and Marc Collins.",
+    "zhSynergyNote": "在克里斯·雷特与马克·柯林斯之前，奠定了白色疤痕与行商浪人题材的经典框架。",
+    "status": "legacy",
+    "tier": "legacy",
+    "specialty": [
+      "Rogue Trader Omnibus",
+      "White Scars",
+      "Classic Back-Catalogue"
+    ],
+    "zhSpecialty": [
+      "行商浪人合集",
+      "白色疤痕",
+      "经典早期目录"
+    ],
+    "focusNote": "Classic GW studio writer; back-catalogue reprints remain available (Rogue Trader Omnibus, Hunt for Voldorius).",
+    "zhFocusNote": "经典 GW 工作室作者；再版作品仍在目录流通（《行商浪人合集》《追猎沃多里乌斯》）。"
+  }
+],
+  M42_CORE_SPINE: [
+      {
+        step: 1,
+        bookId: 'emperors-legion',
+        roleNote: 'Fall of Cadia & the Great Rift hits Holy Terra; Guilliman arrives.',
+        zhRoleNote: '卡迪亚陷落与大裂隙冲击神圣泰拉，基里曼苏醒抵达。'
+      },
+      {
+        step: 2,
+        bookId: 'devastation-of-baal',
+        roleNote: 'Imperium Nihilus crisis: Blood Angels vs. Hive Fleet Leviathan as the Rift opens.',
+        zhRoleNote: '暗黑帝国危机：大裂隙开启之际，圣血天使死守巴尔迎战利维坦虫巢舰队。'
+      },
+      {
+        step: 3,
+        bookId: 'lords-of-silence',
+        roleNote: 'Chaos POV as the Rift tears open; Death Guard advance into Ultramar’s path.',
+        zhRoleNote: '大裂隙开启时的混沌视角：死亡守卫步步逼近奥特拉玛。'
+      },
+      {
+        step: 4,
+        bookId: 'regents-shadow',
+        roleNote: 'Terran power struggle after Guilliman departs on the Indomitus Crusade.',
+        zhRoleNote: '基里曼率不屈远征出征后，泰拉高领主之间的暗流与权谋。'
+      },
+      {
+        step: 5,
+        bookId: 'dark-imperium',
+        roleNote: 'Indomitus Crusade meets the Plague Wars in Ultramar (revised 12-year timeline).',
+        zhRoleNote: '不屈远征与奥特拉玛瘟疫战争交汇（修订后 12 年时间线）。'
+      },
+      {
+        step: 6,
+        bookId: 'cawl-great-work',
+        roleNote: 'Belisarius Cawl’s post-Plague War expedition to Sotha and blackstone pylons.',
+        zhRoleNote: '瘟疫战争后贝利撒留·考尔远征索萨，探索黑石方尖碑之谜。'
+      },
+      {
+        step: 7,
+        bookId: 'the-silent-king-novel',
+        roleNote: 'Dawn of Fire culmination: Guilliman’s crusade confronts Szarekh and the Pariah Nexus.',
+        zhRoleNote: '《烈焰黎明》主线收官：基里曼远征直面寂静王萨雷赫与贱民星域。'
+      },
+      {
+        step: 8,
+        bookId: 'archmagos',
+        roleNote: 'Latest M42 frontline advancement of Cawl’s blackstone & Necron technology arc.',
+        zhRoleNote: 'M42 最新前沿：考尔黑石与死灵科技暗线的直接推进。'
+      }
+    ],
+  PARALLEL_TRACKS: [
+      {
+        id: 'terra',
+        code: 'Track A',
+        shortLabel: 'Terra',
+        zhShortLabel: '泰拉暗面',
+        title: 'Track A — Terra Underbelly',
+        zhTitle: '支线 A — 泰拉地下暗涌',
+        accent: 'var(--warning)',
+        summary: 'Shares characters and events with Watchers of the Throne; Golden Throne decay & Drukhari conspiracy.',
+        zhSummary: '与《王座守望者》共享人物与事件，聚焦黄金王座危机与暗黑灵族阴谋。',
+        entries: [
+          {
+            bookId: 'carrion-throne',
+            anchorBookId: 'emperors-legion',
+            timing: 'Concurrent w/ #1',
+            zhTiming: '与第 1 部并行',
+            note: 'Vaults of Terra #1 — shares characters/events with Watchers of the Throne; Golden Throne & Drukhari plot.',
+            zhNote: '《泰拉地库 #1》——与《王座守望者》共享人物与泰拉危机，揭开黄金王座与暗黑灵族阴谋。'
+          },
+          {
+            bookId: 'hollow-dark-city',
+            anchorBookId: 'emperors-legion',
+            timing: 'Concurrent w/ #1',
+            zhTiming: '与第 1 部并行',
+            note: 'Vaults of Terra #2 — Astronomican blackout on Holy Terra as the Great Rift opens.',
+            zhNote: '《泰拉地库 #2》——大裂隙开启瞬间，神圣泰拉星炬熄灭下的追凶。'
+          },
+          {
+            bookId: 'the-dark-city',
+            anchorBookId: 'emperors-legion',
+            timing: 'Concurrent w/ #1–#4',
+            zhTiming: '并行于第 1–4 部',
+            note: 'Vaults of Terra #3 — concludes the Golden Throne & Drukhari conspiracy beneath Terra.',
+            zhNote: '《泰拉地库 #3》——收束黄金王座修缮交易与暗黑灵族阴谋。'
+          }
+        ]
+      },
+      {
+        id: 'nihilus',
+        code: 'Track B',
+        shortLabel: 'Nihilus',
+        zhShortLabel: '暗黑帝国',
+        title: 'Track B — Imperium Nihilus & The Lion',
+        zhTitle: '支线 B — 暗黑帝国与狮王归来',
+        accent: 'var(--chart-4)',
+        summary: 'Life and survival beyond the Great Rift, from Baal’s aftermath to Lion El’Jonson’s return.',
+        zhSummary: '大裂隙彼端的存亡战线：从巴尔战后余波到狮王莱恩回归暗黑帝国。',
+        entries: [
+          {
+            bookId: 'darkness-in-the-blood',
+            anchorBookId: 'devastation-of-baal',
+            timing: 'Post-#2 Baal',
+            zhTiming: '紧接第 2 部巴尔之后',
+            note: 'Direct Blood Angels follow-up to Baal: Dante as Regent of Imperium Nihilus and Mephiston’s Rubicon.',
+            zhNote: '《巴尔的毁灭》直接续作：但丁就任暗黑帝国摄政与墨菲斯顿跨越原铸手术。'
+          },
+          {
+            bookId: 'spear-of-emperor',
+            anchorBookId: 'devastation-of-baal',
+            timing: 'Parallel Nihilus',
+            zhTiming: '暗黑帝国并行地面视角',
+            note: 'Ground-level view of cut-off Chapters holding the line in Imperium Nihilus.',
+            zhNote: '与泰拉失联战团在暗黑帝国孤军死守的地面写实视角。'
+          },
+          {
+            bookId: 'lion-son-of-forest',
+            anchorBookId: 'the-silent-king-novel',
+            timing: 'Parallel w/ #7–#8',
+            zhTiming: '与第 7–8 部并行',
+            note: 'Lion El’Jonson awakens in Imperium Nihilus and gathers the Risen alongside Dante.',
+            zhNote: '狮王莱恩在暗黑帝国苏醒，集结重升者并与但丁会师。'
+          }
+        ]
+      },
+      {
+        id: 'cawl-bridge',
+        code: 'Track C',
+        shortLabel: 'Cawl Bridge',
+        zhShortLabel: '瘟疫与考尔桥梁',
+        title: 'Track C — Plague War & Cawl Bridges',
+        zhTitle: '支线 C — 瘟疫战争与考尔桥梁',
+        accent: 'var(--chart-6)',
+        summary: 'Key Dawn of Fire pillars, the rest of the Plague War trilogy, and the Cawl/Fabius Bile bridge.',
+        zhSummary: '《烈焰黎明》精选支柱、瘟疫战争三部曲后两部，以及考尔与法比乌斯·拜尔的直接衔接。',
+        entries: [
+          {
+            bookId: 'avenging-son',
+            anchorBookId: 'regents-shadow',
+            timing: 'Between #4 & #7',
+            zhTiming: '第 4 与第 7 部之间',
+            note: 'Dawn of Fire #1 — launches the Indomitus Crusade fleets from Terra.',
+            zhNote: '《烈焰黎明 #1》——不屈远征舰队自泰拉启航的正式开篇。'
+          },
+          {
+            bookId: 'throne-of-light',
+            anchorBookId: 'regents-shadow',
+            timing: 'Between #4 & #7',
+            zhTiming: '第 4 与第 7 部之间',
+            note: 'Dawn of Fire #4 — introduces the Star Child prophecy and Black Templars / Word Bearers clash.',
+            zhNote: '《烈焰黎明 #4》——引出星孩预言与黑色圣堂、怀言者冲突。'
+          },
+          {
+            bookId: 'sea-of-souls',
+            anchorBookId: 'regents-shadow',
+            timing: 'Between #4 & #7',
+            zhTiming: '第 4 与第 7 部之间',
+            note: 'Dawn of Fire #7 — standalone naval gothic horror aboard an Indomitus Crusade fleet.',
+            zhNote: '《烈焰黎明 #7》——不屈远征舰队上的独立哥特太空恐怖篇章。'
+          },
+          {
+            bookId: 'plague-war',
+            anchorBookId: 'dark-imperium',
+            timing: 'Right after #5',
+            zhTiming: '紧接第 5 部之后',
+            note: 'Dark Imperium #2 — Mortarion escalates the Plague War across Ultramar.',
+            zhNote: '《黑暗帝国 #2》——莫塔里安升级奥特拉玛瘟疫战争。'
+          },
+          {
+            bookId: 'godblight',
+            anchorBookId: 'dark-imperium',
+            timing: 'Right after #5',
+            zhTiming: '紧接第 5 部之后',
+            note: 'Dark Imperium #3 — Guilliman vs. Mortarion climax and the Emperor’s intervention.',
+            zhNote: '《黑暗帝国 #3》——基里曼对决莫塔里安与帝皇伟力显现的终章。'
+          },
+          {
+            bookId: 'genefather',
+            anchorBookId: 'cawl-great-work',
+            timing: 'Between #6 & #8',
+            zhTiming: '第 6 与第 8 部之间',
+            note: 'Direct bridge between The Great Work and Archmagos: Belisarius Cawl vs. Fabius Bile.',
+            zhNote: '《宏伟巨作》与《大贤者》之间的直接桥梁：考尔智斗法比乌斯·拜尔。'
+          }
+        ]
+      },
+      {
+        id: 'xenos',
+        code: 'Track D',
+        shortLabel: 'Xenos',
+        zhShortLabel: '异形与外围战线',
+        title: 'Track D — Xenos & Outer Fronts',
+        zhTitle: '支线 D — 异形与外围战线',
+        accent: 'var(--chart-2)',
+        summary: 'Essential Necron dynasty psychology alongside The Silent King, plus Fourth Tyrannic War context.',
+        zhSummary: '配合《寂静王》阅读的死灵王朝经典背景，以及第四次泰伦战争前线局势。',
+        entries: [
+          {
+            bookId: 'infinite-and-divine',
+            anchorBookId: 'the-silent-king-novel',
+            timing: 'Necron Backdrop w/ #7',
+            zhTiming: '第 7 部死灵背景',
+            note: 'Millennia-spanning Necron rivalry (Trazyn vs. Orikan) illuminating Necron culture before Pariah Nexus.',
+            zhNote: '跨越万年的死灵宿敌（塔拉辛 vs. 奥里坎），最佳死灵文化背景铺垫。'
+          },
+          {
+            bookId: 'twice-dead-king',
+            anchorBookId: 'the-silent-king-novel',
+            timing: 'Necron Backdrop w/ #7',
+            zhTiming: '第 7 部死灵背景',
+            note: 'Twice-Dead King #1 — tragic portrait of Necron dynasty decay and the Flayer Curse.',
+            zhNote: '《二度亡君 #1》——深刻刻画死灵王朝衰败与剥皮诅咒的悲剧。'
+          },
+          {
+            bookId: 'twice-dead-king-reign',
+            anchorBookId: 'the-silent-king-novel',
+            timing: 'Necron Backdrop w/ #7',
+            zhTiming: '第 7 部死灵背景',
+            note: 'Twice-Dead King #2 — concludes Oltyx’s exodus against an unrelenting Imperial crusade.',
+            zhNote: '《二度亡君 #2》——奥尔提克斯在帝国远征追击下的流亡终章。'
+          },
+          {
+            bookId: 'leviathan-hinks',
+            anchorBookId: 'archmagos',
+            timing: 'Concurrent w/ #7–#8',
+            zhTiming: '与第 7–8 部并行',
+            note: 'Fourth Tyrannic War frontline context as Hive Fleet Leviathan strikes the galactic west.',
+            zhNote: '利维坦虫巢舰队突袭银河西部的第四次泰伦战争前线背景。'
+          }
+        ]
+      }
+    ],
   FACTION_GUIDES: [
       {
         "id": "ultramarines",

@@ -2,45 +2,45 @@
     // 0. EMBEDDED CHARACTER, FACTION & SCENE SAMPLE ARTWORK (SELF-CONTAINED)
     // =========================================================================
     const SCENE_ART_DATA = {
-      "aeldari-craftworld": "./assets/art/aeldari-craftworld.jpg",
-      "blood-angels-baal": "./assets/art/blood-angels-baal.jpg",
-      "chaos-traitors": "./assets/art/chaos-traitors.jpg",
-      "death-guard-plague": "./assets/art/death-guard-plague.jpg",
-      "emperor-custodes": "./assets/art/emperor-custodes.jpg",
-      "heresy-siege": "./assets/art/heresy-siege.jpg",
-      "inquisition-noir": "./assets/art/inquisition-noir.jpg",
-      "lion-dark-angels": "./assets/art/lion-dark-angels.jpg",
-      "mechanicus-forge": "./assets/art/mechanicus-forge.jpg",
-      "necrons-tomb": "./assets/art/necrons-tomb.jpg",
-      "orks-waaagh": "./assets/art/orks-waaagh.jpg",
-      "space-marine-siege": "./assets/art/space-marine-siege.jpg",
-      "ultramarines-primarch": "./assets/art/ultramarines-primarch.jpg",
-      "imperial-guard-war": "./assets/art/imperial-guard-war.jpg",
-      "world-eaters-berserkers": "./assets/art/world-eaters-berserkers.jpg",
-      "imperial-knights": "./assets/art/imperial-knights.jpg",
-      "alpha-legion": "./assets/art/alpha-legion.jpg",
-      "grey-knights": "./assets/art/grey-knights.jpg",
-      "fabius-bile": "./assets/art/fabius-bile.jpg",
-      "imperial-fists": "./assets/art/imperial-fists.jpg",
-      "iron-hands": "./assets/art/iron-hands.jpg",
-      "crimson-fists": "./assets/art/crimson-fists.jpg",
-      "soul-drinkers": "./assets/art/soul-drinkers.jpg",
-      "raven-guard": "./assets/art/raven-guard.jpg",
-      "sons-of-horus": "./assets/art/sons-of-horus.jpg",
-      "white-scars": "./assets/art/white-scars.jpg",
-      "emperors-children": "./assets/art/emperors-children.jpg",
-      "rogue-trader-void": "./assets/art/rogue-trader-void.jpg",
-      "black-templars-crusade": "./assets/art/black-templars-crusade.jpg",
-      "night-lords-terror": "./assets/art/night-lords-terror.jpg",
-      "thousand-sons-sorcery": "./assets/art/thousand-sons-sorcery.jpg",
-      "space-wolves-fenris": "./assets/art/space-wolves-fenris.jpg",
-      "salamanders-nocturne": "./assets/art/salamanders-nocturne.jpg",
-      "genestealer-cults-uprising": "./assets/art/genestealer-cults-uprising.jpg",
-      "sororitas-martyrs": "./assets/art/sororitas-martyrs.jpg",
-      "tau-empire-mecha": "./assets/art/tau-empire-mecha.jpg",
-      "drukhari-commorragh": "./assets/art/drukhari-commorragh.jpg",
-      "votann-kin": "./assets/art/votann-kin.jpg",
-      "tyranids-swarm": "./assets/art/tyranids-swarm.jpg"
+      "aeldari-craftworld": "./assets/art/aeldari-craftworld.svg",
+      "alpha-legion": "./assets/art/alpha-legion.svg",
+      "black-templars-crusade": "./assets/art/black-templars-crusade.svg",
+      "blood-angels-baal": "./assets/art/blood-angels-baal.svg",
+      "chaos-traitors": "./assets/art/chaos-traitors.svg",
+      "crimson-fists": "./assets/art/crimson-fists.svg",
+      "death-guard-plague": "./assets/art/death-guard-plague.svg",
+      "drukhari-commorragh": "./assets/art/drukhari-commorragh.svg",
+      "emperor-custodes": "./assets/art/emperor-custodes.svg",
+      "emperors-children": "./assets/art/emperors-children.svg",
+      "fabius-bile": "./assets/art/fabius-bile.svg",
+      "genestealer-cults-uprising": "./assets/art/genestealer-cults-uprising.svg",
+      "grey-knights": "./assets/art/grey-knights.svg",
+      "heresy-siege": "./assets/art/heresy-siege.svg",
+      "imperial-fists": "./assets/art/imperial-fists.svg",
+      "imperial-guard-war": "./assets/art/imperial-guard-war.svg",
+      "imperial-knights": "./assets/art/imperial-knights.svg",
+      "inquisition-noir": "./assets/art/inquisition-noir.svg",
+      "iron-hands": "./assets/art/iron-hands.svg",
+      "lion-dark-angels": "./assets/art/lion-dark-angels.svg",
+      "mechanicus-forge": "./assets/art/mechanicus-forge.svg",
+      "necrons-tomb": "./assets/art/necrons-tomb.svg",
+      "night-lords-terror": "./assets/art/night-lords-terror.svg",
+      "orks-waaagh": "./assets/art/orks-waaagh.svg",
+      "raven-guard": "./assets/art/raven-guard.svg",
+      "rogue-trader-void": "./assets/art/rogue-trader-void.svg",
+      "salamanders-nocturne": "./assets/art/salamanders-nocturne.svg",
+      "sons-of-horus": "./assets/art/sons-of-horus.svg",
+      "sororitas-martyrs": "./assets/art/sororitas-martyrs.svg",
+      "soul-drinkers": "./assets/art/soul-drinkers.svg",
+      "space-marine-siege": "./assets/art/space-marine-siege.svg",
+      "space-wolves-fenris": "./assets/art/space-wolves-fenris.svg",
+      "tau-empire-mecha": "./assets/art/tau-empire-mecha.svg",
+      "thousand-sons-sorcery": "./assets/art/thousand-sons-sorcery.svg",
+      "tyranids-swarm": "./assets/art/tyranids-swarm.svg",
+      "ultramarines-primarch": "./assets/art/ultramarines-primarch.svg",
+      "votann-kin": "./assets/art/votann-kin.svg",
+      "white-scars": "./assets/art/white-scars.svg",
+      "world-eaters-berserkers": "./assets/art/world-eaters-berserkers.svg"
     };
     const SCENE_CAPTIONS = {
       'emperor-custodes': 'Adeptus Custodes & Imperial Palace — Golden Throne Guardians',
@@ -654,8 +654,27 @@
 
     const STARTER_VIBES = window.W40K_CATALOG.STARTER_VIBES;
 
+    const AUTHOR_LANES = window.W40K_CATALOG.AUTHOR_LANES;
+
+    const M42_CORE_SPINE = window.W40K_CATALOG.M42_CORE_SPINE;
+
+    const PARALLEL_TRACKS = window.W40K_CATALOG.PARALLEL_TRACKS;
+
     const FACTION_GUIDES = window.W40K_CATALOG.FACTION_GUIDES;
     const FACTION_GUIDE_MAP = Object.fromEntries(FACTION_GUIDES.map(fg => [fg.id, fg]));
+    const M42_SPINE_STEP_MAP = Object.fromEntries(M42_CORE_SPINE.filter(s => BOOK_MAP[s.bookId]).map(s => [s.bookId, s]));
+    const PARALLEL_TRACK_MAP = Object.fromEntries(PARALLEL_TRACKS.map(t => [t.id, t]));
+    const PARALLEL_ENTRY_MAP = {};
+    const PARALLEL_BY_ANCHOR = {};
+    PARALLEL_TRACKS.forEach(tr => {
+      (tr.entries || []).forEach(en => {
+        if (!BOOK_MAP[en.bookId] || !M42_SPINE_STEP_MAP[en.anchorBookId]) return;
+        const anchorStep = M42_SPINE_STEP_MAP[en.anchorBookId].step;
+        PARALLEL_ENTRY_MAP[en.bookId] = { track: tr, entry: en, anchorStep };
+        if (!PARALLEL_BY_ANCHOR[en.anchorBookId]) PARALLEL_BY_ANCHOR[en.anchorBookId] = [];
+        PARALLEL_BY_ANCHOR[en.anchorBookId].push({ track: tr, entry: en });
+      });
+    });
 
     const MAJOR_SHIFTS_DATA = window.MAJOR_SHIFTS_DATA;
 
@@ -904,16 +923,18 @@
       const zh = isZh();
       document.documentElement.lang = zh ? 'zh-CN' : 'en';
       document.title = zh
-        ? '战锤40,000 — 编年史书单图谱与银河全图'
-        : 'Warhammer 40,000 — Chronological Book Graph & Universe Atlas';
+        ? '非官方战锤40,000 编年史阅读指南与银河图谱'
+        : 'Unofficial Reading Guide & Chronology for Warhammer 40,000';
 
       const setText = (sel, val) => { const el = document.querySelector(sel); if (el) el.textContent = val; };
       const setHtml = (sel, val) => { const el = document.querySelector(sel); if (el) el.innerHTML = val; };
       const setAttr = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
 
       setText('.skip-link', zh ? '跳转到主要内容' : 'Skip to main content');
-      setText('header h1', zh ? '战锤40,000 编年史' : 'Warhammer 40,000 Chronology');
-      setAttr('header h1 + span', 'title', zh ? '第30至第42千年 — 横跨一万两千余年的宇宙历史' : '30th to 42nd Millennium — 12,000+ years of in-universe history');
+      setText('header h1', zh ? '非官方战锤40,000 编年史阅读指南' : 'Unofficial Chronology for Warhammer 40,000');
+      setText('#unofficial-fan-pill', zh ? '非官方同人指南' : 'Unofficial Fan Guide');
+      setAttr('#unofficial-fan-pill', 'title', zh ? '非商业同人阅读指南——与 Games Workshop Ltd. 无任何关联' : 'Non-commercial fan-made reading guide — not affiliated with Games Workshop Ltd.');
+      setAttr('#unofficial-fan-pill + span', 'title', zh ? '第30至第42千年 — 横跨一万两千余年的宇宙历史' : '30th to 42nd Millennium — 12,000+ years of in-universe history');
 
       const kpiItems = document.querySelectorAll('header .grid > div');
       if (kpiItems.length >= 5) {
@@ -1007,6 +1028,7 @@
       setText('#toggle-sequel-btn > span:nth-of-type(1)', zh ? '正传续作' : 'Sequel');
       setText('#toggle-lore-btn > span:nth-of-type(1)', zh ? '背景关联' : 'Lore link');
       setText('#toggle-omni-link-btn > span:nth-of-type(1)', zh ? '合集收录' : 'Omnibus link');
+      setText('#toggle-parallel-link-btn > span:nth-of-type(1)', zh ? '并行支线' : 'Parallel');
       const legendItems = document.querySelectorAll('#graph-legend-bar > div');
       if (legendItems[1]) {
         const spans = legendItems[1].querySelectorAll('span.inline-flex');
@@ -1026,7 +1048,7 @@
       if (omniLegend[1]) omniLegend[1].lastChild.textContent = zh ? ' 新作 / 已公布' : ' New / Announced';
 
       // Data Table headers
-      const tableHdr = document.querySelector('#view-table > div:first-child > div:first-child');
+      const tableHdr = document.getElementById('table-sub-hint');
       if (tableHdr) {
         tableHdr.innerHTML = zh
           ? '编年史完整数据库 <span class="text-[var(--muted-foreground)] font-normal">· 点击表头可排序，点击任意行查看详情</span>'
@@ -1162,12 +1184,12 @@
       if (sliderSpans[0]) sliderSpans[0].textContent = zh ? '全部 · M30' : 'All · M30';
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.04 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.05 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
-          ? '非官方同人阅读指南与编年史可视化项目。Warhammer 40,000、Black Library 及所有相关作品名称与标识归 Games Workshop Ltd. 所有。'
-          : 'Unofficial fan-made reading guide & chronology visualizer. Warhammer 40,000, Black Library, and all associated titles and marks belong to Games Workshop Ltd.';
+          ? '非官方、非商业同人阅读指南与编年史可视化站点——与 Games Workshop Ltd. 无任何关联，亦未获其认可或赞助。Warhammer 40,000、Black Library 及所有相关作品名称与商标均归各自所有者所有。'
+          : 'Unofficial, non-commercial fan-made reading guide & chronology visualizer — not affiliated with, endorsed, or sponsored by Games Workshop Ltd. Warhammer 40,000, Black Library, and all associated titles and trademarks belong to their respective owners.';
       }
       const srcLabel = document.getElementById('colophon-sources-label');
       if (srcLabel) srcLabel.textContent = zh ? '参考资料：' : 'Sources:';
@@ -1261,6 +1283,11 @@
       tableSubTab: 'books',
       tableAuthorName: null,
       tableAuthorPrevSub: 'authors',
+      tableAuthorFilter: null,
+      tableAuthorFilterNotice: null,
+      tableParallelFilter: 'all',
+      showParallelTracks: false,
+      primerParallelCategory: 'all',
       tableAuthorSearch: '',
       tableAuthorFormat: 'all',
       tableAuthorCoreOnly: false,
@@ -1270,8 +1297,11 @@
       omniGwFilter: 'all', // 'books' | 'authors'
       authorStatusFilter: 'all', // 'all' | 'active' | 'quiet' | 'legacy' | 'legacy_quiet'
       authorCoreOnly: false,
-      authorSortKey: 'core', // 'name' | 'status' | 'maxYear' | 'core' | 'total'
+      authorSearchQuery: '',
+      authorSortKey: 'total', // 'name' | 'status' | 'maxYear' | 'core' | 'total'
       authorSortDir: 'desc',
+      authorLaneTier: 'active',
+      authorLaneSearch: '',
       authorGuideOpen: false, // session UI only, never persisted in URL params
       lang: 'en',
       search: '',
@@ -1587,6 +1617,11 @@
       }
       if (!bar) return;
 
+      const pLegBtn = document.getElementById('toggle-parallel-link-btn');
+      if (pLegBtn) {
+        pLegBtn.classList.toggle('is-off', !state.showParallelTracks);
+        pLegBtn.setAttribute('aria-pressed', String(Boolean(state.showParallelTracks)));
+      }
       const essTotal = BOOKS.filter(b => ESSENTIAL_BOOK_IDS.has(b.id)).length;
       const coreTotal = BOOKS.filter(bookMatchesCoreSpine).length;
       const mode = state.scopeMode || 'core';
@@ -2770,7 +2805,137 @@
           </div>
         `).join('');
 
+        const pacingGap = data.editionPacingGap || null;
+        const pacingEditions = (pacingGap && Array.isArray(pacingGap.editions)) ? pacingGap.editions : [];
+        const pacingAccentFor = (st) => {
+          if (st === 'wrapping_up') return 'var(--chart-2)';
+          if (st === 'in_progress') return 'var(--warning)';
+          if (st === 'early_tie_in') return 'var(--chart-3)';
+          return 'var(--muted-foreground)';
+        };
+        const colLblEdition = ui('Edition & Years', '版本与年份');
+        const colLblCampaign = ui('Tabletop Main Events / Campaigns', '桌面核心事件 / 战役');
+        const colLblStatus = ui('Black Library Status', '黑图书馆小说进度');
+        const colLblNovels = ui('Key Novels & Lag Note', '关键锚点小说与滞后说明');
+
+        const pacingRowsHtml = pacingEditions.map(ed => {
+          const pacingKey = 'pacing:' + ed.id;
+          const blurRow = Boolean(ed.spoilerSensitive) && !isRevealed(pacingKey);
+          const pAccent = pacingAccentFor(ed.novelStatus);
+          const pct = Number.isFinite(ed.progressPct) ? Math.max(0, Math.min(100, ed.progressPct)) : 0;
+
+          const campaignMain = escapeHtml(zh ? ed.zhCampaignFocus : ed.campaignFocus);
+          const campaignSpoilerText = zh ? (ed.zhCampaignFocusSpoiler || '') : (ed.campaignFocusSpoiler || '');
+          const campaignHtml = campaignSpoilerText
+            ? (blurRow
+                ? `${campaignMain}<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-spoiler-inline" aria-label="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}" title="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}">${escapeHtml(campaignSpoilerText)}</button>`
+                : `${campaignMain}${escapeHtml(campaignSpoilerText)}`)
+            : campaignMain;
+
+          const summaryText = escapeHtml(zh ? ed.zhStatusSummary : ed.statusSummary);
+          const summaryHtml = blurRow
+            ? `
+              <div class="spoiler-wrap spoiler-shielded">
+                <p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p>
+                <button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="spoiler-overlay-btn">
+                  <span class="spoiler-overlay-pill">👁 ${ui('Click to reveal M42 spoilers', '点击显示 M42 剧透')}</span>
+                </button>
+              </div>
+            `
+            : `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p>`;
+
+          const anchors = Array.isArray(ed.anchorBooks) ? ed.anchorBooks : [];
+          let anchorsHtml = '';
+          if (anchors.length > 0) {
+            anchorsHtml = anchors.map(ab => {
+              const book = ab && ab.id ? BOOK_MAP[ab.id] : null;
+              const prefix = zh ? (ab.zhPrefix || '') : (ab.prefix || '');
+              const label = book
+                ? (prefix + tBookTitle(book))
+                : (zh ? (ab.zhFallbackTitle || ab.fallbackTitle || '') : (ab.fallbackTitle || ''));
+              if (blurRow && ab.spoiler) {
+                return `<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-book-pill spoiler-pill is-blurred" aria-label="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}" title="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}">${escapeHtml(label)}</button>`;
+              }
+              if (book) {
+                return `<button type="button" data-pacing-book="${escapeHtml(book.id)}" class="pacing-book-pill" title="${escapeHtml(book.author)} · ${escapeHtml(book.pubYear)}"><span class="truncate">📖 ${escapeHtml(label)}</span><span aria-hidden="true">→</span></button>`;
+              }
+              return `<span class="pacing-book-fallback">${escapeHtml(label)}</span>`;
+            }).join('');
+          } else {
+            const emptyLbl = zh ? (ed.zhEmptyAnchorLabel || '等待重大 M42 主线小说') : (ed.emptyAnchorLabel || 'Pending major M42 novels');
+            anchorsHtml = `<span class="pacing-book-fallback">${escapeHtml(emptyLbl)}</span>`;
+          }
+
+          return `
+            <tr data-pacing-row="${escapeHtml(ed.id)}" style="--pacing-accent: ${pAccent};">
+              <td data-label="${escapeHtml(colLblEdition)}">
+                <div class="font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? ed.zhEdition : ed.edition)}</div>
+                <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)]">${escapeHtml(ed.years)}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblCampaign)}">
+                <div class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${campaignHtml}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblStatus)}">
+                <div>
+                  <span class="pacing-status-badge pacing-status-badge--${escapeHtml(ed.novelStatus)}">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${pAccent};"></span>
+                    ${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}
+                  </span>
+                </div>
+                <div class="pacing-progress-row" role="progressbar" aria-label="${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="pacing-progress-track">
+                    <div class="pacing-progress-fill" style="width: ${pct}%; background: ${pAccent};"></div>
+                  </div>
+                  <span class="text-[11px] font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">~${pct}%</span>
+                </div>
+                ${summaryHtml}
+              </td>
+              <td data-label="${escapeHtml(colLblNovels)}">
+                <div class="flex flex-wrap gap-1.5 mb-2">${anchorsHtml}</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? ed.zhLagNote : ed.lagNote)}</p>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const pacingModuleHtml = pacingEditions.length ? `
+          <section id="edition-pacing-module" class="ui-panel p-5 sm:p-6 space-y-4" aria-labelledby="edition-pacing-title">
+            <div class="space-y-2">
+              <div class="space-y-1 prose-measure">
+                <div class="ui-section-label">${ui('Temporal Lag · Tabletop vs. Black Library', '叙事时间差 · 桌面版本 vs. 黑图书馆')}</div>
+                <h3 id="edition-pacing-title" class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Edition vs. Novel Pacing (The Temporal Lag)', '版本周期 vs. 小说进度（叙事时间差）')}</h3>
+              </div>
+              <div class="pacing-context-banner">
+                ${escapeHtml(zh ? pacingGap.zhContextBanner : pacingGap.contextBanner)}
+              </div>
+            </div>
+            <div class="pacing-gap-wrap">
+              <table class="pacing-gap-table">
+                <caption class="sr-only">${ui('Comparison of Warhammer 40,000 tabletop editions against Black Library novel completion status', '战锤 40,000 桌面大版本周期与黑图书馆小说收官进度对比表')}</caption>
+                <colgroup>
+                  <col style="width: 16%;" />
+                  <col style="width: 24%;" />
+                  <col style="width: 32%;" />
+                  <col style="width: 28%;" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col">${escapeHtml(colLblEdition)}</th>
+                    <th scope="col">${escapeHtml(colLblCampaign)}</th>
+                    <th scope="col">${escapeHtml(colLblStatus)}</th>
+                    <th scope="col">${escapeHtml(colLblNovels)}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pacingRowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ` : '';
+
         bodyHtml = `
+          ${pacingModuleHtml}
           <div class="ui-panel p-5 sm:p-6 space-y-5">
             <div class="space-y-3">
               <div class="space-y-1 prose-measure">
@@ -2980,6 +3145,20 @@
           if (rc && rc.jump) navigateFromShiftJump(rc.jump);
         });
       });
+
+      root.querySelectorAll('[data-pacing-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bookId = btn.dataset.pacingBook;
+          if (!bookId || !BOOK_MAP[bookId]) return;
+          state.selectedId = bookId;
+          state.pinnedOmniId = null;
+          state.selectedFactionGuideId = null;
+          state.selectedMapLocId = null;
+          state.pathTargetId = null;
+          lastDrawerKey = null;
+          openDetailDrawer();
+        });
+      });
     }
 
     function applyUrlState() {
@@ -3005,6 +3184,8 @@
 
       if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
+      if (scopeParam === 'all') state.showParallelTracks = true;
+      else if (scopeParam === 'core' || scopeParam === 'essential') state.showParallelTracks = false;
 
       if (tab === 'start' && !hasExplicitRoute) {
         state.startMode = 'vibe';
@@ -3143,13 +3324,18 @@
       if (tab === 'table') {
         const subParam = (sp.get('sub') || '').toLowerCase();
         const authorParam = (sp.get('author') || '').trim();
+        const filterAuthorParam = (sp.get('filterAuthor') || '').trim();
         const authorStatusParam = (sp.get('authorStatus') || '').toLowerCase();
         const coreParam = sp.get('core');
-        if (authorParam) {
+        const resolveAuthorBucket = (rawName) => {
+          if (!rawName) return null;
           const allBuckets = new Set([VARIOUS_AUTHORS_BUCKET]);
           BOOKS.forEach(bk => parseBookAuthorBuckets(bk.author).forEach(n => allBuckets.add(n)));
-          const lower = authorParam.toLowerCase();
-          const matched = [...allBuckets].find(n => n.toLowerCase() === lower);
+          const lower = rawName.toLowerCase();
+          return [...allBuckets].find(n => n.toLowerCase() === lower) || null;
+        };
+        if (authorParam) {
+          const matched = resolveAuthorBucket(authorParam);
           if (matched) {
             state.tableSubTab = 'author';
             state.tableAuthorName = matched;
@@ -3161,8 +3347,21 @@
             return;
           }
         }
+        if (subParam === 'author-lanes' || subParam === 'lanes') {
+          const tierParam = (sp.get('tier') || '').toLowerCase();
+          state.tableSubTab = 'author-lanes';
+          state.authorLaneTier = ['active', 'core_pillar', 'modern_regular', 'specialized_contributor', 'legacy'].includes(tierParam) ? tierParam : 'active';
+          state.tableAuthorName = null;
+          state.selectedId = null;
+          state.drawerOpen = false;
+          switchTab('table', { fromHash: true });
+          renderStartHereBanner(false);
+          updateAllViews();
+          return;
+        }
         if (subParam === 'authors') {
           state.tableSubTab = 'authors';
+          state.tableAuthorName = null;
           state.authorStatusFilter = ['active', 'quiet', 'legacy', 'legacy_quiet'].includes(authorStatusParam) ? authorStatusParam : 'all';
           state.authorCoreOnly = coreParam === '1';
           state.selectedId = null;
@@ -3173,6 +3372,8 @@
           return;
         }
         state.tableSubTab = 'books';
+        state.tableAuthorFilter = resolveAuthorBucket(filterAuthorParam);
+        state.tableAuthorFilterNotice = null;
       }
 
       if (tab === 'table' && (era || faction || book)) {
@@ -5248,7 +5449,7 @@
               <div class="start-orient-grid">
                 <div class="start-orient-card">
                   <div class="start-orient-media">
-                    ${SCENE_ART_DATA['chaos-traitors'] ? `<img src="${SCENE_ART_DATA['chaos-traitors']}" alt="${ui('The Great Rift tearing across the stars behind Chaos Space Marines', '混沌星际战士背后撕裂星海的大裂隙')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
+                    ${SCENE_ART_DATA['chaos-traitors'] ? `<img src="${SCENE_ART_DATA['chaos-traitors']}" alt="${ui('Abstract magenta and orange rift palette motif', '抽象洋红与橙色裂隙配色几何图')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
                     <div class="start-orient-media-scrim" aria-hidden="true"></div>
                     <span class="start-orient-step" aria-hidden="true">1</span>
                   </div>
@@ -5259,8 +5460,8 @@
                 </div>
                 <div class="start-orient-card">
                   <div class="start-orient-media start-orient-media--split">
-                    ${SCENE_ART_DATA['ultramarines-primarch'] ? `<img src="${SCENE_ART_DATA['ultramarines-primarch']}" alt="${ui('Roboute Guilliman returning with flaming sword', '手持烈焰之剑回归的罗伯特·基里曼')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
-                    ${SCENE_ART_DATA['lion-dark-angels'] ? `<img src="${SCENE_ART_DATA['lion-dark-angels']}" alt="${ui('Lion El’Jonson standing beneath the Great Rift', '伫立于大裂隙之下的莱恩·艾尔庄森')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
+                    ${SCENE_ART_DATA['ultramarines-primarch'] ? `<img src="${SCENE_ART_DATA['ultramarines-primarch']}" alt="${ui('Abstract cobalt orbital palette motif', '抽象钴蓝轨道配色几何图')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
+                    ${SCENE_ART_DATA['lion-dark-angels'] ? `<img src="${SCENE_ART_DATA['lion-dark-angels']}" alt="${ui('Abstract emerald light-beam palette motif', '抽象翠绿光束配色几何图')}" width="68" height="82" loading="eager" decoding="async" />` : ''}
                     <div class="start-orient-media-scrim" aria-hidden="true"></div>
                     <span class="start-orient-step" aria-hidden="true">2</span>
                   </div>
@@ -5271,7 +5472,7 @@
                 </div>
                 <div class="start-orient-card">
                   <div class="start-orient-media">
-                    ${SCENE_ART_DATA['tyranids-swarm'] ? `<img src="${SCENE_ART_DATA['tyranids-swarm']}" alt="${ui('Tyranid Hive Fleet bio-ships descending over an Imperial world', '降临帝国世界上空的泰伦虫巢舰队')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
+                    ${SCENE_ART_DATA['tyranids-swarm'] ? `<img src="${SCENE_ART_DATA['tyranids-swarm']}" alt="${ui('Abstract violet wave palette motif', '抽象紫罗兰波形配色几何图')}" width="136" height="82" loading="eager" decoding="async" />` : ''}
                     <div class="start-orient-media-scrim" aria-hidden="true"></div>
                     <span class="start-orient-step" aria-hidden="true">3</span>
                   </div>
@@ -6407,8 +6608,9 @@
         el.setAttribute('aria-pressed', 'false');
       });
       bookCards.forEach(el => {
-        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary', 'is-path-required', 'is-path-context');
+        el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-related-parallel', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary', 'is-path-required', 'is-path-context');
         el.style.removeProperty('--glow-color');
+        el.style.removeProperty('--parallel-accent');
         el.removeAttribute('data-rel-badge');
         el.setAttribute('aria-pressed', 'false');
       });
@@ -6560,6 +6762,31 @@
           glowColor,
           true
         );
+      } else if (state.activePathId === 'm42-core-spine' && !state.hoveredBookId) {
+        const spineSet = new Set(M42_CORE_SPINE.map(s => s.bookId));
+        const showPar = Boolean(state.showParallelTracks);
+        bookCards.forEach(el => {
+          const bid = el.dataset.bookCard;
+          const pInfo = PARALLEL_ENTRY_MAP[bid];
+          if (state.drawerOpen && state.selectedId === bid) {
+            el.classList.add('is-selected');
+            el.setAttribute('aria-pressed', 'true');
+          } else if (spineSet.has(bid)) {
+            el.classList.add('is-related-trace');
+          } else if (showPar && pInfo) {
+            el.style.setProperty('--parallel-accent', pInfo.track.accent);
+            el.classList.add('is-related-parallel');
+          } else {
+            el.classList.add('is-dimmed');
+          }
+        });
+        setStatusBar(
+          showPar
+            ? ui('M42 Core Spine (8 books) + Parallel Tracks (16 side-reads)', 'M42 核心主线（8 部）+ 并行支线（16 部）')
+            : ui('M42 Core Spine (8 books · Core Spine Only)', 'M42 核心主线（8 部 · 仅核心主线）'),
+          'var(--primary)',
+          true
+        );
       } else if (state.activePathId && !state.hoveredBookId) {
         const pathObj = READING_PATHS.find(p => p.id === state.activePathId);
         const pathSet = new Set(pathObj ? pathObj.books : []);
@@ -6608,6 +6835,13 @@
           } else if (downstreamIds.has(bid)) {
             el.classList.add('is-related-trace');
             el.setAttribute('data-rel-badge', ui('NEXT →', '后续 →'));
+          } else if (PARALLEL_ENTRY_MAP[activeBookId] && PARALLEL_ENTRY_MAP[activeBookId].entry.anchorBookId === bid) {
+            el.style.setProperty('--parallel-accent', PARALLEL_ENTRY_MAP[activeBookId].track.accent);
+            el.classList.add('is-related-parallel');
+          } else if (state.showParallelTracks && PARALLEL_BY_ANCHOR[activeBookId] && PARALLEL_BY_ANCHOR[activeBookId].some(x => x.entry.bookId === bid)) {
+            const mp = PARALLEL_ENTRY_MAP[bid];
+            if (mp) el.style.setProperty('--parallel-accent', mp.track.accent);
+            el.classList.add('is-related-parallel');
           } else {
             el.classList.add('is-dimmed');
           }
@@ -6839,6 +7073,7 @@
       addMarker('conn-active', 'var(--primary)');
       addMarker('conn-upstream', 'var(--warning)');
       addMarker('conn-omni', 'var(--chart-6)');
+      addMarker('conn-parallel', 'var(--muted-foreground)');
       svg.appendChild(defs);
 
       const relRect = (el) => {
@@ -6940,6 +7175,37 @@
             });
           }
         }
+      } else if (state.activePathId === 'm42-core-spine' && !activeBookId) {
+        const spineSteps = [];
+        for (let i = 0; i < M42_CORE_SPINE.length - 1; i++) {
+          const f = M42_CORE_SPINE[i].bookId;
+          const t = M42_CORE_SPINE[i + 1].bookId;
+          if (bookRects[f] && bookRects[t]) spineSteps.push({ from: f, to: t });
+        }
+        spineSteps.forEach((e, idx) => {
+          const r1 = bookRects[e.from], r2 = bookRects[e.to];
+          const b1 = BOOK_MAP[e.from], b2 = BOOK_MAP[e.to];
+          const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, spineSteps.length);
+          const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', 3.0, 'url(#conn-active)', staggerIdx++ * 45);
+          attachEdgeInteractions(activeGroup, d, p, 3.0, 0.95, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
+        });
+        if (state.showParallelTracks) {
+          const parEdges = [];
+          PARALLEL_TRACKS.forEach(tr => {
+            tr.entries.forEach(en => {
+              if (bookRects[en.anchorBookId] && bookRects[en.bookId]) parEdges.push({ tr, en });
+            });
+          });
+          parEdges.forEach(({ tr, en }, idx) => {
+            const r1 = bookRects[en.anchorBookId], r2 = bookRects[en.bookId];
+            const b1 = BOOK_MAP[en.anchorBookId], b2 = BOOK_MAP[en.bookId];
+            const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, parEdges.length);
+            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 1.8, 'url(#conn-parallel)', staggerIdx++ * 28);
+            p.setAttribute('stroke-dasharray', '5 4');
+            p.setAttribute('opacity', '0.78');
+            attachEdgeInteractions(activeGroup, d, p, 1.8, 0.78, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+          });
+        }
       } else if (state.activePathId && !activeBookId) {
         const pObj = READING_PATHS.find(p => p.id === state.activePathId);
         if (pObj) {
@@ -6969,30 +7235,58 @@
           bookRects[e.from] && bookRects[e.to] &&
           !(e.type === 'solid' && !state.showSequel) && !(e.type === 'dashed' && !state.showLore)
         );
+        const drawnPairs = new Set();
 
         inEdges.forEach((e, idx) => {
+          drawnPairs.add(e.from + '->' + e.to);
           const r1 = bookRects[e.from];
           const r2 = bookRects[e.to];
           const b1 = BOOK_MAP[e.from];
           const b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, inEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.3;
+          const sw = e.type === 'solid' ? 2.8 : 2.1;
           const lbl = e.type === 'solid' ? ui('Before · Direct prequel', '前置 · 直接前作') : ui('Before · Lore context', '前置 · 背景铺垫');
           const p = appendAnimatedEdge(activeGroup, d, 'var(--warning)', sw, 'url(#conn-upstream)', staggerIdx++ * 50);
-          attachEdgeInteractions(activeGroup, d, p, sw, 0.94, e.from, e.to, lbl, 'var(--warning)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
+          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--warning)', false);
         });
 
         outEdges.forEach((e, idx) => {
+          drawnPairs.add(e.from + '->' + e.to);
           const r1 = bookRects[e.from];
           const r2 = bookRects[e.to];
           const b1 = BOOK_MAP[e.from];
           const b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, outEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.3;
+          const sw = e.type === 'solid' ? 2.8 : 2.1;
           const lbl = e.type === 'solid' ? ui('Next · Direct sequel', '后续 · 直接续作') : ui('Next · Lore consequence', '后续 · 背景延展');
           const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', sw, 'url(#conn-active)', staggerIdx++ * 50);
-          attachEdgeInteractions(activeGroup, d, p, sw, 0.94, e.from, e.to, lbl, 'var(--primary)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
+          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--primary)', false);
         });
+
+        const parInfo = PARALLEL_ENTRY_MAP[activeBookId];
+        if (parInfo && bookRects[parInfo.entry.anchorBookId] && bookRects[activeBookId] && !drawnPairs.has(parInfo.entry.anchorBookId + '->' + activeBookId)) {
+          const r1 = bookRects[parInfo.entry.anchorBookId], r2 = bookRects[activeBookId];
+          const b1 = BOOK_MAP[parInfo.entry.anchorBookId], b2 = BOOK_MAP[activeBookId];
+          const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), 0, 1);
+          const p = appendAnimatedEdge(activeGroup, d, parInfo.track.accent, 1.9, 'url(#conn-parallel)', staggerIdx++ * 40);
+          p.setAttribute('stroke-dasharray', '5 4');
+          p.setAttribute('opacity', '0.82');
+          attachEdgeInteractions(activeGroup, d, p, 1.9, 0.82, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
+        }
+        if (state.showParallelTracks && PARALLEL_BY_ANCHOR[activeBookId]) {
+          const branches = PARALLEL_BY_ANCHOR[activeBookId].filter(x => bookRects[x.entry.bookId] && !drawnPairs.has(activeBookId + '->' + x.entry.bookId));
+          branches.forEach(({ track: tr, entry: en }, idx) => {
+            const r1 = bookRects[activeBookId], r2 = bookRects[en.bookId];
+            const b1 = BOOK_MAP[activeBookId], b2 = BOOK_MAP[en.bookId];
+            const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, branches.length);
+            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 1.8, 'url(#conn-parallel)', staggerIdx++ * 35);
+            p.setAttribute('stroke-dasharray', '5 4');
+            p.setAttribute('opacity', '0.78');
+            attachEdgeInteractions(activeGroup, d, p, 1.8, 0.78, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+          });
+        }
 
         if (state.showOmniLinks && bookRects[activeBookId]) {
           const parentOmnis = BOOK_TO_OMNIS[activeBookId] || [];
@@ -7399,6 +7693,7 @@
       addMarker('h-active', 'var(--primary)');
       addMarker('h-upstream', 'var(--warning)');
       addMarker('h-omni', 'var(--chart-6)');
+      addMarker('h-parallel', 'var(--muted-foreground)');
       svg.appendChild(defs);
 
       const actG = connSvgEl('g');
@@ -7447,6 +7742,32 @@
             attachEdgeInteractions(actG, d, p, 2.2, 0.94, activeOmniId, bid, ui(`Included in ${omniObj.title}`, `收录于合集《${tOmniTitle(omniObj)}》`), 'var(--chart-6)', true);
           });
         }
+      } else if (state.activePathId === 'm42-core-spine' && !activeBookId) {
+        const spineSteps = [];
+        for (let i = 0; i < M42_CORE_SPINE.length - 1; i++) {
+          const f = M42_CORE_SPINE[i].bookId, t = M42_CORE_SPINE[i + 1].bookId;
+          if (nodePos[f] && nodePos[t]) spineSteps.push({ from: f, to: t });
+        }
+        spineSteps.forEach((e, idx) => {
+          const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, spineSteps.length);
+          const p = appendAnimatedEdge(actG, d, 'var(--primary)', 3.0, 'url(#h-active)', staggerIdx++ * 45);
+          attachEdgeInteractions(actG, d, p, 3.0, 0.95, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
+        });
+        if (state.showParallelTracks) {
+          const parEdges = [];
+          PARALLEL_TRACKS.forEach(tr => {
+            tr.entries.forEach(en => {
+              if (nodePos[en.anchorBookId] && nodePos[en.bookId]) parEdges.push({ tr, en });
+            });
+          });
+          parEdges.forEach(({ tr, en }, idx) => {
+            const d = buildHorizNodePath(nodePos[en.anchorBookId], nodePos[en.bookId], idx, parEdges.length);
+            const p = appendAnimatedEdge(actG, d, tr.accent, 1.8, 'url(#h-parallel)', staggerIdx++ * 28);
+            p.setAttribute('stroke-dasharray', '5 4');
+            p.setAttribute('opacity', '0.78');
+            attachEdgeInteractions(actG, d, p, 1.8, 0.78, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+          });
+        }
       } else if (state.activePathId && !activeBookId) {
         const pObj = READING_PATHS.find(p => p.id === state.activePathId);
         if (pObj) {
@@ -7470,22 +7791,46 @@
           nodePos[e.from] && nodePos[e.to] &&
           !(e.type === 'solid' && !state.showSequel) && !(e.type === 'dashed' && !state.showLore)
         );
+        const drawnPairs = new Set();
 
         inEdges.forEach((e, idx) => {
+          drawnPairs.add(e.from + '->' + e.to);
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, inEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.3;
+          const sw = e.type === 'solid' ? 2.8 : 2.1;
           const lbl = e.type === 'solid' ? ui('Before · Direct prequel', '前置 · 直接前作') : ui('Before · Lore context', '前置 · 背景铺垫');
           const p = appendAnimatedEdge(actG, d, 'var(--warning)', sw, 'url(#h-upstream)', staggerIdx++ * 50);
-          attachEdgeInteractions(actG, d, p, sw, 0.94, e.from, e.to, lbl, 'var(--warning)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
+          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--warning)', false);
         });
 
         outEdges.forEach((e, idx) => {
+          drawnPairs.add(e.from + '->' + e.to);
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, outEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.3;
+          const sw = e.type === 'solid' ? 2.8 : 2.1;
           const lbl = e.type === 'solid' ? ui('Next · Direct sequel', '后续 · 直接续作') : ui('Next · Lore consequence', '后续 · 背景延展');
           const p = appendAnimatedEdge(actG, d, 'var(--primary)', sw, 'url(#h-active)', staggerIdx++ * 50);
-          attachEdgeInteractions(actG, d, p, sw, 0.94, e.from, e.to, lbl, 'var(--primary)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
+          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--primary)', false);
         });
+
+        const parInfo = PARALLEL_ENTRY_MAP[activeBookId];
+        if (parInfo && nodePos[parInfo.entry.anchorBookId] && nodePos[activeBookId] && !drawnPairs.has(parInfo.entry.anchorBookId + '->' + activeBookId)) {
+          const d = buildHorizNodePath(nodePos[parInfo.entry.anchorBookId], nodePos[activeBookId], 0, 1);
+          const p = appendAnimatedEdge(actG, d, parInfo.track.accent, 1.9, 'url(#h-parallel)', staggerIdx++ * 40);
+          p.setAttribute('stroke-dasharray', '5 4');
+          p.setAttribute('opacity', '0.82');
+          attachEdgeInteractions(actG, d, p, 1.9, 0.82, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
+        }
+        if (state.showParallelTracks && PARALLEL_BY_ANCHOR[activeBookId]) {
+          const branches = PARALLEL_BY_ANCHOR[activeBookId].filter(x => nodePos[x.entry.bookId] && !drawnPairs.has(activeBookId + '->' + x.entry.bookId));
+          branches.forEach(({ track: tr, entry: en }, idx) => {
+            const d = buildHorizNodePath(nodePos[activeBookId], nodePos[en.bookId], idx, branches.length);
+            const p = appendAnimatedEdge(actG, d, tr.accent, 1.8, 'url(#h-parallel)', staggerIdx++ * 35);
+            p.setAttribute('stroke-dasharray', '5 4');
+            p.setAttribute('opacity', '0.78');
+            attachEdgeInteractions(actG, d, p, 1.8, 0.78, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+          });
+        }
 
         if (state.showOmniLinks && nodePos[activeBookId]) {
           const parentOmnis = BOOK_TO_OMNIS[activeBookId] || [];
@@ -7525,8 +7870,21 @@
         if (state.authorCoreOnly) {
           sp.set('core', '1');
         }
-      } else if (state.scopeMode !== 'core') {
-        sp.set('scope', state.scopeMode);
+      } else if (state.tableSubTab === 'author-lanes') {
+        sp.set('sub', 'author-lanes');
+        if (state.authorLaneTier && state.authorLaneTier !== 'active') {
+          sp.set('tier', state.authorLaneTier);
+        }
+        if (state.scopeMode !== 'core') {
+          sp.set('scope', state.scopeMode);
+        }
+      } else {
+        if (state.tableAuthorFilter) {
+          sp.set('filterAuthor', state.tableAuthorFilter);
+        }
+        if (state.scopeMode !== 'core') {
+          sp.set('scope', state.scopeMode);
+        }
       }
       const nextHash = window.location.hash || '#table';
       const nextUrl = '?' + sp.toString() + nextHash;
@@ -7573,10 +7931,14 @@
           if ((isCore || isEntry) && rec.flagships.length < 2) rec.flagships.push(b);
         }
       }
+      const rosterByName = new Map(AUTHOR_LANES.map(l => [l.authorName, l]));
       return Array.from(map.values()).map(rec => {
-        const status = rec.maxYear >= DATA_AS_OF_YEAR - 3
-          ? 'active'
-          : (rec.maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy');
+        const rosterEntry = rosterByName.get(rec.name);
+        const status = (rosterEntry && (rosterEntry.status === 'active' || rosterEntry.status === 'legacy'))
+          ? rosterEntry.status
+          : (rec.maxYear >= DATA_AS_OF_YEAR - 3
+            ? 'active'
+            : (rec.maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy'));
         const statusRank = status === 'active' ? 3 : (status === 'quiet' ? 2 : 1);
         const eraLabels = ERAS.filter(e => rec.eras.has(e.id)).map(e => tEra(e).short);
         return {
@@ -7597,11 +7959,17 @@
     function renderAuthorsSubTab() {
       const root = document.getElementById('table-subview-authors');
       if (!root) return;
+      const prevFocus = root.querySelector('#authors-search-input');
+      const hadFocus = Boolean(prevFocus && document.activeElement === prevFocus);
+      const selStart = hadFocus && typeof prevFocus.selectionStart === 'number' ? prevFocus.selectionStart : null;
+
       const allAuthors = getAuthorCatalogRows();
+      const laneByName = new Map(AUTHOR_LANES.map(l => [l.authorName, l]));
       const cntActive = allAuthors.filter(a => a.status === 'active').length;
       const cntQuiet = allAuthors.filter(a => a.status === 'quiet').length;
       const cntLegacy = allAuthors.filter(a => a.status === 'legacy').length;
       const cntLegacyQuiet = cntQuiet + cntLegacy;
+      const q = normalizeSearchText(state.authorSearchQuery || '');
 
       let filtered = allAuthors.filter(a => {
         if (state.authorStatusFilter === 'active' && a.status !== 'active') return false;
@@ -7609,17 +7977,31 @@
         if (state.authorStatusFilter === 'legacy' && a.status !== 'legacy') return false;
         if (state.authorStatusFilter === 'legacy_quiet' && a.status === 'active') return false;
         if (state.authorCoreOnly && a.core === 0) return false;
+        if (q) {
+          const lane = laneByName.get(a.name);
+          const hay = normalizeSearchText([
+            a.name,
+            a.flagships.map(b => b.title + ' ' + tBookTitle(b)).join(' '),
+            lane ? [lane.laneTitle, lane.zhLaneTitle, ...(lane.focusAreas || []), ...(lane.zhFocusAreas || [])].join(' ') : ''
+          ].join(' '));
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
       filtered.sort((a, b) => {
+        if ((state.authorSortKey === 'total' || state.authorSortKey === 'core') && state.authorSortDir === 'desc') {
+          const aVar = a.name === VARIOUS_AUTHORS_BUCKET ? 1 : 0;
+          const bVar = b.name === VARIOUS_AUTHORS_BUCKET ? 1 : 0;
+          if (aVar !== bVar) return aVar - bVar;
+        }
         let va = a[state.authorSortKey];
         let vb = b[state.authorSortKey];
         if (state.authorSortKey === 'status') { va = a.statusRank; vb = b.statusRank; }
         if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase(); }
         if (va < vb) return state.authorSortDir === 'asc' ? -1 : 1;
         if (va > vb) return state.authorSortDir === 'asc' ? 1 : -1;
-        return b.total - a.total || a.name.localeCompare(b.name);
+        return b.total - a.total || b.core - a.core || a.name.localeCompare(b.name);
       });
 
       const countEl = document.getElementById('table-count-label');
@@ -7653,9 +8035,15 @@
         const sm = statusBadgeMeta[a.status];
         const span = a.minYear === a.maxYear ? String(a.maxYear) : `${a.minYear}–${a.maxYear}`;
         const flagHtml = a.flagships.map(b => escapeHtml(tBookTitle(b, true))).join(' · ');
+        const lane = laneByName.get(a.name);
         return `
           <tr class="hover:bg-[var(--content)] transition-colors">
-            <td class="px-2.5 py-2 font-semibold whitespace-nowrap"><button type="button" data-author-books="${escapeHtml(a.name)}" class="text-left text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</button></td>
+            <td class="px-2.5 py-2 font-semibold whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-author-books="${escapeHtml(a.name)}" class="text-left text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</button>
+                ${lane ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]" title="${escapeHtml(isZh() ? lane.zhLaneTitle : lane.laneTitle)}">${ui('Lane', '专栏')}</span>` : ''}
+              </div>
+            </td>
             <td class="px-2.5 py-2 whitespace-nowrap">
               <span class="author-status-badge ${sm.cls}">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${sm.dot};"></span>
@@ -7663,23 +8051,23 @@
               </span>
             </td>
             <td class="px-2 py-2 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
+            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs font-bold text-[var(--foreground)] whitespace-nowrap">${a.total}</td>
             <td class="px-2 py-2 text-right font-mono tabular-nums text-xs whitespace-nowrap">
-              <span class="font-bold text-[var(--foreground)]">${a.core}</span>
-              <span class="text-[var(--muted-foreground)]"> / ${a.total}</span>
+              <span class="${a.core > 0 ? 'font-bold text-[var(--link)]' : 'text-[var(--muted-foreground)]'}">${a.core}</span>
             </td>
             <td class="px-2.5 py-2 text-xs text-[var(--muted-foreground)]">
-              <div class="truncate max-w-[200px] text-[var(--foreground)]">${flagHtml || '—'}</div>
+              <div class="truncate max-w-[200px] text-[var(--foreground)]">${flagHtml || (lane ? escapeHtml(isZh() ? lane.zhLaneTitle : lane.laneTitle) : '—')}</div>
               <div class="text-[11px] truncate max-w-[200px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
             </td>
             <td class="px-2.5 py-2 text-right whitespace-nowrap">
               <button type="button" data-author-books="${escapeHtml(a.name)}" class="ui-btn-secondary text-xs px-2 py-1">
-                ${ui('Books →', '作品 →')}
+                ${ui('Author Page →', '作者专页 →')}
               </button>
             </td>
           </tr>
         `;
       }).join('') : `
-        <tr><td colspan="6" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No authors match the current filter.', '当前筛选下暂无匹配作者。')}</td></tr>
+        <tr><td colspan="7" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No authors match the current filter.', '当前筛选下暂无匹配作者。')}</td></tr>
       `;
 
       root.innerHTML = `
@@ -7794,8 +8182,8 @@
           </div>
         </div>
 
-        <!-- Authors Filter Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Authors Filter & Search Bar -->
+        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5">
           <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter authors by catalog publication window', '按编目活跃窗口筛选作者')}">
             <div class="ui-seg-group shrink-0">
               ${statusFilters.map(sf => `
@@ -7806,9 +8194,16 @@
               `).join('')}
             </div>
           </div>
-          <button type="button" id="authors-core-toggle-btn" aria-pressed="${Boolean(state.authorCoreOnly)}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-colors ${state.authorCoreOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
-            ${ui('Core Spine Only', '仅核心主线作者')}
-          </button>
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <input id="authors-search-input" type="text" autocomplete="off" spellcheck="false"
+              value="${escapeHtml(state.authorSearchQuery || '')}"
+              placeholder="${ui(`Search ${allAuthors.length} authors (e.g. Nate Crowley)…`, `搜索全部 ${allAuthors.length} 位作者（如 Nate Crowley）…`)}"
+              aria-label="${ui('Search authors', '搜索作者')}"
+              class="ui-control px-3 w-full sm:w-64 shrink-0 text-xs" />
+            <button type="button" id="authors-core-toggle-btn" aria-pressed="${Boolean(state.authorCoreOnly)}" class="px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer border transition-colors whitespace-nowrap ${state.authorCoreOnly ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+              ${ui('Core Spine Only', '仅核心主线作者')}
+            </button>
+          </div>
         </div>
 
         <!-- Sortable Authors Table -->
@@ -7819,9 +8214,10 @@
                 <th data-author-sort="name" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
                 <th data-author-sort="status" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Activity', '活跃度')}${sortArrow('status')}</th>
                 <th data-author-sort="maxYear" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Span', '跨度')}${sortArrow('maxYear')}</th>
-                <th data-author-sort="core" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core/Tot', '核心/总')}${sortArrow('core')}</th>
+                <th data-author-sort="total" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Works', '作品数')}${sortArrow('total')}</th>
+                <th data-author-sort="core" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core', '核心')}${sortArrow('core')}</th>
                 <th class="px-2.5 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
-                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Books', '作品')}</th>
+                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Page', '专页')}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)]">
@@ -7830,6 +8226,21 @@
           </table>
         </div>
       `;
+
+      // Wire live author search input (preserving focus & caret)
+      const searchInput = root.querySelector('#authors-search-input');
+      if (searchInput) {
+        if (hadFocus) {
+          searchInput.focus();
+          if (selStart !== null) {
+            try { searchInput.setSelectionRange(selStart, selStart); } catch (e) {}
+          }
+        }
+        searchInput.addEventListener('input', () => {
+          state.authorSearchQuery = searchInput.value;
+          renderAuthorsSubTab();
+        });
+      }
 
       // Wire collapsible guide toggle (session UI only — no URL change!)
       const toggleBtn = root.querySelector('#author-guide-toggle-btn');
@@ -7906,7 +8317,7 @@
       const o = opts || {};
       if (!authorName) return;
       if (state.tableSubTab !== 'author') {
-        state.tableAuthorPrevSub = o.fromSub || (state.tableSubTab === 'authors' ? 'authors' : 'books');
+        state.tableAuthorPrevSub = o.fromSub || (state.tableSubTab === 'authors' ? 'authors' : (state.tableSubTab === 'author-lanes' ? 'author-lanes' : 'books'));
       }
       state.tableSubTab = 'author';
       state.tableAuthorName = authorName;
@@ -7938,11 +8349,14 @@
       const maxYear = years.length ? Math.max(...years) : null;
       const span = minYear && maxYear ? (minYear === maxYear ? String(maxYear) : `${minYear}–${maxYear}`) : '—';
       const coreCount = authorBooks.filter(b => getBookLoreRoles(b).includes('core')).length;
-      const statusKey = !maxYear ? 'legacy' : (maxYear >= DATA_AS_OF_YEAR - 3 ? 'active' : (maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy'));
+      const rosterEntry = AUTHOR_LANES.find(l => l.authorName === authorName) || null;
+      const statusKey = (rosterEntry && (rosterEntry.status === 'active' || rosterEntry.status === 'legacy'))
+        ? rosterEntry.status
+        : (!maxYear ? 'legacy' : (maxYear >= DATA_AS_OF_YEAR - 3 ? 'active' : (maxYear >= DATA_AS_OF_YEAR - 7 ? 'quiet' : 'legacy')));
       const statusMeta = {
-        active: { label: ui(`Active (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR})`, `活跃（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）`), cls: 'author-status-badge--active', dot: 'var(--chart-2)' },
+        active: { label: rosterEntry ? ui('Active · 2026 Roster', '活跃 · 2026 名录') : ui(`Active (${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR})`, `活跃（${DATA_AS_OF_YEAR - 3}–${DATA_AS_OF_YEAR}）`), cls: 'author-status-badge--active', dot: 'var(--chart-2)' },
         quiet: { label: ui(`Quiet (${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4})`, `沉寂期（${DATA_AS_OF_YEAR - 7}–${DATA_AS_OF_YEAR - 4}）`), cls: 'author-status-badge--quiet', dot: 'var(--warning)' },
-        legacy: { label: ui(`Legacy (≤${DATA_AS_OF_YEAR - 8})`, `早期编目（≤${DATA_AS_OF_YEAR - 8}）`), cls: 'author-status-badge--legacy', dot: 'var(--muted-foreground)' }
+        legacy: { label: rosterEntry ? ui('Legacy · Reprints Only', '经典 · 仅再版') : ui(`Legacy (≤${DATA_AS_OF_YEAR - 8})`, `早期编目（≤${DATA_AS_OF_YEAR - 8}）`), cls: 'author-status-badge--legacy', dot: 'var(--muted-foreground)' }
       }[statusKey];
 
       const fmtCounts = {};
@@ -7982,9 +8396,32 @@
       }
 
       const dispName = authorName === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : authorName;
+      const authorLane = rosterEntry;
+      const authorTierLabels = {
+        core_pillar: ui('Core Pillar', '核心支柱'),
+        modern_regular: ui('Modern Regular', '现代主力'),
+        specialized_contributor: ui('Specialized', '专项 / 新锐'),
+        other_active: ui('Active Catalog', '活跃书目'),
+        legacy: ui('Legacy · Reprints Only', '经典 · 仅再版')
+      };
+      const authorLaneHtml = authorLane ? `
+        <div class="pt-3 border-t border-[var(--card-border)] space-y-2" style="--lane-accent: ${authorLane.accent};">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(authorTierLabels[authorLane.tier] || authorLane.tier)}</span>
+            <span class="text-xs sm:text-sm font-bold" style="color: ${authorLane.accent};">${escapeHtml(isZh() ? authorLane.zhLaneTitle : authorLane.laneTitle)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(isZh() ? authorLane.zhEraStrength : authorLane.eraStrength)}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${(isZh() ? (authorLane.zhSpecialty || authorLane.zhFocusAreas) : (authorLane.specialty || authorLane.focusAreas)).map(tag => `<span class="author-lane-focus-pill">${escapeHtml(tag)}</span>`).join('')}
+          </div>
+          <p class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${escapeHtml(isZh() ? (authorLane.zhFocusNote || authorLane.zhDescription) : (authorLane.focusNote || authorLane.description))}</p>
+        </div>
+      ` : '';
       const backLabel = state.tableAuthorPrevSub === 'books'
         ? ui('← Back to Books', '← 返回书目列表')
-        : ui('← Back to Authors', '← 返回作者总览');
+        : (state.tableAuthorPrevSub === 'author-lanes'
+          ? ui('← Back to Author Lanes', '← 返回作者分工')
+          : ui('← Back to Authors', '← 返回作者总览'));
 
       const rowsHtml = filtered.length ? filtered.map(b => {
         const era = tEra(ERA_MAP[b.era]);
@@ -8074,6 +8511,7 @@
               ` : ''}
             </div>
           </div>
+          ${authorLaneHtml}
         </div>
 
         <!-- Author Local Filter Bar -->
@@ -8125,7 +8563,9 @@
       const backBtn = root.querySelector('#author-page-back-btn');
       if (backBtn) {
         backBtn.addEventListener('click', () => {
-          state.tableSubTab = state.tableAuthorPrevSub === 'books' ? 'books' : 'authors';
+          state.tableSubTab = state.tableAuthorPrevSub === 'books'
+            ? 'books'
+            : (state.tableAuthorPrevSub === 'author-lanes' ? 'author-lanes' : 'authors');
           state.tableAuthorName = null;
           syncAuthorsUrl(false);
           renderTable();
@@ -8208,32 +8648,423 @@
       });
     }
 
+    function filterMainTableByAuthor(authorName) {
+      if (!authorName) return;
+      const authorBooks = BOOKS.filter(b => parseBookAuthorBuckets(b.author).includes(authorName));
+      const cleared = [];
+
+      if (state.search && state.search.trim()) {
+        const q = normalizeSearchText(state.search);
+        if (authorBooks.some(b => !getBookSearchHaystack(b).includes(q))) {
+          state.search = '';
+          const si = document.getElementById('search-input');
+          if (si) si.value = '';
+          cleared.push(ui('Search', '搜索词'));
+        }
+      }
+      if (state.era !== 'all' && authorBooks.some(b => b.era !== state.era)) {
+        state.era = 'all';
+        const es = document.getElementById('era-select');
+        if (es) es.value = 'all';
+        cleared.push(ui('Era', '纪元'));
+      }
+      if (state.track !== 'all' && authorBooks.some(b => b.track !== state.track && !(b.secondaryTracks && b.secondaryTracks.includes(state.track)))) {
+        state.track = 'all';
+        cleared.push(ui('Track', '阵营线'));
+      }
+      if (state.activeFactionGuideId && authorBooks.some(b => !bookMatchesActiveFaction(b))) {
+        state.activeFactionGuideId = null;
+        cleared.push(ui('Faction', '阵营'));
+      }
+      if (state.formats && state.formats.size < ALL_FORMATS.length && authorBooks.some(b => !state.formats.has(getBookFormat(b)))) {
+        state.formats = new Set(ALL_FORMATS);
+        state.format = 'all';
+        cleared.push(ui('Format', '体裁'));
+      }
+      if (state.entryOnly && authorBooks.some(b => !b.entryPoint)) {
+        state.entryOnly = false;
+        const eo = document.getElementById('entry-only-toggle');
+        if (eo) eo.checked = false;
+        cleared.push(ui('Start Here only', '仅看入门'));
+      }
+      if (state.cueFilter && state.cueFilter !== 'all' && authorBooks.some(b => !bookMatchesCueFilter(b))) {
+        state.cueFilter = 'all';
+        cleared.push(ui('Lore cues', '设定线索'));
+      }
+      if (state.tableGwFilter && state.tableGwFilter !== 'all' && authorBooks.some(b => getBookGwStatus(b) !== state.tableGwFilter)) {
+        state.tableGwFilter = 'all';
+        cleared.push(ui('Era & Print Status', '纪元与再版'));
+      }
+      if (state.tableParallelFilter && state.tableParallelFilter !== 'all') {
+        state.tableParallelFilter = 'all';
+        cleared.push(ui('Parallel Track', '并行支线'));
+      }
+      if (state.scopeMode !== 'all' && authorBooks.some(b => !bookMatchesScope(b))) {
+        const prevScopeLabel = state.scopeMode === 'essential' ? ui('Essential 29', '精简 29 部') : ui('Main & Starters', '核心与入门');
+        state.scopeMode = 'all';
+        state.autoExpandedNotice = null;
+        cleared.push(prevScopeLabel);
+      }
+
+      state.tableSubTab = 'books';
+      state.tableAuthorName = null;
+      state.tableAuthorFilter = authorName;
+      state.tableAuthorFilterNotice = cleared.length ? cleared : null;
+      if (state.activeTab !== 'table') switchTab('table', { fromHash: true });
+      syncScopeBar();
+      syncAuthorsUrl(false);
+      updateAllViews();
+      const tbl = document.getElementById('view-table');
+      if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function renderAuthorLanesSubTab() {
+      const root = document.getElementById('table-subview-lanes');
+      if (!root) return;
+      const prevFocus = root.querySelector('#lanes-search-input');
+      const hadFocus = Boolean(prevFocus && document.activeElement === prevFocus);
+      const selStart = hadFocus && typeof prevFocus.selectionStart === 'number' ? prevFocus.selectionStart : null;
+
+      const allAuthorRows = getAuthorCatalogRows();
+      const authorRowMap = new Map(allAuthorRows.map(r => [r.name, r]));
+      const filteredBooks = getFilteredBooks();
+      const laneAuthorSet = new Set(AUTHOR_LANES.map(l => l.authorName));
+      const uniqueLaneBookCount = BOOKS.filter(b => parseBookAuthorBuckets(b.author).some(n => laneAuthorSet.has(n))).length;
+
+      const cntAllActive = AUTHOR_LANES.filter(l => l.status === 'active').length;
+      const cntCore = AUTHOR_LANES.filter(l => l.tier === 'core_pillar').length;
+      const cntModern = AUTHOR_LANES.filter(l => l.tier === 'modern_regular').length;
+      const cntSpec = AUTHOR_LANES.filter(l => l.tier === 'specialized_contributor').length;
+      const cntLegacy = AUTHOR_LANES.filter(l => l.status === 'legacy' || l.tier === 'legacy').length;
+
+      const tierFilters = [
+        { id: 'active', label: ui('All Active', '全部活跃'), cnt: cntAllActive },
+        { id: 'core_pillar', label: ui('Core Pillars', '核心支柱'), cnt: cntCore },
+        { id: 'modern_regular', label: ui('Modern Regulars', '现代主力'), cnt: cntModern },
+        { id: 'specialized_contributor', label: ui('Specialized', '专项 / 新锐'), cnt: cntSpec },
+        { id: 'legacy', label: ui('Legacy', '经典 / 仅再版'), cnt: cntLegacy }
+      ];
+      const activeTier = state.authorLaneTier || 'active';
+      const q = normalizeSearchText(state.authorLaneSearch || '');
+
+      const visibleLanes = AUTHOR_LANES.filter(lane => {
+        if (activeTier === 'active') {
+          if (lane.status !== 'active') return false;
+        } else if (activeTier === 'legacy') {
+          if (lane.status !== 'legacy' && lane.tier !== 'legacy') return false;
+        } else if (lane.tier !== activeTier) {
+          return false;
+        }
+        if (q) {
+          const hay = normalizeSearchText([
+            lane.authorName,
+            lane.shortName,
+            lane.laneTitle,
+            lane.zhLaneTitle,
+            lane.focusNote,
+            lane.zhFocusNote,
+            lane.toneGenre,
+            lane.zhToneGenre,
+            lane.description,
+            lane.zhDescription,
+            ...(lane.specialty || lane.focusAreas || []),
+            ...(lane.zhSpecialty || lane.zhFocusAreas || [])
+          ].join(' '));
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countEl = document.getElementById('table-count-label');
+      if (countEl) {
+        countEl.textContent = isZh()
+          ? `显示 ${visibleLanes.length} / ${AUTHOR_LANES.length} 位作者（2026 名录）· 覆盖 ${uniqueLaneBookCount} 部编目作品`
+          : `Showing ${visibleLanes.length} of ${AUTHOR_LANES.length} roster authors · ${uniqueLaneBookCount} catalog works`;
+      }
+
+      const tierMeta = {
+        core_pillar: { label: ui('Core Pillar', '核心支柱'), color: 'var(--primary)' },
+        modern_regular: { label: ui('Modern Regular', '现代主力'), color: 'var(--chart-2)' },
+        specialized_contributor: { label: ui('Specialized', '专项 / 新锐'), color: 'var(--chart-6)' },
+        other_active: { label: ui('Active Catalog', '活跃书目'), color: 'var(--chart-3)' },
+        legacy: { label: ui('Legacy · Reprints Only', '经典 · 仅再版'), color: 'var(--muted-foreground)' }
+      };
+
+      const rosterDisclaimerHtml = `
+        <div class="rounded-xl px-3.5 py-2.5 bg-[var(--content)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]" role="note">
+          <span>
+            <strong class="text-[var(--foreground)] font-semibold">${ui('2026 Active Black Library Roster:', '2026 黑图书馆活跃作者名录：')}</strong>
+            ${ui(
+              'Black Library uses a mix of GW staff writers, freelancers, and anthology contributors—this reflects the active roster rather than a fixed corporate headcount.',
+              '黑图书馆由 GW 内部作者、自由撰稿人与选集作者共同构成——本表反映 2026 年实际活跃阵容，而非固定企业编制人数。'
+            )}
+          </span>
+        </div>
+      `;
+
+      const laneById = Object.fromEntries(AUTHOR_LANES.map(l => [l.id, l]));
+      const collabNodes = [
+        { type: 'chip', lane: laneById['dan-abnett'], label: ui('Arc Bookends (Abnett)', '宏观起承 (Abnett)') },
+        { type: 'sep', text: '→' },
+        { type: 'chip', lane: laneById['guy-haley'], label: ui('Frontline & Tech (Haley)', '前线与科技 (Haley)') },
+        { type: 'sep', text: '↔' },
+        { type: 'chip', lane: laneById['chris-wraight'], label: ui('Terra Politics (Wraight)', '泰拉政治 (Wraight)') },
+        { type: 'sep', text: '/' },
+        { type: 'chip', lane: laneById['john-french'], label: ui('Espionage & Warp (French)', '谍战与亚空间 (French)') },
+        { type: 'sep', text: '↔' },
+        { type: 'chip', lane: laneById['aaron-dembski-bowden'], label: ui('Head of Narrative (ADB)', '叙事负责人 (ADB)') },
+        { type: 'sep', text: '·' },
+        { type: 'chip', lane: laneById['graham-mcneill'], label: ui('Heresy & Ventris (McNeill)', '经典大片 (McNeill)') },
+        { type: 'sep', text: '·' },
+        { type: 'chip', lane: laneById['gav-thorpe'], label: ui('Dark Angels & Aeldari (Thorpe)', '暗黑天使与灵族 (Thorpe)') }
+      ];
+
+      const collabStripHtml = `
+        <div class="author-collab-strip space-y-2" role="region" aria-label="${ui('Core Pillars collaboration flow', '核心支柱作者协作链路')}">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] font-mono font-bold uppercase tracking-wider" style="color: var(--warning);">
+              ${ui('Core Pillars · Main Narrative & Macro Arcs', '核心支柱 · 宏观主线叙事分工')}
+            </div>
+            <span class="text-[11px] text-[var(--muted-foreground)]">${ui('Click any pillar to jump to its card', '点击任意核心支柱定位至对应卡片')}</span>
+          </div>
+          <div class="author-collab-flow">
+            ${collabNodes.map(n => {
+              if (n.type === 'sep') return `<span class="author-collab-sep" aria-hidden="true">${n.text}</span>`;
+              if (!n.lane) return '';
+              return `<button type="button" data-lane-jump="lane-card-${escapeHtml(n.lane.id)}" class="author-collab-chip" style="--lane-accent: ${n.lane.accent};"><span class="w-2 h-2 rounded-full shrink-0" style="background: ${n.lane.accent};"></span><span>${escapeHtml(n.label)}</span></button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const filterBarHtml = `
+        <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-2.5">
+          <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter authors by 2026 roster tier', '按 2026 名录梯队筛选作者')}">
+            <div class="ui-seg-group shrink-0">
+              ${tierFilters.map(t => `
+                <button type="button" role="tab" aria-selected="${activeTier === t.id}" data-lane-tier="${t.id}" class="ui-seg-btn shrink-0 px-2.5 sm:px-3 ${activeTier === t.id ? 'is-active' : ''}">
+                  <span>${escapeHtml(t.label)}</span>
+                  <span class="ml-1.5 font-mono text-[11px] tabular-nums opacity-75">(${t.cnt})</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+            <input id="lanes-search-input" type="text" autocomplete="off" spellcheck="false"
+              value="${escapeHtml(state.authorLaneSearch || '')}"
+              placeholder="${ui('Search author, faction, or specialty…', '搜索作者、阵营或专长…')}"
+              aria-label="${ui('Search author roster', '搜索作者名录')}"
+              class="ui-control px-3 w-full sm:w-60 shrink-0 text-xs" />
+            <button type="button" id="lanes-browse-all-authors-btn" class="ui-btn-ghost text-xs whitespace-nowrap">
+              ${ui(`Browse all ${allAuthorRows.length} authors →`, `浏览全部 ${allAuthorRows.length} 位作者 →`)}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const legacyNoteHtml = activeTier === 'legacy' ? `
+        <div class="rounded-xl px-3.5 py-2.5 bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]" style="border-left: 3px solid var(--warning);">
+          <strong class="text-[var(--foreground)] font-semibold">${ui('Legacy / Reprint-Only Authors:', '经典 / 仅再版作者说明：')}</strong>
+          ${ui(
+            'These authors (including Josh Reynolds and Anthony Reynolds) are no longer writing new Black Library books, though their reprints, omnibuses, and back-catalogue classics remain available and widely recommended.',
+            '这些作者（包括乔什·雷诺兹、安东尼·雷诺兹等）已不再为黑图书馆撰写新书，但其再版合集与经典目录仍在流通且极具阅读价值。'
+          )}
+        </div>
+      ` : '';
+
+      const cardsHtml = visibleLanes.length ? visibleLanes.map(lane => {
+        const rec = authorRowMap.get(lane.authorName) || null;
+        const totalInCatalog = rec ? rec.total : 0;
+        const coreInCatalog = rec ? rec.core : 0;
+        const matchingFiltered = filteredBooks.filter(b => parseBookAuthorBuckets(b.author).includes(lane.authorName)).length;
+        const isNarrowed = totalInCatalog > 0 && matchingFiltered < totalInCatalog;
+
+        const isLegacy = lane.status === 'legacy' || lane.tier === 'legacy';
+        const statusCls = isLegacy ? 'author-status-badge--legacy' : 'author-status-badge--active';
+        const statusDot = isLegacy ? 'var(--muted-foreground)' : 'var(--chart-2)';
+        const statusTxt = isLegacy ? ui('Legacy · Reprints Only', '经典 · 仅再版') : ui('Active · 2026', '活跃 · 2026');
+        const tm = tierMeta[lane.tier] || tierMeta.other_active;
+
+        const specialtyTags = isZh() ? (lane.zhSpecialty || lane.zhFocusAreas || []) : (lane.specialty || lane.focusAreas || []);
+        const focusNote = isZh() ? (lane.zhFocusNote || lane.zhDescription) : (lane.focusNote || lane.description);
+        const eraStrength = isZh() ? lane.zhEraStrength : lane.eraStrength;
+
+        const countSummary = totalInCatalog === 0
+          ? ui('0 in 40K catalog', '40K 目录收录 0 部')
+          : (isZh()
+            ? `40K 目录收录 ${totalInCatalog} 部 · 核心 ${coreInCatalog} 部`
+            : `${totalInCatalog} ${totalInCatalog === 1 ? 'book' : 'books'} in catalog · ${coreInCatalog} Core`);
+        const filteredNote = isNarrowed
+          ? (isZh()
+            ? `当前筛选下匹配 ${matchingFiltered} 部`
+            : `${matchingFiltered} matching current filters`)
+          : '';
+
+        return `
+          <article id="lane-card-${escapeHtml(lane.id)}" data-lane-tier-card="${escapeHtml(lane.tier)}" class="author-lane-card" style="--lane-accent: ${lane.accent};">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="text-base font-bold text-[var(--foreground)] leading-snug">${escapeHtml(lane.authorName)}</h3>
+                  <span class="author-status-badge ${statusCls}">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${statusDot};"></span>
+                    ${escapeHtml(statusTxt)}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10.5px] font-bold" style="background: color-mix(in srgb, ${tm.color} 16%, var(--content)); color: var(--foreground); border: 1px solid color-mix(in srgb, ${tm.color} 40%, transparent);">${escapeHtml(tm.label)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10.5px] font-mono font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(eraStrength)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${specialtyTags.slice(0, 3).map(tag => `<span class="author-lane-focus-pill">${escapeHtml(tag)}</span>`).join('')}
+            </div>
+
+            <p class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${escapeHtml(focusNote)}</p>
+
+            <div class="mt-auto pt-3 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs min-w-0">
+                <div class="font-mono font-semibold tabular-nums ${totalInCatalog === 0 ? 'text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${escapeHtml(countSummary)}</div>
+                ${filteredNote ? `<div class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(filteredNote)}</div>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button type="button" data-lane-view-books="${escapeHtml(lane.authorName)}" ${totalInCatalog === 0 ? 'disabled' : ''} class="${totalInCatalog === 0 ? 'ui-btn-secondary opacity-55 cursor-not-allowed' : 'ui-btn-primary'} text-xs px-3 py-1.5">
+                  ${totalInCatalog === 0 ? ui('0 in 40K catalog', '40K 目录 0 部') : ui(`View Books (${totalInCatalog}) →`, `查看作品 (${totalInCatalog}) →`)}
+                </button>
+                ${totalInCatalog > 0 ? `
+                  <button type="button" data-lane-open-page="${escapeHtml(lane.authorName)}" class="ui-btn-secondary text-xs px-2.5 py-1.5">
+                    ${ui('Author Page', '作者专页')}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') : `
+        <div class="col-span-full py-10 text-center text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--card-border)] bg-[var(--content)]">
+          ${ui('No authors match your filter. Try clearing search or switching tiers.', '当前筛选下暂无匹配作者。请清空搜索或切换梯队。')}
+        </div>
+      `;
+
+      root.innerHTML = `
+        ${rosterDisclaimerHtml}
+        ${collabStripHtml}
+        ${filterBarHtml}
+        ${legacyNoteHtml}
+        <div class="author-lanes-grid">${cardsHtml}</div>
+      `;
+
+      const laneSearchInput = root.querySelector('#lanes-search-input');
+      if (laneSearchInput) {
+        if (hadFocus) {
+          laneSearchInput.focus();
+          if (selStart !== null) {
+            try { laneSearchInput.setSelectionRange(selStart, selStart); } catch (e) {}
+          }
+        }
+        laneSearchInput.addEventListener('input', () => {
+          state.authorLaneSearch = laneSearchInput.value;
+          renderAuthorLanesSubTab();
+        });
+      }
+
+      root.querySelectorAll('[data-lane-tier]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.authorLaneTier = btn.dataset.laneTier || 'active';
+          syncAuthorsUrl(true);
+          renderAuthorLanesSubTab();
+        });
+      });
+
+      const browseAllBtn = root.querySelector('#lanes-browse-all-authors-btn');
+      if (browseAllBtn) {
+        browseAllBtn.addEventListener('click', () => {
+          state.tableSubTab = 'authors';
+          state.tableAuthorName = null;
+          syncAuthorsUrl(false);
+          renderTable();
+        });
+      }
+
+      root.querySelectorAll('[data-lane-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.laneJump;
+          if (!document.getElementById(targetId)) {
+            state.authorLaneTier = 'active';
+            state.authorLaneSearch = '';
+            syncAuthorsUrl(true);
+            renderAuthorLanesSubTab();
+          }
+          requestAnimationFrame(() => {
+            const el = document.getElementById(targetId);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('is-pulse');
+            void el.offsetWidth;
+            el.classList.add('is-pulse');
+            setTimeout(() => el.classList.remove('is-pulse'), 1500);
+          });
+        });
+      });
+
+      root.querySelectorAll('[data-lane-view-books]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.disabled) return;
+          filterMainTableByAuthor(btn.dataset.laneViewBooks);
+        });
+      });
+
+      root.querySelectorAll('[data-lane-open-page]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openAuthorWorksPage(btn.dataset.laneOpenPage, { fromSub: 'author-lanes' });
+        });
+      });
+    }
+
     function renderTable() {
       const booksWrap = document.getElementById('table-subview-books');
       const authorsWrap = document.getElementById('table-subview-authors');
       const authorPageWrap = document.getElementById('table-subview-author');
+      const lanesWrap = document.getElementById('table-subview-lanes');
       const bTab = document.getElementById('table-subtab-books');
       const aTab = document.getElementById('table-subtab-authors');
+      const lTab = document.getElementById('table-subtab-lanes');
       const subHint = document.getElementById('table-sub-hint');
+      const authorFilterBar = document.getElementById('table-author-filter-bar');
       const isAuthors = state.tableSubTab === 'authors';
+      const isLanes = state.tableSubTab === 'author-lanes';
       const isAuthorPage = state.tableSubTab === 'author' && Boolean(state.tableAuthorName);
+      const isBooks = !isAuthors && !isLanes && !isAuthorPage;
 
       if (bTab) {
-        bTab.classList.toggle('is-active', !isAuthors && !isAuthorPage);
-        bTab.setAttribute('aria-selected', String(!isAuthors && !isAuthorPage));
+        bTab.classList.toggle('is-active', isBooks);
+        bTab.setAttribute('aria-selected', String(isBooks));
         bTab.textContent = ui('Books', '书目列表');
       }
       if (aTab) {
-        aTab.classList.toggle('is-active', isAuthors || isAuthorPage);
-        aTab.setAttribute('aria-selected', String(isAuthors || isAuthorPage));
+        const aActive = isAuthors || (isAuthorPage && state.tableAuthorPrevSub !== 'author-lanes');
+        aTab.classList.toggle('is-active', aActive);
+        aTab.setAttribute('aria-selected', String(aActive));
         aTab.textContent = ui('Authors', '作者总览');
       }
-      if (booksWrap) booksWrap.classList.toggle('hidden', isAuthors || isAuthorPage);
+      if (lTab) {
+        const lActive = isLanes || (isAuthorPage && state.tableAuthorPrevSub === 'author-lanes');
+        lTab.classList.toggle('is-active', lActive);
+        lTab.setAttribute('aria-selected', String(lActive));
+        lTab.textContent = ui('Author Lanes', '作者分工');
+      }
+      if (booksWrap) booksWrap.classList.toggle('hidden', !isBooks);
       if (authorsWrap) authorsWrap.classList.toggle('hidden', !isAuthors);
       if (authorPageWrap) authorPageWrap.classList.toggle('hidden', !isAuthorPage);
+      if (lanesWrap) lanesWrap.classList.toggle('hidden', !isLanes);
       const gwBarPre = document.getElementById('table-gw-bar');
-      if (gwBarPre) gwBarPre.classList.toggle('hidden', isAuthors || isAuthorPage);
-      if (subHint) subHint.classList.toggle('sm:hidden', isAuthors || isAuthorPage);
+      if (gwBarPre) gwBarPre.classList.toggle('hidden', !isBooks);
+      const pBarPre = document.getElementById('table-parallel-bar');
+      if (pBarPre) pBarPre.classList.toggle('hidden', !isBooks);
+      if (authorFilterBar && !isBooks) authorFilterBar.classList.add('hidden');
+      if (subHint) subHint.classList.toggle('sm:hidden', !isBooks);
 
       if (isAuthorPage) {
         renderAuthorWorksSubPage();
@@ -8243,14 +9074,64 @@
         renderAuthorsSubTab();
         return;
       }
+      if (isLanes) {
+        renderAuthorLanesSubTab();
+        return;
+      }
 
       const tbody = document.getElementById('books-table-body');
-      const baseFiltered = getFilteredBooks().slice();
+      let baseFiltered = getFilteredBooks().slice();
+      if (state.tableAuthorFilter) {
+        baseFiltered = baseFiltered.filter(b => parseBookAuthorBuckets(b.author).includes(state.tableAuthorFilter));
+      }
+      if (authorFilterBar) {
+        if (state.tableAuthorFilter) {
+          const totalByAuthor = BOOKS.filter(b => parseBookAuthorBuckets(b.author).includes(state.tableAuthorFilter)).length;
+          const clearedNote = Array.isArray(state.tableAuthorFilterNotice) && state.tableAuthorFilterNotice.length
+            ? (isZh()
+              ? `已自动清除冲突筛选：${state.tableAuthorFilterNotice.join('、')}`
+              : `Cleared conflicting filters: ${state.tableAuthorFilterNotice.join(', ')}`)
+            : '';
+          authorFilterBar.classList.remove('hidden');
+          authorFilterBar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="font-semibold text-[var(--foreground)]">${ui('Author filter:', '作者筛选：')}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-semibold bg-[var(--card)] text-[var(--link)] border border-[var(--primary)]">${escapeHtml(state.tableAuthorFilter)}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${isZh() ? `显示 ${baseFiltered.length} / ${totalByAuthor} 部` : `${baseFiltered.length} of ${totalByAuthor} catalog works`}</span>
+              ${clearedNote ? `<span class="text-[11px] text-[var(--muted-foreground)]">· ${escapeHtml(clearedNote)}</span>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" id="table-back-to-lanes-btn" class="ui-btn-ghost text-xs px-2 py-1">${ui('← Author Lanes', '← 作者分工')}</button>
+              <button type="button" id="table-clear-author-filter-btn" class="ui-btn-secondary text-xs px-2.5 py-1">${ui('× Clear author filter', '× 清除作者筛选')}</button>
+            </div>
+          `;
+          const backLanesBtn = authorFilterBar.querySelector('#table-back-to-lanes-btn');
+          if (backLanesBtn) {
+            backLanesBtn.addEventListener('click', () => {
+              state.tableSubTab = 'author-lanes';
+              syncAuthorsUrl(false);
+              renderTable();
+            });
+          }
+          const clrBtn = authorFilterBar.querySelector('#table-clear-author-filter-btn');
+          if (clrBtn) {
+            clrBtn.addEventListener('click', () => {
+              state.tableAuthorFilter = null;
+              state.tableAuthorFilterNotice = null;
+              syncAuthorsUrl(true);
+              renderTable();
+            });
+          }
+        } else {
+          authorFilterBar.classList.add('hidden');
+          authorFilterBar.innerHTML = '';
+        }
+      }
       const gwCounts = { all: baseFiltered.length, current: 0, classic: 0, 'pre-retcon': 0, oop: 0 };
       baseFiltered.forEach(b => { gwCounts[getBookGwStatus(b)]++; });
       const gwBar = document.getElementById('table-gw-bar');
       if (gwBar) {
-        gwBar.classList.toggle('hidden', isAuthors);
+        gwBar.classList.toggle('hidden', !isBooks);
         gwBar.innerHTML = renderGwFilterBarHtml(gwCounts, state.tableGwFilter || 'all', 'gw-filter', 'Era & Print Status:', '纪元与再版：');
         gwBar.querySelectorAll('[data-gw-filter]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -8259,9 +9140,49 @@
           });
         });
       }
-      const filtered = state.tableGwFilter && state.tableGwFilter !== 'all'
+      const gwFiltered = state.tableGwFilter && state.tableGwFilter !== 'all'
         ? baseFiltered.filter(b => getBookGwStatus(b) === state.tableGwFilter)
         : baseFiltered;
+      const pBar = document.getElementById('table-parallel-bar');
+      if (pBar) {
+        pBar.classList.toggle('hidden', !isBooks);
+        const matchesParallelFilter = (b, key) => {
+          if (key === 'all') return true;
+          if (key === 'm42-spine') return Boolean(M42_SPINE_STEP_MAP[b.id]);
+          if (key === 'parallel-all') return Boolean(PARALLEL_ENTRY_MAP[b.id]);
+          return Boolean(PARALLEL_ENTRY_MAP[b.id] && PARALLEL_ENTRY_MAP[b.id].track.id === key);
+        };
+        const pChoices = [
+          { id: 'all', label: ui('All', '全部'), count: gwFiltered.length },
+          { id: 'm42-spine', label: ui('M42 Core Spine', 'M42 核心主线'), count: gwFiltered.filter(b => matchesParallelFilter(b, 'm42-spine')).length },
+          { id: 'parallel-all', label: ui('All Parallel', '全部并行支线'), count: gwFiltered.filter(b => matchesParallelFilter(b, 'parallel-all')).length },
+          ...PARALLEL_TRACKS.map(tr => ({
+            id: tr.id,
+            label: isZh() ? tr.zhShortLabel : tr.shortLabel,
+            count: gwFiltered.filter(b => matchesParallelFilter(b, tr.id)).length
+          }))
+        ];
+        const curPF = state.tableParallelFilter || 'all';
+        pBar.innerHTML = `<span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('M42 Spine & Parallel:', 'M42 主线与并行支线：')}</span>` +
+          pChoices.map(ch => `<button type="button" data-table-pfilter="${escapeHtml(ch.id)}" aria-pressed="${curPF === ch.id}" class="filter-pill text-[11px] px-2.5 py-0.5 rounded-full cursor-pointer border transition-colors ${curPF === ch.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--card)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">${escapeHtml(ch.label)} <span class="font-mono tabular-nums opacity-80">${ch.count}</span></button>`).join('');
+        pBar.querySelectorAll('[data-table-pfilter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tableParallelFilter = btn.dataset.tablePfilter;
+            if (state.tableParallelFilter !== 'all' && state.tableParallelFilter !== 'm42-spine' && state.scopeMode !== 'all') {
+              setShowParallelTracks(true, { skipUrl: true });
+              return;
+            }
+            renderTable();
+          });
+        });
+      }
+      const filtered = state.tableParallelFilter && state.tableParallelFilter !== 'all'
+        ? gwFiltered.filter(b => {
+            if (state.tableParallelFilter === 'm42-spine') return Boolean(M42_SPINE_STEP_MAP[b.id]);
+            if (state.tableParallelFilter === 'parallel-all') return Boolean(PARALLEL_ENTRY_MAP[b.id]);
+            return Boolean(PARALLEL_ENTRY_MAP[b.id] && PARALLEL_ENTRY_MAP[b.id].track.id === state.tableParallelFilter);
+          })
+        : gwFiltered;
 
       filtered.sort((a, b) => {
         let va = a[state.sortKey];
@@ -8374,7 +9295,19 @@
               </div>
             </td>
             <td class="col-role text-left">
-              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}</div>
+              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${(() => {
+                const pt = PARALLEL_ENTRY_MAP[b.id];
+                if (pt) {
+                  const ab = BOOK_MAP[pt.entry.anchorBookId];
+                  const tip = `${isZh() ? pt.track.zhTitle : pt.track.title} (${ui('anchored to #', '锚定于第 ')}${pt.anchorStep} ${ab ? tBookTitle(ab) : ''})`;
+                  return `<span class="parallel-track-pill" style="--track-accent: ${pt.track.accent};" title="${escapeHtml(tip)}">⇢ ${escapeHtml(isZh() ? pt.track.zhShortLabel : pt.track.shortLabel)}</span>`;
+                }
+                const sp = M42_SPINE_STEP_MAP[b.id];
+                if (sp) {
+                  return `<span class="m42-spine-chip" title="${escapeHtml(ui(`M42 Core Spine · Step #${sp.step} of 8`, `M42 核心主线 · 第 ${sp.step} / 8 步`))}">M42 #${sp.step}</span>`;
+                }
+                return '';
+              })()}</div>
             </td>
             <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${parseBookAuthorBuckets(b.author).map(an => `<button type="button" data-open-author="${escapeHtml(an)}" class="text-left font-medium text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(an === VARIOUS_AUTHORS_BUCKET ? b.author : an)}</button>`).join(', ')}</td>
             <td class="col-pub text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] break-words">${escapeHtml(tPubYear(b.pubYear))}</td>
@@ -8559,7 +9492,297 @@
     // =========================================================================
     // 9. PRIMER & READING PATHS RENDERING
     // =========================================================================
+    function setShowParallelTracks(enabled, opts) {
+      const o = opts || {};
+      const next = Boolean(enabled);
+      state.showParallelTracks = next;
+      if (next && state.scopeMode !== 'all') {
+        state.scopeMode = 'all';
+        state.autoExpandedNotice = null;
+      } else if (!next && state.scopeMode === 'all') {
+        state.scopeMode = 'core';
+        state.autoExpandedNotice = null;
+      }
+      const pLegBtn = document.getElementById('toggle-parallel-link-btn');
+      if (pLegBtn) {
+        pLegBtn.classList.toggle('is-off', !state.showParallelTracks);
+        pLegBtn.setAttribute('aria-pressed', String(state.showParallelTracks));
+      }
+      if (!o.skipUrl) {
+        pushAppUrl({
+          tab: state.activeTab,
+          era: state.era !== 'all' ? state.era : undefined,
+          faction: state.activeFactionGuideId || undefined,
+          scope: state.scopeMode !== 'core' ? state.scopeMode : undefined
+        }, true);
+      }
+      updateAllViews();
+    }
+
+    function renderM42CoreSpineSection() {
+      const root = document.getElementById('m42-spine-parallel-section');
+      if (!root) return;
+
+      const showParallel = Boolean(state.showParallelTracks);
+      const activeCat = state.primerParallelCategory || 'all';
+      const totalParallel = Object.keys(PARALLEL_ENTRY_MAP).length;
+      const trackCounts = {};
+      PARALLEL_TRACKS.forEach(tr => {
+        trackCounts[tr.id] = tr.entries.filter(en => Boolean(BOOK_MAP[en.bookId])).length;
+      });
+
+      const catPills = [
+        { id: 'all', label: ui('All Tracks', '全部支线'), count: totalParallel, accent: 'var(--primary)' },
+        ...PARALLEL_TRACKS.map(tr => ({
+          id: tr.id,
+          label: isZh() ? tr.zhShortLabel : tr.shortLabel,
+          count: trackCounts[tr.id] || 0,
+          accent: tr.accent
+        }))
+      ];
+
+      const rowsHtml = M42_CORE_SPINE.map(sp => {
+        const bk = BOOK_MAP[sp.bookId];
+        if (!bk) return '';
+        const rawParallels = (PARALLEL_BY_ANCHOR[sp.bookId] || []).filter(item =>
+          activeCat === 'all' || item.track.id === activeCat
+        );
+        const allAnchorParallels = PARALLEL_BY_ANCHOR[sp.bookId] || [];
+
+        // Group parallel entries by track for clean side-cards
+        const byTrack = [];
+        const seenTrack = new Map();
+        rawParallels.forEach(item => {
+          let grp = seenTrack.get(item.track.id);
+          if (!grp) {
+            grp = { track: item.track, entries: [] };
+            seenTrack.set(item.track.id, grp);
+            byTrack.push(grp);
+          }
+          grp.entries.push(item.entry);
+        });
+
+        const renderTrackCardInner = (grp) => {
+          const tr = grp.track;
+          const trShort = isZh() ? tr.zhShortLabel : tr.shortLabel;
+          const trTitle = isZh() ? tr.zhTitle : tr.title;
+          const timingTxt = grp.entries[0] ? (isZh() ? grp.entries[0].zhTiming : grp.entries[0].timing) : '';
+          return `
+            <div class="m42-parallel-card space-y-2" style="--track-accent: ${tr.accent};">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <span class="parallel-track-pill" style="--track-accent: ${tr.accent};">⇢ ${escapeHtml(trShort)}</span>
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(timingTxt)}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">${escapeHtml(trTitle)}</div>
+              <div class="space-y-1.5">
+                ${grp.entries.map(en => {
+                  const pb = BOOK_MAP[en.bookId];
+                  if (!pb) return '';
+                  const note = isZh() ? en.zhNote : en.note;
+                  return `
+                    <div class="rounded-lg px-2.5 py-2 bg-[var(--card)] border border-[var(--card-border)] flex flex-col gap-1">
+                      <div class="flex items-start justify-between gap-2">
+                        <button type="button" data-m42-inspect="${escapeHtml(pb.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
+                          ${escapeHtml(tBookTitle(pb))}
+                        </button>
+                        <button type="button" data-m42-graph="${escapeHtml(pb.id)}" class="text-[11px] font-semibold text-[var(--link)] hover:underline shrink-0 cursor-pointer">
+                          ${ui('Graph →', '图谱 →')}
+                        </button>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                        <span>${escapeHtml(pb.author)}</span>
+                        <span>·</span>
+                        <span class="font-mono tabular-nums">${escapeHtml(tPubYear(pb.pubYear))}</span>
+                        ${pb.scope ? `<span>·</span><span class="font-mono">${escapeHtml(pb.scope)}</span>` : ''}
+                      </div>
+                      <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(note)}</p>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        };
+
+        const desktopBranchHtml = showParallel && byTrack.length
+          ? `<div class="m42-parallel-branch m42-parallel-desktop flex-col gap-2.5">${byTrack.map(renderTrackCardInner).join('')}</div>`
+          : (showParallel ? `<div class="m42-parallel-desktop items-center text-[11px] text-[var(--muted-foreground)] italic pt-3">${ui('Pure Core Spine milestone — stay on the main highway.', '纯主线节点 —— 顺着主干继续阅读即可。')}</div>` : '');
+
+        const mobileAccordionHtml = showParallel && byTrack.length
+          ? `
+            <details class="parallel-mobile-accordion mt-2">
+              <summary class="cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-dashed border-[var(--card-border)]">
+                <span class="inline-flex items-center gap-1.5">
+                  <span>+ ${rawParallels.length} ${isZh() ? '部并行支线读物' : (rawParallels.length === 1 ? 'parallel read' : 'parallel reads')}</span>
+                </span>
+                <span class="inline-flex flex-wrap items-center gap-1">
+                  ${byTrack.map(g => `<span class="parallel-track-pill" style="--track-accent: ${g.track.accent};">${escapeHtml(isZh() ? g.track.zhShortLabel : g.track.shortLabel)}</span>`).join('')}
+                </span>
+              </summary>
+              <div class="mt-2 space-y-2">${byTrack.map(renderTrackCardInner).join('')}</div>
+            </details>
+          `
+          : '';
+
+        const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
+        return `
+          <div class="m42-highway-row">
+            <div class="min-w-0">
+              <div class="m42-spine-card ${isSel ? 'ring-2 ring-[var(--primary)]' : ''}">
+                <div class="flex items-start gap-3">
+                  <span class="m42-step-num shrink-0" aria-label="${ui(`Step ${sp.step} of 8`, `第 ${sp.step} / 8 步`)}">${sp.step}</span>
+                  <div class="min-w-0 flex-1 space-y-1.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="text-left text-sm sm:text-[15px] font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
+                        ${escapeHtml(tBookTitle(bk))}
+                      </button>
+                      <span class="font-mono text-[11px] tabular-nums text-[var(--muted-foreground)] shrink-0">${escapeHtml(tPubYear(bk.pubYear))}</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                      <span class="font-semibold text-[var(--secondary-foreground)]">${escapeHtml(bk.author)}</span>
+                      <span>·</span>
+                      <span class="font-mono text-[11px]">${escapeHtml(bk.inUniverseDate)}</span>
+                      ${bk.scope ? `<span>·</span><span class="font-mono text-[11px]">${escapeHtml(bk.scope)}</span>` : ''}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${renderLoreRoleBadgesHtml(bk, { compact: true, max: 2 })}
+                      ${!showParallel && allAnchorParallels.length ? `
+                        <button type="button" data-m42-expand-parallel="1" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-dashed border-[var(--card-border)] cursor-pointer transition-colors">
+                          + ${allAnchorParallels.length} ${isZh() ? '部并行支线' : (allAnchorParallels.length === 1 ? 'parallel read' : 'parallel reads')}
+                        </button>
+                      ` : ''}
+                    </div>
+                    <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(isZh() ? sp.zhRoleNote : sp.roleNote)}</p>
+                    <div class="pt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="ui-btn-secondary text-[11px] px-2.5 py-1">${ui('Details', '查看详情')}</button>
+                      <button type="button" data-m42-slice="${escapeHtml(bk.id)}" class="ui-btn-ghost text-[11px] px-2 py-1">${ui('Path', '前置路线')}</button>
+                      <button type="button" data-m42-graph="${escapeHtml(bk.id)}" class="text-[11px] font-semibold text-[var(--link)] hover:underline ml-auto cursor-pointer">${ui('Open in Graph →', '在图谱中查看 →')}</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              ${mobileAccordionHtml}
+            </div>
+            ${desktopBranchHtml}
+          </div>
+        `;
+      }).join('');
+
+      root.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+          <div class="space-y-1.5 prose-measure">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+                ${ui('M42 Core Spine (8 Books) & Parallel Tracks', 'M42 核心主线（8 部）与并行支线')}
+              </h2>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                ${ui('Guy Haley (5) · Chris Wraight (3)', 'Guy Haley (5) · Chris Wraight (3)')}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+              ${ui(
+                'Follow the 8-book main causal highway in exact chronological order, or toggle Parallel Tracks to branch into Terra’s underbelly, Imperium Nihilus, Plague War / Cawl bridges, and Xenos fronts where they overlap.',
+                '按精确时间顺序沿着 8 部核心主线直达 M42 前沿；或开启「并行支线」，在重叠时间点自由分叉至泰拉暗面、暗黑帝国、瘟疫战争与考尔桥梁、以及异形战线。'
+              )}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" id="primer-parallel-toggle" aria-pressed="${showParallel}" class="${showParallel ? 'ui-btn-primary' : 'ui-btn-secondary'} text-xs">
+              <span>${ui('Show Parallel Tracks', '显示并行支线')}</span>
+              <span class="ml-1 font-mono tabular-nums opacity-85">${showParallel ? ui('ON', '开') : ui('OFF', '关')}</span>
+            </button>
+            <button type="button" id="primer-highlight-m42-btn" class="ui-btn-secondary text-xs">
+              ${ui('Highlight Spine in Graph →', '在图谱高亮主线 →')}
+            </button>
+          </div>
+        </div>
+
+        ${showParallel ? `
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="${ui('Filter parallel tracks by category', '按类别筛选并行支线')}">
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Parallel Track:', '并行支线：')}</span>
+            ${catPills.map(cp => `
+              <button type="button" data-primer-pcat="${escapeHtml(cp.id)}" aria-pressed="${activeCat === cp.id}" class="filter-pill text-xs px-2.5 py-1 rounded-full cursor-pointer border transition-colors ${activeCat === cp.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+                <span>${escapeHtml(cp.label)}</span>
+                <span class="ml-1 font-mono tabular-nums opacity-80">${cp.count}</span>
+              </button>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+            <span>${ui('Core Spine Only is active — Parallel Tracks are tucked away to keep the 8-book main highway clean.', '当前处于核心主线精简模式 —— 并行支线已折叠，保持 8 部主干清晰易读。')}</span>
+            <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui(`Reveal all ${totalParallel} parallel reads →`, `展开全部 ${totalParallel} 部并行支线 →`)}</button>
+          </div>
+        `}
+
+        <div class="m42-highway ${showParallel ? '' : 'is-spine-only'} space-y-3.5">
+          ${rowsHtml}
+        </div>
+      `;
+
+      const toggleBtn = root.querySelector('#primer-parallel-toggle');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => setShowParallelTracks(!state.showParallelTracks));
+      }
+      root.querySelectorAll('[data-m42-expand-parallel]').forEach(btn => {
+        btn.addEventListener('click', () => setShowParallelTracks(true));
+      });
+      root.querySelectorAll('[data-primer-pcat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.primerParallelCategory = btn.dataset.primerPcat;
+          renderM42CoreSpineSection();
+        });
+      });
+      const hiBtn = root.querySelector('#primer-highlight-m42-btn');
+      if (hiBtn) {
+        hiBtn.addEventListener('click', () => {
+          state.activePathId = 'm42-core-spine';
+          state.focusedGraphId = null;
+          state.pinnedOmniId = null;
+          state.activeFactionGuideId = null;
+          state.selectedFactionGuideId = null;
+          state.activeVibeGlowId = null;
+          switchTab('graph');
+          updateAllViews();
+          requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph('emperors-legion', true)));
+        });
+      }
+      root.querySelectorAll('[data-m42-inspect]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.m42Inspect;
+          if (!BOOK_MAP[bid]) return;
+          state.pinnedOmniId = null;
+          state.selectedFactionGuideId = null;
+          state.pathTargetId = null;
+          state.selectedId = bid;
+          openDetailDrawer();
+          renderM42CoreSpineSection();
+        });
+      });
+      root.querySelectorAll('[data-m42-slice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPathSlicer(btn.dataset.m42Slice, { tab: 'graph', coreOnly: !state.showParallelTracks });
+        });
+      });
+      root.querySelectorAll('[data-m42-graph]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.dataset.m42Graph;
+          const expanded = ensureBookVisibleForJump(bid);
+          if (expanded && state.scopeMode === 'all') state.showParallelTracks = true;
+          state.selectedId = bid;
+          state.focusedGraphId = bid;
+          state.pinnedOmniId = null;
+          state.activePathId = null;
+          switchTab('graph');
+          if (window.innerWidth >= 1024) openDetailDrawer();
+          else { state.drawerOpen = false; syncDrawerDom(); }
+          updateAllViews();
+          requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph(bid, true)));
+        });
+      });
+    }
+
     function renderReadingPaths() {
+      renderM42CoreSpineSection();
       const heading = document.getElementById('primer-paths-heading');
       if (heading) {
         heading.textContent = isZh()
@@ -10556,7 +11779,7 @@
           ${art.src ? `
             <div class="space-y-2">
               <img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCaption)} · ${ui('Representative scene art (official covers linked below)', '代表性场景概念图（下方可跳转官方页面与维基）')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCaption)} · ${ui('Abstract faction palette motif · Non-official, no GW artwork (official pages linked below)', '抽象阵营配色几何图 · 非官方、无 GW 原画（下方可跳转官方页面与维基）')}</div>
               ${buildOfficialLinksHtml(b.title, b.author)}
             </div>
           ` : ''}
@@ -10637,6 +11860,34 @@
             ${getBookLoreRoles(b).includes('pre-retcon') ? `<p class="text-[11px] leading-relaxed" style="color: var(--warning);">${ui('Classic edition lore — key details were overwritten or revised in later Warhammer 40K editions.', '早期经典版本设定 —— 部分关键情节或背景在后续战锤40K版本中被重写或修订。')}</p>` : ''}
             ${hasKeyEvent ? `<div class="pt-1.5 border-t border-[var(--card-border)]"><span class="text-[var(--muted-foreground)]">${ui('Key event:', '关键事件：')}</span> <span class="font-semibold text-[var(--foreground)]">${escapeHtml(tBookField(b, 'keyEvent'))}</span></div>` : ''}
             ${hasLegacyWhy && !loreImpactText ? `<p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tBookField(b, 'loreSignificance'))}</p>` : ''}
+            ${(() => {
+              const pt = PARALLEL_ENTRY_MAP[b.id];
+              if (pt && BOOK_MAP[pt.entry.anchorBookId]) {
+                const ab = BOOK_MAP[pt.entry.anchorBookId];
+                return `
+                  <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5">
+                      <span class="parallel-track-pill" style="--track-accent: ${pt.track.accent};">⇢ ${escapeHtml(isZh() ? pt.track.zhTitle : pt.track.title)}</span>
+                      <span class="font-mono text-[11px] text-[var(--muted-foreground)]">${escapeHtml(isZh() ? pt.entry.zhTiming : pt.entry.timing)}</span>
+                    </div>
+                    <button type="button" data-jump-book="${escapeHtml(ab.id)}" class="inspector-jump-btn ui-btn-secondary w-full justify-between text-xs">
+                      <span class="truncate">${ui(`Anchor: #${pt.anchorStep} `, `主线锚点：#${pt.anchorStep} `)}${escapeHtml(tBookTitle(ab))}</span>
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                `;
+              }
+              const sp = M42_SPINE_STEP_MAP[b.id];
+              if (sp) {
+                return `
+                  <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+                    <span class="m42-spine-chip">${ui(`M42 Core Spine · Step #${sp.step} of 8`, `M42 核心主线 · 第 ${sp.step} / 8 步`)}</span>
+                    <button type="button" onclick="switchTab('primer')" class="text-[11px] font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('View Highway →', '查看主线图 →')}</button>
+                  </div>
+                `;
+              }
+              return '';
+            })()}
             ${cues.shiftId ? `
               <button type="button" data-open-shift="${escapeHtml(cues.shiftId)}" class="inspector-shift-btn ui-btn-secondary w-full justify-between text-xs">
                 <span>✦ ${ui('Inspect linked Major Shift', '查看关联的重大宇宙剧变')}</span>
@@ -10721,7 +11972,7 @@
           ${oArt.src ? `
             <div class="space-y-2">
               <img src="${oArt.src}" alt="${escapeHtml(dispCap)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCap)} · ${ui('Representative scene art (official covers linked below)', '代表性场景概念图（下方可跳转官方页面与维基）')}</div>
+              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCap)} · ${ui('Abstract faction palette motif · Non-official, no GW artwork (official pages linked below)', '抽象阵营配色几何图 · 非官方、无 GW 原画（下方可跳转官方页面与维基）')}</div>
               ${buildOfficialLinksHtml(o.title, o.author)}
             </div>
           ` : ''}
@@ -12552,7 +13803,7 @@
       if (tab === 'start') renderStartHome();
       else if (tab === 'graph') renderGraph();
       else if (tab === 'table') renderTable();
-      else if (tab === 'primer') renderPrimerStarters();
+      else if (tab === 'primer') { renderPrimerStarters(); renderM42CoreSpineSection(); }
       else if (tab === 'tiers') renderTierList();
       else if (tab === 'map') renderGalaxyMap();
       else if (tab === 'shifts') renderMajorShifts();
@@ -12709,6 +13960,12 @@
       bindLegendToggle('toggle-sequel-btn', 'showSequel');
       bindLegendToggle('toggle-lore-btn', 'showLore');
       bindLegendToggle('toggle-omni-link-btn', 'showOmniLinks');
+      const countParEl = document.getElementById('count-parallel');
+      if (countParEl) countParEl.textContent = String(Object.keys(PARALLEL_ENTRY_MAP).length);
+      const toggleParBtn = document.getElementById('toggle-parallel-link-btn');
+      if (toggleParBtn) {
+        toggleParBtn.addEventListener('click', () => setShowParallelTracks(!state.showParallelTracks));
+      }
 
       // Connections overlay toggle (default ON)
       const toggleLinksBtn = document.getElementById('toggle-links-btn');
@@ -12772,15 +14029,28 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Data Table Books | Authors sub-tab buttons
-      document.querySelectorAll('[data-table-sub]').forEach(btn => {
+      // Data Table Books | Authors | Author Lanes sub-tab buttons + keyboard navigation
+      const tableSubBtns = Array.from(document.querySelectorAll('[data-table-sub]'));
+      tableSubBtns.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
-          const next = btn.dataset.tableSub === 'authors' ? 'authors' : 'books';
+          const raw = btn.dataset.tableSub;
+          const next = raw === 'authors' ? 'authors' : (raw === 'author-lanes' ? 'author-lanes' : 'books');
           if (state.tableSubTab === next && !state.tableAuthorName) return;
           state.tableSubTab = next;
           state.tableAuthorName = null;
           syncAuthorsUrl(false);
           renderTable();
+        });
+        btn.addEventListener('keydown', (ev) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+          ev.preventDefault();
+          let nextIdx = idx;
+          if (ev.key === 'ArrowRight') nextIdx = (idx + 1) % tableSubBtns.length;
+          else if (ev.key === 'ArrowLeft') nextIdx = (idx - 1 + tableSubBtns.length) % tableSubBtns.length;
+          else if (ev.key === 'Home') nextIdx = 0;
+          else if (ev.key === 'End') nextIdx = tableSubBtns.length - 1;
+          tableSubBtns[nextIdx].focus();
+          tableSubBtns[nextIdx].click();
         });
       });
 
@@ -12795,6 +14065,7 @@
           const nextMode = btn.dataset.scopeChoice;
           if (!['essential', 'core', 'all'].includes(nextMode) || state.scopeMode === nextMode) return;
           state.scopeMode = nextMode;
+          state.showParallelTracks = (nextMode === 'all');
           state.autoExpandedNotice = null;
           pushAppUrl({
             tab: state.activeTab,
@@ -12868,6 +14139,10 @@
         state.activeFactionGuideId = null;
         state.selectedFactionGuideId = null;
         state.activeVibeGlowId = null;
+        state.tableAuthorFilter = null;
+        state.tableAuthorFilterNotice = null;
+        state.tableParallelFilter = 'all';
+        state.showParallelTracks = false;
         state.factionBackId = null;
         state.factionShowAllBooks = false;
         state.pinnedOmniId = null;
@@ -13105,7 +14380,7 @@
       zhLabel: '设计与开发',
       name: 'JIN',
       href: null,                      // Optional: internal path or external https:// URL
-      version: 'v0.04',
+      version: 'v0.05',
       builtWith: 'Built with Antigravity',
       zhBuiltWith: '由 Antigravity 辅助构建',
       year: '© 2026',

@@ -1071,5 +1071,96 @@ window.MAJOR_SHIFTS_DATA = {
       zhCurrentCanon: '九/十版重塑为沃坦联盟：在远古人工智能“沃坦”指引下于银河核心采掘拓荒的务实亲族与铁亲族。',
       jump: { label: "The High Kâhl's Oath", zhLabel: '高阶卡哈尔之誓', view: 'graph', book: 'the-high-kahls-oath' }
     }
-  ]
+  ],
+  editionPacingGap: {
+    contextBanner: 'Before 8th Edition (2017), 40K sat frozen at M41.999. Once GW started advancing the clock on a 3-year tabletop edition cycle, human-authored Black Library fiction naturally fell 1–2 editions behind while fleshing out the fallout.',
+    zhContextBanner: '在 2017 年第八版之前，40K 时间线长期冻结在 M41.999。自 GW 开启约三年一更的桌面大版本推进后，由人类作家执笔的黑图书馆长篇小说自然滞后 1–2 个版本，用来补完每次重大战役的后续余波。',
+    editions: [
+      {
+        id: 'ed8',
+        edition: '8th Edition',
+        zhEdition: '第八版',
+        years: '2017–2020',
+        campaignFocus: 'Great Rift opens, Roboute Guilliman returns, Indomitus Crusade, Plague Wars.',
+        zhCampaignFocus: '恐惧大裂隙开启、罗伯特·基里曼回归、不屈远征、瘟疫战争。',
+        novelStatus: 'wrapping_up',
+        statusLabel: 'Wrapping Up',
+        zhStatusLabel: '接近收尾',
+        progressPct: 90,
+        statusSummary: 'Effectively just concluding in Black Library fiction—Dark Imperium trilogy completed and Dawn of Fire (9 books) wrapped up.',
+        zhStatusSummary: '黑图书馆小说线刚基本收官——《黑暗帝国》三部曲与九卷本《火炬黎明》系列均已完结。',
+        anchorBooks: [
+          { id: 'dark-imperium', fallbackTitle: 'Dark Imperium', zhFallbackTitle: '黑暗帝国', spoiler: false },
+          { id: 'the-silent-king-novel', prefix: 'Dawn of Fire: ', zhPrefix: '火炬黎明：', fallbackTitle: 'Dawn of Fire: The Silent King', zhFallbackTitle: '火炬黎明：寂静王', spoiler: false }
+        ],
+        lagNote: 'Took ~8 years (2017–2025) to resolve the opening Indomitus arc.',
+        zhLagNote: '耗时约 8 年（2017–2025）才将不屈远征开篇主线彻底收束。',
+        spoilerSensitive: false
+      },
+      {
+        id: 'ed9',
+        edition: '9th Edition',
+        zhEdition: '第九版',
+        years: '2020–2023',
+        campaignFocus: 'Pariah Nexus (Necrons), Arks of Omen',
+        zhCampaignFocus: '静滞星域（太空死灵）、《恶兆方舟》',
+        campaignFocusSpoiler: " (Vashtorr, Lion El'Jonson's return).",
+        zhCampaignFocusSpoiler: '（瓦什托尔崛起、狮王莱恩回归）。',
+        novelStatus: 'in_progress',
+        statusLabel: 'Actively In Progress',
+        zhStatusLabel: '正密集推进',
+        progressPct: 55,
+        statusSummary: 'Actively being resolved right now—novels like The Silent King and Archmagos are only recently tackling Pariah Nexus, pylon replication, and Vashtorr directly.',
+        zhStatusSummary: '当前正处于核心推进期——《寂静王》与《大贤者》等近期长篇才刚刚正面处理静滞星域、黑石方尖碑复制与瓦什托尔线。',
+        anchorBooks: [
+          { id: 'the-silent-king-novel', fallbackTitle: 'The Silent King', zhFallbackTitle: '寂静王', spoiler: false },
+          { id: 'archmagos', fallbackTitle: 'Belisarius Cawl: Archmagos', zhFallbackTitle: '贝利撒留·考尔：大贤者', spoiler: true },
+          { id: 'lion-son-of-forest', fallbackTitle: 'The Lion: Son of the Forest', zhFallbackTitle: '莱恩：森林之子', spoiler: true }
+        ],
+        lagNote: "Core 9th-edition campaign threads are currently driving M42's frontier fiction.",
+        zhLagNote: '第九版核心战役线正是当下 M42 前沿长篇小说的主要驱动力。',
+        spoilerSensitive: true
+      },
+      {
+        id: 'ed10',
+        edition: '10th Edition',
+        zhEdition: '第十版',
+        years: '2023–2026',
+        campaignFocus: 'Fourth Tyrannic War (Leviathan).',
+        zhCampaignFocus: '第四次泰伦战争（《利维坦》）。',
+        novelStatus: 'early_tie_in',
+        statusLabel: 'Tie-In Only',
+        zhStatusLabel: '仅联动开篇',
+        progressPct: 25,
+        statusSummary: 'Primarily covered by the Leviathan tie-in novel; deeper integration with the main M42 Core Spine remains relatively thin.',
+        zhStatusSummary: '目前主要由《利维坦》主题联动小说覆盖；与 M42 核心主线的深度交汇仍相对单薄。',
+        anchorBooks: [
+          { id: 'leviathan-hinks', fallbackTitle: 'Leviathan', zhFallbackTitle: '利维坦', spoiler: false }
+        ],
+        lagNote: 'Awaits deeper narrative crossover with the Guilliman/Cawl/Nihilus spine.',
+        zhLagNote: '尚待与基里曼 / 考尔 / 暗黑帝国主线展开更深层剧情联动。',
+        spoilerSensitive: false
+      },
+      {
+        id: 'ed11',
+        edition: '11th Edition',
+        zhEdition: '第十一版',
+        years: '2026–',
+        campaignFocus: 'Fourth War for Armageddon and new localized theater campaigns.',
+        zhCampaignFocus: '第四次阿玛吉多顿战争及全新局部战区战役。',
+        novelStatus: 'pending',
+        statusLabel: 'Awaiting Deep Fiction',
+        zhStatusLabel: '待长篇跟进',
+        progressPct: 10,
+        statusSummary: 'Tabletop has already moved on to new localized fronts, while major Black Library tie-ins connecting back to the macro M42 arc will take time.',
+        zhStatusSummary: '桌面战役已转向全新局部战线，而真正回连至 M42 宏观主线的重量级黑图书馆小说尚需时日。',
+        anchorBooks: [],
+        emptyAnchorLabel: 'Pending major M42 novels',
+        zhEmptyAnchorLabel: '等待重大 M42 主线小说',
+        lagNote: 'Reflects the structural ~3–6 year gap between tabletop releases and long-form fiction.',
+        zhLagNote: '直观体现了桌面大版本与长篇小说之间约 3–6 年的结构性时间差。',
+        spoilerSensitive: false
+      }
+    ]
+  }
 };
