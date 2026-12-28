@@ -251,7 +251,7 @@ window.W40K_CATALOG = {
       {"id":"horusian-wars-incarnation","order":39.75,"era":"era5","track":"inquisition","format":"Novel","title":"The Horusian Wars: Incarnation","series":"Horusian Wars #2","author":"John French","pubYear":"2018","pubYearNum":2018,"inUniverseDate":"~999.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Inquisition","Living Saint","Chaos"],"keyEvent":"The Living Saint Conspiracy on Astronos","synopsis":"Covenant protects a mysterious woman rumored to be a vessel of the Emperor's will as rival Inquisitors and Chaos assassins converge.","loreSignificance":"Deepens the franchise's exploration of Living Saints and radical Inquisitorial philosophy.","faction":"inquisition","year":2018,"entryStatus":"Horusian Wars #2","prerequisites":["horusian-wars-resurrection"],"availability":"Paperback / Ebook & Audio","mapAnchors":["scarus"],"scope":"~271–283p"},
       {"id":"requiem-infernal","order":39.8,"era":"era5","track":"military","secondaryTracks":["inquisition","chaos"],"format":"Novel","title":"Requiem Infernal","series":"The Dark Coil","author":"Peter Fehervari","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"~999.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Adepta Sororitas","Astra Militarum","Chaos"],"keyEvent":"Horror Inside the Candleworld Monastery","synopsis":"A battle-scarred Sister Hospitaller and a doomed Guard regiment collide at a fog-shrouded monastery where guilt and faith bend reality.","loreSignificance":"Flagship novel of Peter Fehervari's Dark Coil and one of 40k's finest psychological horror novels.","faction":"adepta-sororitas","year":2019,"entryStatus":"The Dark Coil","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"],"scope":"~400p"},
       {"id":"the-wicked-and-the-damned","order":39.82,"era":"era5","track":"inquisition","secondaryTracks":["chaos","military"],"format":"Anthology","title":"The Wicked and the Damned","series":"Warhammer Horror Anthology","author":"Josh Reynolds, David Annandale, Phil Kelly","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"Late M41","entryPoint":true,"loreRole":["entry"],"factions":["Imperium","Astra Militarum","Chaos"],"keyEvent":"Three Interlocking Ghost Stories of the 41st Millennium","synopsis":"A trio of damned strangers stranded in a grim cemetery world confess their sins across three chilling novellas framing the launch of Warhammer Horror.","loreSignificance":"Inaugural flagship anthology of the Warhammer Horror imprint.","faction":"astra-militarum","year":2019,"entryStatus":"Warhammer Horror Anthology · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"]},
-      {"id":"maledictions","order":39.84,"era":"era5","track":"inquisition","secondaryTracks":["chaos"],"format":"Anthology","title":"Maledictions","series":"Warhammer Horror Anthology","author":"Black Library (Various)","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"M41","entryPoint":false,"loreRole":["standalone"],"factions":["Imperium","Chaos"],"keyEvent":"First Warhammer Horror Short Story Anthology","synopsis":"Eleven eerie, unsettling tales of creeping dread across the dark corners of Warhammer 40,000 and Age of Sigmar.","loreSignificance":"Listed in Lexicanum's Anthology catalog; helped establish Black Library's horror line.","faction":"inquisition","year":2019,"entryStatus":"Warhammer Horror Anthology","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"]},
+      {"id":"maledictions","order":39.84,"era":"era5","track":"inquisition","secondaryTracks":["chaos"],"format":"Anthology","title":"Maledictions","series":"Warhammer Horror Anthology","author":"Black Library (Various)","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"M41","entryPoint":false,"loreRole":["standalone"],"factions":["Imperium","Chaos"],"keyEvent":"First Warhammer Horror Short Story Anthology","synopsis":"Eerie, unsettling tales of creeping dread from Black Library's debut Warhammer Horror anthology, featuring dark 40K short fiction.","loreSignificance":"Listed in Lexicanum's Anthology catalog; helped establish Black Library's horror line.","faction":"inquisition","year":2019,"entryStatus":"Warhammer Horror Anthology","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"]},
       {"id":"invocations","order":39.86,"era":"era5","track":"inquisition","secondaryTracks":["chaos"],"format":"Anthology","title":"Invocations","series":"Warhammer Horror Anthology","author":"Black Library (Various)","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"M41","entryPoint":false,"loreRole":["standalone"],"factions":["Imperium","Chaos"],"keyEvent":"Second Warhammer Horror Anthology","synopsis":"Follow-up horror anthology collecting grim tales of curses, warp echoes, and human madness.","loreSignificance":"Expands the Warhammer Horror short story catalog.","faction":"inquisition","year":2019,"entryStatus":"Warhammer Horror Anthology","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"]},
       {"id":"argent","order":39.9,"era":"era5","track":"inquisition","format":"Short Story","title":"Argent","series":"Vaults of Terra (Omnibus)","author":"Chris Wraight","pubYear":"2016","pubYearNum":2016,"inUniverseDate":"999.M41","entryPoint":false,"loreRole":["standalone"],"factions":["Inquisition","Adeptus Arbites"],"keyEvent":"Luce Spinoza's Recruitment on Terra","synopsis":"Before joining Inquisitor Erasmus Crowl in The Carrion Throne, Interrogator Luce Spinoza hunts a dangerous heretic through the smog-choked spires of Terra.","loreSignificance":"Prequel short story in Vaults of Terra: The Omnibus (2026) introducing Luce Spinoza.","faction":"inquisition","year":2016,"entryStatus":"Vaults of Terra (Omnibus)","availability":"Vaults of Terra / Ebook & Audio (Omni Upcoming)","mapAnchors":["terra"]},
       {"id":"carrion-throne","order":40,"era":"era5","track":"inquisition","format":"Novel","title":"The Carrion Throne","series":"Vaults of Terra #1","author":"Chris Wraight","pubYear":"2017","pubYearNum":2017,"inUniverseDate":"999.M41","entryPoint":true,"loreRole":["core","entry"],"factions":["Inquisition","Adeptus Custodes","Drukhari"],"keyEvent":"Conspiracy Beneath the Imperial Palace","synopsis":"Inquisitor Erasmus Crowl and his new interrogator uncover a forbidden xenos conspiracy reaching into the highest spires of Holy Terra on the very eve of the Great Rift.","loreSignificance":"Gives the richest atmospheric tour of 40k's Holy Terra—a polluted, fanatical ecumenopolis built atop the decaying Golden Throne.","faction":"custodes-terra","year":2017,"scope":"~304–384p","entryStatus":"Vaults of Terra #1 · Ideal Entry","prerequisites":["argent"],"availability":"Vaults of Terra / Ebook & Audio (Omni Upcoming)","mapAnchors":["terra"]},
@@ -1220,15 +1220,15 @@ window.W40K_CATALOG = {
     "specialty": [
       "Dawn of Fire",
       "Dark Angels & Ynnari",
-      "Wolves of Norsca"
+      "Horus Heresy & Last Chancers"
     ],
     "zhSpecialty": [
       "火炬黎明",
       "暗黑天使与死神军",
-      "诺斯卡之狼"
+      "大叛乱与死囚军团"
     ],
-    "focusNote": "Dawn of Fire, Dark Angels, Ynnari, and Wolves of Norsca.",
-    "zhFocusNote": "《火炬黎明》、暗黑天使、死神军灵族与《诺斯卡之狼》。"
+    "focusNote": "Dawn of Fire, Dark Angels, Ynnari, and Horus Heresy / Last Chancers.",
+    "zhFocusNote": "《火炬黎明》、暗黑天使、死神军灵族与荷鲁斯之乱 / 死囚军团。"
   },
   {
     "id": "robert-rath",
@@ -1591,15 +1591,15 @@ window.W40K_CATALOG = {
     "specialty": [
       "Primarchs",
       "Iron Hands",
-      "Age of Sigmar"
+      "World Eaters"
     ],
     "zhSpecialty": [
       "基因原体系列",
       "钢铁之手",
-      "西格玛时代"
+      "吞世者"
     ],
-    "focusNote": "Primarchs & Age of Sigmar (Lion El'Jonson: Lord of the First, Ferrus Manus, Angron: The Red Angel).",
-    "zhFocusNote": "基因原体与西格玛时代（《第一军团之主》《费鲁斯·马努斯》《安格朗：赤红天使》）。"
+    "focusNote": "Primarchs, Iron Hands & Chaos (Lion El'Jonson: Lord of the First, Ferrus Manus, Angron: The Red Angel).",
+    "zhFocusNote": "基因原体、钢铁之手与混沌（《第一军团之主》《费鲁斯·马努斯》《安格朗：赤红天使》）。"
   },
   {
     "id": "david-annandale",
@@ -1889,48 +1889,6 @@ window.W40K_CATALOG = {
     "zhSynergyNote": "与裘德·里德、迈克·布鲁克斯一同拓展现代混沌星际战士视角作品。"
   },
   {
-    "id": "james-brogden",
-    "authorName": "James Brogden",
-    "shortName": "Brogden",
-    "status": "active",
-    "tier": "specialized_contributor",
-    "laneCategory": "modern-m42",
-    "accent": "var(--chart-3)",
-    "allowZeroIn40kCatalog": true,
-    "laneTitle": "Age of Sigmar & Old World Fantasy",
-    "zhLaneTitle": "西格玛时代与旧世界奇幻",
-    "specialty": [
-      "Age of Sigmar",
-      "The Old World",
-      "Grombrindal"
-    ],
-    "zhSpecialty": [
-      "西格玛时代",
-      "旧世界",
-      "格罗姆布林达尔"
-    ],
-    "focusAreas": [
-      "Age of Sigmar",
-      "The Old World",
-      "Grombrindal: Doom's End"
-    ],
-    "zhFocusAreas": [
-      "西格玛时代",
-      "旧世界设定",
-      "格罗姆布林达尔：末日终局"
-    ],
-    "toneGenre": "Dark Fantasy / Folklore Horror",
-    "zhToneGenre": "暗黑奇幻 / 民俗惊悚",
-    "eraStrength": "AoS / Old World",
-    "zhEraStrength": "AoS / 旧世界",
-    "focusNote": "Age of Sigmar / Old World active contributor (Grombrindal: Doom's End).",
-    "zhFocusNote": "西格玛时代 / 旧世界活跃作者（《格罗姆布林达尔：末日终局》）。",
-    "description": "Active Black Library dark-fantasy novelist writing primarily in Age of Sigmar and The Old World (including Grombrindal: Doom's End), tracked here for full 2026 roster visibility.",
-    "zhDescription": "活跃于西格玛时代与旧世界战线的黑图书馆暗黑奇幻作者（代表作《格罗姆布林达尔：末日终局》），纳入本表以呈现完整 2026 活跃阵容。",
-    "synergyNote": "Part of Black Library’s broader active fantasy roster alongside cross-setting writers like David Guymer.",
-    "zhSynergyNote": "与大卫·盖默等跨设定作者共同构成黑图书馆 2026 活跃奇幻阵容。"
-  },
-  {
     "id": "sam-ryan",
     "authorName": "Sam Ryan",
     "shortName": "Ryan",
@@ -1939,38 +1897,38 @@ window.W40K_CATALOG = {
     "laneCategory": "modern-m42",
     "accent": "var(--chart-1)",
     "allowZeroIn40kCatalog": true,
-    "laneTitle": "2026 Black Library Slate Contributor",
-    "zhLaneTitle": "2026 黑图书馆新锐作者",
+    "laneTitle": "2026 Astra Militarum / 40K Contributor",
+    "zhLaneTitle": "2026 星界军 / 40K 新锐作者",
     "specialty": [
-      "2026 Slate",
-      "Burden of Glory",
-      "Newer Contributor"
+      "Astra Militarum",
+      "2026 40K Slate",
+      "Burden of Glory"
     ],
     "zhSpecialty": [
-      "2026 出版计划",
-      "荣耀之重",
-      "新锐作者"
+      "星界军",
+      "2026 40K 新书档期",
+      "荣耀之重"
     ],
     "focusAreas": [
-      "2026 Black Library Slate",
-      "Burden of Glory",
-      "Emerging Voices"
+      "Astra Militarum",
+      "Imperium Nihilus",
+      "Burden of Glory"
     ],
     "zhFocusAreas": [
-      "2026 新书档期",
-      "荣耀之重",
-      "新生代执笔"
+      "星界军",
+      "暗黑帝国",
+      "荣耀之重"
     ],
-    "toneGenre": "Modern Black Library Fiction",
-    "zhToneGenre": "现代黑图书馆小说",
-    "eraStrength": "2026 Slate",
-    "zhEraStrength": "2026 新档期",
-    "focusNote": "2026 Black Library slate contributor (Burden of Glory).",
-    "zhFocusNote": "2026 黑图书馆新书档期活跃作者（《荣耀之重》）。",
-    "description": "Part of Black Library’s newer 2026 release slate (Burden of Glory); tracked in the active roster while 40K catalog entries continue to expand.",
-    "zhDescription": "黑图书馆 2026 新书档期的新锐贡献作者（《荣耀之重》），已纳入 2026 活跃名录以便持续追踪后续 40K 书目。",
-    "synergyNote": "Represents Black Library’s fresh 2026 bench alongside Jude Reid, Marc Collins, and Rich McCormick.",
-    "zhSynergyNote": "与裘德·里德、马克·柯林斯、里奇·麦考密克共同代表黑图书馆 2026 新锐梯队。"
+    "toneGenre": "Modern 40K Military SF",
+    "zhToneGenre": "现代 40K 军事科幻",
+    "eraStrength": "M42 (2026 Slate)",
+    "zhEraStrength": "M42（2026 新档期）",
+    "focusNote": "2026 Astra Militarum / 40K slate contributor (Burden of Glory).",
+    "zhFocusNote": "2026 星界军 / 40K 新书档期活跃作者（《荣耀之重》）。",
+    "description": "Part of Black Library’s 2026 Warhammer 40,000 release slate (Burden of Glory, Astra Militarum in Imperium Nihilus); tracked in the active roster while 40K catalog entries continue to expand.",
+    "zhDescription": "黑图书馆 2026 战锤 40,000 新书档期的活跃作者（暗黑帝国星界军新作《荣耀之重》），已纳入活跃名录以便持续追踪后续 40K 书目。",
+    "synergyNote": "Represents Black Library’s fresh 2026 40K bench alongside Jude Reid, Marc Collins, and Rich McCormick.",
+    "zhSynergyNote": "与裘德·里德、马克·柯林斯、里奇·麦考密克共同代表黑图书馆 2026 40K 新锐梯队。"
   },
   {
     "id": "justin-d-hill",
