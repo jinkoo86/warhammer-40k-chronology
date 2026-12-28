@@ -1269,6 +1269,7 @@
       tableParallelFilter: 'all',
       showParallelTracks: false,
       primerParallelCategory: 'all',
+      primerSpineMode: 'author',
       primerPathFilter: 'all',
       tableAuthorSearch: '',
       tableAuthorFormat: 'all',
@@ -10611,6 +10612,141 @@
       updateAllViews();
     }
 
+    const M42_FACTION_META = {
+      custodes:      { color: '#D97706', ink: '#0f172a', en: 'Custodes / Terra', zh: '禁军 / 泰拉' },
+      inquisition:   { color: '#F59E0B', ink: '#0f172a', en: 'Inquisition',      zh: '审判庭' },
+      'death-guard': { color: '#84CC16', ink: '#0f172a', en: 'Death Guard',      zh: '死亡守卫' },
+      navy:          { color: '#38BDF8', ink: '#0f172a', en: 'Imperial Navy',    zh: '帝国海军' },
+      'blood-angels':{ color: '#DC2626', ink: '#ffffff', en: 'Blood Angels',     zh: '圣血天使' },
+      ultramarines:  { color: '#2563EB', ink: '#ffffff', en: 'Ultramarines',     zh: '极限战士' },
+      mechanicus:    { color: '#E11D48', ink: '#ffffff', en: 'Mechanicus',       zh: '机械教' },
+      spears:        { color: '#60A5FA', ink: '#0f172a', en: "Emperor's Spears", zh: '帝皇之矛' },
+      'dark-angels': { color: '#15803D', ink: '#ffffff', en: 'Dark Angels',      zh: '黑暗天使' },
+      necrons:       { color: '#10B981', ink: '#0f172a', en: 'Necrons',          zh: '太空死灵' },
+      tyranids:      { color: '#A855F7', ink: '#ffffff', en: 'Tyranids',         zh: '泰伦虫族' },
+      chaos:         { color: '#7C3AED', ink: '#ffffff', en: 'Chaos Legions',    zh: '混沌军团' },
+      guard:         { color: '#64748B', ink: '#ffffff', en: 'Astra Militarum',  zh: '星界军' },
+      aeldari:       { color: '#06B6D4', ink: '#0f172a', en: 'Aeldari',          zh: '艾达灵族' },
+      orks:          { color: '#22C55E', ink: '#0f172a', en: 'Orks',             zh: '欧克蛮人' },
+      tau:           { color: '#F97316', ink: '#0f172a', en: "T'au Empire",      zh: '钛帝国' },
+      templars:      { color: '#94A3B8', ink: '#0f172a', en: 'Black Templars',   zh: '黑色圣堂' },
+      sisters:       { color: '#EC4899', ink: '#ffffff', en: 'Sisters of Battle',zh: '战斗修女' },
+      default:       { color: '#6366F1', ink: '#ffffff', en: 'Imperium',         zh: '人类帝国' }
+    };
+
+    function getBookFactionColorMeta(bk) {
+      if (!bk) return M42_FACTION_META.default;
+      const matchFactionStr = (s) => {
+        if (!s) return null;
+        if (/custodes|high lords|sisters of silence/.test(s)) return M42_FACTION_META.custodes;
+        if (/inquisition/.test(s)) return M42_FACTION_META.inquisition;
+        if (/death guard|nurgle/.test(s)) return M42_FACTION_META['death-guard'];
+        if (/imperial navy/.test(s)) return M42_FACTION_META.navy;
+        if (/blood angels|flesh tearers/.test(s)) return M42_FACTION_META['blood-angels'];
+        if (/black templars/.test(s)) return M42_FACTION_META.templars;
+        if (/dark angels|fallen/.test(s)) return M42_FACTION_META['dark-angels'];
+        if (/ultramarines|primaris marines/.test(s)) return M42_FACTION_META.ultramarines;
+        if (/mechanicus|mechanicum/.test(s)) return M42_FACTION_META.mechanicus;
+        if (/emperor's spears/.test(s)) return M42_FACTION_META.spears;
+        if (/necron/.test(s)) return M42_FACTION_META.necrons;
+        if (/tyranid|genestealer/.test(s)) return M42_FACTION_META.tyranids;
+        if (/aeldari|drukhari|ynnari|harlequin/.test(s)) return M42_FACTION_META.aeldari;
+        if (/\bork/.test(s)) return M42_FACTION_META.orks;
+        if (/t'au/.test(s)) return M42_FACTION_META.tau;
+        if (/sororitas|sisters of battle/.test(s)) return M42_FACTION_META.sisters;
+        if (/astra militarum|cadian|krieg|tanith|valhallan/.test(s)) return M42_FACTION_META.guard;
+        if (/chaos|night lords|black legion|word bearers|thousand sons|world eaters|iron warriors|emperor's children|alpha legion|red corsairs/.test(s)) return M42_FACTION_META.chaos;
+        return null;
+      };
+      const list = Array.isArray(bk.factions) ? bk.factions : [];
+      for (let i = 0; i < list.length; i++) {
+        const hit = matchFactionStr(String(list[i] || '').toLowerCase());
+        if (hit) return hit;
+      }
+      return M42_FACTION_META.default;
+    }
+
+    // Same-author cohesive M42 reading arcs (read 1 author voice straight through,
+    // with faction color coding instead of uniform numbered blue circles!)
+    const M42_AUTHOR_ARCS = [
+      {
+        id: 'chris-wraight',
+        author: 'Chris Wraight',
+        title: 'Part 1 · Holy Terra, Inquisition & The Great Rift',
+        zhTitle: '第一部分 · 神圣泰拉、审判庭与大裂隙',
+        subtitle: 'One author voice across Terra politics, Golden Throne conspiracies, and the Rift opening.',
+        zhSubtitle: '同一作者视角贯穿泰拉政治、黄金王座阴谋与大裂隙开启。',
+        lanes: [
+          {
+            factionKey: 'custodes',
+            arcLabel: 'Watchers of the Throne',
+            zhArcLabel: '《王座守望者》双部曲',
+            timing: 'Cadia Falls → Indomitus Launch',
+            zhTiming: '卡迪亚陨落 → 远征启航',
+            bookIds: ['emperors-legion', 'regents-shadow']
+          },
+          {
+            factionKey: 'inquisition',
+            arcLabel: 'Vaults of Terra (Same-Author Trilogy)',
+            zhArcLabel: '《泰拉地库》同作者三部曲',
+            timing: 'Concurrent w/ Watchers of the Throne',
+            zhTiming: '与《王座守望者》并行',
+            bookIds: ['carrion-throne', 'hollow-dark-city', 'the-dark-city']
+          },
+          {
+            factionKey: 'death-guard',
+            arcLabel: 'Chaos POV · Great Rift Opens',
+            zhArcLabel: '混沌视角 · 大裂隙开启',
+            timing: 'Same Rift Moment (Traitor Side)',
+            zhTiming: '同一大裂隙时刻（叛军视角）',
+            bookIds: ['lords-of-silence']
+          },
+          {
+            factionKey: 'navy',
+            arcLabel: 'Optional Standalone (Same Author)',
+            zhArcLabel: '同作者可选独立篇',
+            timing: 'Indomitus Fleet Gothic Horror',
+            zhTiming: '不屈远征舰队哥特恐怖',
+            bookIds: ['sea-of-souls']
+          }
+        ]
+      },
+      {
+        id: 'guy-haley',
+        author: 'Guy Haley',
+        title: 'Part 2 · Baal, Indomitus, Plague Wars & Cawl',
+        zhTitle: '第二部分 · 巴尔、不屈远征、瘟疫战争与考尔',
+        subtitle: 'One continuous macro-plot author from Dante & Baal through Guilliman, Plague War, and Archmagos.',
+        zhSubtitle: '单一主线作者连贯串联但丁与巴尔、基里曼、瘟疫战争与《大贤者》。',
+        lanes: [
+          {
+            factionKey: 'blood-angels',
+            arcLabel: 'Lords of Blood Trilogy',
+            zhArcLabel: '《鲜血领主》三部曲',
+            timing: 'Imperium Nihilus Front',
+            zhTiming: '暗黑帝国前线',
+            bookIds: ['dante', 'devastation-of-baal', 'darkness-in-the-blood']
+          },
+          {
+            factionKey: 'ultramarines',
+            arcLabel: 'Dawn of Fire Key Picks → Dark Imperium Trilogy',
+            zhArcLabel: '《烈焰黎明》精选 → 《黑暗帝国》三部曲',
+            timing: 'Indomitus Crusade → Plague War',
+            zhTiming: '不屈远征 → 瘟疫战争',
+            bookIds: ['avenging-son', 'throne-of-light', 'the-silent-king-novel', 'dark-imperium', 'plague-war', 'godblight']
+          },
+          {
+            factionKey: 'mechanicus',
+            arcLabel: 'Belisarius Cawl Arc',
+            zhArcLabel: '贝利撒留·考尔三部曲',
+            timing: 'Post-Plague War → Latest M42',
+            zhTiming: '瘟疫战争后 → M42 最新前沿',
+            bookIds: ['cawl-great-work', 'genefather', 'archmagos']
+          }
+        ]
+      }
+    ];
+
     function renderM42CoreSpineSection() {
       const root = document.getElementById('m42-spine-parallel-section');
       if (!root) return;
@@ -10684,6 +10820,7 @@
         return;
       }
 
+      const spineMode = state.primerSpineMode === 'chrono8' ? 'chrono8' : 'author';
       const showParallel = Boolean(state.showParallelTracks);
       const activeCat = state.primerParallelCategory || 'all';
       const totalParallel = Object.keys(PARALLEL_ENTRY_MAP).length;
@@ -10701,6 +10838,129 @@
           accent: tr.accent
         }))
       ];
+
+      // Faction color key across all colors used in the M42 highway
+      const legendKeys = ['custodes', 'inquisition', 'death-guard', 'navy', 'blood-angels', 'ultramarines', 'mechanicus', 'spears', 'dark-angels', 'necrons', 'tyranids'];
+      const factionLegendHtml = `
+        <div class="flex flex-wrap items-center gap-1.5" aria-label="${ui('Faction color key', '阵营配色图例')}">
+          <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Faction Colors:', '阵营配色：')}</span>
+          ${legendKeys.map(k => {
+            const fm = M42_FACTION_META[k];
+            return `<span class="m42-faction-pill" style="--faction-accent: ${fm.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>`;
+          }).join('')}
+        </div>
+      `;
+
+      // Parallel tracks (other authors & fronts) shelf displayed AFTER same-author runs
+      const otherAuthorTrackIds = ['nihilus', 'xenos'];
+      const otherParallelEntries = PARALLEL_TRACKS
+        .filter(tr => spineMode === 'author' ? otherAuthorTrackIds.includes(tr.id) : true)
+        .filter(tr => activeCat === 'all' || tr.id === activeCat)
+        .map(tr => ({
+          track: tr,
+          entries: tr.entries.filter(en => {
+            const pb = BOOK_MAP[en.bookId];
+            if (!pb) return false;
+            if (spineMode === 'author' && (en.bookId === 'darkness-in-the-blood')) return false;
+            return true;
+          })
+        }))
+        .filter(g => g.entries.length > 0);
+
+      const renderAuthorArcsHtml = () => M42_AUTHOR_ARCS.map(arc => {
+        const totalInArc = arc.lanes.reduce((s, l) => s + l.bookIds.filter(id => Boolean(BOOK_MAP[id])).length, 0);
+        return `
+          <div class="m42-author-block space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${escapeHtml(isZh() ? arc.zhTitle : arc.title)}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(arc.author)} · ${totalInArc} ${ui('books', '部')}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(isZh() ? arc.zhSubtitle : arc.subtitle)}</p>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${arc.lanes.map(lane => {
+                const fm = M42_FACTION_META[lane.factionKey] || M42_FACTION_META.default;
+                const bks = lane.bookIds.map(id => BOOK_MAP[id]).filter(Boolean);
+                return `
+                  <div class="m42-faction-lane space-y-2" style="--faction-accent: ${fm.color};">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="m42-faction-pill" style="--faction-accent: ${fm.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>
+                        <span class="text-xs font-bold text-[var(--foreground)]">${escapeHtml(isZh() ? lane.zhArcLabel : lane.arcLabel)}</span>
+                      </div>
+                      <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(isZh() ? lane.zhTiming : lane.timing)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      ${bks.map((bk, idx) => {
+                        const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
+                        const coreStep = M42_SPINE_STEP_MAP[bk.id];
+                        return `
+                          <div class="m42-author-book-card ${isSel ? 'ring-2' : ''}" style="--faction-accent: ${fm.color}; ${isSel ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
+                            <div class="flex items-start justify-between gap-2">
+                              <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
+                                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-mono font-extrabold mr-1 align-middle" style="background: ${fm.color}; color: ${fm.ink};">${idx + 1}</span>
+                                ${escapeHtml(tBookTitle(bk))}
+                              </button>
+                              <span class="text-[10.5px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${escapeHtml(tPubYear(bk.pubYear))}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
+                              ${coreStep ? `<span class="px-1.5 py-0 rounded font-mono font-bold" style="background: color-mix(in srgb, ${fm.color} 16%, transparent); color: var(--foreground);">Core #${coreStep.step}</span>` : ''}
+                              ${bk.scope ? `<span class="font-mono">${escapeHtml(bk.scope)}</span>` : ''}
+                              <button type="button" data-m42-graph="${escapeHtml(bk.id)}" class="ml-auto font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Timeline →', '时间线 →')}</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const parallelShelfHtml = showParallel ? `
+        <div class="m42-parallel-shelf space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-[var(--foreground)]">${ui('Parallel Tracks — Other Authors & Fronts', '并行支线 — 其他作者与外围战线')}</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">${ui('Branch into these side-fronts anytime after finishing Chris Wraight or Guy Haley’s arcs above.', '读完上方 Chris Wraight 与 Guy Haley 同作者主线后，可随时按阵营自由切入下列并行战线。')}</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${otherParallelEntries.map(grp => `
+              <div class="m42-parallel-card space-y-2" style="--track-accent: ${grp.track.accent};">
+                <div class="text-xs font-bold text-[var(--foreground)]">${escapeHtml(isZh() ? grp.track.zhTitle : grp.track.title)}</div>
+                <div class="space-y-1.5">
+                  ${grp.entries.map(en => {
+                    const pb = BOOK_MAP[en.bookId];
+                    if (!pb) return '';
+                    const fm = getBookFactionColorMeta(pb);
+                    return `
+                      <div class="rounded-lg px-2.5 py-2 bg-[var(--card)] border border-[var(--card-border)] flex flex-col gap-1" style="border-left: 3px solid ${fm.color};">
+                        <div class="flex items-start justify-between gap-2">
+                          <button type="button" data-m42-inspect="${escapeHtml(pb.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">${escapeHtml(tBookTitle(pb))}</button>
+                          <span class="m42-faction-pill shrink-0" style="--faction-accent: ${fm.color}; padding: 0 6px; font-size: 10px;"><span class="m42-faction-dot" style="width:6px;height:6px;"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                          <span>${escapeHtml(pb.author)}</span><span>·</span><span class="font-mono">${escapeHtml(tPubYear(pb.pubYear))}</span>
+                          ${pb.scope ? `<span>·</span><span class="font-mono">${escapeHtml(pb.scope)}</span>` : ''}
+                          <button type="button" data-m42-graph="${escapeHtml(pb.id)}" class="ml-auto font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Timeline →', '时间线 →')}</button>
+                        </div>
+                        <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(isZh() ? en.zhNote : en.note)}</p>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : '';
 
       const rowsHtml = M42_CORE_SPINE.map(sp => {
         const bk = BOOK_MAP[sp.bookId];
@@ -10786,12 +11046,13 @@
           : '';
 
         const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
+        const fm = getBookFactionColorMeta(bk);
         return `
           <div class="m42-highway-row">
             <div class="min-w-0">
-              <div class="m42-spine-card ${isSel ? 'ring-2 ring-[var(--primary)]' : ''}">
+              <div class="m42-spine-card ${isSel ? 'ring-2' : ''}" style="--faction-accent: ${fm.color}; --faction-ink: ${fm.ink}; ${isSel ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
                 <div class="flex items-start gap-3">
-                  <span class="m42-step-num shrink-0" aria-label="${ui(`Step ${sp.step} of 8`, `第 ${sp.step} / 8 步`)}">${sp.step}</span>
+                  <span class="m42-step-num shrink-0" style="--faction-accent: ${fm.color}; --faction-ink: ${fm.ink};" aria-label="${ui(`Step ${sp.step} of 8`, `第 ${sp.step} / 8 步`)}">${sp.step}</span>
                   <div class="min-w-0 flex-1 space-y-1.5">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                       <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="text-left text-sm sm:text-[15px] font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
@@ -10800,6 +11061,7 @@
                       <span class="font-mono text-[11px] tabular-nums text-[var(--muted-foreground)] shrink-0">${escapeHtml(tPubYear(bk.pubYear))}</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                      <span class="m42-faction-pill" style="--faction-accent: ${fm.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>
                       <span class="font-semibold text-[var(--secondary-foreground)]">${escapeHtml(bk.author)}</span>
                       <span>·</span>
                       <span class="font-mono text-[11px]">${escapeHtml(bk.inUniverseDate)}</span>
@@ -10834,50 +11096,75 @@
           <div class="space-y-1.5 prose-measure">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
-                ${ui('M42 Core Spine (8 Books) & Parallel Tracks', 'M42 核心主线（8 部）与并行支线')}
+                ${spineMode === 'author'
+                  ? ui('M42 Reading Path — By Same Author, Then Parallel Tracks', 'M42 阅读路线 — 先读同作者主线，再看并行支线')
+                  : ui('M42 Core Spine (8 Books) & Parallel Tracks', 'M42 核心主线（8 部）与并行支线')}
               </h2>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
-                ${ui('Guy Haley (5) · Chris Wraight (3)', 'Guy Haley (5) · Chris Wraight (3)')}
-              </span>
             </div>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              ${ui(
-                'Follow the 8-book main causal highway in exact chronological order, or toggle Parallel Tracks to branch into Terra’s underbelly, Imperium Nihilus, Plague War / Cawl bridges, and Xenos fronts where they overlap.',
-                '按精确时间顺序沿着 8 部核心主线直达 M42 前沿；或开启「并行支线」，在重叠时间点自由分叉至泰拉暗面、暗黑帝国、瘟疫战争与考尔桥梁、以及异形战线。'
-              )}
+              ${spineMode === 'author'
+                ? ui(
+                  'Grouped by author so the tone and characters stay seamless — color-coded by faction so you can spot Custodes, Inquisition, Blood Angels, Ultramarines, and Mechanicus at a glance.',
+                  '按同一作者串联阅读，保持文风与人物连贯；并使用阵营配色区分禁军、审判庭、圣血天使、极限战士与机械教，一眼辨识。'
+                )
+                : ui(
+                  'Strict chronological order across the 8 core books — color-coded by faction so every step stands apart cleanly.',
+                  '按时间顺序排列 8 部核心主线，并以阵营配色区分每一步。'
+                )}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('M42 path layout', 'M42 路线排列方式')}">
+              <button type="button" data-primer-spine-mode="author" aria-pressed="${spineMode === 'author'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'author' ? 'is-active' : ''}">${ui('By Author (19)', '按作者 (19)')}</button>
+              <button type="button" data-primer-spine-mode="chrono8" aria-pressed="${spineMode === 'chrono8'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'chrono8' ? 'is-active' : ''}">${ui('Core 8 Timeline', '核心 8 部')}</button>
+            </div>
             <button type="button" id="primer-parallel-toggle" aria-pressed="${showParallel}" class="${showParallel ? 'ui-btn-primary' : 'ui-btn-secondary'} text-xs">
-              <span>${ui('Show Parallel Tracks', '显示并行支线')}</span>
+              <span>${ui('Parallel Tracks', '并行支线')}</span>
               <span class="ml-1 font-mono tabular-nums opacity-85">${showParallel ? ui('ON', '开') : ui('OFF', '关')}</span>
             </button>
             <button type="button" id="primer-highlight-m42-btn" class="ui-btn-secondary text-xs">
-              ${ui('Highlight Spine in Graph →', '在图谱高亮主线 →')}
+              ${ui('Highlight in Timeline →', '在时间线高亮 →')}
             </button>
           </div>
         </div>
 
-        ${showParallel ? `
-          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="${ui('Filter parallel tracks by category', '按类别筛选并行支线')}">
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Parallel Track:', '并行支线：')}</span>
-            ${catPills.map(cp => `
-              <button type="button" data-primer-pcat="${escapeHtml(cp.id)}" aria-pressed="${activeCat === cp.id}" class="filter-pill text-xs px-2.5 py-1 rounded-full cursor-pointer border transition-colors ${activeCat === cp.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
-                <span>${escapeHtml(cp.label)}</span>
-                <span class="ml-1 font-mono tabular-nums opacity-80">${cp.count}</span>
-              </button>
-            `).join('')}
-          </div>
-        ` : `
-          <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
-            <span>${ui('Core Spine Only is active — Parallel Tracks are tucked away to keep the 8-book main highway clean.', '当前处于核心主线精简模式 —— 并行支线已折叠，保持 8 部主干清晰易读。')}</span>
-            <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui(`Reveal all ${totalParallel} parallel reads →`, `展开全部 ${totalParallel} 部并行支线 →`)}</button>
-          </div>
-        `}
+        ${factionLegendHtml}
 
-        <div class="m42-highway ${showParallel ? '' : 'is-spine-only'} space-y-3.5">
-          ${rowsHtml}
-        </div>
+        ${spineMode === 'author'
+          ? `
+            <div class="space-y-4">
+              ${renderAuthorArcsHtml()}
+              ${showParallel
+                ? parallelShelfHtml
+                : `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+                    <span>${ui('Read Chris Wraight → Guy Haley straight through first. Parallel Tracks (Nihilus, The Lion, Necrons, Tyranids) stay tucked below.', '先顺读 Chris Wraight → Guy Haley 同作者主线。暗黑帝国、狮王、死灵与泰伦支线折叠于下方。')}</span>
+                    <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui('Show Parallel Tracks →', '展开并行支线 →')}</button>
+                  </div>`
+              }
+            </div>
+          `
+          : `
+            ${showParallel ? `
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="${ui('Filter parallel tracks by category', '按类别筛选并行支线')}">
+                <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Parallel Track:', '并行支线：')}</span>
+                ${catPills.map(cp => `
+                  <button type="button" data-primer-pcat="${escapeHtml(cp.id)}" aria-pressed="${activeCat === cp.id}" class="filter-pill text-xs px-2.5 py-1 rounded-full cursor-pointer border transition-colors ${activeCat === cp.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
+                    <span>${escapeHtml(cp.label)}</span>
+                    <span class="ml-1 font-mono tabular-nums opacity-80">${cp.count}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+                <span>${ui('Core Spine Only — Parallel Tracks are tucked away to keep the 8-book main highway clean.', '当前处于核心主线精简模式 —— 并行支线已折叠，保持 8 部主干清晰易读。')}</span>
+                <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui(`Reveal all ${totalParallel} parallel reads →`, `展开全部 ${totalParallel} 部并行支线 →`)}</button>
+              </div>
+            `}
+            <div class="m42-highway ${showParallel ? '' : 'is-spine-only'} space-y-3.5">
+              ${rowsHtml}
+            </div>
+          `
+        }
 
         <aside class="era-bridge-callout flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4" role="note" aria-label="${ui('30K Prequel Era bridge note', '30K 前传纪元跳转提示')}">
           <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">
@@ -10899,6 +11186,12 @@
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => setShowParallelTracks(!state.showParallelTracks));
       }
+      root.querySelectorAll('[data-primer-spine-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.primerSpineMode = btn.getAttribute('data-primer-spine-mode') === 'chrono8' ? 'chrono8' : 'author';
+          renderM42CoreSpineSection();
+        });
+      });
       root.querySelectorAll('[data-m42-expand-parallel]').forEach(btn => {
         btn.addEventListener('click', () => setShowParallelTracks(true));
       });
@@ -11065,8 +11358,10 @@
                 const eraTag = (curScope !== '40k' && is30)
                   ? '<span class="era-badge era-badge--30k" style="font-size:9px;padding:0 5px;">30K</span>'
                   : (curScope === '30k' && !is30 ? '<span class="era-badge era-badge--40k" style="font-size:9px;padding:0 5px;">40K</span>' : '');
+                const fmChip = getBookFactionColorMeta(bk);
                 return `
-                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" class="path-book-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" style="--chip-accent: ${fmChip.color};" title="${escapeHtml(isZh() ? fmChip.zh : fmChip.en)}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${fmChip.color};"></span>
                     <span class="font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${i + 1}.</span>
                     <span>${escapeHtml(tBookTitle(bk))}</span>
                     ${eraTag}

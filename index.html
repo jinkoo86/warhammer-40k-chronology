@@ -3259,9 +3259,9 @@
       }
     }
     .m42-spine-card {
-      background: color-mix(in srgb, var(--card) 92%, var(--content));
-      border: 1px solid color-mix(in srgb, var(--primary) 34%, var(--card-border));
-      border-left: 4px solid var(--primary);
+      background: linear-gradient(90deg, color-mix(in srgb, var(--faction-accent, var(--primary)) 8%, var(--card)) 0%, color-mix(in srgb, var(--card) 95%, var(--content)) 28%);
+      border: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 36%, var(--card-border));
+      border-left: 4px solid var(--faction-accent, var(--primary));
       border-radius: 12px;
       padding: 12px 14px;
       min-width: 0;
@@ -3270,14 +3270,73 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 9999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      background: var(--primary);
-      color: var(--primary-foreground);
+      background: var(--faction-accent, var(--primary));
+      color: var(--faction-ink, #ffffff);
+    }
+    .m42-faction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--faction-accent, var(--primary)) 16%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 48%, transparent);
+    }
+    .m42-faction-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--faction-accent, var(--primary));
+      flex-shrink: 0;
+    }
+    .m42-author-block {
+      border-radius: 14px;
+      padding: 14px;
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid var(--card-border);
+    }
+    .m42-faction-lane {
+      border-left: 3px solid var(--faction-accent, var(--primary));
+      background: color-mix(in srgb, var(--faction-accent, var(--primary)) 5%, var(--card));
+      border-radius: 0 12px 12px 0;
+      padding: 10px 12px;
+      border-top: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 20%, var(--card-border));
+      border-right: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 20%, var(--card-border));
+      border-bottom: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 20%, var(--card-border));
+    }
+    .m42-author-book-card {
+      background: var(--card);
+      border: 1px solid color-mix(in srgb, var(--faction-accent, var(--primary)) 32%, var(--card-border));
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .m42-author-book-card:hover {
+      border-color: var(--faction-accent, var(--primary));
+    }
+    .m42-parallel-shelf {
+      border-radius: 14px;
+      padding: 14px;
+      background: color-mix(in srgb, var(--content) 65%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--foreground) 18%, transparent);
+    }
+    .path-book-chip {
+      border-left: 3px solid var(--chip-accent, var(--card-border));
     }
     .m42-parallel-desktop {
       display: none;
@@ -4615,7 +4674,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=c0d7023c" />
+  <link rel="stylesheet" href="./assets/styles.css?v=40e1394a" />
 <style>
 :root {
   --background: #0f1115;
@@ -5465,6 +5524,6 @@
   <script src="./assets/data/catalog.js?v=c106a8af"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
   <script src="./assets/data/majorShifts.js?v=8f0bed9f"></script>
-  <script src="./assets/js/app.js?v=756dff09"></script>
+  <script src="./assets/js/app.js?v=15b406c9"></script>
 </body>
 </html>
