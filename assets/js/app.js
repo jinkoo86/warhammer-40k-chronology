@@ -345,6 +345,7 @@
       'legion-hh': 'alpha-legion',
       'shroud-of-night': 'alpha-legion',
       'renegades-harrowmaster': 'alpha-legion',
+      'ghost-legion': 'alpha-legion',
       'tyrant-of-the-hollow-worlds': 'chaos-traitors',
       'huron-blackheart-maelstrom': 'chaos-traitors',
       'kingsblade': 'imperial-knights',
@@ -872,7 +873,9 @@
       return z ? { ...en, short: z.short, label: z.label, galaxyState: z.galaxyState, banner: z.banner } : en;
     }
     function tPath(p) {
-      if (!p || !isZh() || !ZH_EXTRA || !ZH_EXTRA.READING_PATHS) return p;
+      if (!p || !isZh()) return p;
+      if (p.zhName) return { ...p, name: p.zhName, badge: p.zhBadge || p.badge, desc: p.zhDesc || p.desc };
+      if (!ZH_EXTRA || !ZH_EXTRA.READING_PATHS) return p;
       const z = ZH_EXTRA.READING_PATHS[p.id];
       return z ? { ...p, name: z.name, badge: z.badge, desc: z.desc } : p;
     }
@@ -1161,7 +1164,7 @@
       setText('#map-tl-all', zh ? '全部纪元' : 'All Eras');
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.06 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.07 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
@@ -1266,10 +1269,16 @@
       tableAuthorPrevSub: 'authors',
       tableAuthorFilter: null,
       tableAuthorFilterNotice: null,
+      tableSeriesFilter: null,
       tableParallelFilter: 'all',
       showParallelTracks: false,
       primerParallelCategory: 'all',
-      primerSpineMode: 'author',
+      primerSpineMode: 'setting',
+      primerFactionFilter: 'all',
+      primerBraidEvent: 'all',
+      primer30kMode: 'spine',
+      primer30kEvent: 'all',
+      primer30kFaction: 'all',
       primerPathFilter: 'all',
       tableAuthorSearch: '',
       tableAuthorFormat: 'all',
@@ -1604,13 +1613,12 @@
 
     function getEraScopeUrlParam() {
       if (state.eraScope === '30k') return '30k';
-      if (state.eraScope === 'all') return 'all';
       return undefined;
     }
 
     function setEraScope(nextScope, opts) {
       const o = opts || {};
-      const norm = (nextScope === '30k' || nextScope === 'all') ? nextScope : '40k';
+      const norm = nextScope === '30k' ? '30k' : '40k';
       const changed = state.eraScope !== norm;
       state.eraScope = norm;
       state.subEra30k = (norm === '30k' && o.subEra && THIRTY_K_SUB_ERA_MAP[o.subEra]) ? o.subEra : 'all';
@@ -1927,13 +1935,10 @@
         } else if (key === '30k') {
           if (sEl) sEl.textContent = '30K';
           if (fEl) fEl.textContent = ui('30K Prequel Era', '30K 前传纪元');
-        } else if (key === 'all') {
-          if (sEl) sEl.textContent = ui('All', '全部');
-          if (fEl) fEl.textContent = ui('All Eras', '全部纪元');
         }
       });
-      [['era-scope-40k-count', cnt40], ['era-scope-30k-count', cnt30], ['era-scope-all-count', BOOKS.length],
-       ['primer-era-40k-count', cnt40], ['primer-era-30k-count', cnt30], ['primer-era-all-count', BOOKS.length]].forEach(([id, v]) => {
+      [['era-scope-40k-count', cnt40], ['era-scope-30k-count', cnt30],
+       ['primer-era-40k-count', cnt40], ['primer-era-30k-count', cnt30]].forEach(([id, v]) => {
         const el = document.getElementById(id);
         if (el) el.textContent = String(v);
       });
@@ -1943,9 +1948,7 @@
       if (primerEraHint) {
         primerEraHint.textContent = curEraScope === '30k'
           ? ui('Showing M30–M31 mythic history (Great Crusade, Heresy, Siege & Scouring).', '当前显示 M30–M31 神话往史（大远征、荷鲁斯之乱、泰拉围城与大清洗）。')
-          : (curEraScope === 'all'
-            ? ui('Showing both 30K prequel history and modern 40K timelines together.', '同时显示 30K 前传历史与现代 40K 主线。')
-            : ui('40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy & Scouring lore.', '默认聚焦 40K（M41–M42）主线 —— 随时可切换 30K 浏览前传往史。'));
+          : ui('40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy & Scouring lore.', '默认聚焦 40K（M41–M42）主线 —— 随时可切换 30K 浏览前传往史。');
       }
 
       // Render/toggle Amber 30K Banner above Graph, Table, and Guide
@@ -2152,11 +2155,11 @@
     };
 
     const TRACK_TO_GUIDE_TARGET = {
-      core: { type: 'path', id: 'heresy-spine' },
+      core: { type: 'path', id: 'abnett-heresy-arc' },
       inquisition: { type: 'faction', id: 'inquisition' },
       military: { type: 'faction', id: 'astra-militarum' },
-      chaos: { type: 'path', id: 'chaos-long-war' },
-      xenos: { type: 'path', id: 'xenos-perspectives' }
+      chaos: { type: 'path', id: 'night-lords-adb' },
+      xenos: { type: 'path', id: 'brooks-non-sanctus' }
     };
 
     function getGuideTargetLabel(target) {
@@ -2462,9 +2465,12 @@
         shiftsMode: state.shiftsMode || 'chain',
         tableSubTab: state.tableSubTab || 'books',
         authorName: state.tableAuthorName || null,
+        tableSeriesFilter: state.tableSeriesFilter || null,
         tierMode: state.tierMode || 'tiers',
         eraScope: state.eraScope || '40k',
         era: state.era || 'all',
+        search: state.search || '',
+        scopeMode: state.scopeMode || 'core',
         scrollY: window.scrollY || 0
       };
     }
@@ -2519,6 +2525,12 @@
       const snap = state.navOriginStack.pop();
       state.eraScope = snap.eraScope || state.eraScope;
       state.era = snap.era || 'all';
+      if (typeof snap.search === 'string') {
+        state.search = snap.search;
+        const si = document.getElementById('search-input');
+        if (si) si.value = snap.search;
+      }
+      if (snap.scopeMode) state.scopeMode = snap.scopeMode;
       syncEraSelectOptions();
       state.selectedId = snap.bookId && BOOK_MAP[snap.bookId] ? snap.bookId : null;
       state.pinnedOmniId = snap.omniId && OMNI_MAP[snap.omniId] ? snap.omniId : null;
@@ -2534,6 +2546,9 @@
       if (snap.tab === 'table') {
         state.tableSubTab = snap.tableSubTab || 'books';
         state.tableAuthorName = snap.authorName || null;
+        state.tableSeriesFilter = snap.tableSeriesFilter || null;
+      } else {
+        state.tableSeriesFilter = null;
       }
       if (snap.tab === 'tiers') state.tierMode = snap.tierMode || 'tiers';
       state.drawerOpen = Boolean(state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || (snap.tab === 'map' && state.selectedMapLocIds.length === 1));
@@ -2737,12 +2752,14 @@
       state.search = '';
       const si = document.getElementById('search-input');
       if (si) si.value = '';
-      if (o.eraScope === '30k' || o.eraScope === 'all' || o.eraScope === '40k') {
+      if (o.eraScope === '30k' || o.eraScope === '40k') {
         state.eraScope = o.eraScope;
+      } else if (o.eraScope === 'all') {
+        state.eraScope = '40k';
       } else if (o.era === 'era1' || o.era === 'era2') {
         state.eraScope = '30k';
       } else if (o.era === 'era3') {
-        state.eraScope = 'all';
+        state.eraScope = '40k';
       } else if (o.era && ERA_MAP[o.era]) {
         state.eraScope = '40k';
       }
@@ -3899,7 +3916,7 @@
           state.eraScope = '30k';
           state.subEra30k = 'all';
         } else if (eraLower === 'all') {
-          state.eraScope = 'all';
+          state.eraScope = '40k';
           state.subEra30k = 'all';
         } else if (eraLower === '40k') {
           state.eraScope = '40k';
@@ -3908,7 +3925,7 @@
           state.eraScope = '30k';
           state.subEra30k = 'all';
         } else if (era === 'era3') {
-          state.eraScope = 'all';
+          state.eraScope = '40k';
           state.subEra30k = 'all';
         } else if (era && ERA_MAP[era]) {
           state.eraScope = '40k';
@@ -4079,6 +4096,7 @@
         const subParam = (sp.get('sub') || '').toLowerCase();
         const authorParam = (sp.get('author') || '').trim();
         const filterAuthorParam = (sp.get('filterAuthor') || '').trim();
+        const filterSeriesParam = (sp.get('filterSeries') || '').trim();
         const authorStatusParam = (sp.get('authorStatus') || '').toLowerCase();
         const coreParam = sp.get('core');
         const resolveAuthorBucket = (rawName) => {
@@ -4128,6 +4146,8 @@
         state.tableSubTab = 'books';
         state.tableAuthorFilter = resolveAuthorBucket(filterAuthorParam);
         state.tableAuthorFilterNotice = null;
+        state.tableSeriesFilter = filterSeriesParam || null;
+        if (state.tableSeriesFilter && !scopeParam) state.scopeMode = 'all';
       }
 
       if (tab === 'table' && (era || faction || book)) {
@@ -8910,10 +8930,13 @@
         if (state.tableAuthorFilter) {
           sp.set('filterAuthor', state.tableAuthorFilter);
         }
+        if (state.tableSeriesFilter) {
+          sp.set('filterSeries', state.tableSeriesFilter);
+        }
         if (state.scopeMode !== 'core') {
           sp.set('scope', state.scopeMode);
         }
-        if (state.eraScope === '30k' || state.eraScope === 'all') {
+        if (state.eraScope === '30k') {
           sp.set('era', state.eraScope);
         }
       }
@@ -10136,6 +10159,10 @@
       if (state.tableAuthorFilter) {
         baseFiltered = baseFiltered.filter(b => parseBookAuthorBuckets(b.author).includes(state.tableAuthorFilter));
       }
+      if (state.tableSeriesFilter) {
+        const sLower = state.tableSeriesFilter.toLowerCase();
+        baseFiltered = baseFiltered.filter(b => String(b.series || '').toLowerCase().startsWith(sLower));
+      }
       if (authorFilterBar) {
         if (state.tableAuthorFilter) {
           const totalByAuthor = BOOKS.filter(b => parseBookAuthorBuckets(b.author).includes(state.tableAuthorFilter)).length;
@@ -10170,6 +10197,28 @@
             clrBtn.addEventListener('click', () => {
               state.tableAuthorFilter = null;
               state.tableAuthorFilterNotice = null;
+              syncAuthorsUrl(true);
+              renderTable();
+            });
+          }
+        } else if (state.tableSeriesFilter) {
+          const sLower = state.tableSeriesFilter.toLowerCase();
+          const totalInSeries = BOOKS.filter(b => String(b.series || '').toLowerCase().startsWith(sLower)).length;
+          authorFilterBar.classList.remove('hidden');
+          authorFilterBar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="font-semibold text-[var(--foreground)]">${ui('Series filter:', '系列筛选：')}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-semibold bg-[var(--card)] text-[var(--link)] border border-[var(--primary)]">${escapeHtml(state.tableSeriesFilter)}</span>
+              <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${isZh() ? `显示 ${baseFiltered.length} / ${totalInSeries} 部接力小说` : `${baseFiltered.length} of ${totalInSeries} relay novels`}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" id="table-clear-series-filter-btn" class="ui-btn-secondary text-xs px-2.5 py-1">${ui('× Clear series filter', '× 清除系列筛选')}</button>
+            </div>
+          `;
+          const clrSBtn = authorFilterBar.querySelector('#table-clear-series-filter-btn');
+          if (clrSBtn) {
+            clrSBtn.addEventListener('click', () => {
+              state.tableSeriesFilter = null;
               syncAuthorsUrl(true);
               renderTable();
             });
@@ -10624,9 +10673,9 @@
       'dark-angels': { color: '#15803D', ink: '#ffffff', en: 'Dark Angels',      zh: '黑暗天使' },
       necrons:       { color: '#10B981', ink: '#0f172a', en: 'Necrons',          zh: '太空死灵' },
       tyranids:      { color: '#A855F7', ink: '#ffffff', en: 'Tyranids',         zh: '泰伦虫族' },
-      chaos:         { color: '#7C3AED', ink: '#ffffff', en: 'Chaos Legions',    zh: '混沌军团' },
+      chaos:         { color: '#7C3AED', ink: '#ffffff', en: 'Chaos / Renegades', zh: '混沌 / 叛军' },
       guard:         { color: '#64748B', ink: '#ffffff', en: 'Astra Militarum',  zh: '星界军' },
-      aeldari:       { color: '#06B6D4', ink: '#0f172a', en: 'Aeldari',          zh: '艾达灵族' },
+      aeldari:       { color: '#06B6D4', ink: '#0f172a', en: 'Aeldari / Drukhari', zh: '灵族 / 暗黑灵族' },
       orks:          { color: '#22C55E', ink: '#0f172a', en: 'Orks',             zh: '欧克蛮人' },
       tau:           { color: '#F97316', ink: '#0f172a', en: "T'au Empire",      zh: '钛帝国' },
       templars:      { color: '#94A3B8', ink: '#0f172a', en: 'Black Templars',   zh: '黑色圣堂' },
@@ -10672,10 +10721,10 @@
       {
         id: 'chris-wraight',
         author: 'Chris Wraight',
-        title: 'Part 1 · Holy Terra, Inquisition & The Great Rift',
-        zhTitle: '第一部分 · 神圣泰拉、审判庭与大裂隙',
-        subtitle: 'One author voice across Terra politics, Golden Throne conspiracies, and the Rift opening.',
-        zhSubtitle: '同一作者视角贯穿泰拉政治、黄金王座阴谋与大裂隙开启。',
+        title: 'Part 1 · Sanctus Decay & Institutions',
+        zhTitle: '第一部分 · 帝国圣域衰朽与机构权谋',
+        subtitle: 'Holy Terra, Golden Throne conspiracies, the Great Rift opening, and the Death Guard mirror.',
+        zhSubtitle: '神圣泰拉、黄金王座阴谋、大裂隙开启与死亡守卫镜像视角。',
         lanes: [
           {
             factionKey: 'custodes',
@@ -10695,11 +10744,12 @@
           },
           {
             factionKey: 'death-guard',
-            arcLabel: 'Chaos POV · Great Rift Opens',
-            zhArcLabel: '混沌视角 · 大裂隙开启',
-            timing: 'Same Rift Moment (Traitor Side)',
-            zhTiming: '同一大裂隙时刻（叛军视角）',
-            bookIds: ['lords-of-silence']
+            arcLabel: 'Lords of Silence Duology · Great Rift → M42 Sequel',
+            zhArcLabel: '《寂静领主》双部曲 · 大裂隙 → 2026 续作',
+            timing: 'Great Rift → New 2026 Sequel',
+            zhTiming: '大裂隙 → 2026 直接续作',
+            bookIds: ['lords-of-silence', 'realm-of-silence'],
+            hasDirectSequel: true
           },
           {
             factionKey: 'navy',
@@ -10714,10 +10764,10 @@
       {
         id: 'guy-haley',
         author: 'Guy Haley',
-        title: 'Part 2 · Baal, Indomitus, Plague Wars & Cawl',
-        zhTitle: '第二部分 · 巴尔、不屈远征、瘟疫战争与考尔',
-        subtitle: 'One continuous macro-plot author from Dante & Baal through Guilliman, Plague War, and Archmagos.',
-        zhSubtitle: '单一主线作者连贯串联但丁与巴尔、基里曼、瘟疫战争与《大贤者》。',
+        title: 'Part 2 · Sanctus Macro-Crusade & Primarch Return',
+        zhTitle: '第二部分 · 宏大远征、瘟疫战争与原体归来',
+        subtitle: 'One continuous macro-plot author from Dante & Baal through Guilliman, Plague War, and Belisarius Cawl.',
+        zhSubtitle: '单一主线作者连贯串联但丁与巴尔、基里曼、瘟疫战争与考尔。',
         lanes: [
           {
             factionKey: 'blood-angels',
@@ -10737,11 +10787,53 @@
           },
           {
             factionKey: 'mechanicus',
-            arcLabel: 'Belisarius Cawl Arc',
-            zhArcLabel: '贝利撒留·考尔三部曲',
-            timing: 'Post-Plague War → Latest M42',
-            zhTiming: '瘟疫战争后 → M42 最新前沿',
+            arcLabel: 'Belisarius Cawl Arc (The Great Work → Genefather → Archmagos)',
+            zhArcLabel: '贝利撒留·考尔三部曲（伟大工程 → 基因之父 → 大贤者）',
+            timing: 'Parallel to & after Dark Imperium · Silent King not required',
+            zhTiming: '与《黑暗帝国》并行并承接其后 · 无需先读《寂静王》',
             bookIds: ['cawl-great-work', 'genefather', 'archmagos']
+          }
+        ]
+      },
+      {
+        id: 'mike-brooks',
+        author: 'Mike Brooks',
+        title: 'Part 3 · Nihilus, Chaos Renegades & Xenos',
+        zhTitle: '第三部分 · 暗黑帝国、混沌叛军与异形全景',
+        subtitle: 'The sole Black Library author writing across all three non-Sanctus poles of M42: Lion El’Jonson, Chaos renegades, Orks, and Drukhari.',
+        zhSubtitle: '唯一同时横跨 M42 三大非圣域阵营的作者：暗黑帝国狮王回归、混沌叛军、欧克蛮人与暗黑灵族。',
+        lanes: [
+          {
+            factionKey: 'dark-angels',
+            arcLabel: 'Imperium Nihilus / Loyalist Return',
+            zhArcLabel: '暗黑帝国 / 忠诚原体归来',
+            timing: 'Bridges into Dark Imperium Primarch axis',
+            zhTiming: '直连《黑暗帝国》原体主轴',
+            bookIds: ['lion-son-of-forest']
+          },
+          {
+            factionKey: 'chaos',
+            arcLabel: 'Chaos / Renegades — Red Corsairs & Alpha Legion',
+            zhArcLabel: '混沌 / 叛军 —— 猩红海盗与阿尔法军团',
+            timing: 'Mirrors Lords of Silence & Imperial fracturing',
+            zhTiming: '呼应《寂静领主》与帝国裂解',
+            bookIds: ['huron-blackheart-maelstrom', 'renegades-harrowmaster', 'ghost-legion']
+          },
+          {
+            factionKey: 'orks',
+            arcLabel: 'Ufthak Blackhawk & The Green Tide',
+            zhArcLabel: '乌夫塔克与绿潮系列',
+            timing: 'Xenos counterweight · Momentum & humor',
+            zhTiming: '异形制衡线 · 节奏爽快幽默',
+            bookIds: ['brutal-kunnin', 'warboss', 'da-big-dakka']
+          },
+          {
+            factionKey: 'aeldari',
+            arcLabel: 'Drukhari / Commorragh',
+            zhArcLabel: '暗黑灵族 / 科摩罗',
+            timing: 'Pairs with Da Big Dakka · Xenos counterweight',
+            zhTiming: '联动《更大的达卡》 · 异形制衡线',
+            bookIds: ['lelith-hesperax-queen-of-knives']
           }
         ]
       }
@@ -10751,36 +10843,277 @@
       const root = document.getElementById('m42-spine-parallel-section');
       if (!root) return;
 
-      // Dedicated 30K Prequel Era sub-era roadmap when viewing 30K mode
+      // Single unified card-block template shared by BOTH 40K M42 and 30K Prequel Era
+      const renderUnifiedSpineBlocksHtml = (blocks, opts) => {
+        const o = opts || {};
+        const cardPrefix = o.cardPrefix || 'm42-card-';
+        const activeFac = o.activeFaction || 'all';
+        const activeEv = o.activeEvent || 'all';
+        const seenAnchors = new Set();
+        return blocks.map(block => {
+          const items = block.items.filter(it => Boolean(it.book));
+          const anyLit = activeFac === 'all' || items.some(it => it.fk === activeFac);
+          return `
+            <div class="m42-author-block space-y-2.5 ${anyLit ? '' : 'm42-is-dimmed'}">
+              <div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${escapeHtml(block.title)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(block.meta)} · ${items.length}</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(block.subtitle)}</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${items.map((it, idx) => {
+                  const bk = it.book;
+                  const fm = it.fm;
+                  const lit = (activeFac === 'all' || activeFac === it.fk) && (activeEv === 'all' || activeEv === it.ev);
+                  const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
+                  const anchorAttr = !seenAnchors.has(it.fk) ? (seenAnchors.add(it.fk), `data-faction-anchor="${escapeHtml(it.fk)}"`) : '';
+                  const badgeHtml = it.badge
+                    ? `<span class="px-1.5 py-0 rounded text-[10px] font-mono font-semibold shrink-0" style="background: color-mix(in srgb, ${it.badgeColor || fm.color} 18%, transparent); color: var(--foreground);">${escapeHtml(it.badge)}</span>`
+                    : '';
+                  return `
+                    <div id="${escapeHtml(cardPrefix + bk.id)}" ${anchorAttr} class="m42-author-book-card ${lit ? '' : 'm42-is-dimmed'} ${isSel ? 'ring-2' : ''}" style="--faction-accent: ${fm.color}; ${isSel ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
+                      <div class="flex items-start justify-between gap-2">
+                        <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
+                          <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-mono font-extrabold mr-1 align-middle" style="background: ${fm.color}; color: ${fm.ink};">${idx + 1}</span>
+                          ${escapeHtml(tBookTitle(bk))}
+                        </button>
+                        <span class="text-[10.5px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${escapeHtml(tPubYear(bk.pubYear))}</span>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
+                        <span class="inline-flex items-center gap-1 font-medium text-[var(--secondary-foreground)]"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${fm.color};"></span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span>
+                        ${it.shortTag ? `<span>·</span><span class="font-mono">${escapeHtml(it.shortTag)}</span>` : ''}
+                        ${badgeHtml}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
+                        <span class="font-medium">${escapeHtml(bk.author)}</span>
+                        <span>·</span>
+                        <span class="font-mono">${escapeHtml(bk.inUniverseDate)}</span>
+                        <button type="button" data-m42-graph="${escapeHtml(bk.id)}" class="ml-auto font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Timeline →', '时间线 →')}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      // Dedicated 30K Prequel Era (M30–M31) Event-First Pillar Dashboard (mirrors 40K M42 view!)
       if (state.eraScope === '30k') {
+        const total30k = BOOKS.filter(is30kPrequelBook).length;
         const subCounts = {};
         THIRTY_K_SUB_ERAS.forEach(s => { subCounts[s.id] = 0; });
         BOOKS.filter(is30kPrequelBook).forEach(b => {
           const sid = get30kSubEra(b);
           if (sid && subCounts[sid] !== undefined) subCounts[sid]++;
         });
-        root.innerHTML = `
-          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
-            <div class="space-y-1.5 prose-measure">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
-                  ${ui('30K Prequel Era (M30–M31) — 5 Historical Phases', '30K 前传纪元（M30–M31）— 五大历史阶段')}
-                </h2>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold" style="background: color-mix(in srgb, var(--warning) 18%, var(--content)); color: var(--foreground); border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);">
-                  ${BOOKS.filter(is30kPrequelBook).length} ${ui('catalog works', '部收录作品')}
-                </span>
-              </div>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                ${ui(
-                  'Isolated from the modern M41–M42 timeline so Horus Heresy, Siege of Terra, and The Scouring never clutter current 40K reading lists. Jump directly into any phase below.',
-                  '已与现代 M41–M42 时间线隔离，避免荷鲁斯之乱、泰拉围城与大清洗干扰当代 40K 阅读顺序。点击下方任意阶段即可直达对应书单。'
-                )}
-              </p>
+
+        const viewMode30k = state.primer30kMode === 'phases' ? 'phases' : 'spine';
+        const activeEv30k = state.primer30kEvent || 'all';
+        const activeFac30k = state.primer30kFaction || 'all';
+
+        const F30K = {
+          emperor:      { color: '#F59E0B', ink: '#0f172a', en: 'Emperor / Custodes',    zh: '帝皇 / 禁军' },
+          horus:        { color: '#64748B', ink: '#ffffff', en: 'Sons of Horus',         zh: '荷鲁斯之子' },
+          fists:        { color: '#EAB308', ink: '#0f172a', en: 'Imperial Fists / Terra',zh: '帝国之拳 / 泰拉' },
+          ultramarines: { color: '#2563EB', ink: '#ffffff', en: 'Ultramarines',          zh: '极限战士' },
+          'blood-angels':{ color: '#DC2626', ink: '#ffffff', en: 'Blood Angels',         zh: '圣血天使' },
+          'white-scars':{ color: '#38BDF8', ink: '#0f172a', en: 'White Scars',           zh: '白色疤痕' },
+          wolves:       { color: '#60A5FA', ink: '#0f172a', en: 'Space Wolves',          zh: '太空野狼' },
+          tsons:        { color: '#06B6D4', ink: '#0f172a', en: 'Thousand Sons',         zh: '千子' },
+          traitors:     { color: '#A855F7', ink: '#ffffff', en: 'Word Bearers / WE',     zh: '怀言者 / 吞世者' },
+          'death-guard':{ color: '#84CC16', ink: '#0f172a', en: 'Death Guard',           zh: '死亡守卫' },
+          ec:           { color: '#EC4899', ink: '#ffffff', en: "Emperor's Children",    zh: '帝皇之子' }
+        };
+
+        const pillars30k = [
+          { id: 'crusade',      num: '1', label: ui('Late Great Crusade', '大远征末期'), date: '~M30 – 004.M31', color: '#D97706', x: 14,  w: 184 },
+          { id: 'early_heresy', num: '2', label: ui('The Betrayal', '背叛开端'),         date: '005 – 006.M31',  color: '#DC2626', x: 210, w: 184 },
+          { id: 'mid_heresy',   num: '3', label: ui('Mid-Heresy War', '中期内战'),       date: '~007 – 013.M31', color: '#7C3AED', x: 406, w: 184 },
+          { id: 'siege',        num: '4', label: ui('Siege of Terra', '泰拉围城'),       date: '014.M31',        color: '#E11D48', x: 602, w: 184 },
+          { id: 'scouring',     num: '5', label: ui('The Scouring', '大清洗'),           date: '014.M31+',       color: '#2563EB', x: 798, w: 184 }
+        ];
+        const px = (i) => pillars30k[i].x + pillars30k[i].w / 2;
+
+        // 26 flagship 30K works strictly contained in ONE pillar (w=166 inside 184px pillars, earliest top -> latest bottom)
+        const nodes30k = [
+          // Row 1: Opening & Loyalist Spine (Abnett / McNeill / Counter)
+          { id: 'horus-rising',               row: 1, col: 'crusade',      label: 'Horus Rising',        sub: 'HH #1 · ~000–004.M31', x: px(0), y: 102, w: 166, fk: 'horus' },
+          { id: 'thousand-sons',              row: 1, col: 'crusade',      label: 'A Thousand Sons',     sub: 'HH #12 · 000–004.M31', x: px(0), y: 154, w: 166, fk: 'tsons' },
+          { id: 'prospero-burns',             row: 1, col: 'crusade',      label: 'Prospero Burns',      sub: 'HH #15 · 004.M31',     x: px(0), y: 206, w: 166, fk: 'wolves' },
+          { id: 'false-gods',                 row: 1, col: 'early_heresy', label: 'False Gods',          sub: 'HH #2 · 004–005.M31',  x: px(1), y: 102, w: 166, fk: 'horus' },
+          { id: 'galaxy-in-flames',           row: 1, col: 'early_heresy', label: 'Galaxy in Flames',    sub: 'HH #3 · 005.M31',      x: px(1), y: 154, w: 166, fk: 'horus' },
+          { id: 'fulgrim',                    row: 1, col: 'early_heresy', label: 'Fulgrim',             sub: 'HH #5 · 005–006.M31',  x: px(1), y: 206, w: 166, fk: 'ec' },
+          { id: 'know-no-fear',               row: 1, col: 'mid_heresy',   label: 'Know No Fear',        sub: 'HH #19 · 007.M31',     x: px(2), y: 102, w: 166, fk: 'ultramarines' },
+          { id: 'hh-the-unremembered-empire', row: 1, col: 'mid_heresy',   label: 'Unremembered Empire', sub: 'HH #27 · 008.M31',     x: px(2), y: 154, w: 166, fk: 'ultramarines' },
+          { id: 'hh-vengeful-spirit',         row: 1, col: 'mid_heresy',   label: 'Vengeful Spirit',     sub: 'HH #29 · 009.M31',     x: px(2), y: 206, w: 166, fk: 'horus' },
+          { id: 'saturnine',                  row: 1, col: 'siege',        label: 'Saturnine',           sub: 'SoT #4 · 014.M31',     x: px(3), y: 102, w: 166, fk: 'fists' },
+          { id: 'end-and-the-death',          row: 1, col: 'siege',        label: 'End & the Death',     sub: 'SoT #8 · Vols I–III',  x: px(3), y: 154, w: 166, fk: 'emperor' },
+
+          // Row 2: Traitor Fall & Webway (ADB / Swallow)
+          { id: 'first-heretic',              row: 2, col: 'crusade',      label: 'The First Heretic',   sub: 'HH #14 · 963.M30+',    x: px(0), y: 292, w: 166, fk: 'traitors' },
+          { id: 'flight-eisenstein',          row: 2, col: 'early_heresy', label: 'Flight of Eisenstein',sub: 'HH #4 · 005.M31',      x: px(1), y: 292, w: 166, fk: 'death-guard' },
+          { id: 'betrayer',                   row: 2, col: 'mid_heresy',   label: 'Betrayer',            sub: 'HH #24 · 007–008.M31', x: px(2), y: 292, w: 166, fk: 'traitors' },
+          { id: 'master-of-mankind',          row: 2, col: 'mid_heresy',   label: 'Master of Mankind',   sub: 'HH #41 · ~009–013.M31',x: px(2), y: 344, w: 166, fk: 'emperor' },
+          { id: 'the-buried-dagger',          row: 2, col: 'mid_heresy',   label: 'Buried Dagger',       sub: 'HH #54 · 013–014.M31', x: px(2), y: 396, w: 166, fk: 'death-guard' },
+          { id: 'echoes-of-eternity',         row: 2, col: 'siege',        label: 'Echoes of Eternity',  sub: 'SoT #7 · 014.M31',     x: px(3), y: 292, w: 166, fk: 'blood-angels' },
+          { id: 'era-of-ruin',                row: 2, col: 'siege',        label: 'Era of Ruin',         sub: 'SoT Anthology · 2025', x: px(3), y: 344, w: 166, fk: 'fists' },
+
+          // Row 3: Terra, Siege & Scouring (Wraight / French)
+          { id: 'valdor',                     row: 3, col: 'crusade',      label: 'Valdor',              sub: 'Birth · ~798.M30',     x: px(0), y: 482, w: 166, fk: 'emperor' },
+          { id: 'dropsite-massacre',          row: 3, col: 'early_heresy', label: 'Dropsite Massacre',   sub: 'Event · 006.M31',      x: px(1), y: 482, w: 166, fk: 'horus' },
+          { id: 'hh-praetorian-of-dorn',      row: 3, col: 'mid_heresy',   label: 'Praetorian of Dorn',  sub: 'HH #39 · 010.M31',     x: px(2), y: 482, w: 166, fk: 'fists' },
+          { id: 'hh-slaves-to-darkness',      row: 3, col: 'mid_heresy',   label: 'Slaves to Darkness',  sub: 'HH #51 · 013.M31',     x: px(2), y: 534, w: 166, fk: 'horus' },
+          { id: 'solar-war',                  row: 3, col: 'siege',        label: 'The Solar War',       sub: 'SoT #1 · 014.M31',     x: px(3), y: 482, w: 166, fk: 'fists' },
+          { id: 'warhawk-sot',                row: 3, col: 'siege',        label: 'Warhawk',             sub: 'SoT #6 · 014.M31',     x: px(3), y: 534, w: 166, fk: 'white-scars' },
+          { id: 'ashes-of-imperium',          row: 3, col: 'scouring',     label: 'Ashes of the Imperium',sub: 'Scouring #1 · ~014+', x: px(4), y: 482, w: 166, fk: 'ultramarines', isNew: true },
+          { id: 'wrath-of-terra',             row: 3, col: 'scouring',     label: 'Wrath of Terra',      sub: 'Scouring #2 · ~014+',  x: px(4), y: 534, w: 166, fk: 'fists', isNew: true }
+        ].filter(n => Boolean(BOOK_MAP[n.id]));
+
+        const arcs30k = [
+          {
+            id: 'opening-spine',
+            title: 'Part 1 · Opening & Loyalist Spine',
+            zhTitle: '第一部分 · 开篇三部曲与忠诚派主轴',
+            authors: 'Dan Abnett · Graham McNeill · Ben Counter',
+            subtitle: 'From Horus Rising and Prospero through Calth, Imperium Secundus, Saturnine, and The End and the Death.',
+            zhSubtitle: '从《荷鲁斯崛起》《普罗斯佩罗》一路串联卡尔斯、第二帝国、《土星》与《终结与死亡》。',
+            ids: ['horus-rising', 'thousand-sons', 'prospero-burns', 'false-gods', 'galaxy-in-flames', 'fulgrim', 'know-no-fear', 'hh-the-unremembered-empire', 'hh-vengeful-spirit', 'saturnine', 'end-and-the-death']
+          },
+          {
+            id: 'traitor-webway',
+            title: 'Part 2 · Traitor Fall & Webway War',
+            zhTitle: '第二部分 · 叛军堕落与网道之战',
+            authors: 'Aaron Dembski-Bowden · James Swallow',
+            subtitle: 'Why the Word Bearers fell, Garro’s escape, the Webway defense, Mortarion’s doom, and Sanguinius at the Eternity Gate.',
+            zhSubtitle: '怀言者堕落起源、艾森斯坦逃亡、网道保卫战、死亡守卫堕落与永恒之门决战。',
+            ids: ['first-heretic', 'flight-eisenstein', 'betrayer', 'master-of-mankind', 'the-buried-dagger', 'echoes-of-eternity', 'era-of-ruin']
+          },
+          {
+            id: 'terra-scouring',
+            title: 'Part 3 · Terra, Siege & The Scouring',
+            zhTitle: '第三部分 · 泰拉起源、围城启幕与大清洗',
+            authors: 'Chris Wraight · John French',
+            subtitle: 'Birth of the Imperium, Dropsite Massacre, Solar War, Warhawk, and the post-Siege Scouring directly bridging toward M41.',
+            zhSubtitle: '帝国诞生、登陆场大屠杀、太阳战争、战鹰与直连 M41 时代的《大清洗》。',
+            ids: ['valdor', 'dropsite-massacre', 'hh-praetorian-of-dorn', 'hh-slaves-to-darkness', 'solar-war', 'warhawk-sot', 'ashes-of-imperium', 'wrath-of-terra']
+          }
+        ];
+
+        const nodeFkMap = Object.fromEntries(nodes30k.map(n => [n.id, n.fk]));
+        const nodeColMap = Object.fromEntries(nodes30k.map(n => [n.id, n.col]));
+        const CAMP_30K_MAP = {
+          emperor: 'terra', fists: 'terra',
+          ultramarines: 'loyalist', 'blood-angels': 'loyalist', 'white-scars': 'loyalist', wolves: 'loyalist',
+          horus: 'traitor', tsons: 'traitor', traitors: 'traitor', 'death-guard': 'traitor', ec: 'traitor'
+        };
+        const CAMPS_30K = [
+          { id: 'terra',    color: '#F59E0B', en: 'Terra & Custodes', zh: '泰拉与禁军' },
+          { id: 'loyalist', color: '#2563EB', en: 'Loyalists',        zh: '忠诚派军团' },
+          { id: 'traitor',  color: '#A855F7', en: 'Horus & Traitors', zh: '荷鲁斯与叛军' }
+        ];
+        const isLit30k = (n) => {
+          const eOk = activeEv30k === 'all' || n.col === activeEv30k;
+          const camp = CAMP_30K_MAP[n.fk] || 'traitor';
+          const fOk = activeFac30k === 'all' || camp === activeFac30k;
+          return eOk && fOk;
+        };
+
+        const factionLegend30k = `
+          <div class="flex flex-wrap items-center justify-between gap-2" role="group" aria-label="${ui('Filter 30K Core Spine by camp', '按阵营筛选 30K 核心主轴')}">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Filter:', '筛选：')}</span>
+              <button type="button" data-30k-faction="all" aria-pressed="${activeFac30k === 'all'}" class="m42-faction-pill m42-faction-btn ${activeFac30k === 'all' ? 'is-active' : ''}" style="--faction-accent: var(--warning);">${ui(`All (${nodes30k.length})`, `全部 (${nodes30k.length})`)}</button>
+              ${CAMPS_30K.map(mc => {
+                const isAct = activeFac30k === mc.id;
+                const isDim = activeFac30k !== 'all' && !isAct;
+                return `<button type="button" data-30k-faction="${mc.id}" aria-pressed="${isAct}" class="m42-faction-pill m42-faction-btn ${isAct ? 'is-active' : ''} ${isDim ? 'is-dimmed' : ''}" style="--faction-accent: ${mc.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? mc.zh : mc.en)}</span></button>`;
+              }).join('')}
             </div>
-            <button type="button" id="primer-back-40k-btn" class="ui-btn-secondary text-xs shrink-0">
-              ${ui('← Back to M41–M42', '← 返回 M41–M42')}
-            </button>
+            <span class="text-[11px] text-[var(--muted-foreground)]">${ui('Click any book for details, pages & buy links', '点击任意书目查看详情、页数与购书链接')}</span>
           </div>
+        `;
+
+        const svg30kHtml = `
+          <div class="m42-braid-wrap space-y-1.5" role="region" aria-label="${ui('30K Horus Heresy and Siege of Terra Event-First Pillar Timeline', '30K 荷鲁斯之乱与泰拉围城历史事件柱状时间线')}">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span class="ui-section-label">${ui('30K History Timeline · Crusade › Betrayal › Mid-Heresy › Siege › Scouring', '30K 历史主轴 · 大远征 › 背叛 › 中期内战 › 泰拉围城 › 大清洗')}</span>
+              <span class="text-[10.5px] font-medium text-[var(--muted-foreground)]">${activeEv30k !== 'all' ? ui('Filtered by phase · click active banner to reset', '已按阶段高亮 · 再次点击顶部横幅重置') : ui('Stacked earliest → latest inside each phase · Click any banner or node', '同阶段内自上而下按时间排列 · 点击横幅或节点查看')}</span>
+            </div>
+            <svg viewBox="0 0 1000 578" class="m42-braid-svg" role="group" aria-label="${ui('Five chronological 30K prequel phases spanning three narrative spines', '横跨三条叙事主线的五个 30K 前传历史阶段')}">
+              <!-- Strictly separated 30K history phase pillars -->
+              ${pillars30k.map(pb => {
+                const isAct = activeEv30k === pb.id;
+                const op = activeEv30k === 'all' ? '0.055' : (isAct ? '0.13' : '0.015');
+                return `<rect x="${pb.x}" y="54" width="${pb.w}" height="512" rx="10" fill="${pb.color}" fill-opacity="${op}" stroke="${pb.color}" stroke-opacity="${isAct ? '0.52' : '0.2'}" stroke-dasharray="4 4" stroke-width="${isAct ? '1.4' : '0.9'}" />`;
+              }).join('')}
+
+              <!-- Clickable top 5 Phase Event Banners -->
+              ${pillars30k.map((pb, idx) => {
+                const isAct = activeEv30k === pb.id;
+                const dim = activeEv30k !== 'all' && !isAct;
+                const cx = pb.x + pb.w / 2;
+                return `
+                  <g class="m42-braid-event-btn" opacity="${dim ? '0.42' : '1'}" role="button" tabindex="0" data-30k-event="${pb.id}" aria-pressed="${isAct}" aria-label="${escapeHtml(pb.num + '. ' + pb.label + ' (' + pb.date + ')')}">
+                    <title>${escapeHtml(ui(`Highlight ${pb.label} (${pb.date})`, `突出显示「${pb.label}」(${pb.date})`))}</title>
+                    <rect class="m42-braid-event-rect" x="${pb.x}" y="8" width="${pb.w}" height="40" rx="10" fill="color-mix(in srgb, ${pb.color} ${isAct ? '34%' : '18%'}, var(--card))" stroke="${pb.color}" stroke-width="${isAct ? '2.4' : '1.5'}" />
+                    <circle cx="${pb.x + 17}" cy="28" r="9.5" fill="${pb.color}" />
+                    <text x="${pb.x + 17}" y="31.5" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="900">${pb.num}</text>
+                    <text x="${cx + 9}" y="25" text-anchor="middle" fill="var(--foreground)" font-size="9.8" font-weight="800">${escapeHtml(pb.label)}</text>
+                    <text x="${cx + 9}" y="39" text-anchor="middle" fill="var(--muted-foreground)" font-size="8.2" font-family="ui-monospace, monospace" font-weight="700">${escapeHtml(pb.date)}</text>
+                  </g>
+                  ${idx < pillars30k.length - 1 ? `<text x="${pb.x + pb.w + 6}" y="32" text-anchor="middle" fill="var(--foreground)" fill-opacity="0.5" font-size="14" font-weight="900">›</text>` : ''}
+                `;
+              }).join('')}
+
+              <!-- Subtle horizontal spine dividers -->
+              <line x1="14" y1="242" x2="982" y2="242" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+              <line x1="14" y1="432" x2="982" y2="432" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+
+              <!-- Spine row labels -->
+              <text class="m42-braid-rail-label" x="22" y="70" fill="var(--muted-foreground)" font-size="9" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 1 · OPENING & LOYALIST SPINE — ABNETT · McNEILL · COUNTER (11)', '第一部分 · 开篇三部曲与忠诚派主轴 — 阿布内特 · 麦克尼尔 · 康特 (11)'))}</text>
+              <text class="m42-braid-rail-label" x="22" y="260" fill="var(--muted-foreground)" font-size="9" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 2 · TRAITOR FALL & WEBWAY — ADB · SWALLOW (7)', '第二部分 · 叛军堕落与网道之战 — ADB · 斯沃洛 (7)'))}</text>
+              <text class="m42-braid-rail-label" x="22" y="450" fill="var(--muted-foreground)" font-size="9" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 3 · TERRA, SIEGE & SCOURING — WRAIGHT · FRENCH (8)', '第三部分 · 泰拉起源、围城与大清洗 — 雷特 · 弗兰奇 (8)'))}</text>
+
+              <!-- 26 strictly pillar-contained 30K book pills -->
+              ${nodes30k.map(n => {
+                const fm = F30K[n.fk] || F30K.horus;
+                const lit = isLit30k(n);
+                return `
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'}" role="button" tabindex="0" data-30k-node="${escapeHtml(n.id)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en)}">
+                    <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="${n.w}" height="40" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${activeFac30k === n.fk ? '2.6' : '1.7'}" />
+                    <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="6" height="40" rx="3" fill="${fm.color}" />
+                    <text x="${n.x + 2}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="9.6" font-weight="800">${escapeHtml(n.label)}</text>
+                    <text x="${n.x + 2}" y="${n.y + 11}" text-anchor="middle" fill="${n.isNew ? '#38BDF8' : 'var(--muted-foreground)'}" font-size="7.9" font-weight="${n.isNew ? '800' : '600'}" font-family="ui-monospace, monospace">${escapeHtml(n.sub)}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          </div>
+        `;
+
+        const omnis30k = ['omni-hh-crusade', 'omni-hh-prospero'].map(id => OMNI_MAP[id]).filter(Boolean);
+        const omniStrip30k = omnis30k.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${omnis30k.map(o => `
+              <button type="button" data-30k-omni="${escapeHtml(o.id)}" class="text-left rounded-xl p-3 bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--warning)] transition-colors cursor-pointer space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10.5px] font-mono font-bold uppercase tracking-wide" style="color: var(--warning);">${ui('30K Starter Omnibus', '30K 入门合集')}</span>
+                  <span class="text-[10.5px] font-mono text-[var(--muted-foreground)]">${o.pages ? `${o.pages}p` : ''}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(o.title)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(o.extraContents || '')}</div>
+              </button>
+            `).join('')}
+          </div>
+        ` : '';
+
+        const phaseCards30k = `
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
             ${THIRTY_K_SUB_ERAS.map((se, i) => {
               const ts = tSubEra30k(se);
@@ -10802,8 +11135,160 @@
             }).join('')}
           </div>
         `;
+
+        const spineCards30k = renderUnifiedSpineBlocksHtml(
+          arcs30k.map(arc => ({
+            title: isZh() ? arc.zhTitle : arc.title,
+            meta: arc.authors,
+            subtitle: isZh() ? arc.zhSubtitle : arc.subtitle,
+            items: arc.ids.map(id => {
+              const bk = BOOK_MAP[id];
+              const fk = nodeFkMap[id] || 'horus';
+              const shortTag = bk && bk.series ? String(bk.series).replace(/^Horus Heresy:\s*/i, 'HH ').replace(/^Horus Heresy\s*/i, 'HH ').replace(/^Siege of Terra\s*/i, 'SoT ').replace(/\s*\(.*?\)\s*/g, '').trim() : '';
+              return { book: bk, fk, fm: F30K[fk] || F30K.horus, ev: nodeColMap[id] || (bk ? get30kSubEra(bk) : ''), shortTag };
+            })
+          })),
+          { cardPrefix: 'm30-card-', activeFaction: activeFac30k, activeEvent: activeEv30k }
+        );
+
+        root.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+            <div class="space-y-1.5 prose-measure">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+                  ${viewMode30k === 'spine'
+                    ? ui('30K Prequel Era (M30–M31) — Horus Heresy & Siege Spine', '30K 前传纪元（M30–M31）— 荷鲁斯之乱与泰拉围城主轴')
+                    : ui('30K Prequel Era (M30–M31) — 5 Historical Phases', '30K 前传纪元（M30–M31）— 五大历史阶段')}
+                </h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold" style="background: color-mix(in srgb, var(--warning) 18%, var(--content)); color: var(--foreground); border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);">
+                  ${total30k} ${ui('catalog works', '部收录作品')}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                ${ui(
+                  'Same era-first pillar layout as M42: explore the mythic origins of the Primarchs, the Horus Heresy, Siege of Terra, and The Scouring without cluttering modern 40K reading paths.',
+                  '与 M42 一致的纪元柱状视图：梳理原体往史、《荷鲁斯之乱》《泰拉围城》与《大清洗》，与现代 40K 路线清晰隔离。'
+                )}
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('30K path layout', '30K 路线视图')}">
+                <button type="button" data-30k-mode="spine" aria-pressed="${viewMode30k === 'spine'}" class="ui-seg-btn px-2.5 text-xs ${viewMode30k === 'spine' ? 'is-active' : ''}">${ui(`Core Spine (${nodes30k.length})`, `核心主轴 (${nodes30k.length})`)}</button>
+                <button type="button" data-30k-mode="phases" aria-pressed="${viewMode30k === 'phases'}" class="ui-seg-btn px-2.5 text-xs ${viewMode30k === 'phases' ? 'is-active' : ''}">${ui(`5 Phases (${total30k})`, `五大阶段 (${total30k})`)}</button>
+              </div>
+              <button type="button" id="primer-30k-catalog-btn" class="ui-btn-secondary text-xs">${ui('All 30K in Catalog →', '查看全部 30K 书目 →')}</button>
+              <button type="button" id="primer-back-40k-btn" class="ui-btn-secondary text-xs">${ui('← Back to M41–M42', '← 返回 M41–M42')}</button>
+            </div>
+          </div>
+
+          ${viewMode30k === 'spine'
+            ? `
+              ${factionLegend30k}
+              ${svg30kHtml}
+              ${omniStrip30k}
+              <div class="pt-3 space-y-2 border-t border-[var(--card-border)]">
+                <div class="ui-section-label">${ui('Explore All 76 Works by Phase', '按阶段浏览全部 76 部 30K 作品')}</div>
+                ${phaseCards30k}
+              </div>
+            `
+            : phaseCards30k
+          }
+        `;
+
         const b40 = root.querySelector('#primer-back-40k-btn');
         if (b40) b40.addEventListener('click', () => setEraScope('40k', { scrollToTop: true }));
+        const catBtn = root.querySelector('#primer-30k-catalog-btn');
+        if (catBtn) catBtn.addEventListener('click', () => {
+          recordNavOrigin('Reading Paths (30K)', '阅读路线（30K）');
+          state.eraScope = '30k';
+          state.subEra30k = 'all';
+          state.era = 'all';
+          state.scopeMode = 'all';
+          state.tableSubTab = 'books';
+          syncEraSelectOptions();
+          switchTab('table');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        root.querySelectorAll('[data-30k-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.primer30kMode = btn.getAttribute('data-30k-mode') === 'phases' ? 'phases' : 'spine';
+            renderM42CoreSpineSection();
+          });
+        });
+        root.querySelectorAll('[data-30k-event]').forEach(el => {
+          const toggle = (ev) => {
+            ev.stopPropagation();
+            const eid = el.getAttribute('data-30k-event') || 'all';
+            state.primer30kEvent = state.primer30kEvent === eid ? 'all' : eid;
+            renderM42CoreSpineSection();
+          };
+          el.addEventListener('click', toggle);
+          el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(ev); } });
+        });
+        root.querySelectorAll('[data-30k-faction]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fk = btn.getAttribute('data-30k-faction') || 'all';
+            state.primer30kFaction = (state.primer30kFaction === fk && fk !== 'all') ? 'all' : fk;
+            renderM42CoreSpineSection();
+          });
+        });
+        root.querySelectorAll('[data-30k-node]').forEach(el => {
+          const openNode = (ev) => {
+            ev.stopPropagation();
+            const bid = el.getAttribute('data-30k-node');
+            if (!bid || !BOOK_MAP[bid]) return;
+            const card = root.querySelector(`#m30-card-${bid}`);
+            if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(card); }
+            state.pinnedOmniId = null;
+            state.selectedFactionGuideId = null;
+            state.pathTargetId = null;
+            state.selectedId = bid;
+            state.drawerOpen = true;
+            lastDrawerKey = null;
+            openDetailDrawer();
+            renderInspector();
+            syncDrawerDom();
+          };
+          el.addEventListener('click', openNode);
+          el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openNode(ev); } });
+        });
+        root.querySelectorAll('[data-30k-omni]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-30k-omni');
+            if (!oid || !OMNI_MAP[oid]) return;
+            state.pinnedOmniId = oid;
+            state.selectedId = null;
+            state.drawerOpen = true;
+            lastDrawerKey = null;
+            openDetailDrawer();
+            renderInspector();
+            syncDrawerDom();
+          });
+        });
+        root.querySelectorAll('[data-m42-inspect]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.m42Inspect;
+            if (!BOOK_MAP[bid]) return;
+            state.pinnedOmniId = null;
+            state.selectedFactionGuideId = null;
+            state.pathTargetId = null;
+            state.selectedId = bid;
+            state.drawerOpen = true;
+            lastDrawerKey = null;
+            openDetailDrawer();
+            renderInspector();
+            syncDrawerDom();
+          });
+        });
+        root.querySelectorAll('[data-m42-graph]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const bid = btn.dataset.m42Graph;
+            ensureBookVisibleForJump(bid);
+            switchTab('graph');
+            updateAllViews();
+            requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph(bid, true)));
+          });
+        });
         root.querySelectorAll('[data-open-subera-tab]').forEach(btn => {
           btn.addEventListener('click', () => {
             const tab = btn.getAttribute('data-open-subera-tab');
@@ -10820,7 +11305,8 @@
         return;
       }
 
-      const spineMode = state.primerSpineMode === 'chrono8' ? 'chrono8' : 'author';
+      const spineMode = state.primerSpineMode === 'phases' ? 'phases' : 'setting';
+      const activeFaction = state.primerFactionFilter || 'all';
       const showParallel = Boolean(state.showParallelTracks);
       const activeCat = state.primerParallelCategory || 'all';
       const totalParallel = Object.keys(PARALLEL_ENTRY_MAP).length;
@@ -10828,6 +11314,73 @@
       PARALLEL_TRACKS.forEach(tr => {
         trackCounts[tr.id] = tr.entries.filter(en => Boolean(BOOK_MAP[en.bookId])).length;
       });
+      const books40kAll = BOOKS.filter(b => !is30kPrequelBook(b));
+      const total40k = books40kAll.length;
+      const FORTY_K_PHASES = [
+        {
+          id: 'era3',
+          range: '014.M31 – 544.M32',
+          label: 'Post-Heresy & Beast',
+          zhLabel: '大清洗后与野兽战争',
+          desc: 'War of the Beast, the 1st Black Crusade, and the foundations of the modern Imperium after The Scouring.',
+          zhDesc: '野兽战争、第一次黑色远征，以及大清洗结束后帝国的早期定型。'
+        },
+        {
+          id: 'era4',
+          range: '240 – 931.M41',
+          label: 'Age of the Imperium',
+          zhLabel: '帝国时代',
+          desc: 'Classic 40K: Eisenhorn, Ravenor, Ciaphas Cain, Gaunt’s Ghosts, Night Lords, and acclaimed standalones.',
+          zhDesc: '经典 40K 时期：艾森霍恩、雷文诺、凯恩、幽灵军团、午夜领主与高口碑独立作。'
+        },
+        {
+          id: 'era5',
+          range: '989 – 999.M41',
+          label: 'The Time of Ending',
+          zhLabel: '终末时代',
+          desc: 'Armageddon, Damocles, Badab, and the final years leading up to the 13th Black Crusade and Cadia.',
+          zhDesc: '阿米吉多顿、达摩克利斯、巴达布战争，直抵第十三次黑色远征与卡迪亚陨落。'
+        },
+        {
+          id: 'era6',
+          range: '999.M41 – 012.M42',
+          label: 'Era Indomitus & Dawn of Fire',
+          zhLabel: '不屈纪元与烈焰黎明',
+          desc: 'The Great Rift opens, Guilliman returns, Terra is besieged, Baal burns, and the Indomitus Crusade launches.',
+          zhDesc: '大裂隙开启、基里曼归来、泰拉遇袭、巴尔之劫与不屈远征全面启航。'
+        },
+        {
+          id: 'era7',
+          range: '012+.M42',
+          label: 'Dark Imperium & Nihilus',
+          zhLabel: '黑暗帝国与暗黑星域',
+          desc: 'Plague Wars, Belisarius Cawl, Pariah Nexus, the Fourth Tyrannic War, and Lion El’Jonson in Nihilus.',
+          zhDesc: '瘟疫战争、考尔三部曲、帕里亚星域、第四次泰伦战争及狮王回归。'
+        }
+      ];
+      const phaseCounts40k = {};
+      FORTY_K_PHASES.forEach(ph => { phaseCounts40k[ph.id] = 0; });
+      books40kAll.forEach(b => {
+        if (phaseCounts40k[b.era] !== undefined) phaseCounts40k[b.era]++;
+      });
+      const phaseCards40k = `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+          ${FORTY_K_PHASES.map((ph, i) => `
+            <div class="subera-overview-card">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span style="color: var(--primary);" class="font-bold">0${i + 1} · ${escapeHtml(ph.range)}</span>
+                <span class="text-[var(--muted-foreground)] tabular-nums">${phaseCounts40k[ph.id] || 0}</span>
+              </div>
+              <h3 class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(isZh() ? ph.zhLabel : ph.label)}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed flex-1">${escapeHtml(isZh() ? ph.zhDesc : ph.desc)}</p>
+              <div class="pt-2 flex flex-wrap gap-1.5">
+                <button type="button" data-open-40k-phase-tab="graph" data-open-40k-phase-id="${ph.id}" class="ui-btn-secondary text-[11px] px-2.5 py-1 flex-1">${ui('Graph →', '图谱 →')}</button>
+                <button type="button" data-open-40k-phase-tab="table" data-open-40k-phase-id="${ph.id}" class="ui-btn-ghost text-[11px] px-2 py-1">${ui('Table', '表格')}</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
 
       const catPills = [
         { id: 'all', label: ui('All Tracks', '全部支线'), count: totalParallel, accent: 'var(--primary)' },
@@ -10839,17 +11392,180 @@
         }))
       ];
 
-      // Faction color key across all colors used in the M42 highway
-      const legendKeys = ['custodes', 'inquisition', 'death-guard', 'navy', 'blood-angels', 'ultramarines', 'mechanicus', 'spears', 'dark-angels', 'necrons', 'tyranids'];
+      // Compact 4-camp macro color filter (replaces 19-pill rainbow clutter!)
+      const MACRO_CAMPS_40K = [
+        { id: 'imperium', color: '#D97706', en: 'Imperium & Terra', zh: '帝国与泰拉' },
+        { id: 'marines',  color: '#2563EB', en: 'Space Marines',    zh: '星际战士' },
+        { id: 'chaos',    color: '#7C3AED', en: 'Chaos',            zh: '混沌' },
+        { id: 'xenos',    color: '#22C55E', en: 'Xenos',            zh: '异形' }
+      ];
+      const totalAuthorBooks = M42_AUTHOR_ARCS.reduce((sum, arc) => sum + arc.lanes.reduce((ls, l) => ls + l.bookIds.filter(id => Boolean(BOOK_MAP[id])).length, 0), 0);
+      const authorArcBookIds = new Set(M42_AUTHOR_ARCS.flatMap(arc => arc.lanes.flatMap(l => l.bookIds)));
       const factionLegendHtml = `
-        <div class="flex flex-wrap items-center gap-1.5" aria-label="${ui('Faction color key', '阵营配色图例')}">
-          <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Faction Colors:', '阵营配色：')}</span>
-          ${legendKeys.map(k => {
-            const fm = M42_FACTION_META[k];
-            return `<span class="m42-faction-pill" style="--faction-accent: ${fm.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>`;
-          }).join('')}
+        <div class="flex flex-wrap items-center justify-between gap-2" role="group" aria-label="${ui('Filter M42 Modern Spine by camp', '按阵营筛选 M42 现代主线')}">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Filter:', '筛选：')}</span>
+            <button type="button" data-primer-faction="all" aria-pressed="${activeFaction === 'all'}" class="m42-faction-pill m42-faction-btn ${activeFaction === 'all' ? 'is-active' : ''}" style="--faction-accent: var(--primary);">${ui('All (23)', '全部 (23)')}</button>
+            ${MACRO_CAMPS_40K.map(mc => {
+              const isAct = activeFaction === mc.id;
+              const isDim = activeFaction !== 'all' && !isAct;
+              return `<button type="button" data-primer-faction="${mc.id}" aria-pressed="${isAct}" class="m42-faction-pill m42-faction-btn ${isAct ? 'is-active' : ''} ${isDim ? 'is-dimmed' : ''}" style="--faction-accent: ${mc.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? mc.zh : mc.en)}</span></button>`;
+            }).join('')}
+          </div>
+          <span class="text-[11px] text-[var(--muted-foreground)]">${ui('Click any book for details, pages & buy links', '点击任意书目查看详情、页数与购书链接')}</span>
         </div>
       `;
+
+      const m42OmniStripHtml = (() => {
+        const m42OmniIds = ['omni-vaults-of-terra', 'omni-lords-of-blood', 'omni-dawn-of-fire', 'omni-green-tide'].filter(id => Boolean(OMNI_MAP[id]));
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-2.5 pt-1">
+            ${m42OmniIds.map(id => {
+              const o = OMNI_MAP[id];
+              const isNew = id === 'omni-dawn-of-fire';
+              return `
+                <button type="button" data-m42-omni="${escapeHtml(o.id)}" class="text-left rounded-xl p-2.5 bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] transition-colors cursor-pointer space-y-0.5">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-wide" style="color: ${isNew ? '#38BDF8' : 'var(--warning)'};">${isNew ? ui('New Oct 2026', '2026 年 10 月') : ui('M42 Omnibus', 'M42 合集')}</span>
+                    <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${o.pages ? `${o.pages}p` : ''}</span>
+                  </div>
+                  <div class="text-xs font-bold text-[var(--foreground)] leading-snug">${escapeHtml(o.title)}</div>
+                </button>
+              `;
+            }).join('')}
+            <button type="button" data-braid-bridge="dof-series" class="text-left rounded-xl p-2.5 bg-[var(--content)] border border-dashed border-[#2563EB]/70 hover:border-[#38BDF8] transition-colors cursor-pointer space-y-0.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-mono font-bold uppercase tracking-wide text-[#38BDF8]">${ui('Relay Series', '接力系列')}</span>
+                <span class="text-[10px] font-mono text-[var(--muted-foreground)]">9 →</span>
+              </div>
+              <div class="text-xs font-bold text-[var(--foreground)] leading-snug">${ui('All 9 Dawn of Fire Novels', '查看全部 9 部烈焰黎明')}</div>
+            </button>
+          </div>
+        `;
+      })();
+
+      // Interactive Visual "M42 History Timeline" SVG — 30K-style clean 4-pillar grid, ALL 28 books spread into true era slots!
+      const activeEvent = state.primerBraidEvent || 'all';
+      const renderIntertwinedLoreBraidHtml = () => {
+        const eventBands = [
+          { id: 'rift',      num: '1', label: ui('Great Rift Opens', '大裂隙开启'),     date: '999.M41 – 000.M42', color: '#A855F7', x: 14,  w: 232 },
+          { id: 'indomitus', num: '2', label: ui('Indomitus Launch', '不屈远征启航'),   date: '~001 – 010.M42',    color: '#2563EB', x: 260, w: 232 },
+          { id: 'plague',    num: '3', label: ui('Plague Wars & DoF', '瘟疫战争与烈焰黎明'), date: '~012.M42',       color: '#84CC16', x: 506, w: 232 },
+          { id: 'late',      num: '4', label: ui('Late M42 Fronts', 'M42 后期战线'),     date: '~012 – 015+.M42',  color: '#06B6D4', x: 752, w: 232 }
+        ];
+        const cx = (i) => eventBands[i].x + eventBands[i].w / 2;
+
+        // ALL 27 M42 books spread individually into their true chronological pillar (w=208 inside 232px pillars, earliest top -> latest bottom)
+        const nodes = [
+          // PART 1 · Chris Wraight (8)
+          // Pillar ① Great Rift Opens (3)
+          { id: 'carrion-throne',   label: 'The Carrion Throne',     sub: 'Vaults #1 · 999.M41',        x: cx(0), y: 102, w: 208, fk: 'inquisition', ev: 'rift' },
+          { id: 'emperors-legion',  label: "The Emperor's Legion",   sub: 'Watchers #1 · 999–000.M42',  x: cx(0), y: 152, w: 208, fk: 'custodes',    ev: 'rift' },
+          { id: 'lords-of-silence', label: 'The Lords of Silence',   sub: 'Death Guard #1 · ~000.M42',  x: cx(0), y: 202, w: 208, fk: 'death-guard', ev: 'rift' },
+          // Pillar ② Indomitus Launch (4)
+          { id: 'hollow-dark-city', label: 'The Hollow Mountain',    sub: 'Vaults #2 · ~001.M42',       x: cx(1), y: 102, w: 208, fk: 'inquisition', ev: 'indomitus' },
+          { id: 'regents-shadow',   label: "The Regent's Shadow",    sub: 'Watchers #2 · ~001.M42',     x: cx(1), y: 152, w: 208, fk: 'custodes',    ev: 'indomitus' },
+          { id: 'the-dark-city',    label: 'The Dark City',          sub: 'Vaults #3 · ~004.M42',       x: cx(1), y: 202, w: 208, fk: 'inquisition', ev: 'indomitus' },
+          { id: 'sea-of-souls',     label: 'Sea of Souls',           sub: 'DoF #7 · ~009–010.M42',      x: cx(1), y: 252, w: 208, fk: 'navy',        ev: 'indomitus' },
+          // Pillar ③ Plague Wars & Era Indomitus (1)
+          { id: 'realm-of-silence', label: 'Realm of Silence',       sub: 'Lords #2 · 2026 Sequel ★',   x: cx(2), y: 102, w: 208, fk: 'death-guard', ev: 'plague', isNew: true },
+
+          // PART 2 · Guy Haley (12)
+          // Pillar ① Great Rift Opens (2)
+          { id: 'dante',                 label: 'Dante',                 sub: 'Blood Angels #1 · 447–999.M41', x: cx(0), y: 338, w: 208, fk: 'blood-angels', ev: 'rift' },
+          { id: 'devastation-of-baal',   label: 'Devastation of Baal',   sub: 'Blood Angels #2 · 999–000.M42', x: cx(0), y: 388, w: 208, fk: 'blood-angels', ev: 'rift' },
+          // Pillar ② Indomitus Launch (3)
+          { id: 'avenging-son',          label: 'Crusade of Vengeance',  sub: 'DoF #1–3 · Omnibus (912p)',     x: cx(1), y: 338, w: 208, fk: 'ultramarines', ev: 'indomitus', omniId: 'omni-dawn-of-fire', tip: 'Dawn of Fire: Crusade of Vengeance (Oct 2026, 912p) collects #1 Avenging Son, #2 The Gate of Bones, and #3 The Wolftime.' },
+          { id: 'darkness-in-the-blood', label: 'Darkness in the Blood', sub: 'Blood Angels #3 · ~001–005',    x: cx(1), y: 388, w: 208, fk: 'blood-angels', ev: 'indomitus' },
+          { id: 'throne-of-light',       label: 'Throne of Light',       sub: 'DoF #4 · ~004–006.M42',         x: cx(1), y: 438, w: 208, fk: 'ultramarines', ev: 'indomitus' },
+          // Pillar ③ Plague Wars & DoF (4 — Silent King -> Dark Imperium -> Plague War -> Godblight)
+          { id: 'the-silent-king-novel', label: 'The Silent King',       sub: 'DoF #9 Finale · ~012.M42',      x: cx(2), y: 338, w: 208, fk: 'ultramarines', ev: 'plague' },
+          { id: 'dark-imperium',         label: 'Dark Imperium',         sub: 'Book #1 · ~012.M42',            x: cx(2), y: 388, w: 208, fk: 'ultramarines', ev: 'plague' },
+          { id: 'plague-war',            label: 'Plague War',            sub: 'Book #2 · ~012.M42',            x: cx(2), y: 438, w: 208, fk: 'ultramarines', ev: 'plague' },
+          { id: 'godblight',             label: 'Godblight',             sub: 'Book #3 · ~012.M42',            x: cx(2), y: 488, w: 208, fk: 'ultramarines', ev: 'plague' },
+          // Pillar ④ Late M42 Fronts (3 — Cawl parallel/post-Dark Imperium)
+          { id: 'cawl-great-work',       label: 'The Great Work',        sub: 'Cawl #1 · ~012+.M42',           x: cx(3), y: 338, w: 208, fk: 'mechanicus',   ev: 'late', tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+          { id: 'genefather',            label: 'Genefather',            sub: 'Cawl #2 · ~012+.M42',           x: cx(3), y: 388, w: 208, fk: 'mechanicus',   ev: 'late', tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+          { id: 'archmagos',             label: 'Archmagos',             sub: 'Cawl #3 · ~013+.M42',           x: cx(3), y: 438, w: 208, fk: 'mechanicus',   ev: 'late', tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+
+          // PART 3 · Mike Brooks (7)
+          // Pillar ② Indomitus Launch (2)
+          { id: 'brutal-kunnin',                   label: "Brutal Kunnin'",   sub: 'Ufthak #1 · Early M42',  x: cx(1), y: 574, w: 208, fk: 'orks',        ev: 'indomitus' },
+          { id: 'warboss',                         label: 'Warboss',          sub: 'Green Tide · Early M42', x: cx(1), y: 624, w: 208, fk: 'orks',        ev: 'indomitus' },
+          // Pillar ③ Plague Wars & DoF (3)
+          { id: 'huron-blackheart-maelstrom',      label: 'Huron Blackheart', sub: 'Red Corsairs · M42',         x: cx(2), y: 574, w: 208, fk: 'chaos',       ev: 'plague' },
+          { id: 'renegades-harrowmaster',          label: 'Harrowmaster',     sub: 'Alpha Legion #1 · M42',      x: cx(2), y: 624, w: 208, fk: 'chaos',       ev: 'plague' },
+          { id: 'ghost-legion',                    label: 'Ghost Legion',     sub: 'Harrowmaster #2 · 2026 ★',   x: cx(2), y: 674, w: 208, fk: 'chaos',       ev: 'plague', isNew: true },
+          // Pillar ④ Late M42 Fronts (3)
+          { id: 'da-big-dakka',                    label: 'Da Big Dakka',     sub: 'Ufthak #2 · ~012+.M42',  x: cx(3), y: 574, w: 208, fk: 'orks',        ev: 'late' },
+          { id: 'lelith-hesperax-queen-of-knives', label: 'Lelith Hesperax',  sub: 'Drukhari · M42',         x: cx(3), y: 624, w: 208, fk: 'aeldari',     ev: 'late' },
+          { id: 'lion-son-of-forest',              label: 'The Lion',         sub: '~015+.M42 · Nihilus',    x: cx(3), y: 674, w: 208, fk: 'dark-angels', ev: 'late' }
+        ];
+        const isLitNode = (n) => {
+          const fOk = activeFaction === 'all' || activeFaction === n.fk;
+          const eOk = activeEvent === 'all' || n.ev === activeEvent;
+          return fOk && eOk;
+        };
+        return `
+          <div class="m42-braid-wrap space-y-1.5" role="region" aria-label="${ui('40K M42 Event-First Pillar Timeline across Chris Wraight, Guy Haley, and Mike Brooks', '横跨 Chris Wraight、Guy Haley 与 Mike Brooks 的 40K M42 历史柱状时间线')}">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span class="ui-section-label">${ui('M42 History Timeline · Great Rift › Indomitus › Plague Wars › Late M42', 'M42 历史主轴 · 大裂隙开启 › 不屈远征 › 瘟疫战争 › M42 后期战线')}</span>
+              <span class="text-[10.5px] font-medium text-[var(--muted-foreground)]">${activeEvent !== 'all' ? ui('Filtered by event · click active banner to reset', '已按事件高亮 · 再次点击顶部横幅重置') : ui(`All ${nodes.length} books placed by real in-universe date · earliest top → latest bottom`, `全部 ${nodes.length} 部按设定时间分栏 · 自上而下早→晚`)}</span>
+            </div>
+            <svg viewBox="0 0 1000 720" class="m42-braid-svg" role="group" aria-label="${ui(`Four chronological M42 history pillars containing all ${nodes.length} author spine books`, `包含全部 ${nodes.length} 部核心主线书目的四个 M42 历史事件栏`)}">
+              <!-- Strictly separated vertical history-event pillars -->
+              ${eventBands.map(eb => {
+                const isAct = activeEvent === eb.id;
+                const op = activeEvent === 'all' ? '0.055' : (isAct ? '0.13' : '0.015');
+                return `<rect x="${eb.x}" y="54" width="${eb.w}" height="652" rx="10" fill="${eb.color}" fill-opacity="${op}" stroke="${eb.color}" stroke-opacity="${isAct ? '0.52' : '0.2'}" stroke-dasharray="4 4" stroke-width="${isAct ? '1.4' : '0.9'}" />`;
+              }).join('')}
+
+              <!-- Clickable Top Priority History Event Ribbon -->
+              ${eventBands.map((eb, idx) => {
+                const isAct = activeEvent === eb.id;
+                const dim = activeEvent !== 'all' && !isAct;
+                const mid = eb.x + eb.w / 2;
+                return `
+                  <g class="m42-braid-event-btn" opacity="${dim ? '0.42' : '1'}" role="button" tabindex="0" data-braid-event="${eb.id}" aria-pressed="${isAct}" aria-label="${escapeHtml(eb.num + '. ' + eb.label + ' (' + eb.date + ')')}">
+                    <title>${escapeHtml(ui(`Highlight ${eb.label} (${eb.date}) across all 3 authors`, `在三位作者中突出显示「${eb.label}」(${eb.date})`))}</title>
+                    <rect class="m42-braid-event-rect" x="${eb.x}" y="8" width="${eb.w}" height="40" rx="10" fill="color-mix(in srgb, ${eb.color} ${isAct ? '34%' : '18%'}, var(--card))" stroke="${eb.color}" stroke-width="${isAct ? '2.4' : '1.5'}" />
+                    <circle cx="${eb.x + 19}" cy="28" r="10" fill="${eb.color}" />
+                    <text x="${eb.x + 19}" y="31.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">${eb.num}</text>
+                    <text x="${mid + 10}" y="25" text-anchor="middle" fill="var(--foreground)" font-size="10.5" font-weight="800">${escapeHtml(eb.label)}</text>
+                    <text x="${mid + 10}" y="39" text-anchor="middle" fill="var(--muted-foreground)" font-size="8.6" font-family="ui-monospace, monospace" font-weight="700">${escapeHtml(eb.date)}</text>
+                  </g>
+                  ${idx < eventBands.length - 1 ? `<text x="${eb.x + eb.w + 7}" y="32" text-anchor="middle" fill="var(--foreground)" fill-opacity="0.5" font-size="15" font-weight="900">›</text>` : ''}
+                `;
+              }).join('')}
+
+              <!-- Subtle horizontal author band dividers -->
+              <line x1="14" y1="288" x2="984" y2="288" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+              <line x1="14" y1="524" x2="984" y2="524" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+
+              <!-- Author band labels -->
+              <text class="m42-braid-rail-label" x="24" y="71" fill="var(--muted-foreground)" font-size="9.2" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 1 · CHRIS WRAIGHT (8) — SANCTUS DECAY & INSTITUTIONS', '第一部分 · CHRIS WRAIGHT (8) — 帝国圣域衰朽与机构权谋'))}</text>
+              <text class="m42-braid-rail-label" x="24" y="306" fill="var(--muted-foreground)" font-size="9.2" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 2 · GUY HALEY (12) — SANCTUS MACRO-CRUSADE & PRIMARCH RETURN', '第二部分 · GUY HALEY (12) — 宏大远征、瘟疫战争与原体归来'))}</text>
+              <text class="m42-braid-rail-label" x="24" y="542" fill="var(--muted-foreground)" font-size="9.2" font-weight="800" letter-spacing="0.65">${escapeHtml(ui('PART 3 · MIKE BROOKS (8) — NIHILUS, CHAOS RENEGADES & XENOS', '第三部分 · MIKE BROOKS (8) — 暗黑帝国、混沌叛军与异形全景'))}</text>
+
+              <!-- 27 strictly pillar-contained individual book pills -->
+              ${nodes.map(n => {
+                const fm = M42_FACTION_META[n.fk] || M42_FACTION_META.default;
+                const lit = isLitNode(n);
+                return `
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'}" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.fk)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en + (n.tip ? '. ' + n.tip : ''))}">
+                    ${n.tip ? `<title>${escapeHtml(n.tip)}</title>` : ''}
+                    <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="${n.w}" height="40" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${activeFaction === n.fk ? '2.6' : '1.7'}" />
+                    <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="6" height="40" rx="3" fill="${fm.color}" />
+                    <text x="${n.x + 2}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="10" font-weight="800">${escapeHtml(n.label)}</text>
+                    <text x="${n.x + 2}" y="${n.y + 11}" text-anchor="middle" fill="${n.isNew ? '#84CC16' : 'var(--muted-foreground)'}" font-size="8.1" font-weight="${n.isNew ? '800' : '600'}" font-family="ui-monospace, monospace">${escapeHtml(n.sub)}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+            ${m42OmniStripHtml}
+          </div>
+        `;
+      };
 
       // Parallel tracks (other authors & fronts) shelf displayed AFTER same-author runs
       const otherAuthorTrackIds = ['nihilus', 'xenos'];
@@ -10861,74 +11577,151 @@
           entries: tr.entries.filter(en => {
             const pb = BOOK_MAP[en.bookId];
             if (!pb) return false;
-            if (spineMode === 'author' && (en.bookId === 'darkness-in-the-blood')) return false;
+            if (spineMode === 'author' && authorArcBookIds.has(en.bookId)) return false;
             return true;
           })
         }))
         .filter(g => g.entries.length > 0);
 
-      const renderAuthorArcsHtml = () => M42_AUTHOR_ARCS.map(arc => {
-        const totalInArc = arc.lanes.reduce((s, l) => s + l.bookIds.filter(id => Boolean(BOOK_MAP[id])).length, 0);
+      const M42_EVENT_MAP = {
+        'carrion-throne': 'rift', 'emperors-legion': 'rift', 'lords-of-silence': 'rift',
+        'hollow-dark-city': 'indomitus', 'regents-shadow': 'indomitus', 'the-dark-city': 'indomitus', 'sea-of-souls': 'indomitus',
+        'realm-of-silence': 'plague',
+        'dante': 'rift', 'devastation-of-baal': 'rift',
+        'avenging-son': 'indomitus', 'darkness-in-the-blood': 'indomitus', 'throne-of-light': 'indomitus',
+        'the-silent-king-novel': 'plague', 'dark-imperium': 'plague', 'plague-war': 'plague', 'godblight': 'plague',
+        'cawl-great-work': 'late', 'genefather': 'late', 'archmagos': 'late',
+        'brutal-kunnin': 'indomitus', 'warboss': 'indomitus',
+        'huron-blackheart-maelstrom': 'plague', 'renegades-harrowmaster': 'plague', 'ghost-legion': 'plague',
+        'da-big-dakka': 'late', 'lelith-hesperax-queen-of-knives': 'late', 'lion-son-of-forest': 'late'
+      };
+      const m42StageBands = [
+        { id: 'rift',      num: '1', label: ui('Great Rift Opens', '大裂隙开启'),     date: '999.M41 – 000.M42', color: '#A855F7', x: 14,  w: 232 },
+        { id: 'indomitus', num: '2', label: ui('Indomitus Launch', '不屈远征启航'),   date: '~001 – 010.M42',    color: '#2563EB', x: 260, w: 232 },
+        { id: 'plague',    num: '3', label: ui('Plague Wars & DoF', '瘟疫战争与烈焰黎明'), date: '~012.M42',     color: '#84CC16', x: 506, w: 232 },
+        { id: 'late',      num: '4', label: ui('Late M42 Fronts', 'M42 后期战线'),     date: '~012 – 015+.M42',  color: '#06B6D4', x: 752, w: 232 }
+      ];
+      const scx = (i) => m42StageBands[i].x + m42StageBands[i].w / 2;
+      const settingNodes40k = [
+        // Row 1: Imperium Sanctus (12)
+        { id: 'fall-of-cadia',         label: 'The Fall of Cadia',     sub: 'Rath · 999.M41',              x: scx(0), y: 102, w: 208, fk: 'guard',        camp: 'imperium', ev: 'rift',      row: 1 },
+        { id: 'emperors-legion',       label: "The Emperor's Legion",  sub: 'Wraight · 999–000 · Core #1', x: scx(0), y: 150, w: 208, fk: 'custodes',     camp: 'imperium', ev: 'rift',      row: 1 },
+        { id: 'regents-shadow',        label: "The Regent's Shadow",   sub: 'Wraight · ~001 · Core #4',    x: scx(1), y: 102, w: 208, fk: 'custodes',     camp: 'imperium', ev: 'indomitus', row: 1 },
+        { id: 'avenging-son',          label: 'Crusade of Vengeance',  sub: 'Haley/Clark/Thorpe · DoF #1–3',x:scx(1), y: 150, w: 208, fk: 'ultramarines', camp: 'marines',  ev: 'indomitus', row: 1, omniId: 'omni-dawn-of-fire', tip: 'Dawn of Fire: Crusade of Vengeance (Oct 2026, 912p) collects #1 Avenging Son, #2 The Gate of Bones, and #3 The Wolftime.' },
+        { id: 'sea-of-souls',          label: 'Sea of Souls',          sub: 'Wraight · DoF #7',            x: scx(1), y: 198, w: 208, fk: 'navy',         camp: 'imperium', ev: 'indomitus', row: 1 },
+        { id: 'the-silent-king-novel', label: 'The Silent King',       sub: 'Haley · DoF #9 · Core #7',    x: scx(2), y: 102, w: 208, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'dark-imperium',         label: 'Dark Imperium',         sub: 'Haley · #1 ~012 · Core #5',   x: scx(2), y: 150, w: 208, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'plague-war',            label: 'Plague War',            sub: 'Haley · #2 ~012.M42',         x: scx(2), y: 198, w: 208, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'godblight',             label: 'Godblight',             sub: 'Haley · #3 ~012.M42',         x: scx(2), y: 246, w: 208, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'cawl-great-work',       label: 'The Great Work',        sub: 'Haley · Cawl #1 · Core #6',   x: scx(3), y: 102, w: 208, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+        { id: 'archmagos',             label: 'Archmagos',             sub: 'Haley · Cawl #3 · Core #8',   x: scx(3), y: 150, w: 208, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+        { id: 'leviathan-hinks',       label: 'Leviathan',             sub: 'Hinks · 10th Ed. Tyranids',   x: scx(3), y: 198, w: 208, fk: 'tyranids',     camp: 'xenos',    ev: 'late',      row: 1 },
+        // Row 2: Nihilus & Primarchs (5)
+        { id: 'devastation-of-baal',   label: 'Devastation of Baal',   sub: 'Haley · 999–000 · Core #2',   x: scx(0), y: 330, w: 208, fk: 'blood-angels', camp: 'marines',  ev: 'rift',      row: 2 },
+        { id: 'darkness-in-the-blood', label: 'Darkness in the Blood', sub: 'Haley · ~001–005.M42',        x: scx(1), y: 330, w: 208, fk: 'blood-angels', camp: 'marines',  ev: 'indomitus', row: 2 },
+        { id: 'creed-ashes-of-cadia',  label: 'Creed: Ashes of Cadia', sub: 'Reid · M42',                  x: scx(2), y: 330, w: 208, fk: 'guard',        camp: 'imperium', ev: 'plague',    row: 2 },
+        { id: 'lion-son-of-forest',    label: 'The Lion',              sub: 'Brooks · ~015+.M42',          x: scx(3), y: 330, w: 208, fk: 'dark-angels',  camp: 'marines',  ev: 'late',      row: 2 },
+        { id: 'spear-of-emperor',      label: 'Spear of the Emperor',  sub: 'ADB · ~012+.M42',             x: scx(3), y: 378, w: 208, fk: 'spears',       camp: 'marines',  ev: 'late',      row: 2 },
+        // Row 3: Chaos & Xenos (6)
+        { id: 'lords-of-silence',      label: 'The Lords of Silence',  sub: 'Wraight · ~000 · Core #3',    x: scx(0), y: 462, w: 208, fk: 'death-guard',  camp: 'chaos',    ev: 'rift',      row: 3 },
+        { id: 'brutal-kunnin',         label: "Brutal Kunnin'",        sub: 'Brooks · Early M42',          x: scx(1), y: 462, w: 208, fk: 'orks',         camp: 'xenos',    ev: 'indomitus', row: 3 },
+        { id: 'realm-of-silence',      label: 'Realm of Silence',      sub: 'Wraight · 2026 Sequel ★',     x: scx(2), y: 462, w: 208, fk: 'death-guard',  camp: 'chaos',    ev: 'plague',    row: 3, isNew: true },
+        { id: 'ghost-legion',          label: 'Ghost Legion',          sub: 'Brooks · 2026 Sequel ★',      x: scx(2), y: 510, w: 208, fk: 'chaos',        camp: 'chaos',    ev: 'plague',    row: 3, isNew: true },
+        { id: 'da-big-dakka',          label: 'Da Big Dakka',          sub: 'Brooks · ~012+.M42',          x: scx(3), y: 462, w: 208, fk: 'orks',         camp: 'xenos',    ev: 'late',      row: 3 },
+        { id: 'elemental-council',     label: 'Elemental Council',     sub: 'Nguyen · M42',                x: scx(3), y: 510, w: 208, fk: 'tau',          camp: 'xenos',    ev: 'late',      row: 3 }
+      ].filter(n => Boolean(BOOK_MAP[n.id]));
+      const settingAuthorCount40k = new Set(settingNodes40k.map(n => BOOK_MAP[n.id].author)).size;
+      const renderM42SettingSpineHtml = () => {
+        const sNodes = settingNodes40k;
+        const isLitNode = (n) => (activeFaction === 'all' || activeFaction === n.camp) && (activeEvent === 'all' || n.ev === activeEvent);
+        const r1Cnt = sNodes.filter(n => n.row === 1).length;
+        const r2Cnt = sNodes.filter(n => n.row === 2).length;
+        const r3Cnt = sNodes.filter(n => n.row === 3).length;
+        const curSelId = state.drawerOpen && !state.pinnedOmniId ? state.selectedId : null;
         return `
-          <div class="m42-author-block space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div class="space-y-0.5">
-                <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${escapeHtml(isZh() ? arc.zhTitle : arc.title)}</h3>
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(arc.author)} · ${totalInArc} ${ui('books', '部')}</span>
-                </div>
-                <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(isZh() ? arc.zhSubtitle : arc.subtitle)}</p>
-              </div>
+          <div class="m42-braid-wrap space-y-2" role="region" aria-label="${ui('M42 Modern Spine — 4 Post-Great Rift Stages', 'M42 现代主线 — 大裂隙后四大阶段')}">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+              <span class="ui-section-label">${ui('M42 Post-Rift Story · Great Rift › Indomitus › Plague Wars › Late M42', 'M42 裂隙后主线 · 大裂隙开启 › 不屈远征 › 瘟疫战争 › M42 后期')}</span>
+              <span class="text-[10.5px] font-medium text-[var(--muted-foreground)]">${activeEvent !== 'all' ? ui('Filtered by stage · click active banner to reset', '已按阶段高亮 · 再次点击顶部横幅重置') : ui(`${sNodes.length} essentials across ${settingAuthorCount40k} authors · Core #1–#8 marked`, `${settingAuthorCount40k} 位作者共 ${sNodes.length} 部精选 · 已标注核心 #1–#8`)}</span>
             </div>
-            <div class="space-y-2.5">
-              ${arc.lanes.map(lane => {
-                const fm = M42_FACTION_META[lane.factionKey] || M42_FACTION_META.default;
-                const bks = lane.bookIds.map(id => BOOK_MAP[id]).filter(Boolean);
+            <svg viewBox="0 0 1000 564" class="m42-braid-svg" role="group" aria-label="${ui('Four post-Great Rift M42 story stages across three galaxy fronts', '横跨三大战线的四个大裂隙后 M42 阶段')}">
+              ${m42StageBands.map(eb => {
+                const isAct = activeEvent === eb.id;
+                const op = activeEvent === 'all' ? '0.055' : (isAct ? '0.13' : '0.015');
+                return `<rect x="${eb.x}" y="54" width="${eb.w}" height="498" rx="10" fill="${eb.color}" fill-opacity="${op}" stroke="${eb.color}" stroke-opacity="${isAct ? '0.52' : '0.2'}" stroke-dasharray="4 4" stroke-width="${isAct ? '1.4' : '0.9'}" />`;
+              }).join('')}
+              ${m42StageBands.map((eb, idx) => {
+                const isAct = activeEvent === eb.id;
+                const dim = activeEvent !== 'all' && !isAct;
+                const mid = eb.x + eb.w / 2;
                 return `
-                  <div class="m42-faction-lane space-y-2" style="--faction-accent: ${fm.color};">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="m42-faction-pill" style="--faction-accent: ${fm.color};"><span class="m42-faction-dot"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>
-                        <span class="text-xs font-bold text-[var(--foreground)]">${escapeHtml(isZh() ? lane.zhArcLabel : lane.arcLabel)}</span>
-                      </div>
-                      <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(isZh() ? lane.zhTiming : lane.timing)}</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      ${bks.map((bk, idx) => {
-                        const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
-                        const coreStep = M42_SPINE_STEP_MAP[bk.id];
-                        return `
-                          <div class="m42-author-book-card ${isSel ? 'ring-2' : ''}" style="--faction-accent: ${fm.color}; ${isSel ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
-                            <div class="flex items-start justify-between gap-2">
-                              <button type="button" data-m42-inspect="${escapeHtml(bk.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">
-                                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-mono font-extrabold mr-1 align-middle" style="background: ${fm.color}; color: ${fm.ink};">${idx + 1}</span>
-                                ${escapeHtml(tBookTitle(bk))}
-                              </button>
-                              <span class="text-[10.5px] font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${escapeHtml(tPubYear(bk.pubYear))}</span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[var(--muted-foreground)]">
-                              ${coreStep ? `<span class="px-1.5 py-0 rounded font-mono font-bold" style="background: color-mix(in srgb, ${fm.color} 16%, transparent); color: var(--foreground);">Core #${coreStep.step}</span>` : ''}
-                              ${bk.scope ? `<span class="font-mono">${escapeHtml(bk.scope)}</span>` : ''}
-                              <button type="button" data-m42-graph="${escapeHtml(bk.id)}" class="ml-auto font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Timeline →', '时间线 →')}</button>
-                            </div>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-                  </div>
+                  <g class="m42-braid-event-btn" opacity="${dim ? '0.42' : '1'}" role="button" tabindex="0" data-braid-event="${eb.id}" aria-pressed="${isAct}" aria-label="${escapeHtml(eb.num + '. ' + eb.label + ' (' + eb.date + ')')}">
+                    <title>${escapeHtml(ui(`Highlight ${eb.label} (${eb.date})`, `突出显示「${eb.label}」(${eb.date})`))}</title>
+                    <rect class="m42-braid-event-rect" x="${eb.x}" y="8" width="${eb.w}" height="40" rx="10" fill="color-mix(in srgb, ${eb.color} ${isAct ? '34%' : '18%'}, var(--card))" stroke="${eb.color}" stroke-width="${isAct ? '2.4' : '1.5'}" />
+                    <circle cx="${eb.x + 19}" cy="28" r="10" fill="${eb.color}" />
+                    <text x="${eb.x + 19}" y="31.5" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="900">${eb.num}</text>
+                    <text x="${mid + 10}" y="25" text-anchor="middle" fill="var(--foreground)" font-size="10.5" font-weight="800">${escapeHtml(eb.label)}</text>
+                    <text x="${mid + 10}" y="39" text-anchor="middle" fill="var(--muted-foreground)" font-size="8.6" font-family="ui-monospace, monospace" font-weight="700">${escapeHtml(eb.date)}</text>
+                  </g>
+                  ${idx < m42StageBands.length - 1 ? `<text x="${eb.x + eb.w + 7}" y="32" text-anchor="middle" fill="var(--foreground)" fill-opacity="0.5" font-size="15" font-weight="900">›</text>` : ''}
                 `;
               }).join('')}
-            </div>
+              <line x1="14" y1="282" x2="984" y2="282" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+              <line x1="14" y1="414" x2="984" y2="414" stroke="var(--foreground)" stroke-opacity="0.09" stroke-width="1" />
+              <text class="m42-braid-rail-label" x="24" y="71" fill="var(--muted-foreground)" font-size="9.0" font-weight="800" letter-spacing="0.65">${escapeHtml(ui(`PART 1 · IMPERIUM SANCTUS (${r1Cnt})`, `第一部分 · 神圣帝国 (${r1Cnt})`))}</text>
+              <text class="m42-braid-rail-label" x="24" y="299" fill="var(--muted-foreground)" font-size="9.0" font-weight="800" letter-spacing="0.65">${escapeHtml(ui(`PART 2 · NIHILUS & PRIMARCHS (${r2Cnt})`, `第二部分 · 暗黑帝国与原体 (${r2Cnt})`))}</text>
+              <text class="m42-braid-rail-label" x="24" y="431" fill="var(--muted-foreground)" font-size="9.0" font-weight="800" letter-spacing="0.65">${escapeHtml(ui(`PART 3 · CHAOS & XENOS (${r3Cnt})`, `第三部分 · 混沌与异形 (${r3Cnt})`))}</text>
+              ${sNodes.map(n => {
+                const fm = M42_FACTION_META[n.fk] || M42_FACTION_META.default;
+                const lit = isLitNode(n);
+                const isSel = curSelId === n.id;
+                return `
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'}" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.camp)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en)}">
+                    ${n.tip ? `<title>${escapeHtml(n.tip)}</title>` : ''}
+                    <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="${n.w}" height="40" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${isSel ? '2.8' : '1.7'}" />
+                    <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="6" height="40" rx="3" fill="${fm.color}" />
+                    <text x="${n.x + 2}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="9.8" font-weight="800">${escapeHtml(n.label)}</text>
+                    <text x="${n.x + 2}" y="${n.y + 11}" text-anchor="middle" fill="${n.isNew ? '#84CC16' : 'var(--muted-foreground)'}" font-size="7.7" font-weight="${n.isNew ? '800' : '600'}" font-family="ui-monospace, monospace">${escapeHtml(n.sub)}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+            ${m42OmniStripHtml}
           </div>
         `;
-      }).join('');
+      };
+
+      const renderAuthorArcsHtml = () => renderUnifiedSpineBlocksHtml(
+        M42_AUTHOR_ARCS.map(arc => ({
+          title: isZh() ? arc.zhTitle : arc.title,
+          meta: arc.author,
+          subtitle: isZh() ? arc.zhSubtitle : arc.subtitle,
+          items: arc.lanes.flatMap(lane => {
+            const fm = M42_FACTION_META[lane.factionKey] || M42_FACTION_META.default;
+            return lane.bookIds.map(id => {
+              const bk = BOOK_MAP[id];
+              const coreStep = M42_SPINE_STEP_MAP[id];
+              const isCawl = lane.factionKey === 'mechanicus';
+              const shortTag = bk && bk.series
+                ? String(bk.series).replace(/^Dawn of Fire\s*/i, 'DoF ').replace(/^Vaults of Terra\s*/i, 'Vaults ').replace(/^Watchers of the Throne\s*/i, 'Watchers ').replace(/^Belisarius Cawl\s*/i, 'Cawl ').replace(/^The Lords of Silence\s*/i, 'Lords ').replace(/^Blood Angels\s*/i, 'BA ').replace(/\s*\(.*?\)\s*/g, '').trim()
+                : '';
+              const badge = (id === 'realm-of-silence' || id === 'ghost-legion')
+                ? ui('2026 Sequel', '2026 续作')
+                : (coreStep ? `Core #${coreStep.step}` : (isCawl ? ui('Parallel', '并行') : ''));
+              const badgeColor = (id === 'realm-of-silence' || id === 'ghost-legion') ? '#84CC16' : fm.color;
+              return { book: bk, fk: lane.factionKey, fm, ev: M42_EVENT_MAP[id] || '', shortTag, badge, badgeColor };
+            });
+          })
+        })),
+        { cardPrefix: 'm42-card-', activeFaction, activeEvent }
+      );
 
       const parallelShelfHtml = showParallel ? `
         <div class="m42-parallel-shelf space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-sm font-bold text-[var(--foreground)]">${ui('Parallel Tracks — Other Authors & Fronts', '并行支线 — 其他作者与外围战线')}</h3>
-              <p class="text-xs text-[var(--muted-foreground)]">${ui('Branch into these side-fronts anytime after finishing Chris Wraight or Guy Haley’s arcs above.', '读完上方 Chris Wraight 与 Guy Haley 同作者主线后，可随时按阵营自由切入下列并行战线。')}</p>
+              <p class="text-xs text-[var(--muted-foreground)]">${ui('Branch into these side-fronts anytime after reading Chris Wraight, Guy Haley, or Mike Brooks above.', '读完上方 Chris Wraight、Guy Haley 或 Mike Brooks 主线后，可随时按阵营切入下列并行战线。')}</p>
             </div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -10940,8 +11733,10 @@
                     const pb = BOOK_MAP[en.bookId];
                     if (!pb) return '';
                     const fm = getBookFactionColorMeta(pb);
+                    const fk = Object.keys(M42_FACTION_META).find(k => M42_FACTION_META[k] === fm) || 'default';
+                    const pLit = activeFaction === 'all' || activeFaction === fk;
                     return `
-                      <div class="rounded-lg px-2.5 py-2 bg-[var(--card)] border border-[var(--card-border)] flex flex-col gap-1" style="border-left: 3px solid ${fm.color};">
+                      <div id="m42-card-${escapeHtml(pb.id)}" data-faction-anchor="${escapeHtml(fk)}" class="rounded-lg px-2.5 py-2 bg-[var(--card)] border border-[var(--card-border)] flex flex-col gap-1 ${pLit ? '' : 'm42-is-dimmed'}" style="border-left: 3px solid ${fm.color}; ${activeFaction === fk ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
                         <div class="flex items-start justify-between gap-2">
                           <button type="button" data-m42-inspect="${escapeHtml(pb.id)}" class="text-left text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] leading-snug cursor-pointer">${escapeHtml(tBookTitle(pb))}</button>
                           <span class="m42-faction-pill shrink-0" style="--faction-accent: ${fm.color}; padding: 0 6px; font-size: 10px;"><span class="m42-faction-dot" style="width:6px;height:6px;"></span><span>${escapeHtml(isZh() ? fm.zh : fm.en)}</span></span>
@@ -11047,10 +11842,12 @@
 
         const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === bk.id;
         const fm = getBookFactionColorMeta(bk);
+        const fk = Object.keys(M42_FACTION_META).find(k => M42_FACTION_META[k] === fm) || 'default';
+        const cLit = activeFaction === 'all' || activeFaction === fk;
         return `
           <div class="m42-highway-row">
             <div class="min-w-0">
-              <div class="m42-spine-card ${isSel ? 'ring-2' : ''}" style="--faction-accent: ${fm.color}; --faction-ink: ${fm.ink}; ${isSel ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
+              <div id="m42-card-${escapeHtml(bk.id)}" data-faction-anchor="${escapeHtml(fk)}" class="m42-spine-card ${isSel ? 'ring-2' : ''} ${cLit ? '' : 'm42-is-dimmed'}" style="--faction-accent: ${fm.color}; --faction-ink: ${fm.ink}; ${(isSel || activeFaction === fk) ? `box-shadow: 0 0 0 2px ${fm.color};` : ''}">
                 <div class="flex items-start gap-3">
                   <span class="m42-step-num shrink-0" style="--faction-accent: ${fm.color}; --faction-ink: ${fm.ink};" aria-label="${ui(`Step ${sp.step} of 8`, `第 ${sp.step} / 8 步`)}">${sp.step}</span>
                   <div class="min-w-0 flex-1 space-y-1.5">
@@ -11069,6 +11866,7 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${renderLoreRoleBadgesHtml(bk, { compact: true, max: 2 })}
+                      ${bk.id === 'lords-of-silence' && BOOK_MAP['realm-of-silence'] ? `<button type="button" data-m42-inspect="realm-of-silence" class="m42-sequel-link-btn">══► ${ui('Sequel: Realm of Silence (2026)', '续作：《寂静之域》(2026)')}</button>` : ''}
                       ${!showParallel && allAnchorParallels.length ? `
                         <button type="button" data-m42-expand-parallel="1" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-dashed border-[var(--card-border)] cursor-pointer transition-colors">
                           + ${allAnchorParallels.length} ${isZh() ? '部并行支线' : (allAnchorParallels.length === 1 ? 'parallel read' : 'parallel reads')}
@@ -11096,74 +11894,48 @@
           <div class="space-y-1.5 prose-measure">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
-                ${spineMode === 'author'
-                  ? ui('M42 Reading Path — By Same Author, Then Parallel Tracks', 'M42 阅读路线 — 先读同作者主线，再看并行支线')
-                  : ui('M42 Core Spine (8 Books) & Parallel Tracks', 'M42 核心主线（8 部）与并行支线')}
+                ${spineMode === 'setting'
+                  ? ui('40K Reading Guide — M42 Modern Spine', '40K 阅读指南 — M42 现代主线')
+                  : ui('40K (M31–M42) — 5 Catalog Eras', '40K（M31–M42）— 五大书目纪元')}
               </h2>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold" style="background: color-mix(in srgb, var(--primary) 16%, var(--content)); color: var(--foreground); border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);">
+                ${total40k} ${ui('catalog works', '部收录作品')}
+              </span>
             </div>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-              ${spineMode === 'author'
+              ${spineMode === 'setting'
                 ? ui(
-                  'Grouped by author so the tone and characters stay seamless — color-coded by faction so you can spot Custodes, Inquisition, Blood Angels, Ultramarines, and Mechanicus at a glance.',
-                  '按同一作者串联阅读，保持文风与人物连贯；并使用阵营配色区分禁军、审判庭、圣血天使、极限战士与机械教，一眼辨识。'
+                  `Modern 40K’s post-Great Rift story in 4 stages (${settingNodes40k.length} essentials, ${settingAuthorCount40k} authors). Pre-Rift classics (Eisenhorn, Gaunt, Night Lords, Infinite & Divine) live in the 8 Reading Paths below and 5 Catalog Eras.`,
+                  `大裂隙后的现代 40K 四阶段主线（${settingAuthorCount40k} 位作者共 ${settingNodes40k.length} 部核心）。裂隙前经典（艾森霍恩、幽灵军团、午夜领主、无限与神圣）见下方「8 条阅读路线」与「五大书目纪元」。`
                 )
                 : ui(
-                  'Strict chronological order across the 8 core books — color-coded by faction so every step stands apart cleanly.',
-                  '按时间顺序排列 8 部核心主线，并以阵营配色区分每一步。'
+                  'Browse the complete 40K catalog (M31–M42) across all five chronological eras, jumping straight into the Story Timeline or Full Catalog.',
+                  '按五个时间纪元浏览全部 40K 书目（M31–M42），一键直达对应纪元的故事时间线或完整书目表。'
                 )}
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('M42 path layout', 'M42 路线排列方式')}">
-              <button type="button" data-primer-spine-mode="author" aria-pressed="${spineMode === 'author'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'author' ? 'is-active' : ''}">${ui('By Author (19)', '按作者 (19)')}</button>
-              <button type="button" data-primer-spine-mode="chrono8" aria-pressed="${spineMode === 'chrono8'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'chrono8' ? 'is-active' : ''}">${ui('Core 8 Timeline', '核心 8 部')}</button>
+            <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('40K guide view', '40K 指南视图')}">
+              <button type="button" data-primer-spine-mode="setting" aria-pressed="${spineMode === 'setting'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'setting' ? 'is-active' : ''}">${ui(`M42 Modern Spine (${settingNodes40k.length})`, `M42 现代主线 (${settingNodes40k.length})`)}</button>
+              <button type="button" data-primer-spine-mode="phases" aria-pressed="${spineMode === 'phases'}" class="ui-seg-btn px-2.5 text-xs ${spineMode === 'phases' ? 'is-active' : ''}">${ui(`5 Catalog Eras (${total40k})`, `五大书目纪元 (${total40k})`)}</button>
             </div>
-            <button type="button" id="primer-parallel-toggle" aria-pressed="${showParallel}" class="${showParallel ? 'ui-btn-primary' : 'ui-btn-secondary'} text-xs">
-              <span>${ui('Parallel Tracks', '并行支线')}</span>
-              <span class="ml-1 font-mono tabular-nums opacity-85">${showParallel ? ui('ON', '开') : ui('OFF', '关')}</span>
-            </button>
+            <button type="button" id="primer-40k-catalog-btn" class="ui-btn-secondary text-xs">${ui('All 40K in Catalog →', '查看全部 40K 书目 →')}</button>
             <button type="button" id="primer-highlight-m42-btn" class="ui-btn-secondary text-xs">
               ${ui('Highlight in Timeline →', '在时间线高亮 →')}
             </button>
           </div>
         </div>
 
-        ${factionLegendHtml}
-
-        ${spineMode === 'author'
+        ${spineMode === 'setting'
           ? `
-            <div class="space-y-4">
-              ${renderAuthorArcsHtml()}
-              ${showParallel
-                ? parallelShelfHtml
-                : `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
-                    <span>${ui('Read Chris Wraight → Guy Haley straight through first. Parallel Tracks (Nihilus, The Lion, Necrons, Tyranids) stay tucked below.', '先顺读 Chris Wraight → Guy Haley 同作者主线。暗黑帝国、狮王、死灵与泰伦支线折叠于下方。')}</span>
-                    <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui('Show Parallel Tracks →', '展开并行支线 →')}</button>
-                  </div>`
-              }
+            ${factionLegendHtml}
+            ${renderM42SettingSpineHtml()}
+            <div class="pt-3 space-y-2 border-t border-[var(--card-border)]">
+              <div class="ui-section-label">${ui(`Explore All ${total40k} Works by Catalog Era (M31–M42)`, `按五大书目纪元浏览全部 ${total40k} 部 40K 作品（M31–M42）`)}</div>
+              ${phaseCards40k}
             </div>
           `
-          : `
-            ${showParallel ? `
-              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="${ui('Filter parallel tracks by category', '按类别筛选并行支线')}">
-                <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-1">${ui('Parallel Track:', '并行支线：')}</span>
-                ${catPills.map(cp => `
-                  <button type="button" data-primer-pcat="${escapeHtml(cp.id)}" aria-pressed="${activeCat === cp.id}" class="filter-pill text-xs px-2.5 py-1 rounded-full cursor-pointer border transition-colors ${activeCat === cp.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">
-                    <span>${escapeHtml(cp.label)}</span>
-                    <span class="ml-1 font-mono tabular-nums opacity-80">${cp.count}</span>
-                  </button>
-                `).join('')}
-              </div>
-            ` : `
-              <div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3 py-2 border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
-                <span>${ui('Core Spine Only — Parallel Tracks are tucked away to keep the 8-book main highway clean.', '当前处于核心主线精简模式 —— 并行支线已折叠，保持 8 部主干清晰易读。')}</span>
-                <button type="button" data-m42-expand-parallel="1" class="text-[var(--link)] font-semibold hover:underline cursor-pointer shrink-0">${ui(`Reveal all ${totalParallel} parallel reads →`, `展开全部 ${totalParallel} 部并行支线 →`)}</button>
-              </div>
-            `}
-            <div class="m42-highway ${showParallel ? '' : 'is-spine-only'} space-y-3.5">
-              ${rowsHtml}
-            </div>
-          `
+          : phaseCards40k
         }
 
         <aside class="era-bridge-callout flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4" role="note" aria-label="${ui('30K Prequel Era bridge note', '30K 前传纪元跳转提示')}">
@@ -11182,14 +11954,163 @@
       if (bridge30kBtn) {
         bridge30kBtn.addEventListener('click', () => setEraScope('30k', { scrollToTop: true }));
       }
-      const toggleBtn = root.querySelector('#primer-parallel-toggle');
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => setShowParallelTracks(!state.showParallelTracks));
+      const cat40Btn = root.querySelector('#primer-40k-catalog-btn');
+      if (cat40Btn) {
+        cat40Btn.addEventListener('click', () => {
+          recordNavOrigin('Reading Paths (40K)', '阅读路线（40K）');
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+          state.era = 'all';
+          state.scopeMode = 'all';
+          state.tableSubTab = 'books';
+          state.tableSeriesFilter = null;
+          state.tableAuthorFilter = null;
+          syncEraSelectOptions();
+          switchTab('table');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
       }
+      root.querySelectorAll('[data-open-40k-phase-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.getAttribute('data-open-40k-phase-tab');
+          const phId = btn.getAttribute('data-open-40k-phase-id');
+          recordNavOrigin('Reading Paths (40K)', '阅读路线（40K）');
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+          state.era = phId;
+          state.scopeMode = 'all';
+          state.tableSubTab = 'books';
+          state.tableSeriesFilter = null;
+          state.tableAuthorFilter = null;
+          syncEraSelectOptions();
+          switchTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
       root.querySelectorAll('[data-primer-spine-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.primerSpineMode = btn.getAttribute('data-primer-spine-mode') === 'chrono8' ? 'chrono8' : 'author';
+          const next = btn.getAttribute('data-primer-spine-mode');
+          state.primerSpineMode = next === 'phases' ? 'phases' : 'setting';
+          state.primerBraidEvent = 'all';
+          state.primerFactionFilter = 'all';
           renderM42CoreSpineSection();
+        });
+      });
+      root.querySelectorAll('[data-primer-faction]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fk = btn.getAttribute('data-primer-faction') || 'all';
+          state.primerFactionFilter = (state.primerFactionFilter === fk && fk !== 'all') ? 'all' : fk;
+          const parOnly = spineMode === 'setting' ? [] : ['spears', 'necrons', 'tyranids'];
+          if (parOnly.includes(state.primerFactionFilter) && !state.showParallelTracks) {
+            state.showParallelTracks = true;
+          }
+          renderM42CoreSpineSection();
+          if (state.primerFactionFilter !== 'all') {
+            requestAnimationFrame(() => {
+              const target = root.querySelector(`[data-faction-anchor="${state.primerFactionFilter}"]`);
+              if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                pulseElement(target);
+              }
+            });
+          }
+        });
+      });
+      const activateBraidNode = (el) => {
+        const bid = el.getAttribute('data-braid-book');
+        const oid = el.getAttribute('data-braid-omni');
+        if (!bid && !oid) return;
+        const targetSel = el.getAttribute('data-braid-target') || (bid ? `#m42-card-${bid}` : '');
+        const scrollEl = targetSel ? (root.querySelector(targetSel) || (bid ? root.querySelector(`#m42-card-${bid}`) : null)) : null;
+        if (scrollEl) {
+          scrollEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          pulseElement(scrollEl);
+        }
+        if (oid && OMNI_MAP[oid]) {
+          state.pinnedOmniId = oid;
+          state.selectedFactionGuideId = null;
+          state.pathTargetId = null;
+          state.selectedId = null;
+          state.drawerOpen = true;
+          lastDrawerKey = null;
+          openDetailDrawer();
+          renderInspector();
+          syncDrawerDom();
+        } else if (bid && BOOK_MAP[bid]) {
+          state.pinnedOmniId = null;
+          state.selectedFactionGuideId = null;
+          state.pathTargetId = null;
+          state.selectedId = bid;
+          state.drawerOpen = true;
+          lastDrawerKey = null;
+          openDetailDrawer();
+          renderInspector();
+          syncDrawerDom();
+        }
+      };
+      root.querySelectorAll('[data-braid-event]').forEach(el => {
+        const toggleEv = (ev) => {
+          ev.stopPropagation();
+          const eid = el.getAttribute('data-braid-event') || 'all';
+          state.primerBraidEvent = state.primerBraidEvent === eid ? 'all' : eid;
+          renderM42CoreSpineSection();
+        };
+        el.addEventListener('click', toggleEv);
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleEv(ev); }
+        });
+      });
+      root.querySelectorAll('[data-braid-book]').forEach(el => {
+        el.addEventListener('click', (ev) => { ev.stopPropagation(); activateBraidNode(el); });
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); activateBraidNode(el); }
+        });
+      });
+      root.querySelectorAll('[data-m42-omni]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oid = btn.getAttribute('data-m42-omni');
+          if (!oid || !OMNI_MAP[oid]) return;
+          state.pinnedOmniId = oid;
+          state.selectedId = null;
+          state.drawerOpen = true;
+          lastDrawerKey = null;
+          openDetailDrawer();
+          renderInspector();
+          syncDrawerDom();
+        });
+      });
+      root.querySelectorAll('[data-braid-bridge="dof-series"]').forEach(el => {
+        const openDofCatalog = (ev) => {
+          ev.stopPropagation();
+          recordNavOrigin('Reading Paths', '阅读路线');
+          state.tableSubTab = 'books';
+          if (state.eraScope === '30k') state.eraScope = '40k';
+          state.scopeMode = 'all';
+          state.era = 'all';
+          state.track = 'all';
+          state.format = 'all';
+          state.formats = new Set(ALL_FORMATS);
+          state.entryOnly = false;
+          state.cueFilter = 'all';
+          state.tableAuthorFilter = null;
+          state.tableAuthorFilterNotice = null;
+          state.tableSeriesFilter = 'Dawn of Fire';
+          state.tableGwFilter = 'all';
+          state.tableParallelFilter = 'all';
+          state.activeFactionGuideId = null;
+          state.search = '';
+          const si = document.getElementById('search-input');
+          if (si) si.value = '';
+          state.drawerOpen = false;
+          syncEraSelectOptions();
+          switchTab('table', { fromHash: true });
+          syncAuthorsUrl(false);
+          updateAllViews();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        el.addEventListener('click', openDofCatalog);
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDofCatalog(ev); }
         });
       });
       root.querySelectorAll('[data-m42-expand-parallel]').forEach(btn => {
@@ -11251,34 +12172,37 @@
     }
 
     const PATH_CATEGORY_MAP = {
-      'newcomer': 'starter',
       'inquisition-noir-saga': 'starter',
-      'indomitus': 'm42',
-      'cawl-blackstone-arc': 'm42',
-      'terra-and-nihilus': 'm42',
-      'heresy-spine': '30k',
-      'scouring-bridge': '30k',
-      'chaos-long-war': 'faction',
-      'xenos-perspectives': 'faction',
-      'black-templars-crusade': 'faction'
+      'gaunts-ghosts-abnett': 'starter',
+      'night-lords-adb': 'starter',
+      'haley-m42-arc': 'm42',
+      'wraight-terra-arc': 'm42',
+      'brooks-non-sanctus': 'm42',
+      'fabius-bile-reynolds': 'acclaimed',
+      'dark-coil-fehervari': 'acclaimed',
+      'adb-heresy-arc': '30k',
+      'wraight-scars-30k': '30k',
+      'abnett-heresy-arc': '30k',
+      'french-siege-30k': '30k'
     };
     const PATH_SHORT_TAGLINES = {
-      'newcomer': ['5 flavors of 40K — zero homework required.', '5 种代表性风味，零门槛入门。'],
-      'heresy-spine': ['64-book Heresy condensed to 10 key milestones.', '将 64 部荷鲁斯之乱浓缩为 10 个核心节点。'],
-      'scouring-bridge': ['From Siege aftermath straight into the Long War.', '从围城余波一路衔接到漫长战争。'],
-      'indomitus': ['Modern M42 plot from Cadia to Lion El’Jonson.', '从卡迪亚到莱昂归来的现代 M42 主线。'],
-      'cawl-blackstone-arc': ['Cawl’s direct sequel chain to Archmagos.', '考尔通往《大贤者》的直连续作链。'],
-      'chaos-long-war': ['10,000 years of betrayal from the traitor side.', '从叛军视角横跨一万年的漫长战争。'],
-      'xenos-perspectives': ['Necrons, Aeldari, Orks & T’au beyond the Imperium.', '帝国之外的死灵、灵族、欧克与钛帝国。'],
-      'inquisition-noir-saga': ['Abnett’s noir trilogy linking to the King in Yellow.', '阿布内特的黑色侦探三部曲。'],
-      'black-templars-crusade': ['Helsreach through modern Indomitus crusades.', '从赫尔斯里奇到现代不屈远征。'],
-      'terra-and-nihilus': ['Golden Throne intrigue vs. darkened Nihilus survival.', '黄金王座阴谋与暗黑帝国求生双线。']
+      'inquisition-noir-saga': ['Noir detective thriller to the King in Yellow — one voice.', '从黑色侦探悬疑一路通向黄衣之王。'],
+      'gaunts-ghosts-abnett': ['“Band of Brothers” in 40K — zero homework needed.', '战锤版兄弟连，零前置门槛。'],
+      'night-lords-adb': ['Community #1 Chaos Space Marine trilogy.', '社区公认第一混沌星际战士三部曲。'],
+      'haley-m42-arc': ['Baal → Dark Imperium → Belisarius Cawl in one voice.', '巴尔 → 黑暗帝国 → 考尔一线直通。'],
+      'wraight-terra-arc': ['Holy Terra politics into the Death Guard duology.', '泰拉权谋衔接《寂静领主》双部曲。'],
+      'brooks-non-sanctus': ['Orks, Alpha Legion #1–2, Red Corsairs & The Lion.', '欧克、阿尔法 #1–2、猩红海盗与狮王。'],
+      'fabius-bile-reynolds': ['Cult-classic Chaos mad-scientist character trilogy.', '口碑极佳的混沌科学家三部曲。'],
+      'dark-coil-fehervari': ['Surreal cosmic horror in Fehervari’s interconnected coil.', '费赫瓦里独一档的心理恐怖谱系。'],
+      'adb-heresy-arc': ['Highest-rated Heresy author run: fall to Eternity Gate.', '公认最强荷鲁斯之乱单作者弧线。'],
+      'wraight-scars-30k': ['White Scars redemption arc straight into The Scouring.', '白色疤痕封神弧线直通《大清洗》。'],
+      'abnett-heresy-arc': ['Opening triumph, Calth, Saturnine & the finale.', '开篇、卡尔斯、《土星》与终局。'],
+      'french-siege-30k': ['Espionage, Dorn’s defenses, Solar War & Scouring.', '谍战、泰拉防线、太阳战争与大清洗。']
     };
 
     function renderReadingPaths() {
       renderM42CoreSpineSection();
       const curScope = state.eraScope || '40k';
-      const curCat = state.primerPathFilter || 'all';
       const eraPaths = READING_PATHS.filter(p => {
         const cnt30 = p.books.filter(bid => BOOK_MAP[bid] && is30kPrequelBook(BOOK_MAP[bid])).length;
         const cnt40 = p.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid])).length;
@@ -11286,20 +12210,25 @@
         if (curScope === '30k') return cnt30 > 0;
         return cnt40 > cnt30;
       });
-      const filterBar = document.getElementById('primer-path-filter-bar');
       const filterDefs = [
         { id: 'all', en: 'All', zh: '全部' },
-        { id: 'starter', en: 'Starter', zh: '入门' },
+        { id: 'starter', en: 'Starter', zh: '入门首选' },
         { id: 'm42', en: 'M42', zh: 'M42 主线' },
-        { id: '30k', en: '30K', zh: '30K 前传' },
-        { id: 'faction', en: 'Faction', zh: '阵营视角' }
+        { id: 'acclaimed', en: 'Top Rated', zh: '高口碑佳作' },
+        { id: '30k', en: '30K', zh: '30K 前传' }
       ];
+      let curCat = state.primerPathFilter || 'all';
+      if (curCat !== 'all' && !eraPaths.some(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === curCat)) {
+        curCat = 'all';
+        state.primerPathFilter = 'all';
+      }
+      const filterBar = document.getElementById('primer-path-filter-bar');
       const pathsToShow = curCat === 'all'
         ? eraPaths
-        : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'faction') === curCat);
+        : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === curCat);
       if (filterBar) {
         filterBar.innerHTML = filterDefs.map(fd => {
-          const cnt = fd.id === 'all' ? eraPaths.length : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'faction') === fd.id).length;
+          const cnt = fd.id === 'all' ? eraPaths.length : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === fd.id).length;
           if (fd.id !== 'all' && cnt === 0) return '';
           const act = curCat === fd.id;
           return `<button type="button" data-path-cat="${fd.id}" aria-pressed="${act}" class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${act ? 'bg-[var(--primary)] text-white border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">${isZh() ? fd.zh : fd.en} <span class="font-mono tabular-nums opacity-75">${cnt}</span></button>`;
@@ -11317,10 +12246,10 @@
       const heading = document.getElementById('primer-paths-heading');
       if (heading) {
         heading.textContent = curScope === '30k'
-          ? (isZh() ? `${pathsToShow.length} 条 30K 前传路线` : `${pathsToShow.length} 30K Reading Paths`)
+          ? (isZh() ? `${pathsToShow.length} 条 30K 同作者路线` : `${pathsToShow.length} 30K Author-Led Paths`)
           : (curScope === '40k'
-            ? (isZh() ? `${pathsToShow.length} 条 40K 精选路线` : `${pathsToShow.length} 40K Reading Paths`)
-            : (isZh() ? `${pathsToShow.length} 条精选路线` : `${pathsToShow.length} Curated Reading Paths`));
+            ? (isZh() ? `${pathsToShow.length} 条 40K 同作者路线` : `${pathsToShow.length} 40K Reading Paths`)
+            : (isZh() ? `${pathsToShow.length} 条同作者精选路线` : `${pathsToShow.length} Curated Author Paths`));
       }
       const container = document.getElementById('reading-paths-grid');
       const cardsMarkup = pathsToShow.map(rawPath => {
@@ -11334,6 +12263,9 @@
         const lastBookId = displayBooks[displayBooks.length - 1] || rawPath.books[rawPath.books.length - 1];
         const tagPair = PATH_SHORT_TAGLINES[rawPath.id];
         const shortDesc = tagPair ? (isZh() ? tagPair[1] : tagPair[0]) : path.desc;
+        const ratingMeta = rawPath.ratingSource
+          ? `<div class="text-[10.5px] font-medium text-[var(--muted-foreground)] flex items-center gap-1.5"><span style="color: var(--warning);">★</span><span>${ui('Reader-rated:', '读者口碑：')} ${escapeHtml(rawPath.ratingSource)}</span></div>`
+          : '';
         return `
         <div id="guide-path-${escapeHtml(path.id)}" data-guide-path="${escapeHtml(path.id)}" class="bg-[var(--content)] rounded-xl p-3.5 border border-[var(--card-border)] flex flex-col justify-between gap-3 transition-colors">
           <div class="space-y-1.5">
@@ -11344,6 +12276,7 @@
               </span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] leading-snug" title="${escapeHtml(path.desc)}">${escapeHtml(shortDesc)}</p>
+            ${ratingMeta}
             ${hidden30Books.length ? `
               <button type="button" data-path-jump-30k="${escapeHtml(hidden30Books[0])}" class="cross-era-pill">
                 <span>↶</span>
@@ -14805,7 +15738,9 @@
         ` : ''
       ].filter(Boolean).join('');
 
-      const loreImpactText = (typeof b.loreImpact === 'string' && b.loreImpact.trim()) ? b.loreImpact.trim() : '';
+      const loreImpactText = (isZh() && typeof b.zhLoreImpact === 'string' && b.zhLoreImpact.trim())
+        ? b.zhLoreImpact.trim()
+        : ((typeof b.loreImpact === 'string' && b.loreImpact.trim()) ? b.loreImpact.trim() : '');
       const prevCrossPill = renderCrossEraLinkPillsHtml(hiddenPrevEdges, 'in');
       const nextCrossPill = renderCrossEraLinkPillsHtml(hiddenNextEdges, 'out');
       const prevHtml = [renderConnList(prevEdges, 'from', '←'), prevCrossPill ? `<div class="pt-1">${prevCrossPill}</div>` : ''].filter(Boolean).join('');
@@ -17365,6 +18300,7 @@
         state.activeVibeGlowId = null;
         state.tableAuthorFilter = null;
         state.tableAuthorFilterNotice = null;
+        state.tableSeriesFilter = null;
         state.tableParallelFilter = 'all';
         state.showParallelTracks = false;
         state.factionBackId = null;
@@ -17427,7 +18363,7 @@
         // Always close table overflow popovers on outside click
         document.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
         // If user clicked blank space (not inside drawer, cards, rows, or interactive controls), close drawer/highlight
-        const clickedInteractive = ev.target.closest('#detail-drawer, #cmd-palette-backdrop, #lore-scope-bar, #map-timeline-bar, #active-faction-banner, #starter-mode-toggle, #graph-fg-toolbar, #primer-fg-toolbar, .faction-card, .mood-card, .book-card, .omni-card, .tier-card, .map-node-group, .map-book-card, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
+        const clickedInteractive = ev.target.closest('#detail-drawer, #cmd-palette-backdrop, #lore-scope-bar, #map-timeline-bar, #active-faction-banner, #starter-mode-toggle, #graph-fg-toolbar, #primer-fg-toolbar, .faction-card, .mood-card, .book-card, .omni-card, .tier-card, .map-node-group, .map-book-card, .m42-braid-node, .m42-braid-bridge-btn, .m42-braid-event-btn, .story-web-node, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
         if (!clickedInteractive && (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.selectedFactionGuideId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId))) {
           closeDetailDrawer();
         }
@@ -17723,7 +18659,7 @@
       zhLabel: '设计与开发',
       name: 'JIN',
       href: null,                      // Optional: internal path or external https:// URL
-      version: 'v0.06',
+      version: 'v0.07',
       builtWith: 'Built with Antigravity',
       zhBuiltWith: '由 Antigravity 辅助构建',
       year: '© 2026',

@@ -142,7 +142,7 @@ window.MAJOR_SHIFTS_DATA = {
           zhLabel: '荷鲁斯之乱精华主线',
           note: '10 highest-impact milestones to The End and the Death',
           zhNote: '浓缩至《终焉与死亡》的 10 部核心里程碑',
-          jump: { view: 'graph', path: 'heresy-spine' }
+          jump: { view: 'graph', path: 'abnett-heresy-arc' }
         },
         fullEra: {
           label: 'Full Era 2 (M31)',
@@ -266,7 +266,7 @@ window.MAJOR_SHIFTS_DATA = {
           zhLabel: '现代 40K / 不屈纪元主线',
           note: '9-book spine from Cadia & Terra through Plague Wars',
           zhNote: '从卡迪亚与泰拉直抵瘟疫战争的 9 部现代主线',
-          jump: { view: 'graph', path: 'indomitus' }
+          jump: { view: 'graph', path: 'haley-m42-arc' }
         },
         fullEra: {
           label: 'Full Era 6 (Early M42)',

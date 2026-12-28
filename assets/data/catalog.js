@@ -265,9 +265,9 @@ window.W40K_CATALOG = {
       {"id":"realm-of-silence","order":45,"era":"era7","track":"chaos","format":"Novel","title":"Realm of Silence","series":"The Lords of Silence #2","author":"Chris Wraight","pubYear":"2026","pubYearNum":2026,"inUniverseDate":"~M42 (Era Indomitus)","entryPoint":false,"loreRole":["standalone"],"factions":["Death Guard","Imperium"],"keyEvent":"Vorx’s Plague Domain on Sabatine","synopsis":"Returning to Warlord Vorx and his ambitious lieutenant Dragan, Chris Wraight continues the chronicle of the Lords of Silence as they defend and expand their festering domain in the Era Indomitus.","loreSignificance":"Direct sequel to The Lords of Silence, deepening the modern M42 Chaos Space Marine perspective under Nurgle’s blessing.","faction":"death-guard","year":2026,"scope":"~304–337p","entryStatus":"The Lords of Silence #2","prerequisites":["lords-of-silence"],"availability":"Hardback / Ebook & Audio","mapAnchors":["eye-of-terror"]},
       {"id":"mark-of-faith","order":44.5,"era":"era6","track":"inquisition","secondaryTracks":["chaos"],"format":"Novel","title":"Mark of Faith","series":"Adepta Sororitas (Standalone)","author":"Rachel Harrison","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"~Early M42","entryPoint":true,"loreRole":["entry"],"factions":["Adepta Sororitas","Inquisition","Chaos"],"keyEvent":"Faith Tested Beyond the Great Rift","synopsis":"Sister Superior Evangeline crosses into the terror of the Great Rift alongside an Inquisitor seeking a miraculous shield-relic—and questioning her own devotion.","loreSignificance":"Widely hailed as the standout modern Adepta Sororitas novel of Era Indomitus.","faction":"adepta-sororitas","year":2019,"scope":"~368p","entryStatus":"Adepta Sororitas (Standalone) · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["nihilus-veil"]},
       {"id":"redeemer","order":45,"era":"era6","track":"military","format":"Short Story","title":"Redeemer (Short Story)","series":"Lords of Blood / Blood Angels","author":"Guy Haley","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"~000 – 001.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Blood Angels","Astra Militarum"],"keyEvent":"Astorath Hunts the Black Rage on Asque","synopsis":"High Chaplain Astorath the Grim—Redeemer of the Lost—descends upon the war-torn world of Asque to deliver the Emperor's peace to a Blood Angel consumed by the Black Rage.","loreSignificance":"A sharp, atmospheric vignette bridging The Devastation of Baal into Astorath: Angel of Mercy and illustrating the tragic burden of the Blood Angels' genetic curse.","faction":"blood-angels","year":2019,"entryStatus":"Lords of Blood / Blood Angels","prerequisites":["devastation-of-baal"],"availability":"Lords of Blood / Ebook & Audio","mapAnchors":["baal"]},
-      {"id":"avenging-son","order":46,"era":"era6","track":"core","format":"Novel","title":"Avenging Son","series":"Dawn of Fire #1","author":"Guy Haley","pubYear":"2020","pubYearNum":2020,"inUniverseDate":"~001.M42","entryPoint":true,"loreRole":["core","entry"],"factions":["Ultramarines","Primaris Marines","Imperium","Black Legion"],"keyEvent":"Launch of the Indomitus Crusade","synopsis":"Resurrected Primarch Roboute Guilliman confronts the bureaucratic nightmare of M42 Terra, unveils Belisarius Cawl's Primaris Marines, and launches the galaxy-spanning Indomitus Crusade.","loreSignificance":"Official starting point of the main Era Indomitus storyline, establishing the fleets, heroes, and conflicts of modern 40k.","faction":"ultramarines","year":2020,"scope":"~525p / 13h 46m audio","entryStatus":"Series #1 · Dawn of Fire","prerequisites":["fall-of-cadia"],"availability":"Paperback / Ebook & Audio (Vol I Omnibus Upcoming)","povFactions":["Ultramarines","Primaris Marines","Imperium"],"antagonists":["Black Legion"],"vibeTags":["Macro Politics","Military Crusade","Modern Reset"],"loreImpact":"Launches the Indomitus Crusade, rolls out Cawl's Primaris Marines, and sets up the core heroes and fronts of modern M42 40k.","mapAnchors":["macragge","terra"],"hook":"Resurrected Primarch Roboute Guilliman confronts the crumbling bureaucracy of M42 Terra, unveils Belisarius Cawl's Primaris Marines, and launches the Indomitus Crusade."},
-      {"id":"the-gate-of-bones","order":46.1,"era":"era6","track":"core","secondaryTracks":["chaos"],"format":"Novel","title":"The Gate of Bones","series":"Dawn of Fire #2 (Crusade of Vengeance)","author":"Andy Clark","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~002.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Custodes","Adepta Sororitas","Iron Warriors","Word Bearers"],"keyEvent":"Battle for the Shrine World of Gathalamor","synopsis":"Indomitus Crusade forces—including Custodes, Sisters of Battle, and Mordian Guard—storm the Chaos-held cardinal world of Gathalamor to stop Iron Warriors and Word Bearers from unlocking a weapon against the Emperor.","loreSignificance":"Second novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus); showcases early Indomitus Crusade combined-arms warfare.","faction":"custodes-terra","year":2021,"scope":"~384p","entryStatus":"Dawn of Fire #2 (Crusade of Vengeance)","prerequisites":["avenging-son"],"availability":"Dawn of Fire / Ebook & Audio (Omni Upcoming)","mapAnchors":["macragge"]},
-      {"id":"the-wolftime","order":46.2,"era":"era6","track":"core","secondaryTracks":["military"],"format":"Novel","title":"The Wolftime","series":"Dawn of Fire #3 (Crusade of Vengeance)","author":"Gav Thorpe","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~003.M42","entryPoint":false,"loreRole":["core"],"factions":["Space Wolves","Primaris Marines","Orks","Ultramarines"],"keyEvent":"Logan Grimnar & the Space Wolves Accept Primaris Marines","synopsis":"As Ghazghkull's Waaagh! looms, Roboute Guilliman arrives at Fenris offering Primaris reinforcements—forcing the proud, suspicious Space Wolves to decide whether to accept outsiders or die.","loreSignificance":"Third novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus); resolves the ideological tension between Firstborn Chapters and Primaris Marines.","faction":"space-wolves","year":2021,"scope":"~368p","entryStatus":"Dawn of Fire #3 (Crusade of Vengeance)","prerequisites":["the-gate-of-bones"],"availability":"Dawn of Fire / Ebook & Audio (Omni Upcoming)","mapAnchors":["fenris"]},
+      {"id":"avenging-son","order":46,"era":"era6","track":"core","format":"Novel","title":"Avenging Son","series":"Dawn of Fire #1 (Crusade of Vengeance)","author":"Guy Haley","pubYear":"2020","pubYearNum":2020,"inUniverseDate":"~001.M42","entryPoint":true,"loreRole":["core","entry"],"factions":["Ultramarines","Primaris Marines","Imperium","Black Legion"],"keyEvent":"Launch of the Indomitus Crusade","synopsis":"Resurrected Primarch Roboute Guilliman confronts the bureaucratic nightmare of M42 Terra, unveils Belisarius Cawl's Primaris Marines, and launches the galaxy-spanning Indomitus Crusade.","loreSignificance":"First novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus) and official starting point of the main Era Indomitus storyline, establishing the fleets, heroes, and conflicts of modern 40k.","faction":"ultramarines","year":2020,"scope":"~525p / 13h 46m audio","entryStatus":"Dawn of Fire #1 (Crusade of Vengeance)","prerequisites":["fall-of-cadia"],"availability":"Crusade of Vengeance Omnibus / Ebook & Audio","povFactions":["Ultramarines","Primaris Marines","Imperium"],"antagonists":["Black Legion"],"vibeTags":["Macro Politics","Military Crusade","Modern Reset"],"loreImpact":"Launches the Indomitus Crusade, rolls out Cawl's Primaris Marines, and sets up the core heroes and fronts of modern M42 40k.","mapAnchors":["macragge","terra"],"hook":"Resurrected Primarch Roboute Guilliman confronts the crumbling bureaucracy of M42 Terra, unveils Belisarius Cawl's Primaris Marines, and launches the Indomitus Crusade."},
+      {"id":"the-gate-of-bones","order":46.1,"era":"era6","track":"core","secondaryTracks":["chaos"],"format":"Novel","title":"The Gate of Bones","series":"Dawn of Fire #2 (Crusade of Vengeance)","author":"Andy Clark","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~002.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Custodes","Adepta Sororitas","Iron Warriors","Word Bearers"],"keyEvent":"Battle for the Shrine World of Gathalamor","synopsis":"Indomitus Crusade forces—including Custodes, Sisters of Battle, and Mordian Guard—storm the Chaos-held cardinal world of Gathalamor to stop Iron Warriors and Word Bearers from unlocking a weapon against the Emperor.","loreSignificance":"Second novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus); showcases early Indomitus Crusade combined-arms warfare.","faction":"custodes-terra","year":2021,"scope":"~384p","entryStatus":"Dawn of Fire #2 (Crusade of Vengeance)","prerequisites":["avenging-son"],"availability":"Crusade of Vengeance Omnibus / Ebook & Audio","mapAnchors":["macragge"]},
+      {"id":"the-wolftime","order":46.2,"era":"era6","track":"core","secondaryTracks":["military"],"format":"Novel","title":"The Wolftime","series":"Dawn of Fire #3 (Crusade of Vengeance)","author":"Gav Thorpe","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~003.M42","entryPoint":false,"loreRole":["core"],"factions":["Space Wolves","Primaris Marines","Orks","Ultramarines"],"keyEvent":"Logan Grimnar & the Space Wolves Accept Primaris Marines","synopsis":"As Ghazghkull's Waaagh! looms, Roboute Guilliman arrives at Fenris offering Primaris reinforcements—forcing the proud, suspicious Space Wolves to decide whether to accept outsiders or die.","loreSignificance":"Third novel in Dawn of Fire: Crusade of Vengeance (Vol I Omnibus); resolves the ideological tension between Firstborn Chapters and Primaris Marines.","faction":"space-wolves","year":2021,"scope":"~368p","entryStatus":"Dawn of Fire #3 (Crusade of Vengeance)","prerequisites":["the-gate-of-bones"],"availability":"Crusade of Vengeance Omnibus / Ebook & Audio","mapAnchors":["fenris"]},
       {"id":"throne-of-light","faction":"ultramarines","secondaryFactions":["black-templars","word-bearers"],"order":46.3,"era":"era6","track":"core","secondaryTracks":["chaos"],"format":"Novel","title":"Throne of Light","series":"Dawn of Fire #4","author":"Guy Haley","pubYear":"2022","pubYearNum":2022,"inUniverseDate":"~004 – 006.M42","entryPoint":false,"loreRole":["core"],"factions":["Ultramarines","Black Templars","Word Bearers"],"keyEvent":"The Star Child & Kor Phaeron's Shadow War","synopsis":"A fleet of Indomitus Crusaders intercepts a mysterious psychic prophecy concerning the \"Star Child\" while Kor Phaeron plots to extinguish Terra's hope.","loreSignificance":"Reintroduces the legendary Star Child lore directly into modern M42 canon.","year":2022,"scope":"~368p","entryStatus":"Dawn of Fire #4","prerequisites":["the-wolftime"],"availability":"Paperback / Ebook & Audio","mapAnchors":["macragge","terra"]},
       {"id":"the-iron-kingdom","faction":"imperial-knights","secondaryFactions":["black-templars","astra-militarum"],"order":46.4,"era":"era6","track":"core","secondaryTracks":["military"],"format":"Novel","title":"The Iron Kingdom","series":"Dawn of Fire #5","author":"Nick Kyme","pubYear":"2023","pubYearNum":2023,"inUniverseDate":"~006 – 008.M42","entryPoint":false,"loreRole":["core"],"factions":["Imperial Knights","Black Templars","Astra Militarum"],"keyEvent":"Civil Strife on Knight World Kamidar","synopsis":"Starved by the Great Rift, proud Knight World Kamidar threatens to defy the Indomitus Crusade, forcing Battle Group Praxis into a tragic political standoff.","loreSignificance":"Major spotlight on Imperial Knight houses inside the Indomitus Crusade.","year":2023,"scope":"~480p","entryStatus":"Dawn of Fire #5","prerequisites":["throne-of-light"],"availability":"Paperback / Ebook & Audio","mapAnchors":["macragge"]},
       {"id":"the-martyrs-tomb","faction":"adepta-sororitas","secondaryFactions":["black-templars","death-guard"],"order":46.5,"era":"era6","track":"core","secondaryTracks":["inquisition","chaos"],"format":"Novel","title":"The Martyr's Tomb","series":"Dawn of Fire #6","author":"Marc Collins","pubYear":"2023","pubYearNum":2023,"inUniverseDate":"~008 – 009.M42","entryPoint":false,"loreRole":["core"],"factions":["Adepta Sororitas","Black Templars","Death Guard"],"keyEvent":"Siege of Saint's World Vespero","synopsis":"Sisters of Battle and Crusaders defend a vital beacon-world from a relentless Death Guard assault while faith itself becomes a weapon.","loreSignificance":"Explores the surge of Imperial miracles during the Indomitus Crusade.","year":2023,"scope":"~368p","entryStatus":"Dawn of Fire #6","prerequisites":["the-iron-kingdom"],"availability":"Paperback / Ebook & Audio","mapAnchors":["macragge"]},
@@ -318,9 +318,9 @@ window.W40K_CATALOG = {
       {"id":"the-swords-of-calth","order":55.2,"era":"era7","track":"military","secondaryTracks":["xenos"],"format":"Novel","title":"The Swords of Calth","series":"Ultramarines #7","author":"Graham McNeill","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Ultramarines (Primaris)","Necrons"],"keyEvent":"Primaris Uriel Ventris Faces the Necrons of Sycorax","synopsis":"Having crossed the Rubicon Primaris, Captain Uriel Ventris leads the 4th Company against an awakening Necron dynasty on a dead Imperial world.","loreSignificance":"Brings the classic Uriel Ventris Ultramarines series squarely into Era Indomitus.","faction":"ultramarines","year":2021,"entryStatus":"Ultramarines #7","prerequisites":["the-chapters-due"],"availability":"Paperback / Ebook & Audio","mapAnchors":["macragge"],"scope":"~228p"},
       {"id":"ahriman-eternal","order":55.4,"era":"era7","track":"chaos","secondaryTracks":["xenos"],"format":"Novel","title":"Ahriman: Eternal","series":"Ahriman #4","author":"John French","pubYear":"2022","pubYearNum":2022,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Thousand Sons","Necrons","Tzeentch"],"keyEvent":"Ahriman Targets Necron Chronomancy","synopsis":"Realizing conventional sorcery failed to undo the Rubric, Ahriman infiltrates a Necron tomb world to steal the ancient Key of Infinity.","loreSignificance":"Advances the Ahriman saga into modern M42 against Necron time-tech.","faction":"thousand-sons","year":2022,"scope":"~261–300p","entryStatus":"Ahriman #4","prerequisites":["ahriman-unchanged"],"availability":"Paperback / Ebook & Audio","mapAnchors":["eye-of-terror"]},
       {"id":"ahriman-undying","order":55.5,"era":"era7","track":"chaos","secondaryTracks":["xenos"],"format":"Novel","title":"Ahriman: Undying","series":"Ahriman #5","author":"John French","pubYear":"2024","pubYearNum":2024,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Thousand Sons","Necrons","Tzeentch"],"keyEvent":"The Pyrodomon Threatens Reality","synopsis":"The stolen Necron Key triggers a creeping psychic curse turning Thousand Sons sorcerers against time itself as Ahriman faces his greatest gamble.","loreSignificance":"Latest novel in John French's long-running Ahriman series.","faction":"thousand-sons","year":2024,"scope":"~350–368p","entryStatus":"Ahriman #5","prerequisites":["ahriman-eternal"],"availability":"Paperback / Ebook & Audio","mapAnchors":["eye-of-terror"]},
-      {"id":"cawl-great-work","faction":"adeptus-mechanicus","subFaction":"Scythes of the Emperor","slug":"the-great-work","order":56,"era":"era7","eraRank":4020,"track":"inquisition","format":"Novel","title":"Belisarius Cawl: The Great Work","series":"Belisarius Cawl #1","author":"Guy Haley","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Scythes of the Emperor","Necrons","Tyranids"],"keyEvent":"Cawl Investigates the Dead World of Sotha & the Pharos","synopsis":"Following the Plague Wars in Ultramar, 10,000-year-old Archmagos Belisarius Cawl leads the surviving Scythes of the Emperor back to ruined Sotha to unlock the ancient Necron Pharos beneath Mount Pharos.","loreSignificance":"Unpacks Cawl's ancient origins, the Primaris creation process, and his audacious plan to seal the Great Rift with Necron blackstone.","year":2019,"scope":"~416p","entryStatus":"Belisarius Cawl #1","prerequisites":["godblight"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus","macragge"]},
-      {"id":"genefather","faction":"adeptus-mechanicus","secondaryFactions":["fabius-bile"],"slug":"genefather","order":56.2,"era":"era7","eraRank":4030,"track":"inquisition","secondaryTracks":["chaos"],"format":"Novel","title":"Genefather","series":"Belisarius Cawl #2","author":"Guy Haley","pubYear":"2023","pubYearNum":2023,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Fabius Bile","Imperium","Chaos"],"keyEvent":"Cawl Convenes a Conclave as Fabius Bile Strikes for Alpha Primus","synopsis":"Archmagos Belisarius Cawl summons Imperial scholars to debate his plan to close the Great Rift, drawing the attention of Chaos geneticist Fabius Bile, who seeks to steal the secrets of Cawl's prototype Primaris warrior Alpha Primus.","loreSignificance":"Pits the Imperium's greatest innovator against Chaos's master flesh-sculptor while escalating Cawl's blackstone project.","year":2023,"scope":"~352p","entryStatus":"Belisarius Cawl #2","prerequisites":["cawl-great-work"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus"]},
-      {"id":"archmagos","slug":"archmagos","order":56.4,"era":"era7","eraRank":4040,"track":"inquisition","format":"Novel","title":"Belisarius Cawl: Archmagos","series":"Belisarius Cawl #3","author":"Guy Haley","pubYear":"2025","pubYearNum":2025,"inUniverseDate":"~013+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Imperium","Chaos","Necrons"],"keyEvent":"Cawl Advances His Blackstone Quest Amidst Dark Mechanicum Interference","synopsis":"With the galaxy fracturing further in Era Indomitus, Archmagos Belisarius Cawl pushes his blackstone research into perilous new territory as rival Mechanicus factions and dark powers converge on his expedition.","loreSignificance":"Directly continues Cawl's post-Genefather blackstone arc and deepens the Imperium's technological struggle in M42.","faction":"adeptus-mechanicus","year":2025,"scope":"~384p","entryStatus":"Belisarius Cawl #3","prerequisites":["genefather"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus"]},
+      {"id":"cawl-great-work","faction":"adeptus-mechanicus","subFaction":"Scythes of the Emperor","slug":"the-great-work","order":56,"era":"era7","eraRank":4020,"track":"inquisition","format":"Novel","title":"Belisarius Cawl: The Great Work","series":"Belisarius Cawl #1","author":"Guy Haley","pubYear":"2019","pubYearNum":2019,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Scythes of the Emperor","Necrons","Tyranids"],"keyEvent":"Cawl Investigates the Dead World of Sotha & the Pharos","synopsis":"Following the Plague Wars in Ultramar, 10,000-year-old Archmagos Belisarius Cawl leads the surviving Scythes of the Emperor back to ruined Sotha to unlock the ancient Necron Pharos beneath Mount Pharos.","loreSignificance":"Unpacks Cawl's ancient origins, the Primaris creation process, and his audacious plan to seal the Great Rift with Necron blackstone.","loreImpact":"Unpacks Cawl's origins and blackstone plan to seal the Great Rift. Reading timing: Belisarius Cawl's arc (The Great Work → Genefather → Archmagos) runs parallel to and after Dark Imperium rather than strictly requiring The Silent King as a prerequisite.","zhLoreImpact":"揭开考尔起源与黑石封闭大裂隙计划。阅读顺序：考尔三部曲（《伟大工程》→《基因之父》→《大贤者》）与《黑暗帝国》并行并承接其后，无需严格先读《寂静王》。","year":2019,"scope":"~416p","entryStatus":"Belisarius Cawl #1","prerequisites":["godblight"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus","macragge"]},
+      {"id":"genefather","faction":"adeptus-mechanicus","secondaryFactions":["fabius-bile"],"slug":"genefather","order":56.2,"era":"era7","eraRank":4030,"track":"inquisition","secondaryTracks":["chaos"],"format":"Novel","title":"Genefather","series":"Belisarius Cawl #2","author":"Guy Haley","pubYear":"2023","pubYearNum":2023,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Fabius Bile","Imperium","Chaos"],"keyEvent":"Cawl Convenes a Conclave as Fabius Bile Strikes for Alpha Primus","synopsis":"Archmagos Belisarius Cawl summons Imperial scholars to debate his plan to close the Great Rift, drawing the attention of Chaos geneticist Fabius Bile, who seeks to steal the secrets of Cawl's prototype Primaris warrior Alpha Primus.","loreSignificance":"Pits the Imperium's greatest innovator against Chaos's master flesh-sculptor while escalating Cawl's blackstone project.","loreImpact":"Pits Cawl against Fabius Bile while escalating his blackstone project. Reading timing: Belisarius Cawl's arc (The Great Work → Genefather → Archmagos) runs parallel to and after Dark Imperium rather than strictly requiring The Silent King as a prerequisite.","zhLoreImpact":"考尔与法比乌斯·拜尔正面交锋并推进黑石计划。阅读顺序：考尔三部曲（《伟大工程》→《基因之父》→《大贤者》）与《黑暗帝国》并行并承接其后，无需严格先读《寂静王》。","year":2023,"scope":"~352p","entryStatus":"Belisarius Cawl #2","prerequisites":["cawl-great-work"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus"]},
+      {"id":"archmagos","slug":"archmagos","order":56.4,"era":"era7","eraRank":4040,"track":"inquisition","format":"Novel","title":"Belisarius Cawl: Archmagos","series":"Belisarius Cawl #3","author":"Guy Haley","pubYear":"2025","pubYearNum":2025,"inUniverseDate":"~013+.M42","entryPoint":false,"loreRole":["core"],"factions":["Adeptus Mechanicus","Imperium","Chaos","Necrons"],"keyEvent":"Cawl Advances His Blackstone Quest Amidst Dark Mechanicum Interference","synopsis":"With the galaxy fracturing further in Era Indomitus, Archmagos Belisarius Cawl pushes his blackstone research into perilous new territory as rival Mechanicus factions and dark powers converge on his expedition.","loreSignificance":"Directly continues Cawl's post-Genefather blackstone arc and deepens the Imperium's technological struggle in M42.","loreImpact":"Latest M42 continuation of Cawl's blackstone expedition. Reading timing: Belisarius Cawl's arc (The Great Work → Genefather → Archmagos) runs parallel to and after Dark Imperium rather than strictly requiring The Silent King as a prerequisite.","zhLoreImpact":"考尔黑石远征在 M42 的最新延续。阅读顺序：考尔三部曲（《伟大工程》→《基因之父》→《大贤者》）与《黑暗帝国》并行并承接其后，无需严格先读《寂静王》。","faction":"adeptus-mechanicus","year":2025,"scope":"~384p","entryStatus":"Belisarius Cawl #3","prerequisites":["genefather"],"availability":"Paperback / Ebook & Audio","mapAnchors":["pariah-nexus"]},
       {"id":"spear-of-emperor","order":57,"era":"era7","track":"military","format":"Novel","title":"Spear of the Emperor","series":"Standalone","author":"Aaron Dembski-Bowden","pubYear":"2018","pubYearNum":2018,"inUniverseDate":"~012+.M42","entryPoint":true,"loreRole":["standalone","entry"],"factions":["Emperor's Spears","Mentor Legion","Chaos"],"keyEvent":"Survival Across the Great Rift","synopsis":"Seen through the eyes of a chapter serf crossing into Imperium Nihilus, a lone Mentor Marine arrives to aid the fierce, isolated Emperor's Spears holding back Chaos without Terra's light.","loreSignificance":"The most vivid portrait of life on the dark side of the Great Rift (Imperium Nihilus), where isolated worlds fight blind.","faction":"astra-militarum","year":2018,"scope":"~386p","entryStatus":"Standalone · Start Here","availability":"Paperback / Ebook & Audio","mapAnchors":["nihilus-veil"]},
       {"id":"war-of-secrets","order":57.2,"era":"era7","track":"military","secondaryTracks":["xenos"],"format":"Novel","title":"War of Secrets","series":"Dark Angels (Era Indomitus)","author":"Phil Kelly","pubYear":"2018","pubYearNum":2018,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Dark Angels (Primaris)","T'au Empire","Chaos"],"keyEvent":"Dark Angels Suspicion Toward New Primaris Marines","synopsis":"Primaris Lieutenant Zakariah discovers the chilling paranoia of the Dark Angels' Inner Circle while fighting T'au expansion and a lurking warp-plague.","loreSignificance":"Explores how the secretive Dark Angels initially treated their new Primaris reinforcements.","faction":"dark-angels","year":2018,"scope":"~416p","entryStatus":"Dark Angels (Era Indomitus)","availability":"Paperback / Ebook & Audio","mapAnchors":["caliban"]},
       {"id":"da-big-dakka","order":57.4,"era":"era7","track":"xenos","format":"Novel","title":"Da Big Dakka","series":"Ufthak Blackhawk #2","author":"Mike Brooks","pubYear":"2024","pubYearNum":2024,"inUniverseDate":"~012+.M42","entryPoint":false,"loreRole":["standalone"],"factions":["Orks (Bad Moons)","Drukhari (Commorragh)"],"keyEvent":"Orks Invade the Dark City of Commorragh","synopsis":"After Brutal Kunnin', Warboss Ufthak Blackhawk opens a warp-portal straight into the Drukhari dark city of Commorragh—turning the aliens' nightmares upside down.","loreSignificance":"Direct sequel to Brutal Kunnin' and one of the wildest modern xenos novels.","faction":"orks","year":2024,"scope":"~320p","entryStatus":"Ufthak Blackhawk #2","prerequisites":["brutal-kunnin"],"availability":"Paperback / Ebook & Audio","mapAnchors":["commorragh"]},
@@ -344,7 +344,8 @@ window.W40K_CATALOG = {
       {"id":"alpharius-head-of-hydra","order":3.95,"era":"era1","track":"chaos","format":"Novel","title":"Alpharius: Head of the Hydra","series":"Horus Heresy: Primarchs #14","author":"Mike Brooks","pubYear":"2021","pubYearNum":2021,"inUniverseDate":"~800s–900s.M30","entryPoint":true,"loreRole":["entry"],"factions":["Alpha Legion","Imperium","Adeptus Custodes"],"keyEvent":"The secret first-found Primarch? (\"This is a lie.\")","synopsis":"Opening with the unforgettable line \"I am Alpharius. This is a lie.\", the twin Primarch recounts his shadowy origin inside Terra’s earliest years and the birth of the XX Legion.","loreSignificance":"Fan-favorite Alpha Legion character study rewriting everything readers thought they knew about the twin Primarchs.","faction":"alpha-legion","year":2021,"scope":"~288p","entryStatus":"Horus Heresy: Primarchs #14 · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["terra"]},
       {"id":"legion-hh","order":5.5,"era":"era2","track":"chaos","format":"Novel","title":"Legion","series":"Horus Heresy #7","author":"Dan Abnett","pubYear":"2008","pubYearNum":2008,"inUniverseDate":"003.M31","entryPoint":true,"loreRole":["entry"],"factions":["Alpha Legion","Imperial Army","Chaos"],"keyEvent":"The Cabal’s prophecy pushes the Alpha Legion into shadow","synopsis":"A crack Imperial Guard regiment fighting on Nurth becomes entangled with the enigmatic Geno Five-Two Chiliad, perpetual John Grammaticus, and the secretive Alpha Legion.","loreSignificance":"One of the most celebrated twists in the Horus Heresy, introducing the Cabal, John Grammaticus, and Alpha Legion spycraft.","faction":"alpha-legion","year":2008,"scope":"~416p","entryStatus":"Horus Heresy #7 · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"],"locationType":"multi_sector"},
       {"id":"shroud-of-night","order":49.5,"era":"era6","track":"chaos","format":"Novel","title":"Shroud of Night","series":"Standalone (Alpha Legion)","author":"Andy Clark","pubYear":"2017","pubYearNum":2017,"inUniverseDate":"Early M42","entryPoint":true,"loreRole":["entry"],"factions":["Alpha Legion","World Eaters","Imperial Fists","Adepta Sororitas"],"keyEvent":"A modern Alpha Legion heist across a Great Rift warzone","synopsis":"Emerging from ten millennia of warp-time into the blazing chaos of the Great Rift, Kassar’s Alpha Legion squad takes an impossible extraction contract under Khârn the Betrayer’s wrath.","loreSignificance":"Thrilling, fast-paced modern heist novel showcasing pragmatic Alpha Legion operatives colliding with post-Rift Imperial defenders.","faction":"alpha-legion","year":2017,"scope":"~352–368p","entryStatus":"Standalone · Start Here","availability":"Paperback / Ebook & Audio","mapAnchors":["cadia"]},
-      {"id":"renegades-harrowmaster","order":55.6,"era":"era7","track":"chaos","format":"Novel","title":"Renegades: Harrowmaster","series":"Renegades (Alpha Legion)","author":"Mike Brooks","pubYear":"2022","pubYearNum":2022,"inUniverseDate":"M42","entryPoint":true,"loreRole":["entry"],"factions":["Alpha Legion","Imperium","Inquisition"],"keyEvent":"Solomon Akurra unites fractured warbands of the XX Legion","synopsis":"In Imperium Nihilus, ambitious Alpha Legion warlord Solomon Akurra rallies scattered, mutually paranoid Hydra warbands into a unified threat against the Imperium.","loreSignificance":"The flagship modern Alpha Legion novel — sharp, witty, and packed with layered misdirection and post-Rift warband politics.","faction":"alpha-legion","year":2022,"scope":"~368p","entryStatus":"Renegades (Alpha Legion) · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["nihilus-veil"]},
+      {"id":"renegades-harrowmaster","order":55.6,"era":"era7","track":"chaos","format":"Novel","title":"Renegades: Harrowmaster","series":"Renegades (Alpha Legion) #1","author":"Mike Brooks","pubYear":"2022","pubYearNum":2022,"inUniverseDate":"M42","entryPoint":true,"loreRole":["entry"],"factions":["Alpha Legion","Imperium","Inquisition"],"keyEvent":"Solomon Akurra unites fractured warbands of the XX Legion","synopsis":"In Imperium Nihilus, ambitious Alpha Legion warlord Solomon Akurra rallies scattered, mutually paranoid Hydra warbands into a unified threat against the Imperium.","loreSignificance":"The flagship modern Alpha Legion novel — sharp, witty, and packed with layered misdirection and post-Rift warband politics.","faction":"alpha-legion","year":2022,"scope":"~368p","entryStatus":"Renegades (Alpha Legion) #1 · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["nihilus-veil"]},
+      {"id":"ghost-legion","order":55.65,"era":"era7","track":"chaos","format":"Novel","title":"Ghost Legion","series":"Renegades (Alpha Legion) #2","author":"Mike Brooks","pubYear":"2026","pubYearNum":2026,"inUniverseDate":"~M42 (Post-Harrowmaster)","entryPoint":false,"loreRole":["standalone"],"gwStatus":"current","factions":["Alpha Legion","Imperium"],"keyEvent":"Solomon Akurra defends his fledgling Alpha Legion domain","synopsis":"Now reigning as Harrowmaster, Solomon Akurra tries to carve out a new empire from fractured worlds, drawing Imperial counterattacks and internal suspicion among rival XX Legion warbands.","loreSignificance":"Direct sequel to Renegades: Harrowmaster, expanding modern M42 Alpha Legion ambition beyond raiding into rival state-building.","faction":"alpha-legion","year":2026,"scope":"~368p","entryStatus":"Renegades (Alpha Legion) #2","prerequisites":["renegades-harrowmaster"],"availability":"Hardback / Paperback / Ebook & Audio","mapAnchors":["nihilus-veil"]},
       {"id":"tyrant-of-the-hollow-worlds","order":37.8,"era":"era5","track":"chaos","format":"Novel","title":"Tyrant of the Hollow Worlds","series":"Space Marine Battles (Red Corsairs)","author":"Mark Clapham","pubYear":"2016","pubYearNum":2016,"inUniverseDate":"Late M41","entryPoint":false,"loreRole":["standalone"],"factions":["Red Corsairs","Space Wolves","Chaos"],"keyEvent":"Huron Blackheart’s raid on the Hollow Worlds of Lastrati","synopsis":"Chaos Lord Huron Blackheart drives his piratical Red Corsairs into the Hollow Worlds of Lastrati, triggering a ferocious three-way escalation when the Space Wolves intervene.","loreSignificance":"Substantial frontline showcase for the Red Corsairs’ brutal void-raiding tactics and Huron’s ruthless pragmatism.","faction":"red-corsairs","year":2016,"scope":"~525–528p","entryStatus":"Space Marine Battles (Red Corsairs)","availability":"Paperback / Ebook & Audio","mapAnchors":["maelstrom"]},
       {"id":"huron-blackheart-maelstrom","order":55.7,"era":"era7","track":"chaos","format":"Novel","title":"Huron Blackheart: Master of the Maelstrom","series":"Chaos Space Marines (Red Corsairs)","author":"Mike Brooks","pubYear":"2022","pubYearNum":2022,"inUniverseDate":"M42","entryPoint":true,"loreRole":["entry"],"factions":["Red Corsairs","Chaos","Space Marines"],"keyEvent":"The Tyrant of Badab adapts to the Great Rift & Primaris era","synopsis":"Wounded, paranoid, and ruling a volatile pirate empire inside the Maelstrom, Huron Blackheart fights rival traitors and Imperial fleets to keep his crown in Era Indomitus.","loreSignificance":"The definitive modern Red Corsairs novel — a sharp character study of the galaxy’s second-greatest renegade warlord after Abaddon.","faction":"red-corsairs","year":2022,"scope":"~208p","entryStatus":"Chaos Space Marines (Red Corsairs) · Jump-in OK","availability":"Paperback / Ebook & Audio","mapAnchors":["maelstrom"],"locationType":"warp_rift"},
       {"id":"kingsblade","order":38.605,"era":"era5","track":"military","format":"Novel","title":"Kingsblade","series":"Imperial Knights #1","author":"Andy Clark","pubYear":"2017","pubYearNum":2017,"inUniverseDate":"Late M41","entryPoint":true,"loreRole":["entry"],"factions":["Imperial Knights","Orks","Chaos"],"keyEvent":"Betrayal on Donatos & noble Knight Houses of Adrastapol","synopsis":"On the feudal Knight World of Adrastapol, rival noble houses pilot towering war-suits into a storm of Ork invaders and internal treachery.","loreSignificance":"Flagship introduction to Imperial Knight society, neural-throne traditions, and house politics.","faction":"imperial-knights","year":2017,"scope":"~368p","entryStatus":"Imperial Knights #1 · Ideal Entry","availability":"Paperback / Ebook & Audio","mapAnchors":["galaxy-wide"],"locationType":"multi_sector"},
@@ -712,6 +713,7 @@ window.W40K_CATALOG = {
       {"from":"alpharius-head-of-hydra","to":"legion-hh","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shared era, warzone, or faction background context."},
       {"from":"legion-hh","to":"shroud-of-night","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shared era, warzone, or faction background context."},
       {"from":"shroud-of-night","to":"renegades-harrowmaster","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shared era, warzone, or faction background context."},
+      {"from":"renegades-harrowmaster","to":"ghost-legion","type":"solid","weight":"hard_prereq","chronologyConfidence":"fixed","spoilerSafeRationale":"Direct 2026 sequel continuing Solomon Akurra's Alpha Legion saga."},
       {"from":"blood-reaver","to":"tyrant-of-the-hollow-worlds","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shared era, warzone, or faction background context."},
       {"from":"tyrant-of-the-hollow-worlds","to":"huron-blackheart-maelstrom","type":"dashed","weight":"soft_context","chronologyConfidence":"overlapping","spoilerSafeRationale":"Shared era, warzone, or faction background context."},
       {"from":"kingsblade","to":"knightsblade","type":"solid","weight":"hard_prereq","chronologyConfidence":"fixed","spoilerSafeRationale":"Direct sequence continuation in reading order."},
@@ -804,75 +806,152 @@ window.W40K_CATALOG = {
       {"from":"helsreach","to":"helbrecht-knight-of-the-throne","type":"dashed","weight":"soft_context","chronologyConfidence":"fixed","spoilerSafeRationale":"Follows High Marshal Helbrecht and the Black Templars after Armageddon."}
     ],
   READING_PATHS: [
-      {
-        id: 'newcomer',
-        name: 'Best First-Time Newcomer Path',
-        badge: 'Start Here',
-        desc: 'Five fan-favorite novels that sample every major flavor of 40k—Inquisition noir, Guard warfare, Space Marine siege, Xenos comedy, and modern lore—with zero homework required.',
-        books: ['xenos', 'first-and-only', 'helsreach', 'infinite-and-divine', 'fall-of-cadia']
-      },
-      {
-        id: 'heresy-spine',
-        name: 'The Horus Heresy Essential Spine (10 Entries)',
-        badge: '30k Origin Saga',
-        desc: 'Condenses the massive 64-book Horus Heresy & Siege of Terra into its 10 highest-impact milestones from Horus\'s rise to the Emperor\'s enthronement.',
-        books: ['horus-rising', 'false-gods', 'galaxy-in-flames', 'flight-eisenstein', 'fulgrim', 'first-heretic', 'know-no-fear', 'betrayer', 'master-of-mankind', 'end-and-the-death']
-      },
-      {
-        id: 'scouring-bridge',
-        name: 'Siege Aftermath & The Great Scouring (30K → 40K)',
-        badge: '30K → 40K Bridge',
-        desc: 'Bridges the final collapse of the Horus Heresy straight into the post-Siege counter-offensive and the birth of the Chaos Long War.',
-        books: ['end-and-the-death', 'era-of-ruin', 'ashes-of-imperium', 'wrath-of-terra', 'talon-of-horus']
-      },
-      {
-        id: 'indomitus',
-        name: 'Modern 40k / Era Indomitus Storyline',
-        badge: 'Current Plot (M42)',
-        desc: 'Follows the advancing modern timeline from the Fall of Cadia and Dawn of Fire climax through the Plague Wars and the return of Lion El\'Jonson.',
-        books: ['carrion-throne', 'fall-of-cadia', 'emperors-legion', 'avenging-son', 'regents-shadow', 'the-silent-king-novel', 'dark-imperium', 'plague-war', 'godblight', 'lion-son-of-forest']
-      },
-      {
-        id: 'cawl-blackstone-arc',
-        name: 'Belisarius Cawl & The Blackstone Saga',
-        badge: 'M42 Tech-Arc',
-        desc: 'Follows Archmagos Belisarius Cawl\'s verified core-prereq chain from the aftermath of the Plague Wars through Sotha, Fabius Bile\'s ambush, and Archmagos.',
-        books: ['dark-imperium', 'plague-war', 'godblight', 'cawl-great-work', 'genefather', 'archmagos']
-      },
-      {
-        id: 'chaos-long-war',
-        name: 'Chaos & Traitor Legions ("The Long War")',
-        badge: 'Villain POV',
-        desc: 'Experience 10,000 years of betrayal from the other side—from Lorgar\'s first heresy and Black Legion\'s founding to the M42 returns of Angron and Fulgrim.',
-        books: ['first-heretic', 'betrayer', 'talon-of-horus', 'black-legion', 'soul-hunter', 'lords-of-silence', 'angron-red-angel', 'fulgrim-the-perfect-son']
-      },
-      {
-        id: 'xenos-perspectives',
-        name: 'Xenos & Non-Imperial Perspectives',
-        badge: 'Alien Worlds',
-        desc: 'Step outside the Imperium to experience Necron dynasties, Craftworld Aeldari warriors, Ork Waaagh! mayhem, and multi-caste T\'au frontier intrigue.',
-        books: ['infinite-and-divine', 'path-of-warrior', 'twice-dead-king', 'brutal-kunnin', 'elemental-council']
-      },
+      // === 8 CURATED 40K SAME-AUTHOR, COMMUNITY-RATED PATHS ===
       {
         id: 'inquisition-noir-saga',
-        name: 'Eisenhorn, Ravenor & The King in Yellow',
-        badge: 'Inquisition Saga',
-        desc: 'Dan Abnett\'s sprawling noir-thriller trilogy of trilogies linking classic M41 conspiracy straight into one of Warhammer 40K\'s biggest ongoing mysteries.',
+        author: 'Dan Abnett',
+        ratingSource: 'r/40kLore & Goodreads',
+        name: 'Dan Abnett: Eisenhorn, Ravenor & Bequin',
+        zhName: '丹·阿布内特：艾森霍恩 → 雷文诺 → 贝奎因',
+        badge: 'S-Tier · Start Here',
+        zhBadge: 'S级 · 首推入门',
+        desc: 'Community consensus #1 entry saga: noir detective intrigue building straight into the King in Yellow mystery in one cohesive voice.',
+        zhDesc: '公认第一入门三部曲链：以黑色侦探悬疑一路通向黄衣之王谜团，单一作者文风贯穿始终。',
         books: ['xenos', 'malleus', 'hereticus', 'ravenor', 'ravenor-returned', 'ravenor-rogue', 'magos', 'bequin']
       },
       {
-        id: 'black-templars-crusade',
-        name: 'Black Templars Eternal Crusade',
-        badge: 'Crusader Zealots',
-        desc: 'Dive into the newly split Black Templars roster—from the iconic defense of Helsreach through Armageddon\'s aftermath and modern Indomitus crusades.',
-        books: ['helsreach', 'the-eternal-crusader', 'blood-and-fire', 'throne-of-light', 'the-iron-kingdom', 'fulgrim-the-perfect-son']
+        id: 'gaunts-ghosts-abnett',
+        author: 'Dan Abnett',
+        ratingSource: 'r/40kLore & Goodreads',
+        name: "Dan Abnett: Gaunt's Ghosts — The Founding",
+        zhName: '丹·阿布内特：高特之鬼 — 建军三部曲',
+        badge: 'S-Tier · War Classic',
+        zhBadge: 'S级 · 战争经典',
+        desc: 'Praised as “Band of Brothers in 40K”: grounded human-scale Guard warfare and unforgettable squad loyalty with zero homework required.',
+        zhDesc: '被誉为“战锤版兄弟连”：写实残酷的凡人星界军群像，零前置门槛即可读入迷。',
+        books: ['first-and-only', 'ghostmaker', 'necropolis']
       },
       {
-        id: 'terra-and-nihilus',
-        name: 'Holy Terra & Imperium Nihilus Fronts',
-        badge: 'Two Halves (M42)',
-        desc: 'Contrasts the decaying intrigues beneath the Golden Throne with the cut-off survival wars across Imperium Nihilus led by Dante and Morvenn Vahl.',
-        books: ['carrion-throne', 'hollow-dark-city', 'the-dark-city', 'dante', 'devastation-of-baal', 'darkness-in-the-blood', 'morvenn-vahl-spear-of-faith']
+        id: 'night-lords-adb',
+        author: 'Aaron Dembski-Bowden',
+        ratingSource: 'r/Blacklibrary & r/40kLore',
+        name: 'Aaron Dembski-Bowden: Night Lords Trilogy',
+        zhName: 'ADB：午夜领主三部曲',
+        badge: 'S-Tier · #1 Chaos',
+        zhBadge: 'S级 · 混沌巅峰',
+        desc: 'Widely voted the finest Chaos Space Marine fiction ever published: tragic, darkly funny anti-heroes surviving on the edges of the galaxy.',
+        zhDesc: '广受推崇的混沌星际战士巅峰之作：在银河边缘苟延残喘的悲剧反派小队。',
+        books: ['soul-hunter', 'blood-reaver', 'void-stalker']
+      },
+      {
+        id: 'haley-m42-arc',
+        author: 'Guy Haley',
+        ratingSource: 'r/Blacklibrary & Goodreads',
+        name: 'Guy Haley: Baal, Dark Imperium & Cawl',
+        zhName: '盖伊·海利：巴尔、黑暗帝国与考尔',
+        badge: 'M42 · Fan Favorite',
+        zhBadge: 'M42 · 主线首选',
+        desc: 'The cleanest single-author route through modern M42: Dante and Baal into Guilliman’s Plague Wars and Belisarius Cawl’s blackstone arc.',
+        zhDesc: '最顺畅的现代 M42 单作者主线：从但丁与巴尔一路衔接基里曼瘟疫战争与考尔黑石三部曲。',
+        books: ['dante', 'devastation-of-baal', 'darkness-in-the-blood', 'dark-imperium', 'plague-war', 'godblight', 'cawl-great-work', 'genefather', 'archmagos']
+      },
+      {
+        id: 'wraight-terra-arc',
+        author: 'Chris Wraight',
+        ratingSource: 'r/40kLore & r/Blacklibrary',
+        name: 'Chris Wraight: Vaults, Watchers & Death Guard',
+        zhName: '克里斯·雷特：泰拉地库、王座守望者与死亡守卫',
+        badge: 'M42 · A-Tier',
+        zhBadge: 'M42 · A级口碑',
+        desc: 'Cohesive Gothic political thriller linking Inquisition and Custodes on Holy Terra directly with Wraight’s acclaimed Death Guard duology.',
+        zhDesc: '同一作者笔下的哥特政治惊悚线：泰拉审判庭与禁军权谋，衔接口碑极佳的《寂静领主》双部曲。',
+        books: ['carrion-throne', 'hollow-dark-city', 'the-dark-city', 'emperors-legion', 'regents-shadow', 'lords-of-silence', 'realm-of-silence']
+      },
+      {
+        id: 'brooks-non-sanctus',
+        author: 'Mike Brooks',
+        ratingSource: 'r/Blacklibrary & Goodreads',
+        name: 'Mike Brooks: Orks, Renegades & The Lion',
+        zhName: '迈克·布鲁克斯：欧克、叛军与狮王归来',
+        badge: 'M42 · Top Modern',
+        zhBadge: 'M42 · 现代新锐',
+        desc: 'Fast, witty, character-driven modern 40K across all three non-Sanctus fronts—Ufthak’s Orks, Alpha Legion #1–2, Red Corsairs, and the Lion.',
+        zhDesc: '节奏爽快犀利的现代 40K 非圣域线：串联乌夫塔克欧克、阿尔法军团 #1–2、猩红海盗与狮王回归。',
+        books: ['brutal-kunnin', 'warboss', 'da-big-dakka', 'renegades-harrowmaster', 'ghost-legion', 'huron-blackheart-maelstrom', 'lion-son-of-forest']
+      },
+      {
+        id: 'fabius-bile-reynolds',
+        author: 'Josh Reynolds',
+        ratingSource: 'r/40kLore & Goodreads',
+        name: 'Josh Reynolds: Fabius Bile Trilogy',
+        zhName: '乔什·雷诺兹：法比乌斯·拜尔三部曲',
+        badge: 'A-Tier · Chaos Study',
+        zhBadge: 'A级 · 人物神作',
+        desc: 'Sharp, philosophically rich character trilogy following Chaos’s arrogant mad scientist—regularly ranked right beside Night Lords.',
+        zhDesc: '锋利且充满思辨的混沌科学家人物三部曲，长期在读者榜上与《午夜领主》并列。',
+        books: ['fabius-bile-primogenitor', 'fabius-bile-clonelord', 'fabius-bile-manflayer']
+      },
+      {
+        id: 'dark-coil-fehervari',
+        author: 'Peter Fehervari',
+        ratingSource: 'r/Blacklibrary & Goodreads',
+        name: 'Peter Fehervari: The Dark Coil',
+        zhName: '彼得·费赫瓦里：黑暗螺旋',
+        badge: 'Cult Classic · Horror',
+        zhBadge: '邪典佳作 · 心理恐怖',
+        desc: 'Unmatched surreal, psychological cosmic horror in 40K—interconnected standalone novels best experienced in one author’s hypnotic voice.',
+        zhDesc: '战锤 40K 独一档的心理与宇宙恐怖谱系，相互呼应的独立佳作，催眠感十足。',
+        books: ['fire-caste', 'cult-of-the-spiral-dawn', 'requiem-infernal', 'the-reverie']
+      },
+
+      // === 4 CURATED 30K SAME-AUTHOR, COMMUNITY-RATED PATHS ===
+      {
+        id: 'adb-heresy-arc',
+        author: 'Aaron Dembski-Bowden',
+        ratingSource: 'r/40kLore & r/Blacklibrary',
+        name: 'Aaron Dembski-Bowden: Traitor Fall & Webway',
+        zhName: 'ADB：叛军堕落起源与网道之战',
+        badge: '30K · S-Tier',
+        zhBadge: '30K · S级口碑',
+        desc: 'Widely voted the strongest single-author run in the Horus Heresy: from Lorgar’s fall through Angron’s tragedy to the Siege’s Eternity Gate.',
+        zhDesc: '公认《荷鲁斯之乱》最强的单作者弧线：从洛嘉堕落、安格隆悲剧一路打到永恒之门。',
+        books: ['first-heretic', 'betrayer', 'master-of-mankind', 'echoes-of-eternity']
+      },
+      {
+        id: 'wraight-scars-30k',
+        author: 'Chris Wraight',
+        ratingSource: 'r/40kLore & Goodreads',
+        name: 'Chris Wraight: White Scars & Scouring',
+        zhName: '克里斯·雷特：白色疤痕与大清洗',
+        badge: '30K · S-Tier',
+        zhBadge: '30K · S级口碑',
+        desc: 'The beloved fan-favorite arc that reinvented Jaghatai Khan and the White Scars across the Heresy, culminating in Warhawk and The Scouring.',
+        zhDesc: '彻底重塑察合台可汗与白色疤痕口碑的神级单作者弧线，直通《战鹰》与《大清洗》。',
+        books: ['jaghatai-khan-warhawk', 'scars', 'the-path-of-heaven', 'warhawk-sot', 'ashes-of-imperium']
+      },
+      {
+        id: 'abnett-heresy-arc',
+        author: 'Dan Abnett',
+        ratingSource: 'Goodreads & r/40kLore',
+        name: 'Dan Abnett: Horus Heresy Bookends',
+        zhName: '丹·阿布内特：荷鲁斯之乱首尾支柱',
+        badge: '30K · S-Tier',
+        zhBadge: '30K · S级口碑',
+        desc: 'Read the opening triumph, Calth’s real-time ambush thriller, Imperium Secundus, Saturnine, and the finale—all in Abnett’s signature prose.',
+        zhDesc: '由同一位主笔领衔阅读开篇盛世、卡尔斯惊悚突袭、第二帝国、《土星》与终章《终结与死亡》。',
+        books: ['horus-rising', 'know-no-fear', 'hh-the-unremembered-empire', 'saturnine', 'end-and-the-death']
+      },
+      {
+        id: 'french-siege-30k',
+        author: 'John French',
+        ratingSource: 'r/Blacklibrary & Goodreads',
+        name: 'John French: Siege & Shadows of Terra',
+        zhName: '约翰·弗兰奇：泰拉暗战与太阳战争',
+        badge: '30K · A-Tier',
+        zhBadge: '30K · A级口碑',
+        desc: 'Taut espionage and orbital warfare charting Dorn’s defenses, Horus’s daemon muster, the opening of the Siege, and the Scouring.',
+        zhDesc: '精密谍战与轨道会战：刻画多恩的泰拉防线、荷鲁斯集结魔军、太阳战争开打与大清洗。',
+        books: ['hh-praetorian-of-dorn', 'hh-slaves-to-darkness', 'solar-war', 'wrath-of-terra']
       }
     ],
   OMNIBUSES: [
@@ -892,7 +971,7 @@ window.W40K_CATALOG = {
       {"id":"omni-yarrick","title":"Yarrick: The Omnibus","era":"era5","author":"David Annandale","pubYear":"2018 (Reprint May 2026)","status":"New / Announced","bookIds":["imperial-creed","the-wreckage","sacrificial","a-plague-of-saints","the-gallows-saint","the-pyres-of-armageddon","chains-of-golgotha","evil-eye","sarcophagus"],"extraContents":"May 2026 paperback reprint: Imperial Creed, The Pyres of Armageddon, Chains of Golgotha (Novella), and 6 short stories (The Wreckage, Sacrificial, A Plague of Saints, The Gallows Saint, Evil Eye, Sarcophagus). Omits Concordat.","notes":"Career-spanning anthology of Lord Commissar Sebastian Yarrick from Mistral through the Second and Third Wars for Armageddon.","pages":592,"pagesNoteEn":"2026 paperback reprint (592p; original 2018 edition was 816p)","pagesNoteZh":"2026 平装重印版（592 页；2018 初版为 816 页）"},
       {"id":"omni-lords-of-blood","title":"Lords of Blood: A Blood Angels Omnibus","era":"era6","author":"Guy Haley","pubYear":"2023","status":"Published","bookIds":["dante","devastation-of-baal","redeemer","astorath-angel-of-mercy","darkness-in-the-blood"],"extraContents":"Complete 5-work collection: Dante (Novel), The Devastation of Baal (Novel), Redeemer (Short Story), Astorath: Angel of Mercy (Novella), and Darkness in the Blood (Novel).","notes":"Spans Late M41 into Era Indomitus, tracking Commander Dante, High Chaplain Astorath, and Mephiston across all 5 collected works.","pages":832,"pagesNoteEn":"Verified paperback omnibus (832p)","pagesNoteZh":"已核实平装合集页数（832 页）"},
       {"id":"omni-vaults-of-terra","title":"Vaults of Terra: The Omnibus","era":"era6","author":"Chris Wraight","pubYear":"Jan 2026","status":"New / Announced","bookIds":["argent","carrion-throne","sanguine","okira","hollow-dark-city","the-dark-city"],"extraContents":"Collects The Carrion Throne, The Hollow Mountain, The Dark City, plus 3 short stories (Argent, Sanguine, Okira).","notes":"2026 omnibus collecting Inquisitor Crowl's entire Holy Terra & Golden Throne trilogy and companion short fiction.","pages":676,"pagesNoteEn":"Verified paperback omnibus (676p)","pagesNoteZh":"已核实平装合集页数（676 页）"},
-      {"id":"omni-dawn-of-fire","title":"Dawn of Fire: Crusade of Vengeance (Vol I)","era":"era6","author":"Guy Haley, Andy Clark, Gav Thorpe","pubYear":"Late 2026","status":"New / Announced","bookIds":["avenging-son","the-gate-of-bones","the-wolftime"],"extraContents":"First Dawn of Fire omnibus collecting Avenging Son (#1), The Gate of Bones (#2), and The Wolftime (#3).","notes":"Announced & released in 2026 as Volume I of the Indomitus Crusade omnibus rollout.","pages":912,"pagesNoteEn":"Verified paperback omnibus — ISBN 978-1804076552 (912p)","pagesNoteZh":"已核实平装合集 ISBN 978-1804076552（912 页）"},
+      {"id":"omni-dawn-of-fire","title":"Dawn of Fire: Crusade of Vengeance (Vol I)","era":"era6","author":"Guy Haley, Andy Clark, Gav Thorpe","pubYear":"Oct 2026","status":"Published","bookIds":["avenging-son","the-gate-of-bones","the-wolftime"],"extraContents":"First Dawn of Fire omnibus collecting Avenging Son (#1), The Gate of Bones (#2), and The Wolftime (#3).","notes":"Released October 3, 2026 as Volume I of the Indomitus Crusade omnibus rollout.","pages":912,"pagesNoteEn":"Verified paperback omnibus — ISBN 978-1804076552 (912p)","pagesNoteZh":"已核实平装合集 ISBN 978-1804076552（912 页）"},
       {"id":"omni-green-tide","title":"The Green Tide: An Ork Omnibus","era":"era6","author":"Mike Brooks, Justin Woolley, Steve Lyons, Nate Crowley, Graham McNeill","pubYear":"Apr 2026","status":"New / Announced","bookIds":["the-enemy-of-my-enemy","iron-resolve","prisoners-of-waaagh","catachan-devil","where-deres-da-warp","mad-dok","warboss","painboyz"],"extraContents":"April 2026 release (592 pp): Warboss & Catachan Devil (Novels), Iron Resolve & Prisoners of Waaagh! (Novellas), plus 4 short stories (Where Dere's Da Warp Dere's a Way, Painboyz, Mad Dok, The Enemy of My Enemy).","notes":"Brand-new 2026 Ork-focused anthology spanning Late M41 and Era Indomitus.","pages":592,"pagesNoteEn":"Verified paperback omnibus (592p)","pagesNoteZh":"已核实平装合集页数（592 页）"},
       {"id":"omni-lords-of-nocturne","title":"Lords of Nocturne","era":"era5","author":"Nick Kyme","pubYear":"2024","status":"Published","bookIds":["salamander-novel","firedrake-novel","nocturne-novel","tome-of-fire-anthology"],"extraContents":"Preferred modern omnibus superseding Salamanders: The Omnibus (2013). Collects the Tome of Fire trilogy (Salamander, Firedrake, Nocturne) + the 10-story Tome of Fire anthology.","notes":"Complete modern Salamanders bundle; sequel novel Salamanders: Rebirth (2014) continues 5 years after Nocturne.","pages":800,"pagesNoteEn":"Verified paperback omnibus (800p)","pagesNoteZh":"已核实平装合集页数（800 页）"},
       {"id":"omni-masters-of-hunt","title":"Masters of the Hunt: The White Scars Omnibus","era":"era5","author":"Andy Hoare, Robbie MacNiven, Phil Kelly, Josh Reynolds, et al.","pubYear":"2022","status":"Published","bookIds":["hunt-for-voldorius","the-last-hunt","blood-oath","hunters-snare","the-thrill-of-the-hunt","korsarro-khan-huntmaster"],"extraContents":"Collects Hunt for Voldorius, The Last Hunt, Blood Oath, Hunter's Snare, The Thrill of the Hunt, and Kor'sarro Khan: Huntmaster.","notes":"Flagship 40k White Scars omnibus spanning Damocles Gulf clashes and Era Indomitus.","pages":928,"pagesNoteEn":"Verified paperback omnibus (928p)","pagesNoteZh":"已核实平装合集页数（928 页）"},
@@ -2375,8 +2454,8 @@ window.W40K_CATALOG = {
       {
         step: 6,
         bookId: 'cawl-great-work',
-        roleNote: 'Belisarius Cawl’s post-Plague War expedition to Sotha and blackstone pylons.',
-        zhRoleNote: '瘟疫战争后贝利撒留·考尔远征索萨，探索黑石方尖碑之谜。'
+        roleNote: 'Belisarius Cawl’s expedition to Sotha and blackstone pylons — runs parallel to and after Dark Imperium rather than strictly requiring The Silent King.',
+        zhRoleNote: '贝利撒留·考尔远征索萨与黑石方尖碑 —— 与《黑暗帝国》并行并承接其后，无需严格先读《寂静王》。'
       },
       {
         step: 7,
@@ -2387,8 +2466,8 @@ window.W40K_CATALOG = {
       {
         step: 8,
         bookId: 'archmagos',
-        roleNote: 'Latest M42 frontline advancement of Cawl’s blackstone & Necron technology arc.',
-        zhRoleNote: 'M42 最新前沿：考尔黑石与死灵科技暗线的直接推进。'
+        roleNote: 'Latest M42 continuation of Cawl’s arc (The Great Work → Genefather → Archmagos) — runs parallel to and after Dark Imperium rather than strictly requiring The Silent King.',
+        zhRoleNote: '考尔暗线（《伟大工程》→《基因之父》→《大贤者》）的 M42 最新推进 —— 与《黑暗帝国》并行并承接其后，无需严格先读《寂静王》。'
       }
     ],
   PARALLEL_TRACKS: [
@@ -4539,6 +4618,7 @@ window.W40K_CATALOG = {
       'legion-hh': 'galaxy-wide',
       'shroud-of-night': 'cadia',
       'renegades-harrowmaster': 'nihilus-veil',
+      'ghost-legion': 'nihilus-veil',
       'tyrant-of-the-hollow-worlds': 'maelstrom',
       'huron-blackheart-maelstrom': 'maelstrom',
       'kingsblade': 'galaxy-wide',
