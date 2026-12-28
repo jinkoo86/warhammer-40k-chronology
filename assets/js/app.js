@@ -1152,23 +1152,11 @@
       setText('#view-map .prose-measure > p', zh
         ? '将目录中的全部作品标注于其核心世界、战区或星域之上。拖动下方独立的 M30 → M42+ 时间轴即可观察战火变迁（不影响图谱/表格筛选），或点击任意星球浏览该星区的书目、阵营与大事记。'
         : 'Every book in the catalog placed on its canonical world, warzone, or Segmentum. Scrub the dedicated M30 → M42+ timeline below to watch wars shift across the galaxy independently from your Graph/Table filters, or click any world to browse its books, factions, and events.');
-      setText('#map-toggle-labels-btn', zh ? '地名标注' : 'Labels');
       setText('#map-clear-loc-btn', zh ? '全部星区' : 'All Worlds');
-      const mapLegend = document.querySelectorAll('#view-map .border-t > span');
-      if (mapLegend.length >= 6) {
-        const mlZh = ['神圣帝国 / 太阳星域', '大裂隙 / 混沌战区', '恐惧之眼 / 网道', '异形 / 太空死灵 / 钛帝国', '远征 / 边疆世界', '星点大小随匹配书目数量缩放'];
-        const mlEn = ['Imperium Sanctus / Solar', 'Great Rift / Chaos Warzones', 'Eye of Terror / Webway', "Xenos / Necrons / T'au", 'Crusade / Frontier Worlds', 'Marker size scales with matching books'];
-        mapLegend.forEach((sp, i) => {
-          if (i < 5) sp.lastChild.textContent = zh ? mlZh[i] : mlEn[i];
-          else sp.textContent = zh ? mlZh[5] : mlEn[5];
-        });
-      }
       setText('#map-timeline-bar .ui-section-label', zh ? '星图时间线 · M30 → M42+' : 'Map Timeline · M30 → M42+');
       setText('.map-tmode-btn[data-map-tmode="only"]', zh ? '单纪元' : 'Era');
       setText('.map-tmode-btn[data-map-tmode="upto"]', zh ? '累计至此' : 'To Date');
       setText('#map-tl-all', zh ? '全部纪元' : 'All Eras');
-      const sliderSpans = document.querySelectorAll('#map-timeline-bar input[type="range"] ~ span, #map-timeline-bar > div:nth-child(3) > span');
-      if (sliderSpans[0]) sliderSpans[0].textContent = zh ? '全部 · M30' : 'All · M30';
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
       // Footer legal & source links text (preserve professional JIN v0.05 colophon)
@@ -1194,6 +1182,9 @@
       setText('#primer-open-start-btn', zh ? '打开入坑指南 →' : 'Open Start Here →');
       setAttr('#cmd-palette-input', 'placeholder', zh ? '搜索书目、合集、阵营、星区、重大剧变或基因原体…' : 'Jump to any book, omnibus, faction, planet, shift, or primarch…');
       setText('#cmd-palette-hint', zh ? '↑↓ 选择 · Enter 跳转 · Esc 关闭' : '↑↓ Navigate · Enter Jump · Esc Close');
+      setAttr('#map-jump-input', 'placeholder', zh ? '查找星球或阵营…' : 'Find world or faction…');
+      setAttr('#map-jump-input', 'aria-label', zh ? '在银河星图上查找星球或阵营' : 'Find world or faction on the Galaxy Map');
+      setText('#map-hud-multiselect', zh ? '多选' : 'Multi');
       renderFooterCredit();
     }
 
@@ -1268,6 +1259,7 @@
       startSearch: '',
       startIncludeLineage: false,
       tableSubTab: 'books',
+      navOriginStack: [],
       tableAuthorName: null,
       tableAuthorPrevSub: 'authors',
       tableAuthorFilter: null,
@@ -1320,6 +1312,8 @@
       tierTrack: 'all',
       tierBeginnerOnly: false,
       selectedMapLocId: null,
+      selectedMapLocIds: [],
+      mapMultiSelectMode: false,
       planetDrawerTab: 'overview',
       planetBackId: null,
       mapShowAllBooks: false,
@@ -2354,18 +2348,35 @@
       const tab = VALID_TABS.includes(params.tab) ? params.tab : state.activeTab;
       const sp = new URLSearchParams();
       sp.set('view', TAB_TO_VIEW_PARAM[tab] || 'chronology');
-      if (params.era && ERA_MAP[params.era]) {
-        sp.set('era', params.era);
-      } else if (tab === 'graph' || tab === 'table' || tab === 'primer') {
-        const eScope = params.eraScope !== undefined ? params.eraScope : state.eraScope;
-        if (eScope === '30k' || eScope === 'all') sp.set('era', eScope);
+      if (tab === 'map') {
+        const effMapEra = params.era !== undefined ? params.era : state.mapTimelineEra;
+        if (effMapEra && effMapEra !== 'era6' && (effMapEra === 'all' || ERA_MAP[effMapEra])) sp.set('era', effMapEra);
+        if (state.mapTimelineMode === 'upto') sp.set('tmode', 'upto');
+        if (state.mapSegmentum && state.mapSegmentum !== 'all' && MAP_SEGMENTUM_MAP[state.mapSegmentum]) sp.set('seg', state.mapSegmentum);
+        const selLocs = Array.isArray(state.selectedMapLocIds) && state.selectedMapLocIds.length
+          ? state.selectedMapLocIds.filter(id => Boolean(GALAXY_LOC_MAP[id]))
+          : (state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId] ? [state.selectedMapLocId] : []);
+        if (params.world && GALAXY_LOC_MAP[params.world]) {
+          sp.set('world', params.world);
+        } else if (selLocs.length === 1) {
+          sp.set('world', selLocs[0]);
+        } else if (selLocs.length > 1) {
+          sp.set('locs', selLocs.join(','));
+        }
+      } else {
+        if (params.era && ERA_MAP[params.era]) {
+          sp.set('era', params.era);
+        } else if (tab === 'graph' || tab === 'table' || tab === 'primer') {
+          const eScope = params.eraScope !== undefined ? params.eraScope : state.eraScope;
+          if (eScope === '30k' || eScope === 'all') sp.set('era', eScope);
+        }
+        if (params.world && GALAXY_LOC_MAP[params.world]) sp.set('world', params.world);
       }
       if (params.faction && FACTION_GUIDE_MAP[params.faction]) sp.set('faction', params.faction);
       if (params.vibe && BOOK_MAP[params.vibe]) sp.set('vibe', params.vibe);
       if (params.path && READING_PATHS.some(p => p.id === params.path)) sp.set('path', params.path);
       if (params.book && BOOK_MAP[params.book]) sp.set('book', params.book);
       if (params.omni && OMNI_MAP[params.omni]) sp.set('omni', params.omni);
-      if (params.world && GALAXY_LOC_MAP[params.world]) sp.set('world', params.world);
       if (tab === 'shifts') {
         const sTab = (params.shiftsTab === 'canon' || params.shiftsTab === 'm42' || params.shiftsTab === 'chain')
           ? params.shiftsTab
@@ -2386,6 +2397,293 @@
         if (replace) history.replaceState(null, '', nextUrl);
         else history.pushState(null, '', nextUrl);
       } catch (e) {}
+    }
+
+    function syncMapUrl(replace) {
+      if (state.activeTab !== 'map') return;
+      pushAppUrl({ tab: 'map' }, replace !== false);
+    }
+
+    function getTabShortLabel(tab) {
+      const m = {
+        start: ['Start', '入坑'],
+        graph: ['Graph', '图谱'],
+        table: ['Table', '表格'],
+        primer: ['Guide & Paths', '指南与路线'],
+        tiers: ['Tier List', '口碑榜'],
+        map: ['Galaxy Map', '银河星图'],
+        shifts: ['Major Shifts', '重大剧变']
+      };
+      const pair = m[tab] || ['View', '视图'];
+      return isZh() ? pair[1] : pair[0];
+    }
+
+    function snapshotNavOrigin(customLabel, customZhLabel) {
+      const tab = state.activeTab || 'start';
+      let label = customLabel || getTabShortLabel(tab);
+      let zhLabel = customZhLabel || getTabShortLabel(tab);
+      if (!customLabel) {
+        if (state.selectedId && BOOK_MAP[state.selectedId]) {
+          const bk = BOOK_MAP[state.selectedId];
+          label = `${tBookTitle(bk, true)} (${getTabShortLabel(tab)})`;
+          zhLabel = `《${tBookTitle(bk, true)}》（${getTabShortLabel(tab)}）`;
+        } else if (state.pinnedOmniId && OMNI_MAP[state.pinnedOmniId]) {
+          const om = OMNI_MAP[state.pinnedOmniId];
+          label = `${tOmniTitle(om)} (${getTabShortLabel(tab)})`;
+          zhLabel = `《${tOmniTitle(om)}》（${getTabShortLabel(tab)}）`;
+        } else if (tab === 'map' && state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]) {
+          const l = GALAXY_LOC_MAP[state.selectedMapLocId];
+          label = `${tLoc(l, 'short')} (Map)`;
+          zhLabel = `${tLoc(l, 'short')}（星图）`;
+        } else if (tab === 'table' && state.tableSubTab === 'author' && state.tableAuthorName) {
+          label = `${state.tableAuthorName} (Authors)`;
+          zhLabel = `${state.tableAuthorName}（作者）`;
+        } else if (tab === 'table' && state.tableSubTab === 'author-lanes') {
+          label = 'Author Lanes';
+          zhLabel = '作者分工';
+        }
+      }
+      return {
+        tab,
+        label,
+        zhLabel,
+        bookId: state.selectedId || null,
+        omniId: state.pinnedOmniId || null,
+        factionGuideId: state.selectedFactionGuideId || null,
+        locId: state.selectedMapLocId || null,
+        locIds: Array.isArray(state.selectedMapLocIds) ? state.selectedMapLocIds.slice() : [],
+        mapEra: state.mapTimelineEra || 'era6',
+        mapMode: state.mapTimelineMode || 'only',
+        mapSeg: state.mapSegmentum || 'all',
+        shiftsMode: state.shiftsMode || 'chain',
+        tableSubTab: state.tableSubTab || 'books',
+        authorName: state.tableAuthorName || null,
+        tierMode: state.tierMode || 'tiers',
+        eraScope: state.eraScope || '40k',
+        era: state.era || 'all',
+        scrollY: window.scrollY || 0
+      };
+    }
+
+    function renderCrossViewTrailBar() {
+      const bar = document.getElementById('cross-view-trail-bar');
+      if (!bar) return;
+      const stack = Array.isArray(state.navOriginStack) ? state.navOriginStack : [];
+      if (!stack.length) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      const prev = stack[stack.length - 1];
+      const trailNames = stack.slice(-3).map(s => isZh() ? s.zhLabel : s.label).concat([getTabShortLabel(state.activeTab)]);
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <button type="button" id="cross-trail-return-btn" class="cross-view-trail-btn">
+            <span aria-hidden="true">←</span>
+            <span>${ui('Return to ', '返回 ')}${escapeHtml(isZh() ? prev.zhLabel : prev.label)}</span>
+          </button>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] truncate max-w-[460px]">
+            ${trailNames.map((nm, i) => i === trailNames.length - 1
+              ? `<strong class="text-[var(--foreground)]">${escapeHtml(nm)}</strong>`
+              : `<span>${escapeHtml(nm)}</span><span aria-hidden="true" opacity="0.5">›</span>`).join('')}
+          </span>
+        </div>
+        <button type="button" id="cross-trail-dismiss-btn" class="text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-2 py-0.5 cursor-pointer" aria-label="${ui('Dismiss trail', '关闭返回条')}">×</button>
+      `;
+      bar.classList.remove('hidden');
+      const retBtn = document.getElementById('cross-trail-return-btn');
+      if (retBtn) retBtn.addEventListener('click', () => returnToNavOrigin());
+      const disBtn = document.getElementById('cross-trail-dismiss-btn');
+      if (disBtn) disBtn.addEventListener('click', () => { state.navOriginStack = []; renderCrossViewTrailBar(); });
+    }
+
+    function recordNavOrigin(customLabel, customZhLabel) {
+      if (!Array.isArray(state.navOriginStack)) state.navOriginStack = [];
+      const snap = snapshotNavOrigin(customLabel, customZhLabel);
+      const top = state.navOriginStack[state.navOriginStack.length - 1];
+      if (top && top.tab === snap.tab && top.bookId === snap.bookId && top.omniId === snap.omniId && top.locId === snap.locId && top.authorName === snap.authorName) {
+        renderCrossViewTrailBar();
+        return;
+      }
+      state.navOriginStack.push(snap);
+      if (state.navOriginStack.length > 5) state.navOriginStack.shift();
+      renderCrossViewTrailBar();
+    }
+
+    function returnToNavOrigin() {
+      if (!Array.isArray(state.navOriginStack) || !state.navOriginStack.length) return;
+      const snap = state.navOriginStack.pop();
+      state.eraScope = snap.eraScope || state.eraScope;
+      state.era = snap.era || 'all';
+      syncEraSelectOptions();
+      state.selectedId = snap.bookId && BOOK_MAP[snap.bookId] ? snap.bookId : null;
+      state.pinnedOmniId = snap.omniId && OMNI_MAP[snap.omniId] ? snap.omniId : null;
+      state.selectedFactionGuideId = snap.factionGuideId && FACTION_GUIDE_MAP[snap.factionGuideId] ? snap.factionGuideId : null;
+      state.selectedMapLocId = snap.locId && GALAXY_LOC_MAP[snap.locId] ? snap.locId : null;
+      state.selectedMapLocIds = Array.isArray(snap.locIds) ? snap.locIds.filter(id => Boolean(GALAXY_LOC_MAP[id])) : [];
+      if (snap.tab === 'map') {
+        state.mapTimelineEra = snap.mapEra || 'era6';
+        state.mapTimelineMode = snap.mapMode || 'only';
+        state.mapSegmentum = snap.mapSeg || 'all';
+      }
+      if (snap.tab === 'shifts') state.shiftsMode = snap.shiftsMode || 'chain';
+      if (snap.tab === 'table') {
+        state.tableSubTab = snap.tableSubTab || 'books';
+        state.tableAuthorName = snap.authorName || null;
+      }
+      if (snap.tab === 'tiers') state.tierMode = snap.tierMode || 'tiers';
+      state.drawerOpen = Boolean(state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || (snap.tab === 'map' && state.selectedMapLocIds.length === 1));
+      lastDrawerKey = null;
+      switchTab(snap.tab, { fromHash: true });
+      pushAppUrl({
+        tab: snap.tab,
+        book: state.selectedId || undefined,
+        omni: state.pinnedOmniId || undefined,
+        world: (snap.tab === 'map' && state.selectedMapLocIds.length === 1) ? state.selectedMapLocIds[0] : undefined,
+        shiftsTab: snap.tab === 'shifts' ? state.shiftsMode : undefined
+      }, true);
+      updateAllViews();
+      if (snap.tab === 'map' && state.mapSegmentum !== 'all') frameMapSegmentum(state.mapSegmentum);
+      else if (snap.tab === 'map' && state.selectedMapLocIds.length >= 1 && state.selectedMapLocIds[0] !== 'galaxy-wide') frameMapLocations(state.selectedMapLocIds, { maxZoom: 1.9 });
+      else if (snap.scrollY) requestAnimationFrame(() => window.scrollTo({ top: snap.scrollY, behavior: 'smooth' }));
+      renderCrossViewTrailBar();
+    }
+
+    function openBookOnGalaxyMap(bookId, focusLocId) {
+      const bk = bookId ? BOOK_MAP[bookId] : null;
+      const allIds = bk
+        ? getBookAllGalaxyLocIds(bk).filter(id => Boolean(GALAXY_LOC_MAP[id]))
+        : ((focusLocId && GALAXY_LOC_MAP[focusLocId]) ? [focusLocId] : []);
+      const realIds = allIds.filter(id => id !== 'galaxy-wide');
+      const finalIds = realIds.length ? realIds : (focusLocId && GALAXY_LOC_MAP[focusLocId] ? [focusLocId] : []);
+      if (!finalIds.length) return;
+      recordNavOrigin();
+      if (state.mapSegmentum !== 'all' && !finalIds.some(id => getLocSegmentumId(GALAXY_LOC_MAP[id]) === state.mapSegmentum)) {
+        state.mapSegmentum = 'all';
+      }
+      if (bk) {
+        const curFiltered = getMapFilteredBooks(false);
+        const visibleInEra = curFiltered.some(x => x.id === bk.id);
+        if (!visibleInEra && state.mapTimelineEra !== 'all') state.mapTimelineEra = 'all';
+      } else {
+        const curFiltered = getMapFilteredBooks(false);
+        const anyAtWorld = curFiltered.some(x => getBookGalaxyLocId(x) === finalIds[0]);
+        if (!anyAtWorld && state.mapTimelineEra !== 'all') state.mapTimelineEra = 'all';
+      }
+      state.selectedMapLocIds = finalIds;
+      state.selectedMapLocId = finalIds[0];
+      state.planetDrawerTab = 'overview';
+      state.planetBackId = null;
+      state.selectedId = bk ? bk.id : null;
+      state.pinnedOmniId = null;
+      state.focusedGraphId = null;
+      state.drawerOpen = Boolean(bk) || finalIds.length === 1;
+      lastDrawerKey = null;
+      switchTab('map', { fromHash: true });
+      syncMapUrl(true);
+      renderGalaxyMap();
+      renderInspector();
+      syncDrawerDom();
+      requestAnimationFrame(() => frameMapLocations(finalIds, { maxZoom: 1.9, singleZoom: 1.75 }));
+    }
+
+    function resolveShiftTabForId(sid) {
+      const d = MAJOR_SHIFTS_DATA || {};
+      if (!sid) return 'chain';
+      if (Array.isArray(d.shifts) && d.shifts.some(s => s.id === sid)) return 'chain';
+      if (Array.isArray(d.retcons) && d.retcons.some(r => r.id === sid)) return 'canon';
+      if (Array.isArray(d.nonShifts) && d.nonShifts.some(n => n.id === sid)) return 'canon';
+      if (Array.isArray(d.mysteries) && d.mysteries.some(m => m.id === sid)) return 'm42';
+      if (d.editionPacingGap && Array.isArray(d.editionPacingGap.editions) && d.editionPacingGap.editions.some(e => e.id === sid)) return 'm42';
+      return 'chain';
+    }
+
+    function getBookCrossConnections(b, prevEdges, nextEdges, omniList, validMapAnchors) {
+      const paths = READING_PATHS.filter(p => Array.isArray(p.books) && p.books.includes(b.id));
+      const spineStep = M42_SPINE_STEP_MAP[b.id] || null;
+      const parallelEntry = PARALLEL_ENTRY_MAP[b.id] || null;
+      const authorBuckets = parseBookAuthorBuckets(b.author || '');
+      const primaryAuthor = authorBuckets.find(n => n !== VARIOUS_AUTHORS_BUCKET) || null;
+      const authorLane = primaryAuthor ? (AUTHOR_LANES.find(l => l.authorName === primaryAuthor) || null) : null;
+      const authorBookCount = primaryAuthor
+        ? BOOKS.filter(x => parseBookAuthorBuckets(x.author || '').includes(primaryAuthor)).length
+        : 0;
+      const directTier = TIER_ENTRIES.find(te => te.kind === 'book' && te.id === b.id) || null;
+      const omniTier = (!directTier && omniList.length)
+        ? (TIER_ENTRIES.find(te => te.kind === 'omni' && omniList.some(o => o.id === te.id)) || null)
+        : null;
+      const tierEntry = directTier || omniTier;
+      const cues = getBookLoreCues(b);
+      const pacingHit = (MAJOR_SHIFTS_DATA && MAJOR_SHIFTS_DATA.editionPacingGap && Array.isArray(MAJOR_SHIFTS_DATA.editionPacingGap.editions))
+        ? (MAJOR_SHIFTS_DATA.editionPacingGap.editions.find(ed => Array.isArray(ed.anchorBooks) && ed.anchorBooks.some(a => a.id === b.id)) || null)
+        : null;
+      const shiftId = cues.shiftId || null;
+      const shiftTab = shiftId ? resolveShiftTabForId(shiftId) : (pacingHit ? 'm42' : 'chain');
+      const mapIds = Array.isArray(validMapAnchors) ? validMapAnchors.filter(id => id !== 'galaxy-wide') : [];
+      return {
+        graphCount: (prevEdges ? prevEdges.length : 0) + (nextEdges ? nextEdges.length : 0),
+        omniCount: omniList ? omniList.length : 0,
+        paths,
+        spineStep,
+        parallelEntry,
+        pathCount: paths.length + (spineStep ? 1 : 0) + (parallelEntry ? 1 : 0),
+        mapCount: mapIds.length,
+        mapIds,
+        primaryAuthor,
+        authorLane,
+        authorBookCount,
+        tierEntry,
+        shiftId,
+        shiftTab,
+        pacingHit
+      };
+    }
+
+    function buildBookStoryWebHtml(b, cx) {
+      const tr = TRACK_MAP[b.track];
+      const centerColor = tr ? tr.colorVar : 'var(--primary)';
+      const shortTitle = tBookTitle(b, true);
+      const centerLabel = shortTitle.length > 16 ? shortTitle.slice(0, 15) + '…' : shortTitle;
+      const nodes = [
+        { key: 'graph', x: 52, y: 34, color: 'var(--primary)', label: ui('Graph', '图谱'), sub: cx.graphCount ? `${cx.graphCount} ${ui(cx.graphCount === 1 ? 'link' : 'links', '关联')}` : ui('Standalone', '独立'), active: true },
+        { key: 'omni', x: 268, y: 34, color: 'var(--chart-6)', label: ui('Omnibus', '合集'), sub: cx.omniCount ? `${cx.omniCount} ${ui('vol', '卷')}` : ui('Single', '单本'), active: cx.omniCount > 0 },
+        { key: 'paths', x: 40, y: 88, color: 'var(--chart-2)', label: ui('Paths', '路线'), sub: cx.spineStep ? `#${cx.spineStep.step}/8 ${ui('Spine', '主线')}` : (cx.pathCount ? `${cx.pathCount} ${ui('route', '路线')}` : ui('None', '暂无')), active: cx.pathCount > 0 },
+        { key: 'map', x: 280, y: 88, color: 'var(--chart-3)', label: ui('Map', '星图'), sub: cx.mapCount ? `${cx.mapCount} ${ui(cx.mapCount === 1 ? 'world' : 'worlds', '星区')}` : ui('Void', '跨星区'), active: cx.mapCount > 0 },
+        { key: 'author', x: 60, y: 142, color: 'var(--warning)', label: ui('Author', '作者'), sub: cx.authorBookCount ? `${cx.authorBookCount} ${ui('works', '部')}` : ui('Various', '合著'), active: Boolean(cx.primaryAuthor) },
+        { key: 'rank', x: 260, y: 142, color: 'var(--chart-4)', label: cx.shiftId ? ui('Shift', '剧变') : ui('Tier', '口碑'), sub: cx.tierEntry ? `${cx.tierEntry.tier}-${ui('Tier', '级')}` : (cx.shiftId ? ui('Major', '重大') : (cx.pacingHit ? cx.pacingHit.edition.split(' ')[0] : ui('Unranked', '未上榜'))), active: Boolean(cx.tierEntry || cx.shiftId || cx.pacingHit) }
+      ];
+      return `
+        <div class="story-web-card space-y-1.5" aria-label="${ui('Interactive Story Web connecting this book across views', '跨视图故事关联星图')}">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span class="ui-section-label">${ui('Story Web · Cross-View Map', '故事关联星图 · 跨视图直达')}</span>
+            <span class="text-[10.5px] font-medium text-[var(--muted-foreground)]">${ui('Click any node', '点击节点跳转')}</span>
+          </div>
+          <svg viewBox="0 0 320 176" class="story-web-svg" role="group" aria-label="${ui('Connections for ', '关联视图：')}${escapeHtml(shortTitle)}">
+            ${nodes.map(n => {
+              const mx = (160 + n.x) / 2;
+              const my = (88 + n.y) / 2 + (n.y < 88 ? -8 : (n.y > 88 ? 8 : 0));
+              const d = `M 160 88 Q ${mx.toFixed(0)} ${my.toFixed(0)} ${n.x} ${n.y}`;
+              return `<path class="story-web-spoke" d="${d}" fill="none" stroke="${n.active ? n.color : 'var(--muted-foreground)'}" stroke-width="${n.active ? '1.7' : '1'}" stroke-opacity="${n.active ? '0.62' : '0.28'}" ${n.active ? '' : 'stroke-dasharray="3 4"'} />`;
+            }).join('')}
+            ${nodes.map(n => {
+              const labelW = 74;
+              const rx = Math.max(2, Math.min(320 - labelW - 2, n.x - labelW / 2));
+              const ry = n.y - 17;
+              return `
+                <g class="story-web-node ${n.active ? '' : 'is-inactive'}" ${n.active ? `role="button" tabindex="0" data-storyweb-action="${n.key}" data-book="${escapeHtml(b.id)}" aria-label="${escapeHtml(n.label + ': ' + n.sub)}"` : 'aria-disabled="true"'}>
+                  <rect class="story-web-pill" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${labelW}" height="34" rx="10" fill="var(--background)" stroke="${n.active ? n.color : 'var(--card-border)'}" stroke-opacity="${n.active ? '0.78' : '0.5'}" stroke-width="1.2" />
+                  <text x="${(rx + labelW / 2).toFixed(1)}" y="${(n.y - 2).toFixed(1)}" text-anchor="middle" fill="${n.active ? 'var(--foreground)' : 'var(--muted-foreground)'}" font-size="10.5" font-weight="700">${escapeHtml(n.label)}</text>
+                  <text x="${(rx + labelW / 2).toFixed(1)}" y="${(n.y + 11).toFixed(1)}" text-anchor="middle" fill="${n.active ? n.color : 'var(--muted-foreground)'}" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">${escapeHtml(n.sub)}</text>
+                </g>
+              `;
+            }).join('')}
+            <circle cx="160" cy="88" r="30" fill="${centerColor}" opacity="0.16" />
+            <rect x="112" y="69" width="96" height="38" rx="12" fill="var(--card)" stroke="${centerColor}" stroke-width="2" />
+            <text x="160" y="85" text-anchor="middle" fill="var(--foreground)" font-size="9.5" font-weight="800">${escapeHtml(centerLabel)}</text>
+            <text x="160" y="98" text-anchor="middle" fill="${centerColor}" font-size="8.5" font-weight="700">${escapeHtml(ui('THIS BOOK', '当前书目'))}</text>
+          </svg>
+        </div>
+      `;
     }
 
     function navigateToGuideTarget(target) {
@@ -2458,6 +2756,7 @@
       if (cs) cs.value = 'chronological';
       state.pathTargetId = null;
       state.selectedMapLocId = null;
+      state.selectedMapLocIds = [];
       state.planetBackId = null;
       state.factionBackId = null;
 
@@ -3849,7 +4148,10 @@
         return;
       }
 
-      if (tab === 'map' && (world || era)) {
+      if (tab === 'map') {
+        const segParam = (sp.get('seg') || '').toLowerCase();
+        const tmodeParam = (sp.get('tmode') || '').toLowerCase();
+        const locsParam = (sp.get('locs') || '').split(',').map(s => s.trim()).filter(id => Boolean(GALAXY_LOC_MAP[id]));
         state.activeFactionGuideId = null;
         state.selectedFactionGuideId = null;
         state.activeVibeGlowId = null;
@@ -3857,17 +4159,36 @@
         state.selectedId = null;
         state.pinnedOmniId = null;
         state.focusedGraphId = null;
-        state.selectedMapLocId = (world && GALAXY_LOC_MAP[world]) ? world : null;
+        if (locsParam.length > 1) {
+          const uniq = Array.from(new Set(locsParam));
+          state.selectedMapLocIds = uniq;
+          state.selectedMapLocId = uniq[0];
+          state.drawerOpen = false;
+        } else if (world && GALAXY_LOC_MAP[world]) {
+          state.selectedMapLocIds = [world];
+          state.selectedMapLocId = world;
+          state.drawerOpen = true;
+        } else if (locsParam.length === 1) {
+          state.selectedMapLocIds = [locsParam[0]];
+          state.selectedMapLocId = locsParam[0];
+          state.drawerOpen = true;
+        } else {
+          state.selectedMapLocIds = [];
+          state.selectedMapLocId = null;
+          state.drawerOpen = false;
+        }
         const mapEraLower = (era || '').toLowerCase();
         state.mapTimelineEra = mapEraLower === 'all' ? 'all' : ((era && ERA_MAP[era]) ? era : 'era6');
-        state.mapTimelineMode = 'only';
+        state.mapTimelineMode = tmodeParam === 'upto' ? 'upto' : 'only';
+        state.mapSegmentum = (segParam && MAP_SEGMENTUM_MAP[segParam]) ? segParam : 'all';
         state.planetDrawerTab = 'overview';
         state.planetBackId = null;
-        state.drawerOpen = Boolean(state.selectedMapLocId);
         lastDrawerKey = null;
         switchTab('map', { fromHash: true });
         renderStartHereBanner(false);
         updateAllViews();
+        if (state.mapSegmentum !== 'all') frameMapSegmentum(state.mapSegmentum);
+        else if (state.selectedMapLocIds.length > 1) frameMapLocations(state.selectedMapLocIds, { maxZoom: 2.0 });
         return;
       }
 
@@ -5163,7 +5484,26 @@
     }
 
     function getOmnibusPageTotals(omni) {
-      if (!omni || !Array.isArray(omni.bookIds)) return null;
+      if (!omni) return null;
+      const fmtNum = n => n.toLocaleString('en-US');
+      if (typeof omni.pages === 'number' && omni.pages > 0) {
+        const min = omni.pagesMin || omni.pages;
+        const max = omni.pagesMax || omni.pages;
+        const labelEn = omni.pagesLabel || (min === max ? `${fmtNum(min)}p` : `${fmtNum(min)}–${fmtNum(max)}p`);
+        const labelZh = omni.pagesLabelZh || (min === max ? `${fmtNum(min)} 页` : `${fmtNum(min)}–${fmtNum(max)} 页`);
+        const label = isZh() ? labelZh : labelEn;
+        const noteEn = omni.pagesNoteEn || `Published paperback omnibus (${labelEn})`;
+        const noteZh = omni.pagesNoteZh || `已出版平装合集（${labelZh}）`;
+        const counted = Array.isArray(omni.bookIds) ? omni.bookIds.length : 0;
+        return {
+          min, max, counted, uncounted: 0, total: counted,
+          hasPlus: false, partial: false, verified: true,
+          label, noteEn, noteZh,
+          shortNoteEn: 'Published paperback ed.',
+          shortNoteZh: '平装合集实测页数'
+        };
+      }
+      if (!Array.isArray(omni.bookIds)) return null;
       let min = 0;
       let max = 0;
       let counted = 0;
@@ -5183,7 +5523,6 @@
       });
       if (counted === 0) return null;
       const partial = uncounted > 0 || hasPlus;
-      const fmtNum = n => n.toLocaleString('en-US');
       const rangeText = min === max ? `~${fmtNum(min)}p` : `~${fmtNum(min)}–${fmtNum(max)}p`;
       const label = `${rangeText}${partial ? '+' : ''}`;
       const noteEn = uncounted > 0
@@ -6722,7 +7061,7 @@
                   <span class="truncate">${escapeHtml(era ? era.short : '')}</span>
                   <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--foreground)]">${cntLabel}</span>
                 </div>
-                ${omniPages ? `<div class="flex items-center justify-between gap-2 text-[13px] font-mono tabular-nums text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}"><span>${ui('Pages (sum)', '页数合计')}</span><span class="font-bold text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span></div>` : ''}
+                ${omniPages ? `<div class="flex items-center justify-between gap-2 text-[13px] font-mono tabular-nums text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}"><span>${omniPages.verified ? ui('Pages', '页数') : ui('Pages (sum)', '页数合计')}</span><span class="font-bold text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span></div>` : ''}
               </div>
             </div>
           </button>
@@ -8401,7 +8740,7 @@
           sp.set('era', state.eraScope);
         }
       }
-      const nextHash = window.location.hash || '#table';
+      const nextHash = '#table';
       const nextUrl = '?' + sp.toString() + nextHash;
       try {
         const curUrl = window.location.search + window.location.hash;
@@ -11489,32 +11828,50 @@
       const next = (segId && segId !== 'all' && MAP_SEGMENTUM_MAP[segId]) ? segId : 'all';
       state.mapSegmentum = (state.mapSegmentum === next && next !== 'all') ? 'all' : next;
       // Clear selected planet only if it lies outside the newly picked Segmentum
-      if (state.mapSegmentum !== 'all' && state.selectedMapLocId) {
-        const curLoc = GALAXY_LOC_MAP[state.selectedMapLocId];
-        if (curLoc && getLocSegmentumId(curLoc) !== state.mapSegmentum) {
-          state.selectedMapLocId = null;
+      if (state.mapSegmentum !== 'all') {
+        const curList = (Array.isArray(state.selectedMapLocIds) && state.selectedMapLocIds.length)
+          ? state.selectedMapLocIds
+          : (state.selectedMapLocId ? [state.selectedMapLocId] : []);
+        const kept = curList.filter(id => {
+          const cl = GALAXY_LOC_MAP[id];
+          return cl && getLocSegmentumId(cl) === state.mapSegmentum;
+        });
+        state.selectedMapLocIds = kept;
+        state.selectedMapLocId = kept[0] || null;
+        if (!kept.length && !state.selectedId && !state.pinnedOmniId) {
           state.planetBackId = null;
-          if (!state.selectedId && !state.pinnedOmniId) state.drawerOpen = false;
+          state.drawerOpen = false;
         }
       }
       renderGalaxyMap();
       renderInspector();
       syncDrawerDom();
+      syncMapUrl(true);
+      if (typeof frameMapSegmentum === 'function') frameMapSegmentum(state.mapSegmentum);
     }
 
-    function renderMapSegmentumBar(byLoc) {
+    function renderMapSegmentumBar(byLoc, totalByLoc) {
       const bar = document.getElementById('map-segmentum-bar');
       if (!bar) return;
       const curSeg = state.mapSegmentum || 'all';
+      const curEra = state.mapTimelineEra || 'all';
+      const eraMeta = tTimelineMeta(curEra);
       const totalBooks = Object.values(byLoc).reduce((sum, list) => sum + (list ? list.length : 0), 0);
       const segCounts = {};
+      const segTotals = {};
       const segWorlds = {};
-      MAP_SEGMENTUMS.forEach(s => { segCounts[s.id] = 0; segWorlds[s.id] = 0; });
+      MAP_SEGMENTUMS.forEach(s => { segCounts[s.id] = 0; segTotals[s.id] = 0; segWorlds[s.id] = 0; });
       GALAXY_LOCATIONS.forEach(l => {
         const sid = getLocSegmentumId(l);
         segWorlds[sid] = (segWorlds[sid] || 0) + 1;
         segCounts[sid] = (segCounts[sid] || 0) + ((byLoc[l.id] || []).length);
+        segTotals[sid] = (segTotals[sid] || 0) + (((totalByLoc && totalByLoc[l.id]) || []).length);
       });
+      const sparseHintHtml = (curSeg !== 'all' && curEra !== 'all' && segCounts[curSeg] <= 1 && segTotals[curSeg] > segCounts[curSeg])
+        ? `<span class="map-seg-hint"><span>${isZh()
+            ? `${eraMeta.short} 仅 ${segCounts[curSeg]} 部（全部纪元 ${segTotals[curSeg]} 部）`
+            : `${segCounts[curSeg]} in ${eraMeta.short} (${segTotals[curSeg]} across All Eras)`}</span><button type="button" id="map-seg-all-eras-btn" class="map-seg-hint-btn">${ui('View All Eras', '查看全部纪元')}</button></span>`
+        : '';
       bar.innerHTML = [
         `<span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Segmentum:', '星域划分：')}</span>`,
         `<button type="button" data-map-seg-btn="all" aria-pressed="${curSeg === 'all'}" class="map-seg-pill ${curSeg === 'all' ? 'is-active' : ''}" style="--seg-color: var(--primary);"><span>${ui('All', '全部')}</span><span class="font-mono tabular-nums text-[var(--muted-foreground)]">${totalBooks}</span></button>`,
@@ -11522,11 +11879,14 @@
           const ts = tSegmentum(seg);
           const act = curSeg === seg.id;
           return `<button type="button" data-map-seg-btn="${seg.id}" aria-pressed="${act}" title="${escapeHtml(ts.label + ' — ' + ts.descLabel + ' (' + segWorlds[seg.id] + ' ' + ui('sectors', '个星区') + ')')}" class="map-seg-pill ${act ? 'is-active' : ''}" style="--seg-color: ${seg.color};"><span class="w-2 h-2 rounded-full shrink-0" style="background: ${seg.color};"></span><span>${escapeHtml(ts.shortLabel)}</span><span class="font-mono tabular-nums opacity-75">${segCounts[seg.id] || 0}</span></button>`;
-        })
+        }),
+        sparseHintHtml
       ].join('');
       bar.querySelectorAll('[data-map-seg-btn]').forEach(btn => {
         btn.addEventListener('click', () => setMapSegmentum(btn.getAttribute('data-map-seg-btn')));
       });
+      const allErasBtn = document.getElementById('map-seg-all-eras-btn');
+      if (allErasBtn) allErasBtn.addEventListener('click', () => setMapTimelineEra('all'));
     }
 
     // Maps each canonical world to its homeworld / resident faction patterns so
@@ -11840,6 +12200,7 @@
         renderInspector();
         syncDrawerDom();
       }
+      if (!opts || !opts.fromPlayback) syncMapUrl(true);
     }
 
     function toggleMapTimelinePlayback() {
@@ -11865,7 +12226,6 @@
     function renderMapTimelineBar(baseFiltered, activeFiltered) {
       const stepsEl = document.getElementById('map-timeline-steps');
       const pillEl = document.getElementById('map-timeline-era-pill');
-      const sliderEl = document.getElementById('map-timeline-slider');
       const railFillEl = document.getElementById('map-timeline-rail-fill');
       const captionEl = document.getElementById('map-timeline-caption');
       const allBtn = document.getElementById('map-tl-all');
@@ -11914,10 +12274,6 @@
         btn.classList.toggle('is-active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
-      if (sliderEl) {
-        sliderEl.value = String(curIdx < 0 ? 0 : curIdx + 1);
-        sliderEl.setAttribute('aria-valuetext', curEra === 'all' ? ui('All Eras (M30 to M42+)', '全部纪元（M30 至 M42+）') : `${meta.short}: ${meta.label} (${meta.range})`);
-      }
       if (railFillEl) {
         if (curIdx < 0) railFillEl.style.width = '100%';
         else railFillEl.style.width = `${Math.round((curIdx / (ERAS.length - 1)) * 100)}%`;
@@ -12059,39 +12415,133 @@
       `;
     }
 
+    // Resolves Multi-Sector ("galaxy-wide") anthologies & fleet novels to real
+    // faction anchor worlds on the map without double-counting primary counts.
+    const FACTION_TO_HOME_WORLD_RULES = [
+      [/^(dark angels)/i, 'caliban'],
+      [/^(blood angels|blood drink|angels resplendent|flesh tearers)/i, 'baal'],
+      [/^(space wolves)/i, 'fenris'],
+      [/^(white scars)/i, 'chogoris'],
+      [/^(salamanders)/i, 'nocturne'],
+      [/^(crimson fists)/i, 'rynns-world'],
+      [/^(imperial fists|adeptus custodes|adepta sororitas|ecclesiarchy|imperial knights|imperium|sisters of silence)/i, 'terra'],
+      [/^(ultramarines|novamarines|tome keepers|excoriators|relictors|space marine)/i, 'macragge'],
+      [/^(night lords)/i, 'tsagualsa'],
+      [/^(renegade|red corsairs)/i, 'maelstrom'],
+      [/^(thousand sons)/i, 'prospero'],
+      [/^(chaos|nurgle|slaanesh|tzeentch|alpha legion|death guard|world eaters|word bearers|iron warriors|black legion)/i, 'eye-of-terror'],
+      [/^(astra militarum|imperial army)/i, 'cadia'],
+      [/^(inquisition|ordo xenos|deathwatch)/i, 'scarus'],
+      [/^(adeptus mechanicus|mechanicum)/i, 'macharia'],
+      [/^(orks)/i, 'armageddon'],
+      [/^(necrons|astral knights|xenos)/i, 'pariah-nexus'],
+      [/^(t'au)/i, 'tau-damocles'],
+      [/^(drukhari)/i, 'commorragh'],
+      [/^(aeldari|ynnari)/i, 'alaitoc'],
+      [/^(tyranids|genestealer)/i, 'baal']
+    ];
+
+    function getMultiSectorBookWorlds(b, maxWorlds) {
+      if (!b) return [];
+      const cap = typeof maxWorlds === 'number' ? maxWorlds : 5;
+      const out = [];
+      (b.factions || []).forEach(raw => {
+        const f = String(raw || '').trim();
+        for (let i = 0; i < FACTION_TO_HOME_WORLD_RULES.length; i++) {
+          const [rx, wid] = FACTION_TO_HOME_WORLD_RULES[i];
+          if (rx.test(f) && GALAXY_LOC_MAP[wid] && !out.includes(wid)) {
+            out.push(wid);
+            break;
+          }
+        }
+      });
+      return out.slice(0, cap);
+    }
+
+    function getSelectedMapLocList() {
+      if (Array.isArray(state.selectedMapLocIds) && state.selectedMapLocIds.length) {
+        return state.selectedMapLocIds.filter(id => Boolean(GALAXY_LOC_MAP[id]));
+      }
+      if (state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]) {
+        return [state.selectedMapLocId];
+      }
+      return [];
+    }
+
     function getBookAllGalaxyLocIds(b) {
       if (!b) return [];
       const primary = getBookGalaxyLocId(b);
       const ids = [];
-      if (primary && GALAXY_LOC_MAP[primary]) ids.push(primary);
       if (Array.isArray(b.mapAnchors)) {
         b.mapAnchors.forEach(wid => {
-          if (wid && GALAXY_LOC_MAP[wid] && !ids.includes(wid)) ids.push(wid);
+          if (wid && wid !== 'galaxy-wide' && GALAXY_LOC_MAP[wid] && !ids.includes(wid)) ids.push(wid);
         });
+      }
+      if (primary && primary !== 'galaxy-wide' && GALAXY_LOC_MAP[primary] && !ids.includes(primary)) {
+        ids.unshift(primary);
+      }
+      // For Multi-Sector ("galaxy-wide") titles, light up the actual faction worlds across the galaxy!
+      if (!ids.length && primary === 'galaxy-wide') {
+        getMultiSectorBookWorlds(b, 5).forEach(wid => {
+          if (!ids.includes(wid)) ids.push(wid);
+        });
+      }
+      if (!ids.length && primary && GALAXY_LOC_MAP[primary]) {
+        ids.push(primary);
       }
       return ids;
     }
 
-    function getActiveMapHighlight() {
+    function getActiveMapHighlight(byLocMap) {
       const selBook = (state.drawerOpen && !state.pinnedOmniId && state.selectedId && BOOK_MAP[state.selectedId])
         ? BOOK_MAP[state.selectedId]
         : null;
       if (selBook) {
+        const isMultiSec = getBookGalaxyLocId(selBook) === 'galaxy-wide';
         const orderedIds = getBookAllGalaxyLocIds(selBook);
+        const primarySet = new Set(orderedIds.length ? [orderedIds[0]] : []);
+        const secondarySet = new Set(orderedIds.slice(1));
+        if (isMultiSec) secondarySet.add('galaxy-wide');
         return {
           mode: 'book',
+          isMultiSectorBook: isMultiSec,
           book: selBook,
           orderedIds,
-          primaryIds: new Set(orderedIds.length ? [orderedIds[0]] : []),
-          secondaryIds: new Set(orderedIds.slice(1))
+          primaryIds: primarySet,
+          secondaryIds: secondarySet
         };
       }
-      if (state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]) {
+      const selIds = getSelectedMapLocList();
+      if (selIds.length === 1 && selIds[0] === 'galaxy-wide') {
+        // Clicking "Multi-Sector · All Factions" lights up every world reached by active Multi-Sector books!
+        const msBooks = (byLocMap && byLocMap['galaxy-wide']) || getMapFilteredBooks(false).filter(b => getBookGalaxyLocId(b) === 'galaxy-wide');
+        const worldSet = new Set();
+        msBooks.forEach(b => getMultiSectorBookWorlds(b, 5).forEach(wid => worldSet.add(wid)));
+        const worlds = [...worldSet];
+        return {
+          mode: 'multi_sector_constellation',
+          book: null,
+          multiSectorCount: msBooks.length,
+          orderedIds: worlds,
+          primaryIds: new Set(['galaxy-wide']),
+          secondaryIds: worldSet
+        };
+      }
+      if (selIds.length >= 2) {
+        return {
+          mode: 'multi_planet',
+          book: null,
+          orderedIds: selIds,
+          primaryIds: new Set([selIds[0]]),
+          secondaryIds: new Set(selIds.slice(1))
+        };
+      }
+      if (selIds.length === 1) {
         return {
           mode: 'planet',
           book: null,
-          orderedIds: [state.selectedMapLocId],
-          primaryIds: new Set([state.selectedMapLocId]),
+          orderedIds: selIds,
+          primaryIds: new Set(selIds),
           secondaryIds: new Set()
         };
       }
@@ -12143,26 +12593,197 @@
       return { loc, allBooks, matchingBooks, relatedOmnis, secondaryAnchoredBooks, factions, events, topTrack, connectedLocs };
     }
 
-    function applyMapViewportTransform() {
-      const vp = document.getElementById('galaxy-map-viewport');
-      const resetBtn = document.getElementById('map-zoom-reset-btn');
-      if (vp) {
-        const z = state.mapZoom || 1;
-        const px = state.mapPanX || 0;
-        const py = state.mapPanY || 0;
-        vp.setAttribute('transform', `translate(${px} ${py}) scale(${z})`);
-      }
-      if (resetBtn) {
-        resetBtn.textContent = `${Math.round((state.mapZoom || 1) * 100)}%`;
+    const MAP_ZOOM_MIN = 1;
+    const MAP_ZOOM_MAX = 3;
+
+    function clampMapPan(px, py, z) {
+      const zoom = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, z || 1));
+      if (zoom <= 1.001) return { px: 0, py: 0 };
+      const minX = 1200 - 1200 * zoom;
+      const minY = 760 - 760 * zoom;
+      return {
+        px: Math.max(minX, Math.min(0, px)),
+        py: Math.max(minY, Math.min(0, py))
+      };
+    }
+
+    let mapAnimRaf = 0;
+    function cancelMapAnim() {
+      if (mapAnimRaf) {
+        cancelAnimationFrame(mapAnimRaf);
+        mapAnimRaf = 0;
       }
     }
 
-    function togglePlanetSelection(locId, initialTab) {
+    function syncMapCompactLabels() {
+      const svg = document.getElementById('galaxy-map-svg');
+      if (!svg) return;
+      const z = state.mapZoom || 1;
+      const compact = window.innerWidth <= 639 && z < 1.3;
+      svg.classList.toggle('is-compact-labels', compact);
+    }
+
+    function applyMapViewportTransform() {
+      const vp = document.getElementById('galaxy-map-viewport');
+      const z = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, state.mapZoom || 1));
+      const clamped = clampMapPan(state.mapPanX || 0, state.mapPanY || 0, z);
+      state.mapZoom = z;
+      state.mapPanX = clamped.px;
+      state.mapPanY = clamped.py;
+      if (vp) {
+        vp.setAttribute('transform', `translate(${clamped.px.toFixed(1)} ${clamped.py.toFixed(1)}) scale(${z})`);
+      }
+      const pctText = `${Math.round(z * 100)}%`;
+      const hudReset = document.getElementById('map-hud-zoom-reset');
+      if (hudReset) hudReset.textContent = pctText;
+      const hudOut = document.getElementById('map-hud-zoom-out');
+      if (hudOut) hudOut.disabled = z <= MAP_ZOOM_MIN + 0.001;
+      const hudIn = document.getElementById('map-hud-zoom-in');
+      if (hudIn) hudIn.disabled = z >= MAP_ZOOM_MAX - 0.001;
+      const hudMulti = document.getElementById('map-hud-multiselect');
+      if (hudMulti) {
+        hudMulti.classList.toggle('is-active', Boolean(state.mapMultiSelectMode));
+        hudMulti.setAttribute('aria-pressed', String(Boolean(state.mapMultiSelectMode)));
+      }
+      const svg = document.getElementById('galaxy-map-svg');
+      if (svg) svg.style.cursor = z > 1.001 ? 'grab' : '';
+      const stage = document.getElementById('galaxy-stage');
+      if (stage) stage.classList.toggle('is-zoomed', z > 1.001);
+      syncMapCompactLabels();
+    }
+
+    function animateMapViewportTo(targetZ, targetPx, targetPy, durationMs) {
+      cancelMapAnim();
+      const tz = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, targetZ));
+      const end = clampMapPan(targetPx, targetPy, tz);
+      const sz = state.mapZoom || 1;
+      const spx = state.mapPanX || 0;
+      const spy = state.mapPanY || 0;
+      if (Math.abs(tz - sz) < 0.01 && Math.abs(end.px - spx) < 1 && Math.abs(end.py - spy) < 1) {
+        state.mapZoom = tz;
+        state.mapPanX = end.px;
+        state.mapPanY = end.py;
+        applyMapViewportTransform();
+        return;
+      }
+      const dur = typeof durationMs === 'number' ? durationMs : 320;
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / dur);
+        const ease = 1 - Math.pow(1 - p, 3);
+        state.mapZoom = sz + (tz - sz) * ease;
+        state.mapPanX = spx + (end.px - spx) * ease;
+        state.mapPanY = spy + (end.py - spy) * ease;
+        applyMapViewportTransform();
+        if (p < 1) mapAnimRaf = requestAnimationFrame(step);
+        else mapAnimRaf = 0;
+      };
+      mapAnimRaf = requestAnimationFrame(step);
+    }
+
+    function frameMapLocations(locIds, opts) {
+      const valid = (Array.isArray(locIds) ? locIds : [])
+        .map(id => GALAXY_LOC_MAP[id])
+        .filter(l => l && l.labelPos !== 'pill');
+      if (!valid.length) {
+        animateMapViewportTo(1, 0, 0);
+        return;
+      }
+      const o = opts || {};
+      const padX = typeof o.padX === 'number' ? o.padX : 120;
+      const padY = typeof o.padY === 'number' ? o.padY : 95;
+      const maxZoom = typeof o.maxZoom === 'number' ? o.maxZoom : 2.15;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      valid.forEach(l => {
+        if (l.x < minX) minX = l.x;
+        if (l.x > maxX) maxX = l.x;
+        if (l.y < minY) minY = l.y;
+        if (l.y > maxY) maxY = l.y;
+      });
+      const spanW = Math.max(220, (maxX - minX) + padX * 2);
+      const spanH = Math.max(180, (maxY - minY) + padY * 2);
+      const fitZ = Math.min(1200 / spanW, 760 / spanH, maxZoom);
+      const z = valid.length === 1
+        ? Math.max(1.55, Math.min(maxZoom, o.singleZoom || 1.75))
+        : Math.max(1.0, Math.min(maxZoom, fitZ));
+      if (z <= 1.04) {
+        animateMapViewportTo(1, 0, 0);
+        return;
+      }
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      animateMapViewportTo(z, 600 - cx * z, 380 - cy * z);
+    }
+
+    function frameMapSegmentum(segId) {
+      if (!segId || segId === 'all' || segId === 'other') {
+        animateMapViewportTo(1, 0, 0);
+        return;
+      }
+      const ids = GALAXY_LOCATIONS
+        .filter(l => getLocSegmentumId(l) === segId && l.labelPos !== 'pill')
+        .map(l => l.id);
+      frameMapLocations(ids, { padX: 115, padY: 95, maxZoom: segId === 'solar' ? 1.85 : 1.7 });
+    }
+
+    function setMapZoomAt(nextZoom, clientX, clientY) {
+      cancelMapAnim();
+      const svg = document.getElementById('galaxy-map-svg');
+      const oldZ = state.mapZoom || 1;
+      const newZ = Math.max(MAP_ZOOM_MIN, Math.min(MAP_ZOOM_MAX, Math.round(nextZoom * 100) / 100));
+      if (newZ <= 1.001) {
+        state.mapZoom = 1;
+        state.mapPanX = 0;
+        state.mapPanY = 0;
+        applyMapViewportTransform();
+        return;
+      }
+      // Anchor zoom at pointer coordinate when supplied, otherwise map center (600, 380)
+      let ax = 600, ay = 380;
+      if (svg && typeof clientX === 'number' && typeof clientY === 'number') {
+        const rect = svg.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          ax = ((clientX - rect.left) / rect.width) * 1200;
+          ay = ((clientY - rect.top) / rect.height) * 760;
+        }
+      }
+      const worldX = (ax - (state.mapPanX || 0)) / oldZ;
+      const worldY = (ay - (state.mapPanY || 0)) / oldZ;
+      const clamped = clampMapPan(ax - worldX * newZ, ay - worldY * newZ, newZ);
+      state.mapZoom = newZ;
+      state.mapPanX = clamped.px;
+      state.mapPanY = clamped.py;
+      applyMapViewportTransform();
+    }
+
+    function togglePlanetSelection(locId, initialTab, opts) {
       if (!locId || !GALAXY_LOC_MAP[locId]) return;
-      if (state.drawerOpen && !state.selectedId && !state.pinnedOmniId && state.selectedMapLocId === locId && !initialTab) {
+      const multi = Boolean((opts && opts.multi) || (state.mapMultiSelectMode && !initialTab));
+      if (multi && locId !== 'galaxy-wide') {
+        const cur = getSelectedMapLocList().filter(id => id !== 'galaxy-wide');
+        const idx = cur.indexOf(locId);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(locId);
+        state.selectedMapLocIds = cur;
+        state.selectedMapLocId = cur[0] || null;
+        state.selectedId = null;
+        state.pinnedOmniId = null;
+        state.focusedGraphId = null;
+        state.planetBackId = null;
+        state.mapShowAllBooks = false;
+        state.drawerOpen = cur.length === 1;
+        lastDrawerKey = null;
+        renderGalaxyMap();
+        renderInspector();
+        syncDrawerDom();
+        syncMapUrl(true);
+        return;
+      }
+      if (state.drawerOpen && !state.selectedId && !state.pinnedOmniId && state.selectedMapLocId === locId && getSelectedMapLocList().length <= 1 && !initialTab) {
         closeDetailDrawer();
         return;
       }
+      state.selectedMapLocIds = [locId];
       state.selectedMapLocId = locId;
       state.planetDrawerTab = initialTab || 'overview';
       state.planetBackId = null;
@@ -12175,18 +12796,55 @@
       renderGalaxyMap();
       renderInspector();
       syncDrawerDom();
+      syncMapUrl(true);
     }
 
     let mapPanBound = false;
     let mapSuppressClick = false;
+    let mapResizeTimer = 0;
     function bindGalaxyMapPanZoom(svg) {
       if (mapPanBound || !svg) return;
       mapPanBound = true;
+      const activePointers = new Map();
       let dragging = false;
       let startX = 0, startY = 0, startPanX = 0, startPanY = 0, moved = 0;
+      let pinching = false, pinchStartDist = 0, pinchStartZoom = 1;
+
+      const stageEl = document.getElementById('galaxy-stage') || svg;
+      const beginPinch = () => {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return;
+        cancelMapAnim();
+        dragging = false;
+        pinching = true;
+        pinchStartDist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+        pinchStartZoom = state.mapZoom || 1;
+      };
+      const endPointer = (ev) => {
+        if (!activePointers.has(ev.pointerId)) return;
+        activePointers.delete(ev.pointerId);
+        if (pinching && activePointers.size < 2) {
+          pinching = false;
+          mapSuppressClick = true;
+          setTimeout(() => { mapSuppressClick = false; }, 80);
+        }
+        if (dragging && activePointers.size === 0) {
+          dragging = false;
+          if (moved > 6) {
+            mapSuppressClick = true;
+            setTimeout(() => { mapSuppressClick = false; }, 60);
+          }
+        }
+      };
 
       svg.addEventListener('pointerdown', (ev) => {
-        if (ev.button !== 0) return;
+        if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (activePointers.size >= 2) {
+          beginPinch();
+          return;
+        }
+        cancelMapAnim();
         dragging = true;
         moved = 0;
         startX = ev.clientX;
@@ -12195,34 +12853,69 @@
         startPanY = state.mapPanY || 0;
       });
       window.addEventListener('pointermove', (ev) => {
-        if (!dragging) return;
+        if (!activePointers.has(ev.pointerId)) return;
+        activePointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        if (pinching && activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.max(12, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          setMapZoomAt(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+          return;
+        }
+        if (!dragging || (state.mapZoom || 1) <= 1.001) return;
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
         moved = Math.max(moved, Math.hypot(dx, dy));
         if (moved > 6) {
           const rect = svg.getBoundingClientRect();
           const unitPerPx = rect.width ? (1200 / rect.width) : 1;
-          state.mapPanX = Math.max(-650, Math.min(650, startPanX + dx * unitPerPx));
-          state.mapPanY = Math.max(-420, Math.min(420, startPanY + dy * unitPerPx));
+          const clamped = clampMapPan(startPanX + dx * unitPerPx, startPanY + dy * unitPerPx, state.mapZoom || 1);
+          state.mapPanX = clamped.px;
+          state.mapPanY = clamped.py;
           applyMapViewportTransform();
         }
       });
-      window.addEventListener('pointerup', () => {
-        if (!dragging) return;
-        dragging = false;
-        if (moved > 6) {
-          mapSuppressClick = true;
-          setTimeout(() => { mapSuppressClick = false; }, 60);
-        }
-      });
-      svg.addEventListener('wheel', (ev) => {
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+      stageEl.addEventListener('wheel', (ev) => {
         if (!ev.ctrlKey && !ev.metaKey) return;
         ev.preventDefault();
-        const next = Math.max(1, Math.min(2.4, (state.mapZoom || 1) + (ev.deltaY < 0 ? 0.2 : -0.2)));
-        state.mapZoom = Math.round(next * 10) / 10;
-        if (state.mapZoom <= 1) { state.mapPanX = 0; state.mapPanY = 0; }
-        applyMapViewportTransform();
+        ev.stopPropagation();
+        const delta = ev.deltaY < 0 ? 0.2 : -0.2;
+        setMapZoomAt((state.mapZoom || 1) + delta, ev.clientX, ev.clientY);
       }, { passive: false });
+      stageEl.addEventListener('keydown', (ev) => {
+        const tag = ev.target && ev.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable)) return;
+        if (ev.key === 'Escape') {
+          if (state.selectedMapLocId || (state.selectedMapLocIds && state.selectedMapLocIds.length)) {
+            ev.preventDefault();
+            state.selectedMapLocId = null;
+            state.selectedMapLocIds = [];
+            state.planetBackId = null;
+            state.mapShowAllBooks = false;
+            if (state.activeTab === 'map' && !state.selectedId && !state.pinnedOmniId) state.drawerOpen = false;
+            renderGalaxyMap();
+            renderInspector();
+            syncDrawerDom();
+            syncMapUrl(true);
+          }
+        } else if (ev.key === '0') {
+          ev.preventDefault();
+          animateMapViewportTo(1, 0, 0);
+        } else if (ev.key === '+' || ev.key === '=') {
+          ev.preventDefault();
+          setMapZoomAt((state.mapZoom || 1) + 0.25);
+        } else if (ev.key === '-' || ev.key === '_') {
+          ev.preventDefault();
+          setMapZoomAt((state.mapZoom || 1) - 0.25);
+        }
+      });
+      window.addEventListener('resize', () => {
+        clearTimeout(mapResizeTimer);
+        mapResizeTimer = setTimeout(syncMapCompactLabels, 100);
+      });
     }
 
     function showMapTooltip(loc, count, totalLocCount, ev, locBooks) {
@@ -12300,7 +12993,6 @@
       const panel = document.getElementById('map-location-panel');
       const badge = document.getElementById('map-count-badge');
       const clearBtn = document.getElementById('map-clear-loc-btn');
-      const labelsBtn = document.getElementById('map-toggle-labels-btn');
       if (!svg || !panel) return;
 
       const baseFiltered = getMapFilteredBooks(true);
@@ -12321,18 +13013,30 @@
       const eraMeta = tTimelineMeta(curEra);
       const isUpto = state.mapTimelineMode === 'upto';
       renderMapTimelineBar(baseFiltered, filtered);
-      renderMapSegmentumBar(byLoc);
+      renderMapSegmentumBar(byLoc, totalByLoc);
       const activeSeg = state.mapSegmentum || 'all';
 
-      const mapHl = getActiveMapHighlight();
-      const hasHl = mapHl.mode !== 'none' && mapHl.orderedIds.length > 0;
+      const mapHl = getActiveMapHighlight(byLoc);
+      const hasHl = mapHl.mode !== 'none' && (mapHl.orderedIds.length > 0 || mapHl.primaryIds.size > 0);
       const hlNoteEl = document.getElementById('map-active-highlight-pill');
       if (hlNoteEl) {
         if (mapHl.mode === 'book' && mapHl.book && mapHl.orderedIds.length) {
           const names = mapHl.orderedIds.map(id => tLoc(GALAXY_LOC_MAP[id], 'short')).join(' · ');
+          const msTag = mapHl.isMultiSectorBook ? ui(' · Multi-Sector', ' · 跨星区') : '';
           hlNoteEl.textContent = isZh()
-            ? `✦ 高亮《${tBookTitle(mapHl.book, true)}》（${mapHl.orderedIds.length} 处）：${names}`
-            : `✦ Highlighting "${tBookTitle(mapHl.book, true)}" (${mapHl.orderedIds.length} ${mapHl.orderedIds.length === 1 ? 'world' : 'worlds'}): ${names}`;
+            ? `✦ 高亮《${tBookTitle(mapHl.book, true)}》（${mapHl.orderedIds.length} 处${msTag}）：${names}`
+            : `✦ Highlighting "${tBookTitle(mapHl.book, true)}" (${mapHl.orderedIds.length} ${mapHl.orderedIds.length === 1 ? 'world' : 'worlds'}${msTag}): ${names}`;
+          hlNoteEl.classList.remove('hidden');
+        } else if (mapHl.mode === 'multi_sector_constellation') {
+          hlNoteEl.textContent = isZh()
+            ? `✦ 跨星区合集（${mapHl.multiSectorCount} 部）：在星图上联动点亮 ${mapHl.orderedIds.length} 个相关星球`
+            : `✦ Multi-Sector (${mapHl.multiSectorCount} books): lighting up ${mapHl.orderedIds.length} faction worlds on the map`;
+          hlNoteEl.classList.remove('hidden');
+        } else if (mapHl.mode === 'multi_planet') {
+          const names = mapHl.orderedIds.map(id => tLoc(GALAXY_LOC_MAP[id], 'short')).join(' · ');
+          hlNoteEl.textContent = isZh()
+            ? `✦ 已多选 ${mapHl.orderedIds.length} 个星球：${names}`
+            : `✦ ${mapHl.orderedIds.length} worlds selected: ${names}`;
           hlNoteEl.classList.remove('hidden');
         } else {
           hlNoteEl.classList.add('hidden');
@@ -12347,14 +13051,9 @@
             ? `${filtered.length} / ${BOOKS.length} mapped`
             : `${filtered.length} / ${baseFiltered.length} ${isUpto ? 'through' : 'in'} ${eraMeta.short}`);
       }
-      if (labelsBtn) {
-        labelsBtn.classList.toggle('is-active', state.showMapLabels);
-        labelsBtn.setAttribute('aria-pressed', String(state.showMapLabels));
-      }
       if (clearBtn) {
-        const hasSel = Boolean(state.selectedMapLocId);
-        clearBtn.classList.toggle('invisible', !hasSel);
-        clearBtn.classList.toggle('pointer-events-none', !hasSel);
+        const hasSel = Boolean(state.selectedMapLocId || (state.selectedMapLocIds && state.selectedMapLocIds.length));
+        clearBtn.classList.toggle('hidden', !hasSel);
         clearBtn.setAttribute('aria-hidden', String(!hasSel));
       }
 
@@ -12431,7 +13130,7 @@
             <text x="${loc.x}" y="${loc.y + 4}" text-anchor="middle" fill="var(--map-label)" font-size="12" font-weight="800" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.6">${cnt}</text>
             ${(state.showMapLabels || isSel) ? `
               <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="var(--map-label)" font-size="${isSel ? '13' : '12'}" font-weight="${isSel ? '800' : '700'}" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="3.2" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'short'))}${isSecondary ? ' ★' : ''}</text>
-              <text x="${lx}" y="${hy}" text-anchor="${anchor}" fill="${isSel ? 'var(--foreground)' : 'var(--map-sub)'}" font-size="12" font-weight="${isSel ? '600' : '500'}" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.5" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'homeShort'))}</text>
+              <text class="map-sublabel" x="${lx}" y="${hy}" text-anchor="${anchor}" fill="${isSel ? 'var(--foreground)' : 'var(--map-sub)'}" font-size="12" font-weight="${isSel ? '600' : '500'}" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.5" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'homeShort'))}</text>
             ` : ''}
           </g>
         `;
@@ -12589,12 +13288,14 @@
           if (mapSuppressClick) return;
           ev.stopPropagation();
           hideMapTooltip();
-          togglePlanetSelection(lid);
+          togglePlanetSelection(lid, undefined, { multi: ev.shiftKey });
         });
       });
 
       // Render below-map Panel: Worlds & Sectors OR Visiting Factions & Events
-      const selLoc = state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId];
+      const selLocIdsList = getSelectedMapLocList();
+      const isMultiPlanetPanel = selLocIdsList.length >= 2;
+      const selLoc = !isMultiPlanetPanel && selLocIdsList.length === 1 ? GALAXY_LOC_MAP[selLocIdsList[0]] : null;
       const visitingPool = state.mapVisitingScope === 'all' ? baseFiltered : filtered;
       const panelTab = state.mapPanelTab === 'visiting' ? 'visiting' : 'worlds';
       const visitingScopeLabel = state.mapVisitingScope === 'all'
@@ -12684,8 +13385,14 @@
         panel.querySelectorAll('[data-map-book]').forEach(btn => {
           btn.addEventListener('click', (ev) => {
             ev.stopPropagation();
+            const bkId = btn.dataset.mapBook;
+            const bk = BOOK_MAP[bkId];
             if (state.selectedMapLocId) state.planetBackId = state.selectedMapLocId;
-            toggleBookSelection(btn.dataset.mapBook);
+            toggleBookSelection(bkId);
+            if (bk && getBookGalaxyLocId(bk) !== 'galaxy-wide') {
+              const allIds = getBookAllGalaxyLocIds(bk).filter(id => id !== 'galaxy-wide');
+              if (allIds.length >= 2) frameMapLocations(allIds, { maxZoom: 1.9 });
+            }
           });
         });
         panel.querySelectorAll('[data-pick-loc]').forEach(btn => {
@@ -12694,18 +13401,121 @@
             togglePlanetSelection(btn.dataset.pickLoc, btn.getAttribute('data-pick-tab') || 'overview');
           });
         });
+        panel.querySelectorAll('[data-map-open-view]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const dest = btn.getAttribute('data-map-open-view');
+            const bkId = btn.getAttribute('data-map-open-book');
+            recordNavOrigin();
+            if (dest === 'table') {
+              navigateFromShiftJump({ view: 'table', book: bkId || undefined, scope: 'all' });
+            } else {
+              navigateToGraphSelection({ book: bkId || undefined, scope: 'all' });
+            }
+          });
+        });
       };
 
-      if (selLoc) {
+      if (isMultiPlanetPanel) {
+        const selLocObjs = selLocIdsList.map(id => GALAXY_LOC_MAP[id]).filter(Boolean);
+        const combinedBooks = selLocIdsList
+          .flatMap(id => (byLoc[id] || []).slice())
+          .sort((a, b) => a.order - b.order);
+        const combinedBreakdowns = selLocIdsList
+          .filter(id => id !== 'galaxy-wide')
+          .map(id => getPlanetFactionBreakdown(id, visitingPool));
+        const totalCombinedVis = combinedBreakdowns.reduce((sum, brk) => sum + brk.visitingSpecific.length, 0);
+        const multiHeaderHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
+            <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Multi-world panel views', '多选星区视图')}">
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Combined Books', '合并书目')} (${combinedBooks.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalCombinedVis})</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${combinedBooks.length ? `<button type="button" data-map-open-view="graph" data-map-open-book="${escapeHtml(combinedBooks[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Graph →', '图谱 →')}</button><button type="button" data-map-open-view="table" data-map-open-book="${escapeHtml(combinedBooks[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Table →', '表格 →')}</button>` : ''}
+              <button type="button" id="map-panel-back-btn" class="ui-btn-secondary">${ui('× Clear Selection', '× 清除多选')}</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">${ui('Selected worlds:', '已选星球：')}</span>
+            ${selLocObjs.map(lo => `<button type="button" data-remove-map-loc="${escapeHtml(lo.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--primary)] cursor-pointer hover:bg-[var(--card)]"><span class="w-2 h-2 rounded-full shrink-0" style="background:${lo.color};"></span><span>${escapeHtml(tLoc(lo, 'short'))}</span><span aria-hidden="true" class="text-[var(--muted-foreground)]">×</span></button>`).join('')}
+            <span class="text-[11px] text-[var(--muted-foreground)] ml-1">${ui('Shift+Click or keep Multi-Select ON to add/remove more worlds.', '按住 Shift 点击或开启“多选”可继续增减星球。')}</span>
+          </div>
+        `;
+        if (panelTab === 'visiting') {
+          const nonEmptyBrks = combinedBreakdowns.filter(b => b.visitingSpecific.length > 0);
+          panel.innerHTML = `
+            ${multiHeaderHtml}
+            ${renderVisitingToolbarHtml(false)}
+            ${nonEmptyBrks.length ? `
+              <div class="map-visiting-grid">
+                ${nonEmptyBrks.map(brk => `
+                  <div class="map-visiting-card">
+                    <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                      <span class="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--foreground)]"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${brk.loc.color};"></span><span>${escapeHtml(tLoc(brk.loc, 'name'))}</span></span>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--link)]">${brk.visitingSpecific.length}</span>
+                    </div>
+                    <div class="space-y-2">
+                      ${brk.visitingSpecific.slice(0, 6).map(v => `
+                        <div class="map-visiting-faction-block">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="map-visitor-pill">${escapeHtml(tFaction(v.name))}</span>
+                            <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">${v.count} ${ui(v.count === 1 ? 'book' : 'books', '部')}</span>
+                          </div>
+                          <div class="space-y-1">${renderEventRowsHtml(v.events, 2)}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="text-sm text-[var(--muted-foreground)] py-4">${ui('No visiting factions across these selected worlds in this era.', '所选星球在本纪元暂无外来阵营登场。')}</div>`}
+          `;
+        } else {
+          panel.innerHTML = `
+            ${multiHeaderHtml}
+            ${combinedBooks.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${combinedBooks.map(b => {
+                  const tr = TRACK_MAP[b.track];
+                  const bl = GALAXY_LOC_MAP[getBookGalaxyLocId(b)];
+                  return `
+                    <button type="button" data-map-book="${escapeHtml(b.id)}" class="map-book-card">
+                      <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] truncate">
+                          <span class="w-2 h-2 rounded-full shrink-0" style="background:${bl ? bl.color : tr.colorVar};"></span>
+                          <span class="truncate">${escapeHtml(bl ? tLoc(bl, 'short') : '')} · #${b.order}</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
+                      </div>
+                      <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(tBookTitle(b, true))}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 w-full">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderLocationTypeBadgeHtml(b)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="text-sm text-[var(--muted-foreground)] py-4">${ui('No books at the selected worlds match this era.', '所选星球在当前纪元暂无匹配书目。')}</div>`}
+          `;
+        }
+        const backBtn = document.getElementById('map-panel-back-btn');
+        if (backBtn) backBtn.addEventListener('click', () => { state.selectedMapLocId = null; state.selectedMapLocIds = []; state.planetBackId = null; state.drawerOpen = false; renderGalaxyMap(); renderInspector(); syncDrawerDom(); syncMapUrl(true); });
+        panel.querySelectorAll('[data-remove-map-loc]').forEach(btn => {
+          btn.addEventListener('click', () => togglePlanetSelection(btn.getAttribute('data-remove-map-loc'), undefined, { multi: true }));
+        });
+        bindVisitingControls();
+      } else if (selLoc) {
         const books = (byLoc[selLoc.id] || []).slice().sort((a, b) => a.order - b.order);
         const selBrk = getPlanetFactionBreakdown(selLoc.id, visitingPool);
         const tabHeaderHtml = `
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
-            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Sector panel views', '星区面板切换')}">
-              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-3 text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Books at Sector', '星区书目')} (${books.length})</button>
-              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-3 text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${selBrk.visitingSpecific.length})</button>
+            <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Sector panel views', '星区面板切换')}">
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Books at Sector', '星区书目')} (${books.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${selBrk.visitingSpecific.length})</button>
             </div>
-            <button type="button" id="map-panel-back-btn" class="ui-btn-secondary">${ui(`← All ${GALAXY_LOCATIONS.length} Sectors`, `← 全部${GALAXY_LOCATIONS.length}个星区`)}</button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${books.length ? `<button type="button" data-map-open-view="graph" data-map-open-book="${escapeHtml(books[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Open in Graph →', '在图谱打开 →')}</button><button type="button" data-map-open-view="table" data-map-open-book="${escapeHtml(books[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Table →', '表格 →')}</button>` : ''}
+              <button type="button" id="map-panel-back-btn" class="ui-btn-secondary">${ui(`← All ${GALAXY_LOCATIONS.length} Sectors`, `← 全部${GALAXY_LOCATIONS.length}个星区`)}</button>
+            </div>
           </div>
         `;
         const locTitleHtml = `
@@ -12732,7 +13542,7 @@
             ${locTitleHtml}
             ${renderVisitingToolbarHtml(false)}
             ${selLoc.id === 'galaxy-wide'
-              ? `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3.5 py-3">${ui('Multi-sector anthologies span many worlds without a single homeworld. Select any specific planet on the map or return to All 24 Sectors to inspect non-homeworld visits.', '多星区故事集横跨多个世界，无单一母星。请选择具体星球或返回全部24个星区查看外来阵营事件。')}</div>`
+              ? `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3.5 py-3">${ui('Every Multi-Sector anthology glows its matching faction worlds directly across the Galaxy Map above. Click any book in Books at Sector to narrow the glowing constellation to that anthology’s exact worlds.', '每部跨星区故事集都会在上方星图直接点亮其关联阵营母星。在书目列表中点击任意合集，即可聚焦显示该作品涉及的星球组合。')}</div>`
               : (selBrk.visitingSpecific.length ? `
                 <div class="space-y-2">
                   <div class="flex flex-wrap items-center gap-1.5 text-xs">
@@ -12814,7 +13624,7 @@
         const showAllErasBtn = document.getElementById('map-panel-show-all-eras');
         if (showAllErasBtn) showAllErasBtn.addEventListener('click', () => setMapTimelineEra('all'));
         const backBtn = document.getElementById('map-panel-back-btn');
-        if (backBtn) backBtn.addEventListener('click', () => { state.selectedMapLocId = null; state.planetBackId = null; renderGalaxyMap(); renderInspector(); syncDrawerDom(); });
+        if (backBtn) backBtn.addEventListener('click', () => { state.selectedMapLocId = null; state.selectedMapLocIds = []; state.planetBackId = null; renderGalaxyMap(); renderInspector(); syncDrawerDom(); syncMapUrl(true); });
         bindVisitingControls();
       } else {
         const segFilteredLocs = activeSeg === 'all'
@@ -12836,9 +13646,9 @@
 
         const globalTabsHtml = `
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
-            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Galaxy map panel views', '银河星图面板视图')}">
-              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-3 text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Worlds & Sectors', '星球与星区')} (${activeLocCount}/${segFilteredLocs.length})</button>
-              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-3 text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalVisitingPairs})</button>
+            <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Galaxy map panel views', '银河星图面板视图')}">
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Worlds & Sectors', '星球与星区')} (${activeLocCount}/${segFilteredLocs.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalVisitingPairs})</button>
             </div>
             <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(visitingScopeLabel)}</span>
           </div>
@@ -13478,12 +14288,19 @@
       const prevHtml = [renderConnList(prevEdges, 'from', '←'), prevCrossPill ? `<div class="pt-1">${prevCrossPill}</div>` : ''].filter(Boolean).join('');
       const nextHtml = [renderConnList(nextEdges, 'to', '→'), nextCrossPill ? `<div class="pt-1">${nextCrossPill}</div>` : ''].filter(Boolean).join('');
       const omniList = (BOOK_TO_OMNIS[b.id] && BOOK_TO_OMNIS[b.id].length) ? BOOK_TO_OMNIS[b.id] : [];
+      const cxLinks = getBookCrossConnections(b, prevEdges, nextEdges, omniList, validMapAnchors);
+      const storyWebHtml = buildBookStoryWebHtml(b, cxLinks);
+      const navBackSnap = (Array.isArray(state.navOriginStack) && state.navOriginStack.length) ? state.navOriginStack[state.navOriginStack.length - 1] : null;
       const hasLegacyWhy = Boolean(b.loreSignificance && String(b.loreSignificance).trim());
       const hasKeyEvent = Boolean(b.keyEvent && String(b.keyEvent).trim());
 
       return `
         <div class="space-y-4">
-          ${backPlanet ? `
+          ${navBackSnap ? `
+            <button type="button" data-return-nav-origin="1" class="cross-view-trail-btn">
+              ← ${ui('Return to ', '返回 ')}${escapeHtml(isZh() ? navBackSnap.zhLabel : navBackSnap.label)}
+            </button>
+          ` : (backPlanet ? `
             <button type="button" data-back-to-planet="${escapeHtml(backPlanet.id)}" class="inspector-back-planet inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tLoc(backPlanet, 'name'))}
             </button>
@@ -13491,7 +14308,7 @@
             <button type="button" data-back-to-faction="${escapeHtml(backFaction.id)}" class="inspector-back-faction inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--link)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tFactionGuide(backFaction).name)}
             </button>
-          ` : '')}
+          ` : ''))}
 
           ${art.src ? `
             <div class="space-y-2">
@@ -13537,6 +14354,9 @@
               `).join('')}
             </dl>
           ` : ''}
+
+          <!-- 3.5 INTERACTIVE STORY WEB (cross-view hub SVG) -->
+          ${storyWebHtml}
 
           <!-- 4. LORE CONNECTIONS (strict omission per row & whole section) -->
           ${connRowsHtml ? `
@@ -13610,6 +14430,17 @@
                 <span>✦ ${ui('Inspect linked Major Shift', '查看关联的重大宇宙剧变')}</span>
                 <span aria-hidden="true">→</span>
               </button>
+            ` : ''}
+            ${(cxLinks.paths.length || cxLinks.authorLane || cxLinks.primaryAuthor || cxLinks.tierEntry || cxLinks.pacingHit) ? `
+              <div class="pt-2 border-t border-[var(--card-border)] space-y-1.5">
+                <div class="ui-section-label">${ui('Across the Site', '全站关联入口')}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${cxLinks.paths.slice(0, 3).map(rp => `<button type="button" data-open-guide-type="path" data-open-guide-id="${escapeHtml(rp.id)}" class="inspector-guide-btn drawer-conn-chip drawer-conn-chip--clickable"><span>⇢ ${escapeHtml(rp.name)}</span></button>`).join('')}
+                  ${cxLinks.primaryAuthor ? `<button type="button" data-open-author-works="${escapeHtml(cxLinks.primaryAuthor)}" class="drawer-conn-chip drawer-conn-chip--clickable"><span>${escapeHtml(cxLinks.authorLane ? (isZh() ? cxLinks.authorLane.zhLaneTitle : cxLinks.authorLane.laneTitle) : `${cxLinks.primaryAuthor} (${cxLinks.authorBookCount})`)}</span></button>` : ''}
+                  ${cxLinks.tierEntry ? `<button type="button" data-open-tier-book="${escapeHtml(b.id)}" class="drawer-conn-chip drawer-conn-chip--clickable"><span style="color: var(--warning);">★</span><span>${escapeHtml(cxLinks.tierEntry.tier)}-${ui('Tier Consensus', '级口碑榜')}</span></button>` : ''}
+                  ${cxLinks.pacingHit ? `<button type="button" data-open-pacing-row="${escapeHtml(cxLinks.pacingHit.id)}" class="drawer-conn-chip drawer-conn-chip--clickable"><span>${escapeHtml(cxLinks.pacingHit.edition)} ${ui('Pacing', '进度')}</span></button>` : ''}
+                </div>
+              </div>
             ` : ''}
           </div>
 
@@ -13742,7 +14573,7 @@
             </div>
             ${omniPages ? `
               <div class="col-span-2 pt-3 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-2">
-                <dt class="text-[var(--muted-foreground)]">${ui('Combined Pages', '合计页数')}</dt>
+                <dt class="text-[var(--muted-foreground)]">${omniPages.verified ? ui('Paperback Pages', '平装页数') : ui('Combined Pages', '合计页数')}</dt>
                 <dd class="text-right">
                   <span class="font-semibold font-mono tabular-nums text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span>
                   <span class="block text-[11px] text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}">${escapeHtml(ui(omniPages.shortNoteEn, omniPages.shortNoteZh))}</span>
@@ -14120,20 +14951,7 @@
       rootEl.querySelectorAll('[data-faction-world]').forEach(btn => {
         btn.addEventListener('click', () => {
           const wid = btn.dataset.factionWorld;
-          state.selectedFactionGuideId = null;
-          state.factionBackId = null;
-          state.selectedId = null;
-          state.pinnedOmniId = null;
-          state.selectedMapLocId = wid;
-          state.planetDrawerTab = 'overview';
-          state.planetBackId = null;
-          state.drawerOpen = true;
-          lastDrawerKey = null;
-          switchTab('map');
-          renderStartHereBanner(false);
-          renderGalaxyMap();
-          renderInspector();
-          syncDrawerDom();
+          openBookOnGalaxyMap(null, wid);
         });
       });
 
@@ -14270,29 +15088,21 @@
 
       rootEl.querySelectorAll('.inspector-map-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.selectedMapLocId = btn.dataset.showOnMap;
-          state.planetDrawerTab = 'overview';
-          state.planetBackId = null;
-          state.selectedId = null;
-          state.pinnedOmniId = null;
-          state.drawerOpen = true;
-          lastDrawerKey = null;
-          switchTab('map');
-          renderGalaxyMap();
-          renderInspector();
-          syncDrawerDom();
+          openBookOnGalaxyMap(btn.getAttribute('data-map-focus-book') || null, btn.dataset.showOnMap);
         });
       });
 
       rootEl.querySelectorAll('.inspector-omni-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const oid = btn.dataset.pinOmni;
+          recordNavOrigin();
           ensureOmniVisibleForJump(oid);
           state.pinnedOmniId = oid;
           state.selectedId = null;
           state.focusedGraphId = null;
           state.activePathId = null;
-          switchTab('graph');
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', omni: oid, scope: state.scopeMode !== 'core' ? state.scopeMode : undefined });
           openDetailDrawer();
           updateAllViews();
           requestAnimationFrame(() => scrollToOmniInGraph(oid));
@@ -14302,18 +15112,155 @@
       rootEl.querySelectorAll('.inspector-shift-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sid = btn.dataset.openShift;
-          state.shiftsMode = 'chain';
+          const targetTab = resolveShiftTabForId(sid);
+          recordNavOrigin();
+          state.shiftsMode = targetTab;
           state.shiftsCategory = 'all';
           state.drawerOpen = false;
-          switchTab('shifts');
-          pushAppUrl({ tab: 'shifts', shiftsTab: 'chain' });
+          switchTab('shifts', { fromHash: true });
+          pushAppUrl({ tab: 'shifts', shiftsTab: targetTab });
+          renderMajorShifts();
+          syncDrawerDom();
           requestAnimationFrame(() => {
-            const el = sid && document.getElementById('shift-card-' + sid);
+            const el = sid && (document.getElementById('shift-card-' + sid) || document.querySelector(`[data-shift-id="${sid}"]`) || document.getElementById('edition-pacing-section'));
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
               pulseElement(el.querySelector('.shift-card') || el);
             }
           });
+        });
+      });
+
+      rootEl.querySelectorAll('[data-return-nav-origin]').forEach(btn => {
+        btn.addEventListener('click', () => returnToNavOrigin());
+      });
+
+      rootEl.querySelectorAll('[data-open-author-works]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recordNavOrigin();
+          state.drawerOpen = false;
+          syncDrawerDom();
+          openAuthorWorksPage(btn.getAttribute('data-open-author-works'));
+        });
+      });
+
+      rootEl.querySelectorAll('[data-open-tier-book]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const bid = btn.getAttribute('data-open-tier-book');
+          recordNavOrigin();
+          state.tierMode = 'tiers';
+          state.drawerOpen = false;
+          switchTab('tiers', { fromHash: true });
+          pushAppUrl({ tab: 'tiers' });
+          renderTierList();
+          syncDrawerDom();
+          requestAnimationFrame(() => {
+            const el = document.querySelector(`#view-tiers [data-tier-id="${bid}"]`) || document.querySelector(`#view-tiers [data-book-id="${bid}"]`);
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
+          });
+        });
+      });
+
+      rootEl.querySelectorAll('[data-open-pacing-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          recordNavOrigin();
+          state.shiftsMode = 'm42';
+          state.drawerOpen = false;
+          switchTab('shifts', { fromHash: true });
+          pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
+          renderMajorShifts();
+          syncDrawerDom();
+          requestAnimationFrame(() => {
+            const el = document.getElementById('edition-pacing-section') || document.querySelector('.edition-pacing-card');
+            if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
+          });
+        });
+      });
+
+      const handleStoryWebAction = (nodeEl) => {
+        const act = nodeEl.getAttribute('data-storyweb-action');
+        const bid = nodeEl.getAttribute('data-book');
+        const bk = bid ? BOOK_MAP[bid] : null;
+        if (!act || !bk) return;
+        const omnis = BOOK_TO_OMNIS[bk.id] || [];
+        const fallbackLoc = getBookGalaxyLocId(bk);
+        const anchors = (Array.isArray(bk.mapAnchors) && bk.mapAnchors.length) ? bk.mapAnchors : (fallbackLoc ? [fallbackLoc] : []);
+        const cx = getBookCrossConnections(bk, [], [], omnis, anchors);
+        if (act === 'graph') {
+          recordNavOrigin();
+          ensureBookVisibleForJump(bk.id);
+          state.selectedId = bk.id;
+          state.focusedGraphId = bk.id;
+          state.pinnedOmniId = null;
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bk.id, scope: state.scopeMode !== 'core' ? state.scopeMode : undefined });
+          if (window.innerWidth < 1024) state.drawerOpen = false;
+          updateAllViews();
+          requestAnimationFrame(() => { scrollToBookInGraph(bk.id); pulseElement(document.querySelector(`[data-book-card="${bk.id}"]`)); });
+        } else if (act === 'omni' && omnis[0]) {
+          recordNavOrigin();
+          ensureOmniVisibleForJump(omnis[0].id);
+          state.pinnedOmniId = omnis[0].id;
+          state.selectedId = null;
+          state.focusedGraphId = null;
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', omni: omnis[0].id, scope: state.scopeMode !== 'core' ? state.scopeMode : undefined });
+          openDetailDrawer();
+          updateAllViews();
+          requestAnimationFrame(() => scrollToOmniInGraph(omnis[0].id));
+        } else if (act === 'paths') {
+          recordNavOrigin();
+          if (cx.paths[0]) {
+            navigateToGuideTarget({ type: 'path', id: cx.paths[0].id });
+          } else {
+            state.drawerOpen = false;
+            switchTab('primer', { fromHash: true });
+            pushAppUrl({ tab: 'primer' });
+            renderPrimerStarters();
+            renderReadingPaths();
+            syncDrawerDom();
+          }
+        } else if (act === 'map') {
+          openBookOnGalaxyMap(bk.id, cx.mapIds[0] || fallbackLoc);
+        } else if (act === 'author' && cx.primaryAuthor) {
+          recordNavOrigin();
+          state.drawerOpen = false;
+          syncDrawerDom();
+          openAuthorWorksPage(cx.primaryAuthor);
+        } else if (act === 'rank') {
+          recordNavOrigin();
+          if (cx.shiftId) {
+            state.shiftsMode = cx.shiftTab;
+            state.drawerOpen = false;
+            switchTab('shifts', { fromHash: true });
+            pushAppUrl({ tab: 'shifts', shiftsTab: cx.shiftTab });
+            renderMajorShifts();
+            syncDrawerDom();
+            requestAnimationFrame(() => {
+              const el = document.getElementById('shift-card-' + cx.shiftId);
+              if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el.querySelector('.shift-card') || el); }
+            });
+          } else if (cx.pacingHit) {
+            state.shiftsMode = 'm42';
+            state.drawerOpen = false;
+            switchTab('shifts', { fromHash: true });
+            pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
+            renderMajorShifts();
+            syncDrawerDom();
+          } else if (cx.tierEntry) {
+            state.tierMode = 'tiers';
+            state.drawerOpen = false;
+            switchTab('tiers', { fromHash: true });
+            pushAppUrl({ tab: 'tiers' });
+            renderTierList();
+            syncDrawerDom();
+          }
+        }
+      };
+      rootEl.querySelectorAll('[data-storyweb-action]').forEach(el => {
+        el.addEventListener('click', () => handleStoryWebAction(el));
+        el.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); handleStoryWebAction(el); }
         });
       });
 
@@ -14333,6 +15280,7 @@
 
       rootEl.querySelectorAll('.inspector-guide-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          recordNavOrigin();
           navigateToGuideTarget({
             type: btn.dataset.openGuideType,
             id: btn.dataset.openGuideId
@@ -14513,13 +15461,14 @@
       if (locateBtn) {
         locateBtn.addEventListener('click', () => {
           const bid = locateBtn.dataset.book;
+          recordNavOrigin();
           const expanded = ensureBookVisibleForJump(bid);
           state.selectedId = bid;
           state.focusedGraphId = bid;
           state.activePathId = null;
           state.pinnedOmniId = null;
-          switchTab('graph');
-          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           if (window.innerWidth < 1024) {
             state.drawerOpen = false;
             syncDrawerDom();
@@ -14872,9 +15821,11 @@
       state.hoveredOmniId = null;
       if (state.activeTab === 'map') {
         state.selectedMapLocId = null;
+        state.selectedMapLocIds = [];
         state.planetBackId = null;
         state.planetDrawerTab = 'overview';
         state.mapShowAllBooks = false;
+        syncMapUrl(true);
       }
       renderInspector();
       syncDrawerDom();
@@ -15301,6 +16252,7 @@
       }
       renderInspector();
       syncDrawerDom();
+      renderCrossViewTrailBar();
     }
 
     function updateStats() {
@@ -16045,14 +16997,6 @@
       if (mapTlPlayBtn) {
         mapTlPlayBtn.addEventListener('click', () => toggleMapTimelinePlayback());
       }
-      const mapTlSlider = document.getElementById('map-timeline-slider');
-      if (mapTlSlider) {
-        mapTlSlider.addEventListener('input', (ev) => {
-          const v = Number(ev.target.value);
-          if (v <= 0) setMapTimelineEra('all');
-          else setMapTimelineEra(ERAS[Math.min(ERAS.length - 1, v - 1)].id);
-        });
-      }
       document.querySelectorAll('.map-tmode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mapTimelineMode = btn.dataset.mapTmode === 'upto' ? 'upto' : 'only';
@@ -16062,55 +17006,176 @@
             renderInspector();
             syncDrawerDom();
           }
+          syncMapUrl(true);
         });
       });
-      const mapLabelsBtn = document.getElementById('map-toggle-labels-btn');
-      if (mapLabelsBtn) {
-        mapLabelsBtn.addEventListener('click', () => {
-          state.showMapLabels = !state.showMapLabels;
-          renderGalaxyMap();
-        });
-      }
       const mapClearBtn = document.getElementById('map-clear-loc-btn');
       if (mapClearBtn) {
         mapClearBtn.addEventListener('click', () => {
           state.selectedMapLocId = null;
+          state.selectedMapLocIds = [];
           state.planetBackId = null;
           state.planetDrawerTab = 'overview';
           state.mapShowAllBooks = false;
-          state.mapZoom = 1;
-          state.mapPanX = 0;
-          state.mapPanY = 0;
           if (state.activeTab === 'map' && !state.selectedId && !state.pinnedOmniId) {
             state.drawerOpen = false;
           }
           renderGalaxyMap();
           renderInspector();
           syncDrawerDom();
+          animateMapViewportTo(1, 0, 0);
+          syncMapUrl(true);
         });
       }
-      const mapZoomIn = document.getElementById('map-zoom-in-btn');
-      const mapZoomOut = document.getElementById('map-zoom-out-btn');
-      const mapZoomReset = document.getElementById('map-zoom-reset-btn');
-      if (mapZoomIn) {
-        mapZoomIn.addEventListener('click', () => {
-          state.mapZoom = Math.min(2.4, Math.round(((state.mapZoom || 1) + 0.25) * 100) / 100);
-          applyMapViewportTransform();
+      const hudZoomIn = document.getElementById('map-hud-zoom-in');
+      if (hudZoomIn) hudZoomIn.addEventListener('click', () => setMapZoomAt((state.mapZoom || 1) + 0.25));
+      const hudZoomOut = document.getElementById('map-hud-zoom-out');
+      if (hudZoomOut) hudZoomOut.addEventListener('click', () => setMapZoomAt((state.mapZoom || 1) - 0.25));
+      const hudZoomReset = document.getElementById('map-hud-zoom-reset');
+      if (hudZoomReset) hudZoomReset.addEventListener('click', () => animateMapViewportTo(1, 0, 0));
+      const hudMultiBtn = document.getElementById('map-hud-multiselect');
+      if (hudMultiBtn) {
+        hudMultiBtn.addEventListener('click', () => {
+          state.mapMultiSelectMode = !state.mapMultiSelectMode;
+          hudMultiBtn.classList.toggle('is-active', state.mapMultiSelectMode);
+          hudMultiBtn.setAttribute('aria-pressed', String(state.mapMultiSelectMode));
         });
       }
-      if (mapZoomOut) {
-        mapZoomOut.addEventListener('click', () => {
-          state.mapZoom = Math.max(1, Math.round(((state.mapZoom || 1) - 0.25) * 100) / 100);
-          if (state.mapZoom <= 1) { state.mapPanX = 0; state.mapPanY = 0; }
-          applyMapViewportTransform();
+      // World / Faction Jump Search on Galaxy Map
+      const mapJumpInput = document.getElementById('map-jump-input');
+      const mapJumpClear = document.getElementById('map-jump-clear');
+      const mapJumpResults = document.getElementById('map-jump-results');
+      if (mapJumpInput && mapJumpResults) {
+        const buildMapJumpIndex = () => {
+          const worldItems = GALAXY_LOCATIONS.map(l => ({
+            kind: 'world',
+            id: l.id,
+            locIds: [l.id],
+            label: tLoc(l, 'short'),
+            sub: `${tLoc(l, 'homeShort')} · ${tLoc(l, 'seg')}`,
+            color: l.color,
+            hay: normalizeSearchText([l.id, l.name, l.short, l.homeOf, l.homeShort, l.seg, l.desc, tLoc(l, 'name'), tLoc(l, 'short'), tLoc(l, 'homeOf')].join(' '))
+          }));
+          const facMap = new Map();
+          BOOKS.forEach(b => {
+            const bidLoc = getBookGalaxyLocId(b);
+            (b.factions || []).forEach(raw => {
+              const fname = String(raw || '').trim();
+              if (!fname) return;
+              if (!facMap.has(fname)) facMap.set(fname, new Map());
+              const lm = facMap.get(fname);
+              if (bidLoc && bidLoc !== 'galaxy-wide') lm.set(bidLoc, (lm.get(bidLoc) || 0) + 1);
+            });
+          });
+          const facItems = [];
+          facMap.forEach((lm, fname) => {
+            let homeWid = null;
+            for (let i = 0; i < FACTION_TO_HOME_WORLD_RULES.length; i++) {
+              const [rx, wid] = FACTION_TO_HOME_WORLD_RULES[i];
+              if (rx.test(fname) && GALAXY_LOC_MAP[wid]) { homeWid = wid; break; }
+            }
+            const ranked = Array.from(lm.entries()).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+            const locIds = [];
+            if (homeWid) locIds.push(homeWid);
+            ranked.forEach(id => { if (!locIds.includes(id) && locIds.length < 3) locIds.push(id); });
+            if (!locIds.length) return;
+            const totalCnt = Array.from(lm.values()).reduce((s, n) => s + n, 0);
+            const names = locIds.map(id => tLoc(GALAXY_LOC_MAP[id], 'short')).join(', ');
+            facItems.push({
+              kind: 'faction',
+              id: fname,
+              locIds,
+              label: tFaction(fname),
+              sub: `${ui('Faction', '阵营')} · ${names} (${totalCnt})`,
+              color: GALAXY_LOC_MAP[locIds[0]].color,
+              hay: normalizeSearchText([fname, tFaction(fname), names].join(' '))
+            });
+          });
+          facItems.sort((a, b) => a.label.localeCompare(b.label));
+          return worldItems.concat(facItems);
+        };
+        let jumpMatches = [];
+        let jumpActiveIdx = -1;
+        const closeJump = () => {
+          mapJumpResults.classList.add('hidden');
+          mapJumpInput.setAttribute('aria-expanded', 'false');
+          jumpActiveIdx = -1;
+        };
+        const applyJump = (item) => {
+          if (!item || !item.locIds || !item.locIds.length) return;
+          const validIds = item.locIds.filter(id => Boolean(GALAXY_LOC_MAP[id]));
+          if (!validIds.length) return;
+          if (state.mapSegmentum !== 'all' && !validIds.some(id => getLocSegmentumId(GALAXY_LOC_MAP[id]) === state.mapSegmentum)) {
+            state.mapSegmentum = 'all';
+          }
+          const curFiltered = getMapFilteredBooks(false);
+          const hasInEra = curFiltered.some(b => validIds.includes(getBookGalaxyLocId(b)));
+          if (!hasInEra && state.mapTimelineEra !== 'all') state.mapTimelineEra = 'all';
+          state.selectedMapLocIds = validIds;
+          state.selectedMapLocId = validIds[0];
+          state.selectedId = null;
+          state.pinnedOmniId = null;
+          state.focusedGraphId = null;
+          state.planetBackId = null;
+          state.planetDrawerTab = item.kind === 'faction' ? 'events' : 'overview';
+          state.mapShowAllBooks = false;
+          state.drawerOpen = validIds.length === 1;
+          lastDrawerKey = null;
+          closeJump();
+          renderGalaxyMap();
+          renderInspector();
+          syncDrawerDom();
+          frameMapLocations(validIds, { maxZoom: 1.9, singleZoom: 1.75 });
+          syncMapUrl(true);
+        };
+        const renderJump = () => {
+          const q = normalizeSearchText(mapJumpInput.value || '');
+          if (mapJumpClear) mapJumpClear.classList.toggle('hidden', !q);
+          if (!q) { closeJump(); return; }
+          const idx = buildMapJumpIndex();
+          jumpMatches = idx.filter(it => it.hay.includes(q)).slice(0, 10);
+          jumpActiveIdx = jumpMatches.length ? 0 : -1;
+          if (!jumpMatches.length) {
+            mapJumpResults.innerHTML = `<div class="px-3 py-2 text-xs text-[var(--muted-foreground)]">${ui('No matching worlds or factions', '无匹配的星球或阵营')}</div>`;
+          } else {
+            mapJumpResults.innerHTML = jumpMatches.map((it, i) => `
+              <button type="button" role="option" data-jump-idx="${i}" aria-selected="${i === jumpActiveIdx}" class="map-search-item ${i === jumpActiveIdx ? 'is-active' : ''}">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${it.color};"></span>
+                  <span class="min-w-0">
+                    <span class="block font-semibold truncate">${escapeHtml(it.label)}</span>
+                    <span class="block text-[10.5px] text-[var(--muted-foreground)] truncate">${escapeHtml(it.sub)}</span>
+                  </span>
+                </span>
+                <span class="text-[10px] font-mono uppercase tracking-wider text-[var(--muted-foreground)] shrink-0">${it.kind === 'world' ? ui('World', '星球') : ui('Faction', '阵营')}</span>
+              </button>
+            `).join('');
+            mapJumpResults.querySelectorAll('[data-jump-idx]').forEach(btn => {
+              btn.addEventListener('click', () => applyJump(jumpMatches[Number(btn.getAttribute('data-jump-idx'))]));
+            });
+          }
+          mapJumpResults.classList.remove('hidden');
+          mapJumpInput.setAttribute('aria-expanded', 'true');
+        };
+        mapJumpInput.addEventListener('input', renderJump);
+        mapJumpInput.addEventListener('focus', () => { if ((mapJumpInput.value || '').trim()) renderJump(); });
+        mapJumpInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') { closeJump(); mapJumpInput.blur(); return; }
+          if (!jumpMatches.length) return;
+          if (ev.key === 'ArrowDown') { ev.preventDefault(); jumpActiveIdx = (jumpActiveIdx + 1) % jumpMatches.length; }
+          else if (ev.key === 'ArrowUp') { ev.preventDefault(); jumpActiveIdx = (jumpActiveIdx - 1 + jumpMatches.length) % jumpMatches.length; }
+          else if (ev.key === 'Enter') { ev.preventDefault(); applyJump(jumpMatches[Math.max(0, jumpActiveIdx)]); return; }
+          else return;
+          mapJumpResults.querySelectorAll('[data-jump-idx]').forEach((el, i) => {
+            el.classList.toggle('is-active', i === jumpActiveIdx);
+            el.setAttribute('aria-selected', String(i === jumpActiveIdx));
+          });
         });
-      }
-      if (mapZoomReset) {
-        mapZoomReset.addEventListener('click', () => {
-          state.mapZoom = 1;
-          state.mapPanX = 0;
-          state.mapPanY = 0;
-          applyMapViewportTransform();
+        if (mapJumpClear) {
+          mapJumpClear.addEventListener('click', () => { mapJumpInput.value = ''; closeJump(); mapJumpClear.classList.add('hidden'); mapJumpInput.focus(); });
+        }
+        document.addEventListener('click', (ev) => {
+          if (!ev.target.closest('.map-search-wrap')) closeJump();
         });
       }
 
