@@ -931,7 +931,7 @@
       const setAttr = (sel, attr, val) => { const el = document.querySelector(sel); if (el) el.setAttribute(attr, val); };
 
       setText('.skip-link', zh ? '跳转到主要内容' : 'Skip to main content');
-      setText('header h1', zh ? '非官方战锤40,000 编年史阅读指南' : 'Unofficial Chronology for Warhammer 40,000');
+      setText('header h1', zh ? '战锤40,000 阅读指南' : 'Book Guide for Warhammer 40,000');
       setText('#unofficial-fan-pill', zh ? '非官方同人指南' : 'Unofficial Fan Guide');
       setAttr('#unofficial-fan-pill', 'title', zh ? '非商业同人阅读指南——与 Games Workshop Ltd. 无任何关联' : 'Non-commercial fan-made reading guide — not affiliated with Games Workshop Ltd.');
       setAttr('#unofficial-fan-pill + span', 'title', zh ? '第30至第42千年 — 横跨一万两千余年的宇宙历史' : '30th to 42nd Millennium — 12,000+ years of in-universe history');
@@ -1161,7 +1161,7 @@
       setText('#map-tl-all', zh ? '全部纪元' : 'All Eras');
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.05 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.06 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
@@ -17428,7 +17428,7 @@
       zhLabel: '设计与开发',
       name: 'JIN',
       href: null,                      // Optional: internal path or external https:// URL
-      version: 'v0.05',
+      version: 'v0.06',
       builtWith: 'Built with Antigravity',
       zhBuiltWith: '由 Antigravity 辅助构建',
       year: '© 2026',
