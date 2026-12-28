@@ -952,13 +952,13 @@
       }
 
       const tabText = {
-        start: [zh ? '入坑' : 'Start', zh ? '入坑' : 'Start'],
-        graph: [zh ? '图谱' : 'Graph', zh ? '编年史图谱' : 'Chronology Graph'],
-        table: [zh ? '表格' : 'Table', zh ? '完整数据表' : 'Data Table'],
-        primer: [zh ? '指南' : 'Guide', zh ? '入坑指南与路线' : 'Guide & Paths'],
-        tiers: [zh ? '榜单' : 'Tiers', zh ? '社区口碑榜' : 'Tier List'],
+        start: [zh ? '入坑' : 'Start', zh ? '入坑指引' : 'Start Here'],
+        primer: [zh ? '路线' : 'Paths', zh ? '阅读路线' : 'Reading Paths'],
+        tiers: [zh ? '精选' : 'Top', zh ? '高分书单' : 'Top Books'],
         map: [zh ? '星图' : 'Map', zh ? '银河星图' : 'Galaxy Map'],
-        shifts: [zh ? '剧变' : 'Shifts', zh ? '重大剧变' : 'Major Shifts']
+        shifts: [zh ? '设定' : 'Lore', zh ? '设定变迁' : 'Lore Changes'],
+        graph: [zh ? '时间线' : 'Timeline', zh ? '故事时间线' : 'Story Timeline'],
+        table: [zh ? '目录' : 'Catalog', zh ? '全部书目' : 'Full Catalog']
       };
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const pair = tabText[btn.dataset.tab];
@@ -967,7 +967,7 @@
         if (spans[0]) spans[0].textContent = pair[0];
         if (spans[1]) spans[1].textContent = pair[1];
       });
-      setAttr('#tab-btn-shifts', 'aria-label', zh ? '重大剧变 — 重大结构剧变与特殊事件' : 'Major Shifts — Structural Shifts & Special Lore Events');
+      setAttr('#tab-btn-shifts', 'aria-label', zh ? '设定变迁 — 重大结构剧变与特殊事件' : 'Lore Changes — Structural Shifts & Special Lore Events');
       setAttr('#tab-btn-shifts', 'title', zh ? '重大结构剧变与特殊事件' : 'Structural Shifts & Special Lore Events');
 
       setAttr('#lang-toggle-group', 'aria-label', zh ? '界面语言' : 'Language');
@@ -1143,11 +1143,11 @@
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
       setText('.tier-type-btn[data-tier-type="omni"]', zh ? '合集' : 'Omnibuses');
       setHtml('#tier-beginner-label > span', zh ? '<span style="color: var(--warning);">★</span> 仅看推荐入门' : '<span style="color: var(--warning);">★</span> Start Here only');
-      setText('#tier-mode-tiers-btn', zh ? '精选口碑榜（S–B 级）' : 'Top Picks (S–B Tiers)');
-      setText('#tier-mode-ranked-btn', zh ? `全目录口碑总榜（${BOOKS.length} 部）` : `Complete Catalog Ranked (${BOOKS.length})`);
+      setText('#tier-mode-tiers-btn', zh ? '分级榜（S–B）' : 'Tier List (S–B)');
+      setText('#tier-mode-ranked-btn', zh ? `全部 ${BOOKS.length} 部排行` : `All ${BOOKS.length} Ranked`);
       setText('#tier-mode-hint', zh
-        ? `切换到“全目录口碑总榜”，按读者共识浏览全部 ${BOOKS.length} 部作品。` 
-        : `Switch to Complete Catalog Ranked to browse all ${BOOKS.length} books ordered by reader consensus.`);
+        ? `切换到“全部 ${BOOKS.length} 部排行”，按读者共识浏览全目录。`
+        : `Switch to All ${BOOKS.length} Ranked to browse every book ordered by reader consensus.`);
 
       // Galaxy Map static header & timeline bar
       setText('#view-map h2', zh ? '战锤40,000 银河星图' : 'The Galaxy of Warhammer 40,000');
@@ -2409,13 +2409,13 @@
 
     function getTabShortLabel(tab) {
       const m = {
-        start: ['Start', '入坑'],
-        graph: ['Graph', '图谱'],
-        table: ['Table', '表格'],
-        primer: ['Guide & Paths', '指南与路线'],
-        tiers: ['Tier List', '口碑榜'],
+        start: ['Start Here', '入坑指引'],
+        graph: ['Story Timeline', '故事时间线'],
+        table: ['Full Catalog', '全部书目'],
+        primer: ['Reading Paths', '阅读路线'],
+        tiers: ['Top Books', '高分书单'],
         map: ['Galaxy Map', '银河星图'],
-        shifts: ['Major Shifts', '重大剧变']
+        shifts: ['Lore Changes', '设定变迁']
       };
       const pair = m[tab] || ['View', '视图'];
       return isZh() ? pair[1] : pair[0];
@@ -2442,7 +2442,7 @@
           label = `${state.tableAuthorName} (Authors)`;
           zhLabel = `${state.tableAuthorName}（作者）`;
         } else if (tab === 'table' && state.tableSubTab === 'author-lanes') {
-          label = 'Author Lanes';
+          label = 'Author Roles';
           zhLabel = '作者分工';
         }
       }
@@ -3017,13 +3017,13 @@
         <div class="shifts-subtab-bar" role="region" aria-label="${ui('Major Shifts navigation', '重大剧变子标签导航')}">
           <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts sub-tabs', '重大剧变子视图')}">
             <button type="button" role="tab" id="shifts-mode-chain" data-shifts-mode="chain" aria-selected="${mode === 'chain'}" class="ui-seg-btn px-3 ${mode === 'chain' ? 'is-active' : ''}">
-              ${ui('Causal Chain', '因果连锁链')}
+              ${ui('How We Got Here', '事件脉络')}
             </button>
             <button type="button" role="tab" id="shifts-mode-canon" data-shifts-mode="canon" aria-selected="${mode === 'canon'}" class="ui-seg-btn px-3 ${mode === 'canon' ? 'is-active' : ''}">
               ${ui('Canon vs. Retcon', '正史 vs. 吃书')}
             </button>
             <button type="button" role="tab" id="shifts-mode-m42" data-shifts-mode="m42" aria-selected="${mode === 'm42'}" class="ui-seg-btn px-3 ${mode === 'm42' ? 'is-active' : ''}">
-              ${ui('M42 Frontlines', 'M42 银河前线')}
+              ${ui('Current M42', '当前 M42')}
             </button>
           </div>
           <button type="button" id="shifts-spoiler-btn" aria-pressed="${shieldOn}" class="spoiler-shield-btn${shieldOn ? ' is-active' : ''}" title="${ui('Blur end-state outcomes & M42 twists (click any blurred block to reveal)', '模糊隐藏结局与 M42 剧透（点击任意模糊区块即可单独揭晓）')}">
@@ -5150,7 +5150,13 @@
       'boots-on-ground',
       'arthurian-myth',
       'last-stand',
-      'existential-tragedy'
+      'existential-tragedy',
+      'cosmic-horror',
+      'mad-scientist',
+      'star-odyssey',
+      'trench-dread',
+      'political-scifi',
+      'underdog-rebellion'
     ];
 
     const START_VIBE_ALIASES = {
@@ -5172,7 +5178,18 @@
       'lone-hero': 'arthurian-myth',
       'hero': 'arthurian-myth',
       'tragedy': 'existential-tragedy',
-      'epic-tragedy': 'horus-rising'
+      'epic-tragedy': 'horus-rising',
+      'horror': 'cosmic-horror',
+      'fire-caste': 'cosmic-horror',
+      'fabius-bile': 'mad-scientist',
+      'forges-of-mars': 'star-odyssey',
+      'odyssey': 'star-odyssey',
+      'dead-men-walking': 'trench-dread',
+      'krieg': 'trench-dread',
+      'elemental-council': 'political-scifi',
+      'tau': 'political-scifi',
+      'day-of-ascension': 'underdog-rebellion',
+      'rebellion': 'underdog-rebellion'
     };
 
     const START_VIBE_PATHS = {
@@ -5372,6 +5389,156 @@
         pitch: 'Nate Crowley’s complete omnibus delivers Ruin, Reign, and 4 companion tales — haunting, poetic sci-fi tragedy unlike anything else in 40K.',
         zhPitch: '内特·克劳利完整合集打包《倾覆》《统治》与 4 篇配套故事，战锤中绝无仅有的诗意科幻悲剧。'
       },
+      'cosmic-horror': {
+        id: 'cosmic-horror',
+        label: 'Surreal Jungle Horror',
+        zhLabel: '诡谲丛林心理惊悚',
+        accent: '#A855F7',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'arc',
+        author: 'Peter Fehervari',
+        bookIds: ['fire-caste'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Apocalypse Now × Heart of Darkness',
+        zhFeelsLike: '《现代启示录》×《黑暗之心》',
+        tone: 'Fever-dream dread · Slow burn',
+        zhTone: '迷幻恐惧 · 心理沉沦',
+        statusM42: 'A doomed Imperial regiment marches deeper into a rotting jungle world where the real enemy may be the planet — and their own sanity.',
+        zhStatusM42: '一支注定覆灭的帝国兵团深入腐烂丛林世界，真正的敌人或许是这颗星球——以及他们渐失的理智。',
+        statusSafe: 'Peter Fehervari’s cult-classic standalone drops weary soldiers into a surreal frontier war against T’au forces and creeping madness.',
+        zhStatusSafe: '彼得·费赫瓦里广受推崇的冷门神作，将疲惫士兵抛入直面钛帝国与蔓延疯狂的诡谲边疆战争。',
+        pitch: 'Zero sequels required — widely praised as Black Library’s most literary, unsettling psychological horror novel.',
+        zhPitch: '无需追看任何续作——被公认为黑图书馆最具文学性与窒息感的心理惊悚杰作。',
+        bookPitches: {
+          'fire-caste': ['The gateway to Peter Fehervari’s eerie “Dark Coil” — dense, poetic, and utterly unlike typical war fiction.', '通往费赫瓦里“黑暗之环”的绝佳入口——诗意冷冽、独树一帜。']
+        }
+      },
+      'mad-scientist': {
+        id: 'mad-scientist',
+        label: 'Mad Scientist Chaos',
+        zhLabel: '疯科学家与黑暗美学',
+        accent: '#EC4899',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Josh Reynolds',
+        omniId: 'omni-fabius-bile',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Frankenstein × Gothic dark comedy',
+        zhFeelsLike: '《弗兰肯斯坦》× 哥特暗黑讽刺',
+        tone: 'Witty ego · Macabre charm',
+        zhTone: '傲慢毒舌 · 怪诞魅力',
+        statusM42: 'A brilliant, arrogant surgical genius walks among monsters and demons while stubbornly insisting none of them actually exist.',
+        zhStatusM42: '一位傲慢天才的外科狂人穿行于怪物与恶魔之间，却顽固地坚称“神明根本不存在”。',
+        statusSafe: 'Exiled apothecary Fabius Bile pursues forbidden creations across the galaxy, flanked by bizarre rivals and reluctant apprentices.',
+        zhStatusSafe: '流亡药剂师法比乌斯·拜尔在各色古怪劲敌与学徒环绕下，执拗地追寻超越凡俗的禁忌造物。',
+        pitch: 'Josh Reynolds’ complete 3-novel + 3-short omnibus (800p) — sharp dialogue, theatrical villains, and zero boredom.',
+        zhPitch: '乔希·雷诺兹完整三部曲加 3 篇短篇（800 页）——机锋锐利、戏剧张力拉满。'
+      },
+      'star-odyssey': {
+        id: 'star-odyssey',
+        label: 'Star-Spanning Odyssey',
+        zhLabel: '跨越星海的远古探险',
+        accent: '#3B82F6',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'omnibus',
+        author: 'Graham McNeill',
+        omniId: 'omni-forges-mars',
+        formatLabel: '1 Omnibus',
+        zhFormatLabel: '1 本合集',
+        feelsLike: 'Treasure Island × Hard sci-fi voyage',
+        zhFeelsLike: '《金银岛》× 巨舰深空远航',
+        tone: 'Grand adventure · Huge cast',
+        zhTone: '宏大冒险 · 群像史诗',
+        statusM42: 'An eclectic fleet led by a continent-sized Ark Mechanicus sails beyond the edge of Imperial maps chasing an ancient lost expedition.',
+        zhStatusM42: '由大陆级机械方舟领衔的庞杂舰队驶出帝国星图尽头，追寻一支失落千年的远古探险队。',
+        statusSafe: 'Tech-priests, rogue traders, Titans, and pressed dockworkers cross uncharted space where awe and peril sit side by side.',
+        zhStatusSafe: '技术神甫、行商浪人、泰坦巨械与底层船员共赴未知星域，奇观与危机并存。',
+        pitch: 'Graham McNeill’s self-contained Forges of Mars omnibus (944p) packs blockbuster scale, ensemble chemistry, and pure sci-fi wonder.',
+        zhPitch: '格雷厄姆·麦克尼尔《火星锻炉合集》（944 页），独立成篇的宏大群像太空奇旅。'
+      },
+      'trench-dread': {
+        id: 'trench-dread',
+        label: 'Bleak Trench Survival',
+        zhLabel: '绝望堑壕与末日求生',
+        accent: '#94A3B8',
+        eraPill: 'Classic 40k',
+        zhEraPill: '经典 40K',
+        mode: 'arc',
+        author: 'Steve Lyons',
+        bookIds: ['dead-men-walking'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'All Quiet on the Western Front × Sci-fi dread',
+        zhFeelsLike: '《西线无战事》× 机械死神压迫',
+        tone: 'Stark · Emotionally raw',
+        zhTone: '冷峻残酷 · 直击人心',
+        statusM42: 'An ordinary miner fights to hold onto humanity when his hive world becomes a cold war of attrition between faceless Krieg soldiers and waking machines.',
+        zhStatusM42: '一名普通矿工在巢都化作克里格死士与苏醒机械之间冰冷消耗战的熔炉里，拼死守住最后一丝人性。',
+        statusSafe: 'Steve Lyons’ stark standalone shows the devastating human toll of total war when neither side knows how to retreat.',
+        zhStatusSafe: '史蒂夫·莱昂斯的冷峻独立作，刻画双方皆不知撤退为何物时最令人窒息的人性代价。',
+        pitch: 'Tight, unforgettable single novel — the iconic introduction to the Death Korps of Krieg and classic grimdark atmosphere.',
+        zhPitch: '紧凑难忘的独立单本——了解克里格死亡军团与经典冷酷氛围的教科书级入门。',
+        bookPitches: {
+          'dead-men-walking': ['Stripped-back, bleakly moving disaster drama contrasting stoic Krieg troopers with terrified civilians.', '极简冷峻的末日灾难剧，将沉默如铁的克里格士兵与惊恐平民强烈对照。']
+        }
+      },
+      'political-scifi': {
+        id: 'political-scifi',
+        label: 'Political Sci-Fi Intrigue',
+        zhLabel: '政治博弈与异形谍战',
+        accent: '#0EA5E9',
+        eraPill: 'M42',
+        zhEraPill: 'M42',
+        mode: 'arc',
+        author: 'Noah Van Nguyen',
+        bookIds: ['elemental-council'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Andor × Smart diplomatic thriller',
+        zhFeelsLike: '《安多》× 烧脑阵营权谋',
+        tone: 'Sharp politics · Modern M42',
+        zhTone: '锋利权谋 · 现代质感',
+        statusM42: 'A newly formed T’au elemental council struggles to hold a fragile conquered world together under covert Imperial pressure and internal mistrust.',
+        zhStatusM42: '新成立的钛帝国元素议会在帝国暗中施压与内部猜忌之间，竭力维系一颗摇摇欲坠的占领星球。',
+        statusSafe: 'Smart, character-driven alien politics spanning T’au castes, human collaborators, and an elusive shadow adversary.',
+        zhStatusSafe: '精妙细腻的异形政治群像，横跨钛星阶层、人类合作者与神出鬼没的幕后劲敌。',
+        pitch: 'One of the highest-praised modern 40K debuts — tight, thoughtful sci-fi diplomacy with zero prior T’au lore needed.',
+        zhPitch: '近年口碑最亮眼的现代 40K 独立新作之一——零门槛体验高水准异形政治惊悚。',
+        bookPitches: {
+          'elemental-council': ['Brings sharp caste politics and nuanced human-alien tension to the modern M42 frontier.', '为现代 M42 边疆注入锐利的阶层政治与微妙的跨物种张力。']
+        }
+      },
+      'underdog-rebellion': {
+        id: 'underdog-rebellion',
+        label: 'Underdog Sci-Fi Rebellion',
+        zhLabel: '底层反抗与暗流反转',
+        accent: '#8B5CF6',
+        eraPill: 'M42',
+        zhEraPill: 'M42',
+        mode: 'arc',
+        author: 'Adrian Tchaikovsky',
+        bookIds: ['day-of-ascension'],
+        formatLabel: '1 Standalone',
+        zhFormatLabel: '1 本单行本',
+        feelsLike: 'Cyberpunk factory uprising × Alien twist',
+        zhFeelsLike: '赛博工厂起义 × 异形暗涌',
+        tone: 'Crisp pacing · Fast weekend read',
+        zhTone: '短小精悍 · 一口气读完',
+        statusM42: 'On a brutal Mechanicus forge world, exploited workers dream of liberation — unaware what quiet miracles their underground faith actually serves.',
+        zhStatusM42: '在残酷的机械教铸造世界里，被压榨的工人们渴望解放——却不知地下信仰究竟侍奉着何种力量。',
+        statusSafe: 'Hugo-winning sci-fi author Adrian Tchaikovsky crafts a tight, gripping tale of desperate workers vs. cold industrial masters.',
+        zhStatusSafe: '雨果奖得主阿德里安·柴可夫斯基执笔，描绘绝望劳工对抗冰冷工业霸主的紧凑故事。',
+        pitch: 'Short, brilliantly written standalone with zero homework — ideal if you want a fast taste of 40K from an outside SF master.',
+        zhPitch: '篇幅轻快、文笔惊艳的零门槛单本——由主流科幻大师带你用一晚读懂战锤底色。',
+        bookPitches: {
+          'day-of-ascension': ['Told from both oppressed rebels and cold Mechanicus overseers with taut, unforgettable momentum.', '双重视角交织受压迫反抗者与冷漠机械教监工，节奏凌厉、余味十足。']
+        }
+      },
       'horus-rising': {
         id: 'horus-rising',
         label: 'Epic Tragedy (30K)',
@@ -5473,7 +5640,13 @@
       'dark-comedy': ['First 3 Cain novels + 3 short stories in one omnibus; widely loved on audio too.', '收录凯恩前三部曲与 3 篇短篇；有声书同样口碑极佳。'],
       'immortal-rivalry': ['Single self-contained novel — usually easy to find in paperback, ebook, and audio.', '独立完结单本——平装、电子书与有声书均容易买到。'],
       'arthurian-myth': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。'],
-      'dark-angels': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。']
+      'dark-angels': ['Modern M42 standalone — zero prior reading needed; paperback, ebook & audio widely available.', '现代 M42 独立单本——零前置门槛，多格式容易买到。'],
+      'cosmic-horror': ['Single standalone novel — best on ebook/audio since paperback print runs rotate frequently.', '独立单行本——实体印刷轮换频繁，电子书与有声书最稳。'],
+      'mad-scientist': ['800p omnibus bundling all 3 novels + 3 short stories — far better value than hunting individual singles.', '800 页合集打包三部曲与 3 篇短篇，比单独淘单本划算得多。'],
+      'star-odyssey': ['944p complete omnibus trilogy — check ebook/audio if physical stock rotates out.', '944 页完整三部曲合集；实体缺货时可选电子书/有声书。'],
+      'trench-dread': ['Classic standalone novel — easy digital/audio pick to sample Krieg & Necron dread in one buy.', '经典独立单本，电子/有声随时可买，一本领略克里格与死灵压迫感。'],
+      'political-scifi': ['Recent 2024 standalone — widely stocked in paperback, ebook, and audio.', '2024 年独立新作，平装、电子与有声均易购得。'],
+      'underdog-rebellion': ['Compact standalone — quick, low-commitment weekend read in paperback, ebook, or audio.', '篇幅轻快的独立单本，适合周末一口气读完。']
     };
 
     function parseBookPageRange(scopeStr) {
@@ -9277,7 +9450,7 @@
       const backLabel = state.tableAuthorPrevSub === 'books'
         ? ui('← Back to Books', '← 返回书目列表')
         : (state.tableAuthorPrevSub === 'author-lanes'
-          ? ui('← Back to Author Lanes', '← 返回作者分工')
+          ? ui('← Back to Author Roles', '← 返回作者分工')
           : ui('← Back to Authors', '← 返回作者总览'));
 
       const rowsHtml = filtered.length ? filtered.map(b => {
@@ -9931,7 +10104,7 @@
         const lActive = isLanes || (isAuthorPage && state.tableAuthorPrevSub === 'author-lanes');
         lTab.classList.toggle('is-active', lActive);
         lTab.setAttribute('aria-selected', String(lActive));
-        lTab.textContent = ui('Author Lanes', '作者分工');
+        lTab.textContent = ui('Author Roles', '作者分工');
       }
       if (booksWrap) booksWrap.classList.toggle('hidden', !isBooks);
       if (authorsWrap) authorsWrap.classList.toggle('hidden', !isAuthors);
@@ -9979,7 +10152,7 @@
               ${clearedNote ? `<span class="text-[11px] text-[var(--muted-foreground)]">· ${escapeHtml(clearedNote)}</span>` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-              <button type="button" id="table-back-to-lanes-btn" class="ui-btn-ghost text-xs px-2 py-1">${ui('← Author Lanes', '← 作者分工')}</button>
+              <button type="button" id="table-back-to-lanes-btn" class="ui-btn-ghost text-xs px-2 py-1">${ui('← Author Roles', '← 作者分工')}</button>
               <button type="button" id="table-clear-author-filter-btn" class="ui-btn-secondary text-xs px-2.5 py-1">${ui('× Clear author filter', '× 清除作者筛选')}</button>
             </div>
           `;
@@ -13484,7 +13657,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
             <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Multi-world panel views', '多选星区视图')}">
               <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Combined Books', '合并书目')} (${combinedBooks.length})</button>
-              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalCombinedVis})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Faction Appearances', '阵营登场')} (${totalCombinedVis})</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${combinedBooks.length ? `<button type="button" data-map-open-view="graph" data-map-open-book="${escapeHtml(combinedBooks[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Graph →', '图谱 →')}</button><button type="button" data-map-open-view="table" data-map-open-book="${escapeHtml(combinedBooks[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Table →', '表格 →')}</button>` : ''}
@@ -13565,7 +13738,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
             <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Sector panel views', '星区面板切换')}">
               <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Books at Sector', '星区书目')} (${books.length})</button>
-              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${selBrk.visitingSpecific.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Faction Appearances', '阵营登场')} (${selBrk.visitingSpecific.length})</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${books.length ? `<button type="button" data-map-open-view="graph" data-map-open-book="${escapeHtml(books[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Open in Graph →', '在图谱打开 →')}</button><button type="button" data-map-open-view="table" data-map-open-book="${escapeHtml(books[0].id)}" class="ui-btn-ghost px-2.5 text-xs">${ui('Table →', '表格 →')}</button>` : ''}
@@ -13702,8 +13875,8 @@
         const globalTabsHtml = `
           <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
             <div class="ui-seg-group max-w-full flex-wrap rounded-2xl sm:rounded-full" role="tablist" aria-label="${ui('Galaxy map panel views', '银河星图面板视图')}">
-              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Worlds & Sectors', '星球与星区')} (${activeLocCount}/${segFilteredLocs.length})</button>
-              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalVisitingPairs})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Worlds', '星球')} (${activeLocCount}/${segFilteredLocs.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-2.5 sm:px-3 text-[11px] sm:text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Faction Appearances', '阵营登场')} (${totalVisitingPairs})</button>
             </div>
             <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(visitingScopeLabel)}</span>
           </div>

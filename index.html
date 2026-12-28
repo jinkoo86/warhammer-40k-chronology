@@ -4691,32 +4691,33 @@
       <div class="px-4 py-2 border-t border-[var(--card-border)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
         <nav class="ui-seg-group w-full lg:w-auto flex-nowrap sm:flex-wrap overflow-x-auto shrink-0" role="tablist" aria-label="Primary views">
           <button type="button" role="tab" id="tab-btn-start" aria-controls="view-start" aria-selected="true" data-tab="start" class="tab-btn ui-seg-btn is-active flex-1 sm:flex-initial">
-            <span>Start</span>
+            <span class="sm:hidden">Start</span>
+            <span class="hidden sm:inline">Start Here</span>
           </button>
           <button type="button" role="tab" id="tab-btn-primer" aria-controls="view-primer" aria-selected="false" data-tab="primer" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Guide</span>
-            <span class="hidden sm:inline">Guide &amp; Paths</span>
+            <span class="sm:hidden">Paths</span>
+            <span class="hidden sm:inline">Reading Paths</span>
           </button>
           <button type="button" role="tab" id="tab-btn-tiers" aria-controls="view-tiers" aria-selected="false" data-tab="tiers" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Tiers</span>
-            <span class="hidden sm:inline">Tier List</span>
+            <span class="sm:hidden">Top</span>
+            <span class="hidden sm:inline">Top Books</span>
           </button>
           <button type="button" role="tab" id="tab-btn-map" aria-controls="view-map" aria-selected="false" data-tab="map" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Map</span>
             <span class="hidden sm:inline">Galaxy Map</span>
           </button>
           <span class="nav-group-divider" role="presentation" aria-hidden="true"></span>
-          <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Major Shifts — Structural Shifts &amp; Special Lore Events" title="Structural Shifts &amp; Special Lore Events">
-            <span class="sm:hidden">Shifts</span>
-            <span class="hidden sm:inline">Major Shifts</span>
+          <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Lore Changes — Structural Shifts &amp; Special Lore Events" title="Structural Shifts &amp; Special Lore Events">
+            <span class="sm:hidden">Lore</span>
+            <span class="hidden sm:inline">Lore Changes</span>
           </button>
           <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="false" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Graph</span>
-            <span class="hidden sm:inline">Chronology Graph</span>
+            <span class="sm:hidden">Timeline</span>
+            <span class="hidden sm:inline">Story Timeline</span>
           </button>
           <button type="button" role="tab" id="tab-btn-table" aria-controls="view-table" aria-selected="false" data-tab="table" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
-            <span class="sm:hidden">Table</span>
-            <span class="hidden sm:inline">Data Table</span>
+            <span class="sm:hidden">Catalog</span>
+            <span class="hidden sm:inline">Full Catalog</span>
           </button>
         </nav>
 
@@ -5069,7 +5070,7 @@
             <div class="ui-seg-group shrink-0 flex-wrap" role="tablist" aria-label="Data Table views">
               <button type="button" role="tab" id="table-subtab-books" data-table-sub="books" aria-selected="true" class="ui-seg-btn is-active px-2.5 sm:px-3">Books</button>
               <button type="button" role="tab" id="table-subtab-authors" data-table-sub="authors" aria-selected="false" class="ui-seg-btn px-2.5 sm:px-3">Authors</button>
-              <button type="button" role="tab" id="table-subtab-lanes" data-table-sub="author-lanes" aria-selected="false" class="ui-seg-btn px-2.5 sm:px-3">Author Lanes</button>
+              <button type="button" role="tab" id="table-subtab-lanes" data-table-sub="author-lanes" aria-selected="false" class="ui-seg-btn px-2.5 sm:px-3">Author Roles</button>
             </div>
             <div id="table-sub-hint" class="text-xs font-medium text-[var(--foreground)] hidden sm:block">
               Chronological Database <span class="text-[var(--muted-foreground)] font-normal">· Click headers to sort, click row to inspect</span>
@@ -5232,10 +5233,10 @@
         <div class="ui-panel p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
             <div class="ui-seg-group min-w-0 max-w-full" role="tablist" aria-label="Tier List display mode">
-              <button type="button" role="tab" id="tier-mode-tiers-btn" data-tier-mode="tiers" class="tier-mode-btn ui-seg-btn is-active px-3" aria-selected="true">Top Picks (S–B Tiers)</button>
-              <button type="button" role="tab" id="tier-mode-ranked-btn" data-tier-mode="ranked" class="tier-mode-btn ui-seg-btn px-3" aria-selected="false">Complete Catalog Ranked (475)</button>
+              <button type="button" role="tab" id="tier-mode-tiers-btn" data-tier-mode="tiers" class="tier-mode-btn ui-seg-btn is-active px-3" aria-selected="true">Tier List (S–B)</button>
+              <button type="button" role="tab" id="tier-mode-ranked-btn" data-tier-mode="ranked" class="tier-mode-btn ui-seg-btn px-3" aria-selected="false">All 475 Ranked</button>
             </div>
-            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to Complete Catalog Ranked to browse all 475 books ordered by reader consensus.</span>
+            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to All 475 Ranked to browse every book ordered by reader consensus.</span>
           </div>
 
           <div class="flex flex-wrap items-start justify-between gap-4">
@@ -5464,6 +5465,6 @@
   <script src="./assets/data/catalog.js?v=c106a8af"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
   <script src="./assets/data/majorShifts.js?v=8f0bed9f"></script>
-  <script src="./assets/js/app.js?v=0b33b722"></script>
+  <script src="./assets/js/app.js?v=50f609cf"></script>
 </body>
 </html>
