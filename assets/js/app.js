@@ -990,20 +990,7 @@
         sortOpts[3].textContent = zh ? '按书名排序' : 'Title A–Z';
       }
 
-      const eraSel = document.getElementById('era-select');
-      if (eraSel) {
-        const curVal = eraSel.value;
-        eraSel.options[0].textContent = zh ? '全部 7 个纪元' : 'All 7 Eras';
-        for (let i = 1; i < eraSel.options.length; i++) {
-          const opt = eraSel.options[i];
-          const e = ERA_MAP[opt.value];
-          if (e) {
-            const te = tEra(e);
-            opt.textContent = `${te.short} — ${te.name}`;
-          }
-        }
-        eraSel.value = curVal;
-      }
+      if (typeof syncEraSelectOptions === 'function') syncEraSelectOptions();
 
       setAttr('#entry-only-label', 'title', zh ? '仅显示适合新手的入门第一本书' : 'Show only beginner-friendly starting books');
       setHtml('#entry-only-label > span', zh ? '<span style="color: var(--warning);">★</span> 仅看推荐入门' : '<span style="color: var(--warning);">★</span> Start Here only');
@@ -1305,6 +1292,8 @@
       authorGuideOpen: false, // session UI only, never persisted in URL params
       lang: 'en',
       search: '',
+      eraScope: '40k', // '40k' (default M41-M42) | '30k' (M30-M31 prequel) | 'all'
+      subEra30k: 'all', // 'all' | 'crusade' | 'early_heresy' | 'mid_heresy' | 'siege' | 'scouring'
       era: 'all',
       track: 'all',
       format: 'all',
@@ -1334,8 +1323,14 @@
       planetDrawerTab: 'overview',
       planetBackId: null,
       mapShowAllBooks: false,
-      mapTimelineEra: 'all',
+      mapTimelineEra: 'era6',
       mapTimelineMode: 'only',
+      mapPanelTab: 'worlds', // 'worlds' | 'visiting'
+      mapVisitingGroupBy: 'planet', // 'planet' | 'faction'
+      mapVisitingScope: 'timeline', // 'timeline' | 'all'
+      mapVisitingSearch: '',
+      mapSegmentum: 'all', // 'all' | 'solar' | 'obscurus' | 'pacificus' | 'tempestus' | 'ultima' | 'other'
+      mapDirGroupBy: 'segmentum', // 'segmentum' | 'count'
       mapZoom: 1,
       mapPanX: 0,
       mapPanY: 0,
@@ -1497,6 +1492,239 @@
       'dark-imperium', 'plague-war', 'godblight', 'lion-son-of-forest'
     ]);
 
+    // 30K Prequel Era vs. 40K (M41-M42) Classification (single source of truth)
+    const THIRTY_K_SUB_ERAS = [
+      { id: 'crusade', range: '~M30–004.M31', label: 'Late Great Crusade', zhLabel: '大远征末期', desc: 'Before the betrayal: the Emperor’s Great Crusade peaks and cracks form.', zhDesc: '叛乱爆发前：大远征巅峰时期与最初裂痕。' },
+      { id: 'early_heresy', range: '005–006.M31', label: 'The Betrayal / Early Heresy', zhLabel: '背叛 / 早期内战', desc: 'Isstvan III, Dropsite Massacre, Prospero, and the open fracture of the Legions.', zhDesc: '伊斯塔万三号、登陆场大屠杀、普罗斯佩罗与军团公开分裂。' },
+      { id: 'mid_heresy', range: '~007–012.M31', label: 'Galactic Civil War / Mid-Heresy', zhLabel: '银河内战 / 中期内战', desc: 'Calth, Imperium Secundus, the Webway War, and armies racing toward Terra.', zhDesc: '卡尔斯、第二帝国、网道之战与诸军向泰拉集结。' },
+      { id: 'siege', range: '013–014.M31', label: 'Siege of Terra', zhLabel: '泰拉围城', desc: 'The final apocalyptic battle for the Imperial Palace and the Golden Throne.', zhDesc: '围绕皇宫与黄金王座爆发的终局之战。' },
+      { id: 'scouring', range: '014.M31+', label: 'The Scouring', zhLabel: '大清洗', desc: 'Post-Siege vengeance pushing the surviving traitors back toward the Eye of Terror.', zhDesc: '围城后的反攻清算，将残余叛军驱逐至恐惧之眼。' }
+    ];
+    const THIRTY_K_SUB_ERA_MAP = Object.fromEntries(THIRTY_K_SUB_ERAS.map(s => [s.id, s]));
+    const THIRTY_K_EARLY_HERESY_IDS = new Set([
+      'thousand-sons', 'hh-descent-of-angels', 'rebirth', 'thief-of-revelations',
+      'legion-hh', 'hh-mechanicum', 'hh-tales-of-heresy', 'hh-fallen-angels',
+      'prospero-burns', 'howl-of-the-hearthworld', 'hunters-moon', 'hh-nemesis',
+      'false-gods', 'hh-the-outcast-dead', 'galaxy-in-flames', 'lord-of-the-red-sands',
+      'flight-eisenstein', 'fulgrim', 'dropsite-massacre', 'ravens-flight',
+      'hh-battle-for-the-abyss'
+    ]);
+    const THIRTY_K_SIEGE_EXTRA_IDS = new Set(['the-buried-dagger', 'hh-heralds-of-the-siege', 'hh-titandeath']);
+
+    function is30kPrequelBook(b) {
+      if (!b) return false;
+      return b.era === 'era1' || b.era === 'era2' || /horus heresy|siege of terra|the scouring/i.test(b.series || '');
+    }
+
+    function getBookEraScope(b) {
+      return is30kPrequelBook(b) ? '30k_prequel' : '40k';
+    }
+
+    function get30kSubEra(b) {
+      if (!is30kPrequelBook(b)) return null;
+      if (b.era === 'era1') return 'crusade';
+      if (b.era === 'era3' || /the scouring/i.test(b.series || '')) return 'scouring';
+      if (/siege of terra/i.test(b.series || '') || THIRTY_K_SIEGE_EXTRA_IDS.has(b.id)) return 'siege';
+      if (THIRTY_K_EARLY_HERESY_IDS.has(b.id)) return 'early_heresy';
+      return 'mid_heresy';
+    }
+
+    function tSubEra30k(sub) {
+      if (!sub) return null;
+      return {
+        id: sub.id,
+        range: sub.range,
+        label: isZh() ? sub.zhLabel : sub.label,
+        desc: isZh() ? sub.zhDesc : sub.desc
+      };
+    }
+
+    function getOmniEraScope(o) {
+      if (!o || !Array.isArray(o.bookIds) || !o.bookIds.length) return '40k';
+      let has30 = false, has40 = false;
+      o.bookIds.forEach(bid => {
+        const bk = BOOK_MAP[bid];
+        if (!bk) return;
+        if (is30kPrequelBook(bk)) has30 = true;
+        else has40 = true;
+      });
+      if (has30 && has40) return 'mixed';
+      return has30 ? '30k' : '40k';
+    }
+
+    function bookMatchesEraScope(b, scopeOverride, ignoreSubEra) {
+      if (!b) return false;
+      const sc = scopeOverride || state.eraScope || '40k';
+      if (sc === 'all') return true;
+      const is30 = is30kPrequelBook(b);
+      if (sc === '30k') {
+        if (!is30) return false;
+        if (!ignoreSubEra && state.subEra30k && state.subEra30k !== 'all') {
+          return get30kSubEra(b) === state.subEra30k;
+        }
+        return true;
+      }
+      return !is30;
+    }
+
+    function getEraScopePoolBooks(scopeOverride) {
+      const sc = scopeOverride || state.eraScope || '40k';
+      if (sc === 'all') return BOOKS;
+      return BOOKS.filter(b => sc === '30k' ? is30kPrequelBook(b) : !is30kPrequelBook(b));
+    }
+
+    function getAllowedErasForScope(scopeOverride) {
+      const sc = scopeOverride || state.eraScope || '40k';
+      if (sc === '30k') return ERAS.filter(e => e.id === 'era1' || e.id === 'era2' || e.id === 'era3');
+      if (sc === '40k') return ERAS.filter(e => e.id !== 'era1' && e.id !== 'era2');
+      return ERAS;
+    }
+
+    function syncEraSelectOptions() {
+      const eraSel = document.getElementById('era-select');
+      if (!eraSel) return;
+      const sc = state.eraScope || '40k';
+      const allowed = getAllowedErasForScope(sc);
+      if (state.era !== 'all' && !allowed.some(e => e.id === state.era)) {
+        state.era = 'all';
+      }
+      const curVal = state.era || 'all';
+      const allLabel = sc === '30k'
+        ? ui('All 30K Eras', '全部 30K 纪元')
+        : (sc === '40k' ? ui('All 40K Eras', '全部 40K 纪元') : ui('All 7 Eras', '全部 7 个纪元'));
+      const opts = [`<option value="all">${escapeHtml(allLabel)}</option>`];
+      allowed.forEach(e => {
+        const te = tEra(e);
+        let extra = '';
+        if (sc === '30k' && e.id === 'era3') extra = isZh() ? '（大清洗）' : ' (Scouring)';
+        if (sc === '40k' && e.id === 'era3') extra = isZh() ? '（不含大清洗）' : ' (Post-Scouring)';
+        opts.push(`<option value="${escapeHtml(e.id)}">${escapeHtml(te.short + ' — ' + te.name + extra)}</option>`);
+      });
+      eraSel.innerHTML = opts.join('');
+      eraSel.value = curVal;
+    }
+
+    function getEraScopeUrlParam() {
+      if (state.eraScope === '30k') return '30k';
+      if (state.eraScope === 'all') return 'all';
+      return undefined;
+    }
+
+    function setEraScope(nextScope, opts) {
+      const o = opts || {};
+      const norm = (nextScope === '30k' || nextScope === 'all') ? nextScope : '40k';
+      const changed = state.eraScope !== norm;
+      state.eraScope = norm;
+      state.subEra30k = (norm === '30k' && o.subEra && THIRTY_K_SUB_ERA_MAP[o.subEra]) ? o.subEra : 'all';
+      const allowed = getAllowedErasForScope(norm);
+      if (o.era && (o.era === 'all' || allowed.some(e => e.id === o.era))) {
+        state.era = o.era;
+      } else if (changed && state.era !== 'all' && !allowed.some(e => e.id === state.era)) {
+        state.era = 'all';
+      } else if (norm === '30k' && o.subEra && state.era !== 'all') {
+        state.era = 'all';
+      }
+      if (norm === '30k') {
+        state.tableParallelFilter = 'all';
+      }
+      if (changed && !o.keepNotice) {
+        state.autoExpandedNotice = null;
+      }
+      syncEraSelectOptions();
+      if (!o.skipUrl) {
+        if (state.activeTab === 'table') {
+          syncAuthorsUrl(Boolean(o.replace));
+        } else if (state.activeTab === 'graph' && state.pathTargetId) {
+          syncPathUrl(Boolean(o.replace));
+        } else {
+          pushAppUrl({
+            tab: state.activeTab,
+            era: state.era !== 'all' ? state.era : undefined,
+            faction: state.activeFactionGuideId || undefined,
+            path: state.activePathId || undefined,
+            scope: (state.scopeMode !== 'core' && (state.activeTab === 'graph' || state.activeTab === 'table')) ? state.scopeMode : undefined
+          }, Boolean(o.replace));
+        }
+      }
+      updateAllViews();
+      if (o.scrollToTop) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function getCrossEraEdgesForBook(bookId, direction) {
+      const list = direction === 'in' ? (ADJ_IN[bookId] || []) : (ADJ_OUT[bookId] || []);
+      const key = direction === 'in' ? 'from' : 'to';
+      const visible = [];
+      const hidden = [];
+      list.forEach(e => {
+        const bk = BOOK_MAP[e[key]];
+        if (!bk) return;
+        if (bookMatchesEraScope(bk, state.eraScope, true)) visible.push(e);
+        else hidden.push(e);
+      });
+      return { visible, hidden };
+    }
+
+    function formatCrossEraPillText(hiddenEdges, direction) {
+      const n = hiddenEdges.length;
+      if (!n) return '';
+      const in40k = (state.eraScope || '40k') === '40k';
+      if (in40k) {
+        if (direction === 'in') {
+          return isZh()
+            ? `30K 前传纪元有 ${n} 条前置关联`
+            : `${n} prequel ${n === 1 ? 'link' : 'links'} in 30K Era`;
+        }
+        return isZh()
+          ? `30K 前传纪元有 ${n} 条关联`
+          : `${n} ${n === 1 ? 'link' : 'links'} in 30K Era`;
+      }
+      if (direction === 'out') {
+        return isZh()
+          ? `40K 纪元有 ${n} 条后续关联`
+          : `${n} sequel ${n === 1 ? 'link' : 'links'} in 40K Era`;
+      }
+      return isZh()
+        ? `40K 纪元有 ${n} 条关联`
+        : `${n} ${n === 1 ? 'link' : 'links'} in 40K Era`;
+    }
+
+    function renderCrossEraLinkPillsHtml(hiddenEdges, direction) {
+      if (!hiddenEdges.length) return '';
+      const key = direction === 'in' ? 'from' : 'to';
+      const firstBook = BOOK_MAP[hiddenEdges[0][key]];
+      if (!firstBook) return '';
+      const targetScope = is30kPrequelBook(firstBook) ? '30k' : '40k';
+      const titles = hiddenEdges.map(e => BOOK_MAP[e[key]] ? tBookTitle(BOOK_MAP[e[key]]) : '').filter(Boolean).join(', ');
+      return `<button type="button" data-cross-era-jump-book="${escapeHtml(firstBook.id)}" data-cross-era-jump-scope="${targetScope}" class="cross-era-pill" title="${escapeHtml(ui('Switch era view to inspect: ', '切换纪元查看：') + titles)}"><span aria-hidden="true">${targetScope === '30k' ? '↶' : '↷'}</span><span>${escapeHtml(formatCrossEraPillText(hiddenEdges, direction))}</span><span aria-hidden="true">→</span></button>`;
+    }
+
+    function jumpToCrossEraBook(bookId, targetScope) {
+      const bk = BOOK_MAP[bookId];
+      if (!bk) return;
+      const nextScope = (targetScope === '30k' || targetScope === '40k') ? targetScope : (is30kPrequelBook(bk) ? '30k' : '40k');
+      state.eraScope = nextScope;
+      state.subEra30k = 'all';
+      state.era = 'all';
+      state.pathTargetId = null;
+      state.pinnedOmniId = null;
+      state.selectedFactionGuideId = null;
+      state.activePathId = null;
+      state.selectedId = bk.id;
+      state.focusedGraphId = state.activeTab === 'graph' ? bk.id : null;
+      ensureBookVisibleForJump(bk.id);
+      syncEraSelectOptions();
+      openDetailDrawer();
+      if (state.activeTab === 'table') syncAuthorsUrl(false);
+      else pushAppUrl({ tab: state.activeTab, book: bk.id, scope: state.scopeMode !== 'core' ? state.scopeMode : undefined });
+      lastDrawerKey = null;
+      updateAllViews();
+      if (state.activeTab === 'graph') {
+        requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph(bk.id, true)));
+      }
+    }
+
     const SCOPE_RANK = { essential: 0, core: 1, all: 2 };
 
     function bookMatchesCoreSpine(b) {
@@ -1521,7 +1749,8 @@
     }
 
     function getScopePoolBooks() {
-      return state.scopeMode === 'all' ? BOOKS : BOOKS.filter(b => bookMatchesScope(b, state.scopeMode));
+      const eraPool = BOOKS.filter(b => bookMatchesEraScope(b));
+      return state.scopeMode === 'all' ? eraPool : eraPool.filter(b => bookMatchesScope(b, state.scopeMode));
     }
 
     function renderLoreRoleBadgesHtml(b, opts) {
@@ -1553,21 +1782,54 @@
       return `<span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5 hidden sm:inline">${ui('Badges:', '标签图例：')}</span>${items}`;
     }
 
-    function ensureBookVisibleForJump(bookId) {
+    function ensureBookVisibleForJump(bookId, opts) {
       const b = BOOK_MAP[bookId];
       if (!b) return false;
+      let changed = false;
+      if (state.eraScope === '40k' && is30kPrequelBook(b)) {
+        state.eraScope = (opts && opts.preferAll) ? 'all' : '30k';
+        state.subEra30k = 'all';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      } else if (state.eraScope === '30k' && !is30kPrequelBook(b)) {
+        state.eraScope = (opts && opts.preferAll) ? 'all' : '40k';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      } else if (state.eraScope === '30k' && state.subEra30k !== 'all' && get30kSubEra(b) !== state.subEra30k) {
+        state.subEra30k = 'all';
+        changed = true;
+      }
       const need = getMinimumScopeForBook(b);
       if (SCOPE_RANK[state.scopeMode] < SCOPE_RANK[need]) {
         state.scopeMode = need;
         state.autoExpandedNotice = { kind: 'book', id: b.id, scope: need };
-        return true;
+        changed = true;
+      } else if (changed) {
+        state.autoExpandedNotice = { kind: 'book', id: b.id, scope: state.scopeMode, eraExpanded: state.eraScope };
       }
-      return false;
+      return changed;
     }
 
     function ensureOmniVisibleForJump(omniId) {
       const o = OMNI_MAP[omniId];
       if (!o) return false;
+      let changed = false;
+      const oScope = getOmniEraScope(o);
+      if ((oScope === '30k' && state.eraScope === '40k') || (oScope === '40k' && state.eraScope === '30k')) {
+        state.eraScope = oScope;
+        state.subEra30k = 'all';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      } else if (oScope === 'mixed' && state.eraScope !== 'all') {
+        state.eraScope = 'all';
+        state.subEra30k = 'all';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      }
       let need = 'essential';
       for (const bid of o.bookIds) {
         const bk = BOOK_MAP[bid];
@@ -1578,26 +1840,48 @@
       if (SCOPE_RANK[state.scopeMode] < SCOPE_RANK[need]) {
         state.scopeMode = need;
         state.autoExpandedNotice = { kind: 'omni', id: o.id, scope: need };
-        return true;
+        changed = true;
       }
-      return false;
+      return changed;
     }
 
     function ensurePathVisibleForJump(pathObj) {
       if (!pathObj) return false;
+      let changed = false;
+      let has30 = false, has40 = false;
       let need = 'essential';
       for (const bid of (pathObj.books || [])) {
         const bk = BOOK_MAP[bid];
         if (!bk) continue;
+        if (is30kPrequelBook(bk)) has30 = true;
+        else has40 = true;
         const r = getMinimumScopeForBook(bk);
         if (SCOPE_RANK[r] > SCOPE_RANK[need]) need = r;
+      }
+      if (has30 && has40 && state.eraScope !== 'all') {
+        state.eraScope = 'all';
+        state.subEra30k = 'all';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      } else if (has30 && !has40 && state.eraScope === '40k') {
+        state.eraScope = '30k';
+        state.subEra30k = 'all';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
+      } else if (has40 && !has30 && state.eraScope === '30k') {
+        state.eraScope = '40k';
+        state.era = 'all';
+        syncEraSelectOptions();
+        changed = true;
       }
       if (SCOPE_RANK[state.scopeMode] < SCOPE_RANK[need]) {
         state.scopeMode = need;
         state.autoExpandedNotice = { kind: 'path', id: pathObj.id, scope: need };
-        return true;
+        changed = true;
       }
-      return false;
+      return changed;
     }
 
     function syncScopeBar(filteredCount) {
@@ -1623,9 +1907,95 @@
         pLegBtn.classList.toggle('is-off', !state.showParallelTracks);
         pLegBtn.setAttribute('aria-pressed', String(Boolean(state.showParallelTracks)));
       }
-      const essTotal = BOOKS.filter(b => ESSENTIAL_BOOK_IDS.has(b.id)).length;
-      const coreTotal = BOOKS.filter(bookMatchesCoreSpine).length;
+      const cnt40 = BOOKS.filter(b => !is30kPrequelBook(b)).length;
+      const cnt30 = BOOKS.filter(is30kPrequelBook).length;
+      const curEraScope = state.eraScope || '40k';
+      const eraPoolAll = getEraScopePoolBooks(curEraScope);
+      const essTotal = eraPoolAll.filter(b => ESSENTIAL_BOOK_IDS.has(b.id)).length;
+      const coreTotal = eraPoolAll.filter(bookMatchesCoreSpine).length;
       const mode = state.scopeMode || 'core';
+
+      // Sync both Graph/Table and Guide & Paths era-scope switchers
+      document.querySelectorAll('.era-scope-btn').forEach(btn => {
+        const key = btn.getAttribute('data-era-scope');
+        const act = key === curEraScope;
+        btn.classList.toggle('is-active', act);
+        btn.setAttribute('aria-pressed', String(act));
+        const sEl = btn.querySelector('span.sm\\:hidden');
+        const fEl = btn.querySelector('span.hidden.sm\\:inline');
+        if (key === '40k') {
+          if (sEl) sEl.textContent = '40K';
+          if (fEl) fEl.textContent = ui('40K (M41–M42)', '40K (M41–M42)');
+        } else if (key === '30k') {
+          if (sEl) sEl.textContent = '30K';
+          if (fEl) fEl.textContent = ui('30K Prequel Era', '30K 前传纪元');
+        } else if (key === 'all') {
+          if (sEl) sEl.textContent = ui('All', '全部');
+          if (fEl) fEl.textContent = ui('All Eras', '全部纪元');
+        }
+      });
+      [['era-scope-40k-count', cnt40], ['era-scope-30k-count', cnt30], ['era-scope-all-count', BOOKS.length],
+       ['primer-era-40k-count', cnt40], ['primer-era-30k-count', cnt30], ['primer-era-all-count', BOOKS.length]].forEach(([id, v]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = String(v);
+      });
+      const primerEraLbl = document.getElementById('primer-era-label');
+      if (primerEraLbl) primerEraLbl.textContent = ui('Timeline Era:', '时间线纪元：');
+      const primerEraHint = document.getElementById('primer-era-hint');
+      if (primerEraHint) {
+        primerEraHint.textContent = curEraScope === '30k'
+          ? ui('Showing M30–M31 mythic history (Great Crusade, Heresy, Siege & Scouring).', '当前显示 M30–M31 神话往史（大远征、荷鲁斯之乱、泰拉围城与大清洗）。')
+          : (curEraScope === 'all'
+            ? ui('Showing both 30K prequel history and modern 40K timelines together.', '同时显示 30K 前传历史与现代 40K 主线。')
+            : ui('40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy & Scouring lore.', '默认聚焦 40K（M41–M42）主线 —— 随时可切换 30K 浏览前传往史。'));
+      }
+
+      // Render/toggle Amber 30K Banner above Graph, Table, and Guide
+      const banner30 = document.getElementById('era-30k-banner');
+      const show30Banner = curEraScope === '30k' && (state.activeTab === 'graph' || state.activeTab === 'table' || state.activeTab === 'primer');
+      if (banner30) {
+        banner30.classList.toggle('hidden', !show30Banner);
+        if (show30Banner) {
+          const bTxt = document.getElementById('era-30k-banner-text');
+          if (bTxt) bTxt.textContent = ui('Viewing 30K Prequel Era (M30–M31) — Mythic History', '当前浏览：30K 前传纪元（M30–M31）— 神话往史');
+          const bBack = document.getElementById('era-30k-back-btn');
+          if (bBack) bBack.textContent = ui('← Back to M41–M42', '← 返回 M41–M42');
+          const subBar = document.getElementById('era-30k-subera-bar');
+          if (subBar) {
+            const b30All = BOOKS.filter(is30kPrequelBook);
+            const subCounts = {};
+            THIRTY_K_SUB_ERAS.forEach(s => { subCounts[s.id] = 0; });
+            b30All.forEach(b => {
+              const sid = get30kSubEra(b);
+              if (sid && subCounts[sid] !== undefined) subCounts[sid]++;
+            });
+            const curSub = state.subEra30k || 'all';
+            const showSubPills = state.activeTab === 'graph' || state.activeTab === 'table';
+            subBar.classList.toggle('hidden', !showSubPills);
+            if (showSubPills) {
+              subBar.innerHTML = [
+                `<button type="button" data-subera-30k="all" aria-pressed="${curSub === 'all'}" class="era-30k-subpill ${curSub === 'all' ? 'is-active' : ''}"><span>${ui('All 30K', '全部 30K')}</span><span class="font-mono tabular-nums opacity-80">${b30All.length}</span></button>`,
+                ...THIRTY_K_SUB_ERAS.map(se => {
+                  const ts = tSubEra30k(se);
+                  const act = curSub === se.id;
+                  return `<button type="button" data-subera-30k="${se.id}" aria-pressed="${act}" title="${escapeHtml(ts.range + ' · ' + ts.desc)}" class="era-30k-subpill ${act ? 'is-active' : ''}"><span>${escapeHtml(ts.label)}</span><span class="font-mono tabular-nums opacity-80">${subCounts[se.id] || 0}</span></button>`;
+                })
+              ].join('');
+              subBar.querySelectorAll('[data-subera-30k]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  const nextSub = btn.getAttribute('data-subera-30k') || 'all';
+                  state.subEra30k = nextSub;
+                  if (nextSub !== 'all' && state.era !== 'all') {
+                    state.era = 'all';
+                    syncEraSelectOptions();
+                  }
+                  updateAllViews();
+                });
+              });
+            }
+          }
+        }
+      }
 
       const setBtn = (id, isAct, shortEn, shortZh, fullEn, fullZh) => {
         const btn = document.getElementById(id);
@@ -1648,14 +2018,14 @@
       const allCntEl = document.getElementById('scope-all-count');
       if (essCntEl) essCntEl.textContent = String(essTotal);
       if (coreCntEl) coreCntEl.textContent = String(coreTotal);
-      if (allCntEl) allCntEl.textContent = String(BOOKS.length);
+      if (allCntEl) allCntEl.textContent = String(eraPoolAll.length);
 
       const sumEl = document.getElementById('scope-summary');
       const visCount = typeof filteredCount === 'number' ? filteredCount : getFilteredBooks().length;
       if (sumEl) {
         sumEl.textContent = isZh()
-          ? `显示 ${visCount} / ${BOOKS.length} 部`
-          : `Showing ${visCount} of ${BOOKS.length}`;
+          ? `显示 ${visCount} / ${eraPoolAll.length} 部`
+          : `Showing ${visCount} of ${eraPoolAll.length}`;
       }
 
       const noteEl = document.getElementById('scope-auto-note');
@@ -1663,13 +2033,16 @@
       const notice = state.autoExpandedNotice;
       if (noteEl && noteTxt) {
         let msg = state.pathNotice || '';
-        if (!msg && notice && notice.scope === mode) {
+        if (!msg && notice && (notice.scope === mode || notice.eraExpanded)) {
           const scopeName = mode === 'all'
             ? ui('All Entries', '全部条目')
             : ui('Main & Starters', '主线与入门');
           if (notice.kind === 'book' && BOOK_MAP[notice.id]) {
             const bt = tBookTitle(BOOK_MAP[notice.id], true);
-            msg = isZh() ? `已自动切换至「${scopeName}」以显示《${bt}》` : `Expanded to ${scopeName} to show "${bt}"`;
+            const eraSuffix = notice.eraExpanded === '30k'
+              ? ui(' (30K Prequel Era)', '（30K 前传纪元）')
+              : (notice.eraExpanded === '40k' ? ui(' (40K Era)', '（40K 纪元）') : (notice.eraExpanded === 'all' ? ui(' (All Eras)', '（全部纪元）') : ''));
+            msg = isZh() ? `已自动切换至「${scopeName}」${eraSuffix}以显示《${bt}》` : `Expanded to ${scopeName}${eraSuffix} to show "${bt}"`;
           } else if (notice.kind === 'path') {
             const po = READING_PATHS.find(p => p.id === notice.id);
             if (po) {
@@ -1849,6 +2222,7 @@
       if (!window.W40K_SLICER) return;
       const tab = (state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph';
       const targetBook = state.pathTargetId ? BOOK_MAP[state.pathTargetId] : null;
+      const existingEraSearch = state.eraScope !== '40k' ? ('?era=' + encodeURIComponent(state.eraScope)) : '';
       const nextUrl = window.W40K_SLICER.serializePathUrlParams({
         view: TAB_TO_VIEW_PARAM[tab] || 'chronology',
         target: targetBook ? (targetBook.slug || targetBook.id) : null,
@@ -1857,7 +2231,7 @@
         coreOnly: state.pathCoreOnly,
         spoiler: state.spoilerShield ? 'safe' : 'full',
         hash: window.location.hash || ('#' + tab)
-      }, '', window.location.hash || ('#' + tab));
+      }, existingEraSearch, window.location.hash || ('#' + tab));
       try {
         const curUrl = window.location.search + window.location.hash;
         if (nextUrl === curUrl) return;
@@ -1912,17 +2286,22 @@
         if (cs) cs.value = 'chronological';
       }
 
-      // Ensure target and all visible sliced path books are not hidden by scopeMode
-      ensureBookVisibleForJump(resolved.id);
+      // Ensure target and all visible sliced path books are not hidden by scopeMode or eraScope
+      ensureBookVisibleForJump(resolved.id, { preferAll: true });
       if (!state.pathCoreOnly && state.scopeMode !== 'all') {
         state.scopeMode = 'all';
-      } else {
-        const sl = getActivePathSlice();
-        if (sl) {
-          ensureBookVisibleForJump(sl.targetId);
-          sl.required.forEach(id => ensureBookVisibleForJump(id));
-          sl.context.forEach(id => ensureBookVisibleForJump(id));
+      }
+      const slPre = getActivePathSlice();
+      if (slPre) {
+        const sliceIds = [slPre.targetId, ...slPre.required, ...(state.pathIncludeContext ? slPre.context : [])];
+        const has30 = sliceIds.some(id => is30kPrequelBook(BOOK_MAP[id]));
+        const has40 = sliceIds.some(id => BOOK_MAP[id] && !is30kPrequelBook(BOOK_MAP[id]));
+        if (has30 && has40 && state.eraScope !== 'all') {
+          state.eraScope = 'all';
+          state.subEra30k = 'all';
+          syncEraSelectOptions();
         }
+        sliceIds.forEach(id => ensureBookVisibleForJump(id, { preferAll: true }));
       }
 
       if (targetTab === 'table') state.tableSubTab = 'books';
@@ -1975,7 +2354,12 @@
       const tab = VALID_TABS.includes(params.tab) ? params.tab : state.activeTab;
       const sp = new URLSearchParams();
       sp.set('view', TAB_TO_VIEW_PARAM[tab] || 'chronology');
-      if (params.era && ERA_MAP[params.era]) sp.set('era', params.era);
+      if (params.era && ERA_MAP[params.era]) {
+        sp.set('era', params.era);
+      } else if (tab === 'graph' || tab === 'table' || tab === 'primer') {
+        const eScope = params.eraScope !== undefined ? params.eraScope : state.eraScope;
+        if (eScope === '30k' || eScope === 'all') sp.set('era', eScope);
+      }
       if (params.faction && FACTION_GUIDE_MAP[params.faction]) sp.set('faction', params.faction);
       if (params.vibe && BOOK_MAP[params.vibe]) sp.set('vibe', params.vibe);
       if (params.path && READING_PATHS.some(p => p.id === params.path)) sp.set('path', params.path);
@@ -2051,9 +2435,18 @@
       state.search = '';
       const si = document.getElementById('search-input');
       if (si) si.value = '';
+      if (o.eraScope === '30k' || o.eraScope === 'all' || o.eraScope === '40k') {
+        state.eraScope = o.eraScope;
+      } else if (o.era === 'era1' || o.era === 'era2') {
+        state.eraScope = '30k';
+      } else if (o.era === 'era3') {
+        state.eraScope = 'all';
+      } else if (o.era && ERA_MAP[o.era]) {
+        state.eraScope = '40k';
+      }
+      state.subEra30k = 'all';
       state.era = (o.era && ERA_MAP[o.era]) ? o.era : 'all';
-      const es = document.getElementById('era-select');
-      if (es) es.value = state.era;
+      syncEraSelectOptions();
       state.track = 'all';
       state.formats = new Set(ALL_FORMATS);
       state.cueFilter = 'all';
@@ -2086,9 +2479,24 @@
         const pObj = READING_PATHS.find(p => p.id === state.activePathId);
         if (pObj) ensurePathVisibleForJump(pObj);
       }
-      if (state.activeFactionGuideId && state.scopeMode !== 'all') {
-        state.scopeMode = 'all';
-        state.autoExpandedNotice = { kind: 'faction', id: state.activeFactionGuideId, scope: 'all' };
+      if (state.activeFactionGuideId) {
+        const fgCheck = FACTION_GUIDE_MAP[state.activeFactionGuideId];
+        if (fgCheck && !targetBookId) {
+          const fgBooks = getFactionGuideBooks(fgCheck);
+          const has30 = fgBooks.some(is30kPrequelBook);
+          const has40 = fgBooks.some(b => !is30kPrequelBook(b));
+          if (!has40 && has30 && state.eraScope === '40k') {
+            state.eraScope = '30k';
+            syncEraSelectOptions();
+          } else if (has30 && fgCheck.startId && is30kPrequelBook(BOOK_MAP[fgCheck.startId]) && state.eraScope === '40k') {
+            state.eraScope = 'all';
+            syncEraSelectOptions();
+          }
+        }
+        if (state.scopeMode !== 'all') {
+          state.scopeMode = 'all';
+          state.autoExpandedNotice = { kind: 'faction', id: state.activeFactionGuideId, scope: 'all' };
+        }
       }
 
       if (o.vibe && BOOK_MAP[o.vibe]) {
@@ -2174,9 +2582,12 @@
         state.search = '';
         const si = document.getElementById('search-input');
         if (si) si.value = '';
+        if (jump.era === 'era1' || jump.era === 'era2') state.eraScope = '30k';
+        else if (jump.era === 'era3') state.eraScope = 'all';
+        else if (jump.era && ERA_MAP[jump.era]) state.eraScope = '40k';
+        state.subEra30k = 'all';
         state.era = (jump.era && ERA_MAP[jump.era]) ? jump.era : 'all';
-        const es = document.getElementById('era-select');
-        if (es) es.value = state.era;
+        syncEraSelectOptions();
         state.track = 'all';
         state.formats = new Set(ALL_FORMATS);
         state.cueFilter = 'all';
@@ -3179,6 +3590,32 @@
       const modeParam = (sp.get('mode') || '').toLowerCase();
       const shiftsTabParam = (sp.get('tab') || '').toLowerCase();
       const scopeParam = (sp.get('scope') || '').toLowerCase();
+      const eraLower = era.toLowerCase();
+      if (tab === 'graph' || tab === 'table' || tab === 'primer') {
+        if (eraLower === '30k' || eraLower === '30k_prequel') {
+          state.eraScope = '30k';
+          state.subEra30k = 'all';
+        } else if (eraLower === 'all') {
+          state.eraScope = 'all';
+          state.subEra30k = 'all';
+        } else if (eraLower === '40k') {
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+        } else if (era === 'era1' || era === 'era2') {
+          state.eraScope = '30k';
+          state.subEra30k = 'all';
+        } else if (era === 'era3') {
+          state.eraScope = 'all';
+          state.subEra30k = 'all';
+        } else if (era && ERA_MAP[era]) {
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+        } else {
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+        }
+        syncEraSelectOptions();
+      }
       const parsedPath = window.W40K_SLICER
         ? window.W40K_SLICER.parsePathUrlParams(window.location.search || '', window.location.hash || '', BOOKS)
         : null;
@@ -3300,6 +3737,7 @@
       }
 
       if (tab === 'primer') {
+        syncScopeBar();
         if (!faction) state.activeFactionGuideId = null;
         if (!pathId) state.activePathId = null;
         state.selectedFactionGuideId = null;
@@ -3329,8 +3767,8 @@
         return;
       }
 
-      if (tab === 'graph' && (faction || vibe || pathId || book || omni || era)) {
-        navigateToGraphSelection({ faction, vibe, path: pathId, book, omni, era, scope: scopeParam || undefined, skipUrl: true });
+      if (tab === 'graph' && (faction || vibe || pathId || book || omni || (era && ERA_MAP[era]))) {
+        navigateToGraphSelection({ faction, vibe, path: pathId, book, omni, era: ERA_MAP[era] ? era : '', eraScope: state.eraScope, scope: scopeParam || undefined, skipUrl: true });
         return;
       }
 
@@ -3391,8 +3829,7 @@
 
       if (tab === 'table' && (era || faction || book)) {
         state.era = (era && ERA_MAP[era]) ? era : 'all';
-        const es = document.getElementById('era-select');
-        if (es) es.value = state.era;
+        syncEraSelectOptions();
         state.activeFactionGuideId = (faction && FACTION_GUIDE_MAP[faction]) ? faction : null;
         if (book && BOOK_MAP[book]) ensureBookVisibleForJump(book);
         else if (state.activeFactionGuideId) {
@@ -3421,7 +3858,8 @@
         state.pinnedOmniId = null;
         state.focusedGraphId = null;
         state.selectedMapLocId = (world && GALAXY_LOC_MAP[world]) ? world : null;
-        state.mapTimelineEra = (era && ERA_MAP[era]) ? era : 'all';
+        const mapEraLower = (era || '').toLowerCase();
+        state.mapTimelineEra = mapEraLower === 'all' ? 'all' : ((era && ERA_MAP[era]) ? era : 'era6');
         state.mapTimelineMode = 'only';
         state.planetDrawerTab = 'overview';
         state.planetBackId = null;
@@ -5923,6 +6361,7 @@
     function getFilteredBooks() {
       const q = normalizeSearchText(state.search);
       return BOOKS.filter(b => {
+        if (!bookMatchesEraScope(b)) return false;
         if (!bookMatchesScope(b)) return false;
         if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
@@ -6203,7 +6642,9 @@
       const countBadge = document.getElementById('omni-count-badge');
       if (!grid) return;
 
-      const baseOmnis = OMNIBUSES.filter(o => {
+      const omniMatchesEraScope = (o) => o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesEraScope(BOOK_MAP[bid]));
+      const eraScopeOmnis = OMNIBUSES.filter(o => (state.pinnedOmniId && o.id === state.pinnedOmniId) || omniMatchesEraScope(o));
+      const baseOmnis = eraScopeOmnis.filter(o => {
         if (state.pinnedOmniId && o.id === state.pinnedOmniId) return true;
         if (state.era !== 'all' && !(o.era === state.era || o.bookIds.some(bid => BOOK_MAP[bid] && BOOK_MAP[bid].era === state.era))) return false;
         if (state.scopeMode !== 'all' && !o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesScope(BOOK_MAP[bid]))) return false;
@@ -6221,7 +6662,7 @@
           });
         });
       }
-      const eraOmnis = OMNIBUSES.filter(o => state.era === 'all' || o.era === state.era || o.bookIds.some(bid => BOOK_MAP[bid] && BOOK_MAP[bid].era === state.era));
+      const eraOmnis = eraScopeOmnis.filter(o => state.era === 'all' || o.era === state.era || o.bookIds.some(bid => BOOK_MAP[bid] && BOOK_MAP[bid].era === state.era));
       const hiddenByScopeCount = Math.max(0, eraOmnis.length - baseOmnis.length);
       if (ogBar && hiddenByScopeCount > 0) {
         const showBtn = document.createElement('button');
@@ -6241,9 +6682,9 @@
         : baseOmnis;
 
       if (countBadge) {
-        countBadge.textContent = visibleOmnis.length === OMNIBUSES.length
-          ? ui(`${OMNIBUSES.length} editions`, `${OMNIBUSES.length} 部合集`)
-          : ui(`${visibleOmnis.length} of ${OMNIBUSES.length}`, `${visibleOmnis.length} / ${OMNIBUSES.length}`);
+        countBadge.textContent = visibleOmnis.length === eraScopeOmnis.length
+          ? ui(`${eraScopeOmnis.length} editions`, `${eraScopeOmnis.length} 部合集`)
+          : ui(`${visibleOmnis.length} of ${eraScopeOmnis.length}`, `${visibleOmnis.length} / ${eraScopeOmnis.length}`);
       }
 
       if (!visibleOmnis.length) {
@@ -6413,9 +6854,35 @@
           .sort((a, b) => a.order - b.order);
         if (!trackBooks.length) return '';
 
-        // Group chronologically by Era inside the vertical track spine
-        // When an omnibus is selected, keep all Era section headers visible (muted 0 works when empty)
-        const eraGroups = erasToShow.map(era => {
+        // Group chronologically by 30K Sub-Era when in 30K Prequel Era, otherwise by Era
+        const eraGroups = (state.eraScope === '30k'
+          ? (state.subEra30k && state.subEra30k !== 'all' ? THIRTY_K_SUB_ERAS.filter(s => s.id === state.subEra30k) : THIRTY_K_SUB_ERAS).map(se => {
+              const booksInSub = trackBooks.filter(b => get30kSubEra(b) === se.id);
+              if (!booksInSub.length) return '';
+              const ts = tSubEra30k(se);
+              return `
+                <div class="era-milestone space-y-3" data-track-subera="${track.id}-${se.id}">
+                  <span class="era-milestone-dot" style="background: var(--warning);"></span>
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-baseline gap-2.5">
+                      <span class="text-[15px] font-mono font-bold" style="color: var(--warning);">${escapeHtml(ts.range)}</span>
+                      <h3 class="text-[20px] font-extrabold text-[var(--foreground)]">${escapeHtml(ts.label)}</h3>
+                      <span class="text-[14px] font-medium text-[var(--secondary-foreground)] hidden sm:inline">${escapeHtml(ts.desc)}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <span class="text-[15px] font-mono font-bold tabular-nums text-[var(--secondary-foreground)]">${isZh() ? `${booksInSub.length} 部` : `${booksInSub.length} ${booksInSub.length === 1 ? 'work' : 'works'}`}</span>
+                      <button type="button" class="back-to-top-btn inline-flex items-center gap-1 px-3 py-1 rounded-full text-[14px] font-bold bg-[var(--content)] text-[var(--foreground)] hover:text-[var(--link)] border border-transparent hover:border-[var(--border)] cursor-pointer transition-colors">
+                        ${ui('↑ Back to top', '↑ 返回顶部')}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="track-books-grid">
+                    ${booksInSub.map(b => buildBookCardHtml(b, track, activePathObj)).join('')}
+                  </div>
+                </div>
+              `;
+            }).filter(Boolean).join('')
+          : erasToShow.map(era => {
           const lEra = tEra(era);
           const booksInEra = trackBooks.filter(b => b.era === era.id);
           if (!booksInEra.length) {
@@ -6454,7 +6921,7 @@
               </div>
             </div>
           `;
-        }).filter(Boolean).join('');
+        }).filter(Boolean).join(''));
 
         return `
           <section id="track-section-${track.id}" class="ui-panel p-4 sm:p-6 space-y-5" style="border-top: 4px solid ${track.colorVar};">
@@ -6635,32 +7102,44 @@
         : (state.drawerOpen && !state.pinnedOmniId && state.selectedId && BOOK_MAP[state.selectedId] ? state.selectedId : null);
       if (jumpStrip) {
         if (stickyBookId) {
-          const sIn = ADJ_IN[stickyBookId] || [];
-          const sOut = ADJ_OUT[stickyBookId] || [];
-          const sOmnis = BOOK_TO_OMNIS[stickyBookId] || [];
-          if (sIn.length || sOut.length || sOmnis.length) {
+          const inSplit = getCrossEraEdgesForBook(stickyBookId, 'in');
+          const outSplit = getCrossEraEdgesForBook(stickyBookId, 'out');
+          const sIn = inSplit.visible;
+          const sOut = outSplit.visible;
+          const hIn = inSplit.hidden;
+          const hOut = outSplit.hidden;
+          const sOmnis = (BOOK_TO_OMNIS[stickyBookId] || []).filter(o => o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesEraScope(BOOK_MAP[bid], state.eraScope, true)));
+          if (sIn.length || sOut.length || hIn.length || hOut.length || sOmnis.length) {
             const beforeChips = sIn.map(e => {
               const bk = BOOK_MAP[e.from];
               return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--warning);" title="${e.type === 'solid' ? ui('Direct prequel', '直接前作') : ui('Lore context', '背景铺垫')}"><span style="color: var(--warning);">←</span>${escapeHtml(tBookTitle(bk))}</button>` : '';
-            }).join('');
+            }).join('') + renderCrossEraLinkPillsHtml(hIn, 'in');
             const nextChips = sOut.map(e => {
               const bk = BOOK_MAP[e.to];
               return bk ? `<button type="button" data-conn-jump="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border border-[var(--primary)] hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] cursor-pointer transition-colors" title="${e.type === 'solid' ? ui('Direct sequel', '直接续作') : ui('Lore consequence', '后续影响')}">${escapeHtml(tBookTitle(bk))} →</button>` : '';
-            }).join('');
+            }).join('') + renderCrossEraLinkPillsHtml(hOut, 'out');
             const omniChips = sOmnis.map(o =>
               `<button type="button" data-conn-omni="${escapeHtml(o.id)}" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--foreground)] border cursor-pointer transition-colors" style="border-color: var(--chart-6);">${escapeHtml(tOmniTitle(o))}</button>`
             ).join('');
-            const nextKey = `${stickyBookId}:${state.lang}`;
+            const hasBefore = Boolean(sIn.length || hIn.length);
+            const hasNext = Boolean(sOut.length || hOut.length);
+            const nextKey = `${stickyBookId}:${state.lang}:${state.eraScope}`;
             jumpStrip.classList.remove('hidden');
             if (jumpStrip.dataset.bookKey !== nextKey) {
               jumpStrip.dataset.bookKey = nextKey;
               jumpStrip.innerHTML = `
-                ${sIn.length ? `<span class="text-xs font-semibold shrink-0" style="color: var(--warning);">${ui('Before:', '前置：')}</span>${beforeChips}` : ''}
-                ${sIn.length && (sOut.length || omniChips) ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
-                ${sOut.length ? `<span class="text-xs font-semibold text-[var(--link)] shrink-0">${ui('Up next:', '后续：')}</span>${nextChips}` : ''}
-                ${sOut.length && omniChips ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
+                ${hasBefore ? `<span class="text-xs font-semibold shrink-0" style="color: var(--warning);">${ui('Before:', '前置：')}</span>${beforeChips}` : ''}
+                ${hasBefore && (hasNext || omniChips) ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
+                ${hasNext ? `<span class="text-xs font-semibold text-[var(--link)] shrink-0">${ui('Up next:', '后续：')}</span>${nextChips}` : ''}
+                ${hasNext && omniChips ? `<span class="ui-divider-v mx-1 shrink-0"></span>` : ''}
                 ${omniChips ? `<span class="text-xs font-semibold shrink-0" style="color: var(--chart-6);">${ui('Omnibus:', '合集：')}</span>${omniChips}` : ''}
               `;
+              jumpStrip.querySelectorAll('[data-cross-era-jump-book]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                  ev.stopPropagation();
+                  jumpToCrossEraBook(btn.getAttribute('data-cross-era-jump-book'), btn.getAttribute('data-cross-era-jump-scope'));
+                });
+              });
               jumpStrip.querySelectorAll('[data-conn-jump]').forEach(btn => {
                 btn.addEventListener('click', (ev) => {
                   ev.stopPropagation();
@@ -6820,8 +7299,8 @@
           true
         );
       } else if (activeBookId && BOOK_MAP[activeBookId]) {
-        const directIn = ADJ_IN[activeBookId] || [];
-        const directOut = ADJ_OUT[activeBookId] || [];
+        const directIn = (ADJ_IN[activeBookId] || []).filter(e => bookMatchesEraScope(BOOK_MAP[e.from], state.eraScope, true));
+        const directOut = (ADJ_OUT[activeBookId] || []).filter(e => bookMatchesEraScope(BOOK_MAP[e.to], state.eraScope, true));
         const upstreamIds = new Set(directIn.map(e => e.from));
         const downstreamIds = new Set(directOut.map(e => e.to));
         const parentOmniIds = new Set((BOOK_TO_OMNIS[activeBookId] || []).map(o => o.id));
@@ -7369,6 +7848,7 @@
       const omnisForLayout = activeOmniFilter
         ? [activeOmniFilter]
         : OMNIBUSES.filter(o => {
+            if (!o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesEraScope(BOOK_MAP[bid]))) return false;
             if (state.era !== 'all' && !(o.era === state.era || o.bookIds.some(bid => BOOK_MAP[bid] && BOOK_MAP[bid].era === state.era))) return false;
             if (state.scopeMode !== 'all' && !o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesScope(BOOK_MAP[bid]))) return false;
             return o.bookIds.some(bid => filteredSet.has(bid));
@@ -7382,22 +7862,41 @@
         return;
       }
 
+      const use30kCols = state.eraScope === '30k';
+      const colDefs = use30kCols
+        ? THIRTY_K_SUB_ERAS.map(se => {
+            const ts = tSubEra30k(se);
+            return { id: se.id, range: ts.range, name: ts.label, subtitle: ts.desc };
+          })
+        : ERAS.map(e => {
+            const le = tEra(e);
+            return { id: e.id, range: le.range, name: le.name, subtitle: le.subtitle };
+          });
+      const getBookCol = (b) => use30kCols ? get30kSubEra(b) : b.era;
+      const getOmniCol = (o) => {
+        if (!use30kCols) return o.era;
+        const first = o.bookIds.map(bid => BOOK_MAP[bid]).find(bk => bk && is30kPrequelBook(bk));
+        return first ? get30kSubEra(first) : 'early_heresy';
+      };
+
       const grid = {};
       const omniGrid = {};
-      ERAS.forEach(e => {
+      colDefs.forEach(e => {
         grid[e.id] = {};
         omniGrid[e.id] = [];
         TRACKS.forEach(t => { grid[e.id][t.id] = []; });
       });
       booksForLayout.forEach(b => {
-        if (grid[b.era] && grid[b.era][b.track]) grid[b.era][b.track].push(b);
+        const cid = getBookCol(b);
+        if (grid[cid] && grid[cid][b.track]) grid[cid][b.track].push(b);
       });
       omnisForLayout.forEach(o => {
-        if (omniGrid[o.era]) omniGrid[o.era].push(o);
+        const cid = getOmniCol(o);
+        if (omniGrid[cid]) omniGrid[cid].push(o);
       });
 
-      // Collapse empty Eras & Tracks cleanly
-      const visibleEras = ERAS.filter(e =>
+      // Collapse empty Eras/Sub-Eras & Tracks cleanly
+      const visibleEras = colDefs.filter(e =>
         omniGrid[e.id].length > 0 || TRACKS.some(t => grid[e.id][t.id].length > 0)
       );
       const visibleTracks = TRACKS.filter(t =>
@@ -7506,13 +8005,13 @@
       html += `<div style="position:sticky;top:0;left:0;width:${totalW}px;height:${HEADER_H}px;z-index:26;pointer-events:none;">`;
       html += `<div class="horiz-corner" style="position:sticky;left:0;width:${LABEL_W}px;height:${HEADER_H}px;pointer-events:auto;"><span class="ui-section-label">${ui('Tracks → Eras', '阵营线 → 纪元')}</span></div>`;
       visibleEras.forEach(e => {
-        const le = tEra(e);
         const ex = eraX[e.id];
+        const topColor = use30kCols ? 'var(--warning)' : 'var(--primary)';
         html += `
-          <div class="horiz-era-hdr" style="position:absolute;left:${ex.x}px;top:0;width:${ex.w}px;height:${HEADER_H}px;border-top:3px solid var(--primary);pointer-events:auto;">
-            <span class="text-xs font-mono font-semibold text-[var(--link)] leading-tight">${escapeHtml(le.range)}</span>
-            <span class="text-xs font-bold text-[var(--foreground)] truncate">${escapeHtml(le.name)}</span>
-            <span class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(le.subtitle)}</span>
+          <div class="horiz-era-hdr" style="position:absolute;left:${ex.x}px;top:0;width:${ex.w}px;height:${HEADER_H}px;border-top:3px solid ${topColor};pointer-events:auto;">
+            <span class="text-xs font-mono font-semibold leading-tight" style="color:${use30kCols ? 'var(--warning)' : 'var(--link)'};">${escapeHtml(e.range)}</span>
+            <span class="text-xs font-bold text-[var(--foreground)] truncate">${escapeHtml(e.name)}</span>
+            <span class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(e.subtitle)}</span>
           </div>
         `;
       });
@@ -7897,6 +8396,9 @@
         }
         if (state.scopeMode !== 'core') {
           sp.set('scope', state.scopeMode);
+        }
+        if (state.eraScope === '30k' || state.eraScope === 'all') {
+          sp.set('era', state.eraScope);
         }
       }
       const nextHash = window.location.hash || '#table';
@@ -8675,10 +9177,31 @@
           cleared.push(ui('Search', '搜索词'));
         }
       }
+      const authorHas30 = authorBooks.some(is30kPrequelBook);
+      const authorHas40 = authorBooks.some(b => !is30kPrequelBook(b));
+      if (authorHas30 && authorHas40 && state.eraScope !== 'all') {
+        const prevLbl = state.eraScope === '30k' ? ui('30K Prequel Era', '30K 前传纪元') : ui('40K Only', '仅 40K');
+        state.eraScope = 'all';
+        state.subEra30k = 'all';
+        syncEraSelectOptions();
+        cleared.push(prevLbl);
+      } else if (authorHas30 && !authorHas40 && state.eraScope === '40k') {
+        state.eraScope = '30k';
+        state.subEra30k = 'all';
+        syncEraSelectOptions();
+        cleared.push(ui('40K Only', '仅 40K'));
+      } else if (authorHas40 && !authorHas30 && state.eraScope === '30k') {
+        state.eraScope = '40k';
+        state.subEra30k = 'all';
+        syncEraSelectOptions();
+        cleared.push(ui('30K Prequel Era', '30K 前传纪元'));
+      } else if (state.eraScope === '30k' && state.subEra30k !== 'all' && authorBooks.some(b => get30kSubEra(b) !== state.subEra30k)) {
+        state.subEra30k = 'all';
+        cleared.push(ui('30K Sub-Era', '30K 子阶段'));
+      }
       if (state.era !== 'all' && authorBooks.some(b => b.era !== state.era)) {
         state.era = 'all';
-        const es = document.getElementById('era-select');
-        if (es) es.value = 'all';
+        syncEraSelectOptions();
         cleared.push(ui('Era', '纪元'));
       }
       if (state.track !== 'all' && authorBooks.some(b => b.track !== state.track && !(b.secondaryTracks && b.secondaryTracks.includes(state.track)))) {
@@ -9158,7 +9681,7 @@
         : baseFiltered;
       const pBar = document.getElementById('table-parallel-bar');
       if (pBar) {
-        pBar.classList.toggle('hidden', !isBooks);
+        pBar.classList.toggle('hidden', !isBooks || state.eraScope === '30k');
         const matchesParallelFilter = (b, key) => {
           if (key === 'all') return true;
           if (key === 'm42-spine') return Boolean(M42_SPINE_STEP_MAP[b.id]);
@@ -9215,9 +9738,10 @@
         return a.order - b.order;
       });
 
+      const tableEraTotal = getEraScopePoolBooks().length;
       document.getElementById('table-count-label').textContent = isZh()
-        ? `共显示 ${filtered.length} / ${BOOKS.length} 条记录`
-        : `Showing ${filtered.length} of ${BOOKS.length} entries`;
+        ? `共显示 ${filtered.length} / ${tableEraTotal} 条记录`
+        : `Showing ${filtered.length} of ${tableEraTotal} entries`;
 
       // Update sort indicators & active column highlight
       document.querySelectorAll('.sort-th').forEach(th => {
@@ -9238,10 +9762,37 @@
         return;
       }
 
+      const groupBy30kSubEra = state.eraScope === '30k' && state.sortKey === 'order' && state.sortDir === 'asc';
+      if (groupBy30kSubEra) {
+        const subEraOrder = { crusade: 0, early_heresy: 1, mid_heresy: 2, siege: 3, scouring: 4 };
+        filtered.sort((a, b) => {
+          const sa = subEraOrder[get30kSubEra(a)] ?? 99;
+          const sb = subEraOrder[get30kSubEra(b)] ?? 99;
+          if (sa !== sb) return sa - sb;
+          return a.order - b.order;
+        });
+      }
+      let prev30kSubEra = null;
+      const subEraCountsInTable = {};
+      if (groupBy30kSubEra) {
+        filtered.forEach(bk => {
+          const sid = get30kSubEra(bk);
+          if (sid) subEraCountsInTable[sid] = (subEraCountsInTable[sid] || 0) + 1;
+        });
+      }
       tbody.innerHTML = filtered.map(b => {
+        let subEraHeaderRow = '';
+        if (groupBy30kSubEra) {
+          const sid = get30kSubEra(b);
+          if (sid && sid !== prev30kSubEra) {
+            prev30kSubEra = sid;
+            const se = tSubEra30k(THIRTY_K_SUB_ERA_MAP[sid]);
+            subEraHeaderRow = `<tr class="subera-group-row"><td colspan="9"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-baseline gap-2"><span class="font-mono text-xs font-bold" style="color: var(--warning);">${escapeHtml(se.range)}</span><span class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(se.label)}</span><span class="text-xs text-[var(--muted-foreground)] hidden md:inline">${escapeHtml(se.desc)}</span></div><span class="font-mono text-xs tabular-nums text-[var(--muted-foreground)]">${isZh() ? `${subEraCountsInTable[sid] || 0} 部` : `${subEraCountsInTable[sid] || 0} ${(subEraCountsInTable[sid] || 0) === 1 ? 'work' : 'works'}`}</span></div></td></tr>`;
+          }
+        }
         const era = tEra(ERA_MAP[b.era]);
         const track = tTrack(TRACK_MAP[b.track]);
-        const omnis = BOOK_TO_OMNIS[b.id] || [];
+        const omnis = (BOOK_TO_OMNIS[b.id] || []).filter(o => o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesEraScope(BOOK_MAP[bid], state.eraScope, true)));
         const cues = getBookLoreCues(b);
         const selectedCls = (state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id) ? 'table-row-selected' : 'hover:bg-[var(--content)]';
         const firstOmni = omnis[0];
@@ -9249,10 +9800,12 @@
         const enSub = isZh() && dispTitle !== b.title ? `<span class="text-[11px] font-normal text-[var(--muted-foreground)]">(${escapeHtml(b.title)})</span>` : '';
         const seriesLine = `${tBookSeries(b)} · ${tFormat(getBookFormat(b))}${b.editionNote ? ' · ' + tBookField(b, 'editionNote') : ''}`;
 
-        // Build compact Connected To relationship chips (Direct Sequel/Prequel, Omnibus, Map World)
+        // Build compact Connected To relationship chips (Direct Sequel/Prequel, Omnibus, Map World, Cross-Era)
         const connChips = [];
-        const outEdge = (ADJ_OUT[b.id] || []).find(e => e.type === 'solid') || (ADJ_OUT[b.id] || [])[0];
-        const inEdge = !outEdge ? ((ADJ_IN[b.id] || []).find(e => e.type === 'solid') || (ADJ_IN[b.id] || [])[0]) : null;
+        const tblOutSplit = getCrossEraEdgesForBook(b.id, 'out');
+        const tblInSplit = getCrossEraEdgesForBook(b.id, 'in');
+        const outEdge = tblOutSplit.visible.find(e => e.type === 'solid') || tblOutSplit.visible[0];
+        const inEdge = !outEdge ? (tblInSplit.visible.find(e => e.type === 'solid') || tblInSplit.visible[0]) : null;
         if (outEdge && BOOK_MAP[outEdge.to]) {
           const nb = BOOK_MAP[outEdge.to];
           const isDupN = BOOKS.filter(x => x.title.toLowerCase() === nb.title.toLowerCase()).length > 1;
@@ -9291,11 +9844,16 @@
             </button>
           `);
         }
+        if (connChips.length < 2 && tblInSplit.hidden.length) {
+          connChips.push(renderCrossEraLinkPillsHtml(tblInSplit.hidden, 'in'));
+        } else if (connChips.length < 2 && tblOutSplit.hidden.length) {
+          connChips.push(renderCrossEraLinkPillsHtml(tblOutSplit.hidden, 'out'));
+        }
         const connectedCellHtml = connChips.length
           ? `<div class="flex flex-col items-start gap-1 min-w-0">${connChips.slice(0, 2).join('')}</div>`
           : `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] bg-[var(--content)] text-[var(--muted-foreground)]">${ui('Standalone', '独立单本')}</span>`;
         const mapLocId = getBookGalaxyLocId(b);
-        return `
+        return subEraHeaderRow + `
           <tr data-id="${b.id}" class="table-row-item cursor-pointer transition-colors ${selectedCls}">
             <td class="col-num text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)]">${b.order}</td>
             <td class="col-title text-left">
@@ -9442,6 +10000,12 @@
           toggleBookSelection(bid);
         });
       });
+      tbody.querySelectorAll('[data-cross-era-jump-book]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          jumpToCrossEraBook(btn.getAttribute('data-cross-era-jump-book'), btn.getAttribute('data-cross-era-jump-scope'));
+        });
+      });
       tbody.querySelectorAll('.table-world-chip').forEach(btn => {
         btn.addEventListener('click', (ev) => {
           ev.stopPropagation();
@@ -9535,6 +10099,75 @@
     function renderM42CoreSpineSection() {
       const root = document.getElementById('m42-spine-parallel-section');
       if (!root) return;
+
+      // Dedicated 30K Prequel Era sub-era roadmap when viewing 30K mode
+      if (state.eraScope === '30k') {
+        const subCounts = {};
+        THIRTY_K_SUB_ERAS.forEach(s => { subCounts[s.id] = 0; });
+        BOOKS.filter(is30kPrequelBook).forEach(b => {
+          const sid = get30kSubEra(b);
+          if (sid && subCounts[sid] !== undefined) subCounts[sid]++;
+        });
+        root.innerHTML = `
+          <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+            <div class="space-y-1.5 prose-measure">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+                  ${ui('30K Prequel Era (M30–M31) — 5 Historical Phases', '30K 前传纪元（M30–M31）— 五大历史阶段')}
+                </h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold" style="background: color-mix(in srgb, var(--warning) 18%, var(--content)); color: var(--foreground); border: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);">
+                  ${BOOKS.filter(is30kPrequelBook).length} ${ui('catalog works', '部收录作品')}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                ${ui(
+                  'Isolated from the modern M41–M42 timeline so Horus Heresy, Siege of Terra, and The Scouring never clutter current 40K reading lists. Jump directly into any phase below.',
+                  '已与现代 M41–M42 时间线隔离，避免荷鲁斯之乱、泰拉围城与大清洗干扰当代 40K 阅读顺序。点击下方任意阶段即可直达对应书单。'
+                )}
+              </p>
+            </div>
+            <button type="button" id="primer-back-40k-btn" class="ui-btn-secondary text-xs shrink-0">
+              ${ui('← Back to M41–M42', '← 返回 M41–M42')}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+            ${THIRTY_K_SUB_ERAS.map((se, i) => {
+              const ts = tSubEra30k(se);
+              const cnt = subCounts[se.id] || 0;
+              return `
+                <div class="subera-overview-card">
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <span style="color: var(--warning);" class="font-bold">0${i + 1} · ${escapeHtml(ts.range)}</span>
+                    <span class="text-[var(--muted-foreground)] tabular-nums">${cnt}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(ts.label)}</h3>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed flex-1">${escapeHtml(ts.desc)}</p>
+                  <div class="pt-2 flex flex-wrap gap-1.5">
+                    <button type="button" data-open-subera-tab="graph" data-open-subera-id="${se.id}" class="ui-btn-secondary text-[11px] px-2.5 py-1 flex-1">${ui('Graph →', '图谱 →')}</button>
+                    <button type="button" data-open-subera-tab="table" data-open-subera-id="${se.id}" class="ui-btn-ghost text-[11px] px-2 py-1">${ui('Table', '表格')}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+        const b40 = root.querySelector('#primer-back-40k-btn');
+        if (b40) b40.addEventListener('click', () => setEraScope('40k', { scrollToTop: true }));
+        root.querySelectorAll('[data-open-subera-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-open-subera-tab');
+            const sid = btn.getAttribute('data-open-subera-id');
+            state.eraScope = '30k';
+            state.subEra30k = sid;
+            state.era = 'all';
+            state.scopeMode = 'all';
+            syncEraSelectOptions();
+            switchTab(tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        return;
+      }
 
       const showParallel = Boolean(state.showParallelTracks);
       const activeCat = state.primerParallelCategory || 'all';
@@ -9730,8 +10363,23 @@
         <div class="m42-highway ${showParallel ? '' : 'is-spine-only'} space-y-3.5">
           ${rowsHtml}
         </div>
+
+        <aside class="era-bridge-callout flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4" role="note" aria-label="${ui('30K Prequel Era bridge note', '30K 前传纪元跳转提示')}">
+          <p class="text-xs sm:text-sm text-[var(--foreground)] leading-relaxed prose-measure">
+            ${isZh()
+              ? '想了解基里曼、莱昂、阿巴顿或考尔背后的神话往史？切换到 <strong>30K 前传纪元（M30–M31）</strong>视图即可探索《荷鲁斯之乱》《泰拉围城》与《大清洗》，且不会干扰 M42 主线顺序。'
+              : 'Looking for the mythic backstory behind Guilliman, the Lion, Abaddon, or Cawl? Switch to the <strong>30K Prequel Era (M30–M31)</strong> view to explore the Horus Heresy, Siege of Terra, and The Scouring without cluttering M42.'}
+          </p>
+          <button type="button" id="primer-switch-30k-bridge-btn" class="ui-btn-secondary text-xs shrink-0 self-start sm:self-center" style="border-color: var(--warning);">
+            ${ui('30K Prequel Era (M30–M31) →', '切换至 30K 前传纪元 →')}
+          </button>
+        </aside>
       `;
 
+      const bridge30kBtn = root.querySelector('#primer-switch-30k-bridge-btn');
+      if (bridge30kBtn) {
+        bridge30kBtn.addEventListener('click', () => setEraScope('30k', { scrollToTop: true }));
+      }
       const toggleBtn = root.querySelector('#primer-parallel-toggle');
       if (toggleBtn) {
         toggleBtn.addEventListener('click', () => setShowParallelTracks(!state.showParallelTracks));
@@ -9796,33 +10444,65 @@
 
     function renderReadingPaths() {
       renderM42CoreSpineSection();
+      const curScope = state.eraScope || '40k';
+      const pathsToShow = READING_PATHS.filter(p => {
+        const cnt30 = p.books.filter(bid => BOOK_MAP[bid] && is30kPrequelBook(BOOK_MAP[bid])).length;
+        const cnt40 = p.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid])).length;
+        if (curScope === 'all') return true;
+        if (curScope === '30k') return cnt30 > 0;
+        // Default 40K view hides strictly/predominantly 30K prequel spines (heresy-spine, scouring-bridge)
+        return cnt40 > cnt30;
+      });
+      const hidden30kPathsCount = curScope === '40k'
+        ? READING_PATHS.length - pathsToShow.length
+        : 0;
       const heading = document.getElementById('primer-paths-heading');
       if (heading) {
-        heading.textContent = isZh()
-          ? `${READING_PATHS.length} 条精选阅读路线`
-          : `${READING_PATHS.length} Curated Reading Paths`;
+        heading.textContent = curScope === '30k'
+          ? (isZh() ? `${pathsToShow.length} 条 30K 前传阅读路线` : `${pathsToShow.length} 30K Prequel Reading Paths`)
+          : (curScope === '40k'
+            ? (isZh() ? `${pathsToShow.length} 条 40K 精选阅读路线` : `${pathsToShow.length} 40K Reading Paths`)
+            : (isZh() ? `${pathsToShow.length} 条精选阅读路线` : `${pathsToShow.length} Curated Reading Paths`));
       }
       const container = document.getElementById('reading-paths-grid');
-      container.innerHTML = READING_PATHS.map(rawPath => {
+      const cardsMarkup = pathsToShow.map(rawPath => {
         const path = tPath(rawPath);
-        const lastBookId = rawPath.books[rawPath.books.length - 1];
+        const hidden30Books = curScope === '40k'
+          ? path.books.filter(bid => BOOK_MAP[bid] && is30kPrequelBook(BOOK_MAP[bid]))
+          : [];
+        const displayBooks = curScope === '40k'
+          ? path.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid]))
+          : path.books;
+        const lastBookId = displayBooks[displayBooks.length - 1] || rawPath.books[rawPath.books.length - 1];
         return `
         <div id="guide-path-${escapeHtml(path.id)}" data-guide-path="${escapeHtml(path.id)}" class="bg-[var(--content)] rounded-xl p-4 border border-[var(--card-border)] flex flex-col justify-between gap-4 transition-colors">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${escapeHtml(path.name)}</h3>
               <span class="px-2 py-1 rounded-full text-xs font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
-                ${escapeHtml(path.badge)} · <span class="font-mono tabular-nums">${path.books.length}</span>
+                ${escapeHtml(path.badge)} · <span class="font-mono tabular-nums">${displayBooks.length}</span>
               </span>
             </div>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed prose-measure">${escapeHtml(path.desc)}</p>
+            ${hidden30Books.length ? `
+              <button type="button" data-path-jump-30k="${escapeHtml(hidden30Books[0])}" class="cross-era-pill">
+                <span>↶</span>
+                <span>${isZh() ? `含 ${hidden30Books.length} 部 30K 前传步骤（点击切换查看）` : `+ ${hidden30Books.length} prequel ${hidden30Books.length === 1 ? 'step' : 'steps'} in 30K Era`}</span>
+                <span>→</span>
+              </button>
+            ` : ''}
             <div class="flex flex-wrap items-center gap-2 pt-2">
-              ${path.books.map((bid, i) => {
+              ${displayBooks.map((bid, i) => {
                 const bk = BOOK_MAP[bid];
+                const is30 = is30kPrequelBook(bk);
+                const eraTag = (curScope !== '40k' && is30)
+                  ? '<span class="era-badge era-badge--30k" style="font-size:9px;padding:0 5px;">30K</span>'
+                  : (curScope === '30k' && !is30 ? '<span class="era-badge era-badge--40k" style="font-size:9px;padding:0 5px;">40K</span>' : '');
                 return `
                   <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
                     <span class="font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${i + 1}.</span>
                     <span>${escapeHtml(tBookTitle(bk))}</span>
+                    ${eraTag}
                   </button>
                 `;
               }).join('<span class="text-xs text-[var(--muted-foreground)]">→</span>')}
@@ -9841,6 +10521,18 @@
         </div>
       `;
       }).join('');
+      const hiddenNoticeMarkup = hidden30kPathsCount > 0 ? `
+        <div class="col-span-full flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs bg-[var(--content)] border border-dashed border-[var(--warning)]/50 text-[var(--muted-foreground)]">
+          <span>${isZh() ? `另有 ${hidden30kPathsCount} 条《荷鲁斯之乱》/《大清洗》路线收纳在 30K 前传纪元中。` : `${hidden30kPathsCount} Horus Heresy / Scouring ${hidden30kPathsCount === 1 ? 'path is' : 'paths are'} tucked inside 30K Prequel Era.`}</span>
+          <button type="button" id="paths-switch-30k-btn" class="cross-era-pill">${ui('View 30K Prequel Paths →', '查看 30K 前传路线 →')}</button>
+        </div>
+      ` : '';
+      container.innerHTML = cardsMarkup + hiddenNoticeMarkup;
+      const p30Btn = container.querySelector('#paths-switch-30k-btn');
+      if (p30Btn) p30Btn.addEventListener('click', () => setEraScope('30k', { scrollToTop: true }));
+      container.querySelectorAll('[data-path-jump-30k]').forEach(btn => {
+        btn.addEventListener('click', () => setEraScope('30k', { scrollToTop: true }));
+      });
 
       container.querySelectorAll('.path-book-chip').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -10761,6 +11453,204 @@
 
     const GALAXY_LOC_MAP = Object.fromEntries(GALAXY_LOCATIONS.map(l => [l.id, l]));
 
+    const MAP_SEGMENTUMS = [
+      { id: 'solar', short: 'Solar', name: 'Segmentum Solar', zhName: '太阳星域', color: '#f59e0b', desc: 'Inner core anchored on Terra, the Golden Throne, and the Astronomican.', zhDesc: '以泰拉、黄金王座与星炬为核心的帝国中枢星域。' },
+      { id: 'obscurus', short: 'Obscurus', name: 'Segmentum Obscurus', zhName: '朦胧星域', color: '#f43f5e', desc: 'Northern-west frontier torn open by the Eye of Terror, Cadia, and Caliban.', zhDesc: '受恐惧之眼、卡迪亚与卡利班撕裂的西北边疆。' },
+      { id: 'pacificus', short: 'Pacificus', name: 'Segmentum Pacificus', zhName: '太平星域', color: '#38bdf8', desc: 'Western galactic arm hosting the Sabbat Worlds, Varangantua, and Halo Scar.', zhDesc: '涵盖萨巴特世界、瓦兰甘图亚与光环裂隙的西方星域。' },
+      { id: 'tempestus', short: 'Tempestus', name: 'Segmentum Tempestus', zhName: '风暴星域', color: '#22c55e', desc: 'Southern warzones of Rynn’s World, Krieg/Catachan fronts, and Nocturne.', zhDesc: '涵盖莱恩世界、克里格/卡塔昌战线与夜曲星的南方星域。' },
+      { id: 'ultima', short: 'Ultima', name: 'Ultima Segmentum', zhName: '极限星域', color: '#818cf8', desc: 'Vast eastern realm of Ultramar, Baal, Pariah Nexus, T’au, and the Eastern Fringe.', zhDesc: '涵盖奥特拉玛、巴尔、静滞星域、钛帝国与东方边缘的辽阔星域。' },
+      { id: 'other', short: 'Webway & Void', name: 'Webway & Multi-Sector', zhName: '网道与跨星区', color: '#a855f7', desc: 'Commorragh inside the Webway and multi-sector anthologies.', zhDesc: '网道中的科摩罗及横跨多星区的故事集。' }
+    ];
+    const MAP_SEGMENTUM_MAP = Object.fromEntries(MAP_SEGMENTUMS.map(s => [s.id, s]));
+
+    function getLocSegmentumId(loc) {
+      if (!loc) return 'other';
+      const s = String(loc.seg || '').toLowerCase();
+      if (s.includes('webway') || s.includes('all segmenta')) return 'other';
+      if (s.includes('solar')) return 'solar';
+      if (s.includes('obscurus')) return 'obscurus';
+      if (s.includes('pacificus')) return 'pacificus';
+      if (s.includes('tempestus')) return 'tempestus';
+      if (s.includes('ultima')) return 'ultima';
+      return 'other';
+    }
+
+    function tSegmentum(seg) {
+      if (!seg) return null;
+      return {
+        ...seg,
+        label: isZh() ? seg.zhName : seg.name,
+        shortLabel: isZh() ? seg.zhName : seg.short,
+        descLabel: isZh() ? seg.zhDesc : seg.desc
+      };
+    }
+
+    function setMapSegmentum(segId) {
+      const next = (segId && segId !== 'all' && MAP_SEGMENTUM_MAP[segId]) ? segId : 'all';
+      state.mapSegmentum = (state.mapSegmentum === next && next !== 'all') ? 'all' : next;
+      // Clear selected planet only if it lies outside the newly picked Segmentum
+      if (state.mapSegmentum !== 'all' && state.selectedMapLocId) {
+        const curLoc = GALAXY_LOC_MAP[state.selectedMapLocId];
+        if (curLoc && getLocSegmentumId(curLoc) !== state.mapSegmentum) {
+          state.selectedMapLocId = null;
+          state.planetBackId = null;
+          if (!state.selectedId && !state.pinnedOmniId) state.drawerOpen = false;
+        }
+      }
+      renderGalaxyMap();
+      renderInspector();
+      syncDrawerDom();
+    }
+
+    function renderMapSegmentumBar(byLoc) {
+      const bar = document.getElementById('map-segmentum-bar');
+      if (!bar) return;
+      const curSeg = state.mapSegmentum || 'all';
+      const totalBooks = Object.values(byLoc).reduce((sum, list) => sum + (list ? list.length : 0), 0);
+      const segCounts = {};
+      const segWorlds = {};
+      MAP_SEGMENTUMS.forEach(s => { segCounts[s.id] = 0; segWorlds[s.id] = 0; });
+      GALAXY_LOCATIONS.forEach(l => {
+        const sid = getLocSegmentumId(l);
+        segWorlds[sid] = (segWorlds[sid] || 0) + 1;
+        segCounts[sid] = (segCounts[sid] || 0) + ((byLoc[l.id] || []).length);
+      });
+      bar.innerHTML = [
+        `<span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Segmentum:', '星域划分：')}</span>`,
+        `<button type="button" data-map-seg-btn="all" aria-pressed="${curSeg === 'all'}" class="map-seg-pill ${curSeg === 'all' ? 'is-active' : ''}" style="--seg-color: var(--primary);"><span>${ui('All', '全部')}</span><span class="font-mono tabular-nums text-[var(--muted-foreground)]">${totalBooks}</span></button>`,
+        ...MAP_SEGMENTUMS.map(seg => {
+          const ts = tSegmentum(seg);
+          const act = curSeg === seg.id;
+          return `<button type="button" data-map-seg-btn="${seg.id}" aria-pressed="${act}" title="${escapeHtml(ts.label + ' — ' + ts.descLabel + ' (' + segWorlds[seg.id] + ' ' + ui('sectors', '个星区') + ')')}" class="map-seg-pill ${act ? 'is-active' : ''}" style="--seg-color: ${seg.color};"><span class="w-2 h-2 rounded-full shrink-0" style="background: ${seg.color};"></span><span>${escapeHtml(ts.shortLabel)}</span><span class="font-mono tabular-nums opacity-75">${segCounts[seg.id] || 0}</span></button>`;
+        })
+      ].join('');
+      bar.querySelectorAll('[data-map-seg-btn]').forEach(btn => {
+        btn.addEventListener('click', () => setMapSegmentum(btn.getAttribute('data-map-seg-btn')));
+      });
+    }
+
+    // Maps each canonical world to its homeworld / resident faction patterns so
+    // non-homeworld ("visiting / contesting") faction appearances are derived
+    // cleanly from BOOKS without hardcoding duplicate lore lists.
+    const LOC_HOME_FACTION_RX = {
+      'terra': /^(imperium|terra|adeptus custodes|imperial fists|high lords of terra|sisters of silence)\b/i,
+      'armageddon': /^(armageddon steel legion|steel legion)\b/i,
+      'cadia': /^(astra militarum \(cadian|cadian)/i,
+      'eye-of-terror': /^(chaos$|chaos space marines|black legion|iron warriors|thousand sons|tzeentch|emperor's children|word bearers|death guard|world eaters|night lords|alpha legion)/i,
+      'fenris': /^(space wolves|vlka fenryka)/i,
+      'caliban': /^(dark angels|the fallen)/i,
+      'scarus': /^(inquisition)/i,
+      'sabbat': /^(astra militarum|tanith|living saint sabbat)/i,
+      'macharia': /^(adeptus mechanicus|mechanicum|lord solar macharius)/i,
+      'hydraphur': /^(adeptus arbites|imperial navy|varangantua|enforcers|imperium \(civilians\)|imperium \(agri-world\))/i,
+      'rynns-world': /^(crimson fists|death korps of krieg|catachan|pdf)/i,
+      'isstvan': /^(sons of horus|luna wolves|word bearers|emperor's children|death guard|world eaters)/i,
+      'prospero': /^(thousand sons|tzeentch)/i,
+      'ullanor': /^(orks)/i,
+      'maelstrom': /^(red corsairs|night lords|chaos space marines)/i,
+      'baal': /^(blood angels|flesh tearers|red wings)/i,
+      'macragge': /^(ultramarines|primaris marines)/i,
+      'perlia': /^(astra militarum \(valhallan|valhallan)/i,
+      'pariah-nexus': /^(necrons)/i,
+      'tau-damocles': /^(t'au empire|farsight)/i,
+      'nihilus-veil': /^(emperor's spears)/i,
+      'commorragh': /^(drukhari|commorragh)/i,
+      'alaitoc': /^(aeldari|ynnari|saim-hann)/i,
+      'nostramo': /^(night lords)/i,
+      'tsagualsa': /^(night lords)/i,
+      'nocturne': /^(salamanders)/i,
+      'chogoris': /^(white scars)/i
+    };
+    const GENERIC_FACTION_UMBRELLA_RX = /^(imperium|chaos|xenos|space marines|imperium nihilus|abhumans|outcasts|imperium \(civilians\)|imperium \(agri-world\))$/i;
+
+    function isHomeFactionForLoc(locId, factionName) {
+      const rx = LOC_HOME_FACTION_RX[locId];
+      if (!rx || !factionName) return false;
+      return rx.test(String(factionName).trim());
+    }
+
+    function isUmbrellaFactionName(factionName) {
+      return GENERIC_FACTION_UMBRELLA_RX.test(String(factionName || '').trim());
+    }
+
+    function getMapVisitingBooks(scopeMode) {
+      return scopeMode === 'all' ? getMapFilteredBooks(true) : getMapFilteredBooks(false);
+    }
+
+    function getPlanetFactionBreakdown(locId, booksPool) {
+      const loc = GALAXY_LOC_MAP[locId];
+      if (!loc) return { loc: null, books: [], homeFactions: [], visitingSpecific: [], visitingUmbrellas: [], visitingAll: [] };
+      const locBooks = (booksPool || []).filter(b => getBookGalaxyLocId(b) === locId).sort((a, b) => a.order - b.order);
+      const homeMap = new Map();
+      const visitMap = new Map();
+
+      locBooks.forEach(b => {
+        const rawFacs = Array.isArray(b.factions) ? b.factions : [];
+        const seenInBook = new Set();
+        rawFacs.forEach(raw => {
+          const name = String(raw || '').trim();
+          if (!name || seenInBook.has(name.toLowerCase())) return;
+          seenInBook.add(name.toLowerCase());
+          const isHome = locId !== 'galaxy-wide' && isHomeFactionForLoc(locId, name);
+          const bucket = isHome ? homeMap : visitMap;
+          if (!bucket.has(name)) {
+            bucket.set(name, { name, count: 0, isUmbrella: isUmbrellaFactionName(name), events: [] });
+          }
+          const rec = bucket.get(name);
+          rec.count += 1;
+          rec.events.push({
+            bookId: b.id,
+            title: b.title,
+            date: b.inUniverseDate || '',
+            era: b.era,
+            event: b.keyEvent || '',
+            track: b.track,
+            format: getBookFormat(b)
+          });
+        });
+      });
+
+      const sorter = (a, b) => b.count - a.count || a.name.localeCompare(b.name);
+      const homeFactions = [...homeMap.values()].sort(sorter);
+      const allVisitors = [...visitMap.values()];
+      const visitingSpecific = allVisitors.filter(v => !v.isUmbrella).sort(sorter);
+      const visitingUmbrellas = allVisitors.filter(v => v.isUmbrella).sort(sorter);
+      return {
+        loc,
+        books: locBooks,
+        homeFactions,
+        visitingSpecific,
+        visitingUmbrellas,
+        visitingAll: [...visitingSpecific, ...visitingUmbrellas]
+      };
+    }
+
+    function getGalaxyVisitingByFaction(booksPool) {
+      const facIndex = new Map();
+      GALAXY_LOCATIONS.forEach(loc => {
+        if (loc.id === 'galaxy-wide') return;
+        const brk = getPlanetFactionBreakdown(loc.id, booksPool);
+        brk.visitingSpecific.forEach(v => {
+          if (!facIndex.has(v.name)) {
+            facIndex.set(v.name, { name: v.name, totalAppearances: 0, planets: [] });
+          }
+          const entry = facIndex.get(v.name);
+          entry.totalAppearances += v.count;
+          entry.planets.push({
+            loc,
+            count: v.count,
+            events: v.events
+          });
+        });
+      });
+      return [...facIndex.values()]
+        .map(f => ({
+          ...f,
+          planets: f.planets.sort((a, b) => b.count - a.count || a.loc.name.localeCompare(b.loc.name))
+        }))
+        .sort((a, b) => b.planets.length - a.planets.length || b.totalAppearances - a.totalAppearances || a.name.localeCompare(b.name));
+    }
+
     const BOOK_GALAXY_MAP = window.W40K_CATALOG.BOOK_GALAXY_MAP;
 
     function getBookGalaxyLocId(b) {
@@ -10792,6 +11682,10 @@
       'nihilus-veil': ['baal', 'pariah-nexus', 'commorragh', 'caliban'],
       'commorragh': ['terra', 'alaitoc', 'nihilus-veil', 'tau-damocles'],
       'alaitoc': ['sabbat', 'macharia', 'commorragh', 'pariah-nexus'],
+      'nostramo': ['tsagualsa', 'maelstrom', 'macragge', 'eye-of-terror'],
+      'tsagualsa': ['nostramo', 'maelstrom', 'alaitoc', 'nihilus-veil'],
+      'nocturne': ['armageddon', 'rynns-world', 'terra', 'isstvan'],
+      'chogoris': ['baal', 'ullanor', 'terra', 'prospero'],
       'galaxy-wide': ['terra', 'armageddon', 'macragge', 'cadia']
     };
 
@@ -11005,6 +11899,14 @@
         allBtn.classList.toggle('is-active', curEra === 'all');
         allBtn.setAttribute('aria-pressed', String(curEra === 'all'));
       }
+      document.querySelectorAll('[data-map-preset]').forEach(btn => {
+        const pEra = btn.getAttribute('data-map-preset');
+        const active = (pEra === 'era2' && (curEra === 'era1' || curEra === 'era2'))
+          || (pEra === 'era4' && (curEra === 'era3' || curEra === 'era4' || curEra === 'era5'))
+          || (pEra === 'era6' && (curEra === 'era6' || curEra === 'era7'));
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
       if (prevBtn) prevBtn.disabled = curIdx <= 0;
       if (nextBtn) nextBtn.disabled = curIdx >= ERAS.length - 1;
       document.querySelectorAll('.map-tmode-btn').forEach(btn => {
@@ -11056,6 +11958,152 @@
       syncMapPlayBtn();
     }
 
+    function getPlanetVisualState(loc, eraId) {
+      if (!loc || !Array.isArray(loc.visualStates) || !loc.visualStates.length) {
+        return { state: 'intact', label: ui('Intact World', '完好世界'), note: '', isDefault: true };
+      }
+      const effEra = (!eraId || eraId === 'all') ? 'era7' : eraId;
+      const effIdx = ERA_MAP[effEra] ? ERA_MAP[effEra].index : 6;
+      const match = loc.visualStates.find(vs => {
+        const minIdx = vs.fromEra && ERA_MAP[vs.fromEra] ? ERA_MAP[vs.fromEra].index : 0;
+        const maxIdx = vs.upToEra && ERA_MAP[vs.upToEra] ? ERA_MAP[vs.upToEra].index : (ERAS.length - 1);
+        return effIdx >= minIdx && effIdx <= maxIdx;
+      }) || loc.visualStates[loc.visualStates.length - 1];
+      return {
+        ...match,
+        label: isZh() ? (match.zhLabel || match.label) : match.label,
+        note: isZh() ? (match.zhNote || match.note) : match.note,
+        isDefault: false
+      };
+    }
+
+    function renderWorldStateBadgeHtml(loc, eraId) {
+      const vs = getPlanetVisualState(loc, eraId);
+      if (vs.isDefault && vs.state === 'intact') return '';
+      const dotColor = vs.state === 'warp_swallowed' ? '#c084fc' : (vs.state === 'shattered_asteroids' ? (vs.warpGlowColor || '#94a3b8') : (vs.state === 'bombed' ? 'var(--warning)' : 'var(--chart-2)'));
+      const deadCls = vs.isDeadDebris ? ' is-dead' : '';
+      const sym = (vs.state === 'shattered_asteroids' || vs.state === 'warp_swallowed') ? '✦' : '●';
+      return `<span class="map-world-state-badge map-world-state-badge--${escapeHtml(vs.state)}${deadCls}" title="${escapeHtml(vs.note || vs.label)}"><span style="color:${dotColor};" aria-hidden="true">${sym}</span><span>${escapeHtml(vs.label)}</span></span>`;
+    }
+
+    function renderLocationTypeBadgeHtml(b) {
+      if (!b || !b.locationType) return '';
+      const map = {
+        fleet: { en: 'Fleet', zh: '舰队' },
+        warp_rift: { en: 'Warp Rift', zh: '亚空间' },
+        multi_sector: { en: 'Multi-Sector', zh: '跨星区' }
+      };
+      const m = map[b.locationType];
+      if (!m) return '';
+      return `<span class="map-loctype-pill">${isZh() ? m.zh : m.en}</span>`;
+    }
+
+    function renderDestroyedPlanetSvg(loc, r, vs, glowStroke, isSel) {
+      const cx = loc.x, cy = loc.y;
+      if (vs.state === 'bombed') {
+        const s = r * 0.72;
+        return `
+          <g class="map-state-layer">
+            <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="var(--warning)" opacity="${isSel ? '0.32' : '0.16'}" />
+            <circle class="map-node-core" cx="${cx}" cy="${cy}" r="${r}" fill="color-mix(in srgb, #1c1010 85%, var(--map-ring-bg))" stroke="${isSel ? glowStroke : '#f97316'}" stroke-width="${isSel ? 3.5 : 2.2}" stroke-dasharray="5 2.5" ${isSel ? 'filter="url(#map-node-glow)"' : ''} />
+            <path d="M ${(cx - s).toFixed(1)} ${(cy - s * 0.5).toFixed(1)} L ${(cx - s * 0.1).toFixed(1)} ${(cy + s * 0.1).toFixed(1)} L ${(cx + s * 0.75).toFixed(1)} ${(cy - s * 0.45).toFixed(1)} M ${(cx - s * 0.25).toFixed(1)} ${(cy + s * 0.7).toFixed(1)} L ${(cx + s * 0.35).toFixed(1)} ${(cy + s * 0.05).toFixed(1)}" fill="none" stroke="#fb923c" stroke-width="1.4" opacity="0.72" stroke-linecap="round" />
+          </g>
+        `;
+      }
+      if (vs.state === 'shattered_asteroids' || vs.state === 'warp_swallowed') {
+        const isWarp = vs.state === 'warp_swallowed';
+        const auraColor = isWarp ? '#a855f7' : (vs.warpGlowColor || '#94a3b8');
+        const rockFill = isWarp ? '#3b2c4e' : (vs.isDeadDebris ? '#475569' : '#26433c');
+        const rockStroke = isWarp ? '#f43f5e' : (vs.warpGlowColor || '#cbd5e1');
+        // 7 deterministic irregular asteroid fragment polygons around a broken core
+        const frags = [
+          [0.0, -1.0, 5.2, -22], [0.78, -0.58, 4.4, 18], [0.98, 0.28, 3.8, 46],
+          [0.42, 0.92, 4.8, -32], [-0.55, 0.85, 4.2, 12], [-0.96, 0.12, 5.0, 28],
+          [-0.66, -0.72, 3.6, -40]
+        ];
+        const rockPolys = frags.map(([dx, dy, sz, rot]) => {
+          const px = cx + dx * (r + 2.5);
+          const py = cy + dy * (r + 2.5);
+          const pts = [
+            [-sz, -sz * 0.35], [-sz * 0.3, -sz * 0.95], [sz * 0.8, -sz * 0.55],
+            [sz, sz * 0.45], [sz * 0.15, sz * 0.95], [-sz * 0.78, sz * 0.5]
+          ].map(([ox, oy]) => `${ox.toFixed(1)},${oy.toFixed(1)}`).join(' ');
+          return `<polygon points="${pts}" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${rot})" fill="${rockFill}" stroke="${rockStroke}" stroke-width="1.25" />`;
+        }).join('');
+        const warpOverlay = isWarp ? `
+          <g class="map-warp-tear-layer" filter="url(#map-node-glow)">
+            <ellipse cx="${cx - 4}" cy="${cy - 2}" rx="${r + 12}" ry="${r + 3}" transform="rotate(-24 ${cx} ${cy})" fill="#7c3aed" opacity="0.34" />
+            <path d="M ${cx - r - 13} ${cy - r * 0.45} Q ${cx - 2} ${cy + 6} ${cx + r + 11} ${cy + r * 0.38}" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" opacity="0.88" />
+            <path d="M ${cx - r - 10} ${cy - r * 0.1} Q ${cx + 4} ${cy - 7} ${cx + r + 9} ${cy + r * 0.15}" fill="none" stroke="#c084fc" stroke-width="1.8" stroke-linecap="round" opacity="0.8" />
+          </g>
+        ` : '';
+        const rockMonastery = vs.hasMobileRock ? `
+          <g class="map-rock-marker">
+            <polygon points="${cx + r + 12},${cy - 10} ${cx + r + 17},${cy - 5} ${cx + r + 12},${cy} ${cx + r + 7},${cy - 5}" fill="#10b981" stroke="#ecfdf5" stroke-width="1.2" filter="url(#map-node-glow)" />
+            <text x="${cx + r + 21}" y="${cy - 2}" fill="#6ee7b7" font-size="9.5" font-weight="800" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.5">${ui('The Rock', '巨石要塞')}</text>
+          </g>
+        ` : '';
+        return `
+          <g class="map-state-layer">
+            <circle cx="${cx}" cy="${cy}" r="${r + 9}" fill="${auraColor}" opacity="${isSel ? '0.38' : '0.22'}" filter="url(#map-node-glow)" />
+            ${warpOverlay}
+            <circle class="map-node-core" cx="${cx}" cy="${cy}" r="${r}" fill="var(--map-ring-bg)" fill-opacity="0.72" stroke="${isSel ? glowStroke : auraColor}" stroke-width="${isSel ? 2.6 : 1.7}" stroke-dasharray="4 4" />
+            ${rockPolys}
+            ${rockMonastery}
+          </g>
+        `;
+      }
+      return `
+        <circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="${glowStroke}" opacity="${isSel ? '0.32' : '0.14'}" />
+        <circle class="map-node-core" cx="${cx}" cy="${cy}" r="${r}" fill="var(--map-ring-bg)" stroke="${glowStroke}" stroke-width="${isSel ? 3.5 : 2}" ${isSel ? 'filter="url(#map-node-glow)"' : ''} />
+      `;
+    }
+
+    function getBookAllGalaxyLocIds(b) {
+      if (!b) return [];
+      const primary = getBookGalaxyLocId(b);
+      const ids = [];
+      if (primary && GALAXY_LOC_MAP[primary]) ids.push(primary);
+      if (Array.isArray(b.mapAnchors)) {
+        b.mapAnchors.forEach(wid => {
+          if (wid && GALAXY_LOC_MAP[wid] && !ids.includes(wid)) ids.push(wid);
+        });
+      }
+      return ids;
+    }
+
+    function getActiveMapHighlight() {
+      const selBook = (state.drawerOpen && !state.pinnedOmniId && state.selectedId && BOOK_MAP[state.selectedId])
+        ? BOOK_MAP[state.selectedId]
+        : null;
+      if (selBook) {
+        const orderedIds = getBookAllGalaxyLocIds(selBook);
+        return {
+          mode: 'book',
+          book: selBook,
+          orderedIds,
+          primaryIds: new Set(orderedIds.length ? [orderedIds[0]] : []),
+          secondaryIds: new Set(orderedIds.slice(1))
+        };
+      }
+      if (state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId]) {
+        return {
+          mode: 'planet',
+          book: null,
+          orderedIds: [state.selectedMapLocId],
+          primaryIds: new Set([state.selectedMapLocId]),
+          secondaryIds: new Set()
+        };
+      }
+      return {
+        mode: 'none',
+        book: null,
+        orderedIds: [],
+        primaryIds: new Set(),
+        secondaryIds: new Set()
+      };
+    }
+
     function getPlanetContextData(locId) {
       const loc = GALAXY_LOC_MAP[locId];
       if (!loc) return null;
@@ -11064,6 +12112,7 @@
       const matchingBooks = allBooks.filter(b => filteredSet.has(b.id));
       const bookIdSet = new Set(allBooks.map(b => b.id));
       const relatedOmnis = OMNIBUSES.filter(o => o.bookIds.some(bid => bookIdSet.has(bid)));
+      const secondaryAnchoredBooks = BOOKS.filter(b => getBookGalaxyLocId(b) !== locId && Array.isArray(b.mapAnchors) && b.mapAnchors.includes(locId)).sort((a, b) => a.order - b.order);
 
       // Extract real factions & counts from linked books
       const facMap = {};
@@ -11091,7 +12140,7 @@
       // Connected worlds
       const connectedLocs = (GALAXY_LINKS[locId] || []).map(id => GALAXY_LOC_MAP[id]).filter(Boolean);
 
-      return { loc, allBooks, matchingBooks, relatedOmnis, factions, events, topTrack, connectedLocs };
+      return { loc, allBooks, matchingBooks, relatedOmnis, secondaryAnchoredBooks, factions, events, topTrack, connectedLocs };
     }
 
     function applyMapViewportTransform() {
@@ -11176,7 +12225,7 @@
       }, { passive: false });
     }
 
-    function showMapTooltip(loc, count, totalLocCount, ev) {
+    function showMapTooltip(loc, count, totalLocCount, ev, locBooks) {
       const tt = document.getElementById('map-tooltip');
       if (!tt) return;
       document.getElementById('map-tt-seg').textContent = `${tLoc(loc, 'seg')} · ${tLoc(loc, 'side')}`;
@@ -11184,6 +12233,33 @@
       document.getElementById('map-tt-name').textContent = tLoc(loc, 'name');
       const homeEl = document.getElementById('map-tt-home');
       if (homeEl) homeEl.textContent = `${ui('Home of:', '主阵营 / 势力：')} ${tLoc(loc, 'homeOf')}`;
+      const stEl = document.getElementById('map-tt-state');
+      if (stEl) {
+        const badgeHtml = renderWorldStateBadgeHtml(loc, state.mapTimelineEra);
+        if (badgeHtml) {
+          stEl.innerHTML = badgeHtml;
+          stEl.classList.remove('hidden');
+        } else {
+          stEl.innerHTML = '';
+          stEl.classList.add('hidden');
+        }
+      }
+      const visEl = document.getElementById('map-tt-visiting');
+      if (visEl) {
+        if (loc.id !== 'galaxy-wide' && Array.isArray(locBooks) && locBooks.length) {
+          const brk = getPlanetFactionBreakdown(loc.id, locBooks);
+          if (brk.visitingSpecific.length) {
+            const top = brk.visitingSpecific.slice(0, 3).map(v => tFaction(v.name));
+            const more = brk.visitingSpecific.length - top.length;
+            visEl.textContent = `${ui('Also appearing:', '外来登场阵营：')} ${top.join(', ')}${more > 0 ? ` (+${more})` : ''}`;
+            visEl.classList.remove('hidden');
+          } else {
+            visEl.classList.add('hidden');
+          }
+        } else {
+          visEl.classList.add('hidden');
+        }
+      }
       document.getElementById('map-tt-desc').textContent = tLoc(loc, 'desc');
       const curEra = state.mapTimelineEra || 'all';
       const meta = tTimelineMeta(curEra);
@@ -11245,7 +12321,23 @@
       const eraMeta = tTimelineMeta(curEra);
       const isUpto = state.mapTimelineMode === 'upto';
       renderMapTimelineBar(baseFiltered, filtered);
+      renderMapSegmentumBar(byLoc);
+      const activeSeg = state.mapSegmentum || 'all';
 
+      const mapHl = getActiveMapHighlight();
+      const hasHl = mapHl.mode !== 'none' && mapHl.orderedIds.length > 0;
+      const hlNoteEl = document.getElementById('map-active-highlight-pill');
+      if (hlNoteEl) {
+        if (mapHl.mode === 'book' && mapHl.book && mapHl.orderedIds.length) {
+          const names = mapHl.orderedIds.map(id => tLoc(GALAXY_LOC_MAP[id], 'short')).join(' · ');
+          hlNoteEl.textContent = isZh()
+            ? `✦ 高亮《${tBookTitle(mapHl.book, true)}》（${mapHl.orderedIds.length} 处）：${names}`
+            : `✦ Highlighting "${tBookTitle(mapHl.book, true)}" (${mapHl.orderedIds.length} ${mapHl.orderedIds.length === 1 ? 'world' : 'worlds'}): ${names}`;
+          hlNoteEl.classList.remove('hidden');
+        } else {
+          hlNoteEl.classList.add('hidden');
+        }
+      }
       if (badge) {
         badge.textContent = isZh()
           ? (curEra === 'all'
@@ -11276,20 +12368,49 @@
         stars += `<circle cx="${sx}" cy="${sy}" r="${sr}" fill="var(--map-star)" opacity="${so}" />`;
       }
 
+      const multiArcsSvg = (mapHl.mode === 'book' && mapHl.orderedIds.length >= 2) ? (() => {
+        const origin = GALAXY_LOC_MAP[mapHl.orderedIds[0]];
+        if (!origin) return '';
+        return mapHl.orderedIds.slice(1).map(tid => {
+          const dest = GALAXY_LOC_MAP[tid];
+          if (!dest) return '';
+          const mx = (origin.x + dest.x) / 2;
+          const my = (origin.y + dest.y) / 2;
+          const dx = dest.x - origin.x;
+          const dy = dest.y - origin.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const bend = Math.min(72, dist * 0.22);
+          const cx = mx - (dy / dist) * bend;
+          const cy = my + (dx / dist) * bend;
+          const d = `M ${origin.x} ${origin.y} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${dest.x} ${dest.y}`;
+          return `
+            <path d="${d}" fill="none" stroke="var(--primary)" stroke-width="5" opacity="0.24" stroke-linecap="round" filter="url(#map-node-glow)" />
+            <path class="map-multi-arc" d="${d}" fill="none" stroke="var(--warning)" stroke-width="2.4" stroke-dasharray="10 12" stroke-linecap="round" filter="url(#map-node-glow)" />
+          `;
+        }).join('');
+      })() : '';
+
       const riftD = 'M 155 162 C 205 182, 238 214, 270 224 C 340 246, 395 242, 475 268 C 555 294, 620 338, 695 334 C 780 330, 842 292, 922 278 C 995 266, 1068 274, 1138 242';
       const nodesSvg = GALAXY_LOCATIONS.map(loc => {
         const cnt = (byLoc[loc.id] || []).length;
-        const isSel = state.selectedMapLocId === loc.id;
+        const isPrimary = mapHl.primaryIds.has(loc.id);
+        const isSecondary = mapHl.secondaryIds.has(loc.id);
+        const isSel = isPrimary || isSecondary;
         const isEmpty = cnt === 0;
+        const locSegId = getLocSegmentumId(loc);
+        const outsideSeg = activeSeg !== 'all' && locSegId !== activeSeg;
+        const stateCls = isSel ? 'is-highlighted' : ((hasHl || outsideSeg) ? 'is-dimmed' : (isEmpty ? 'is-empty' : ''));
+        const glowStroke = isSecondary ? 'var(--warning)' : loc.color;
 
         if (loc.labelPos === 'pill') {
           return `
-            <g class="map-node-group ${isEmpty ? 'is-empty' : ''}" data-map-loc="${loc.id}">
-              ${isSel ? `<rect x="438" y="670" width="324" height="44" rx="22" fill="none" stroke="var(--primary)" stroke-width="2.5" opacity="0.85" />` : ''}
-              <rect x="444" y="675" width="312" height="34" rx="17" fill="var(--map-pill-bg)" stroke="${isSel ? 'var(--primary)' : 'var(--map-grid)'}" stroke-width="${isSel ? 2 : 1.2}" />
-              <circle cx="466" cy="692" r="6" fill="var(--muted-foreground)" />
+            <g class="map-node-group ${stateCls}" data-map-loc="${loc.id}" data-map-glow="${isPrimary ? 'primary' : (isSecondary ? 'secondary' : '')}">
+              ${isSel ? `<rect class="map-node-glow-halo" x="434" y="666" width="332" height="52" rx="26" fill="none" stroke="${glowStroke}" stroke-width="4" opacity="0.45" filter="url(#map-node-glow)" />` : ''}
+              ${isSel ? `<rect class="map-node-pulse" x="438" y="670" width="324" height="44" rx="22" fill="none" stroke="${glowStroke}" stroke-width="2.5" opacity="0.9" />` : ''}
+              <rect x="444" y="675" width="312" height="34" rx="17" fill="var(--map-pill-bg)" stroke="${isSel ? glowStroke : 'var(--map-grid)'}" stroke-width="${isSel ? 2.5 : 1.2}" ${isSel ? 'filter="url(#map-node-glow)"' : ''} />
+              <circle cx="466" cy="692" r="6" fill="${isSel ? glowStroke : 'var(--muted-foreground)'}" />
               <text x="480" y="696" fill="var(--map-label)" font-size="12" font-weight="700">${escapeHtml(tLoc(loc, 'short'))} · ${escapeHtml(tLoc(loc, 'homeShort'))}</text>
-              <text x="740" y="696" text-anchor="end" fill="var(--primary)" font-size="12" font-weight="800">${cnt}</text>
+              <text x="740" y="696" text-anchor="end" fill="${isSel ? glowStroke : 'var(--primary)'}" font-size="12" font-weight="800">${cnt}</text>
             </g>
           `;
         }
@@ -11300,15 +12421,17 @@
         else if (loc.labelPos === 'left') { lx = loc.x - r - 10; ly = loc.y - 1; hy = loc.y + 13; anchor = 'end'; }
         else if (loc.labelPos === 'right') { lx = loc.x + r + 10; ly = loc.y - 1; hy = loc.y + 13; anchor = 'start'; }
 
+        const locVState = getPlanetVisualState(loc, curEra);
         return `
-          <g class="map-node-group ${isEmpty ? 'is-empty' : ''}" data-map-loc="${loc.id}">
-            ${isSel ? `<circle class="map-node-pulse" cx="${loc.x}" cy="${loc.y}" r="${r + 7}" fill="none" stroke="${loc.color}" stroke-width="2.5" />` : ''}
-            <circle cx="${loc.x}" cy="${loc.y}" r="${r + 5}" fill="${loc.color}" opacity="${isSel ? '0.28' : '0.14'}" />
-            <circle class="map-node-core" cx="${loc.x}" cy="${loc.y}" r="${r}" fill="var(--map-ring-bg)" stroke="${loc.color}" stroke-width="${isSel ? 3 : 2}" />
-            <text x="${loc.x}" y="${loc.y + 4}" text-anchor="middle" fill="var(--map-label)" font-size="12" font-weight="800">${cnt}</text>
-            ${state.showMapLabels ? `
-              <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="var(--map-label)" font-size="12" font-weight="700" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="3" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'short'))}</text>
-              <text x="${lx}" y="${hy}" text-anchor="${anchor}" fill="var(--map-sub)" font-size="12" font-weight="500" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.5" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'homeShort'))}</text>
+          <g class="map-node-group ${stateCls}" data-map-loc="${loc.id}" data-map-state="${locVState.state}" data-map-glow="${isPrimary ? 'primary' : (isSecondary ? 'secondary' : '')}">
+            ${isSel ? `<circle class="map-node-glow-halo" cx="${loc.x}" cy="${loc.y}" r="${r + 12}" fill="${glowStroke}" opacity="0.42" filter="url(#map-node-glow)" />` : ''}
+            ${isSel ? `<circle class="map-node-pulse" cx="${loc.x}" cy="${loc.y}" r="${r + 7}" fill="none" stroke="${glowStroke}" stroke-width="2.6" />` : ''}
+            ${isSel ? `<circle class="map-node-pulse map-node-pulse--delayed" cx="${loc.x}" cy="${loc.y}" r="${r + 7}" fill="none" stroke="${glowStroke}" stroke-width="2" />` : ''}
+            ${renderDestroyedPlanetSvg(loc, r, locVState, glowStroke, isSel)}
+            <text x="${loc.x}" y="${loc.y + 4}" text-anchor="middle" fill="var(--map-label)" font-size="12" font-weight="800" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.6">${cnt}</text>
+            ${(state.showMapLabels || isSel) ? `
+              <text x="${lx}" y="${ly}" text-anchor="${anchor}" fill="var(--map-label)" font-size="${isSel ? '13' : '12'}" font-weight="${isSel ? '800' : '700'}" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="3.2" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'short'))}${isSecondary ? ' ★' : ''}</text>
+              <text x="${lx}" y="${hy}" text-anchor="${anchor}" fill="${isSel ? 'var(--foreground)' : 'var(--map-sub)'}" font-size="12" font-weight="${isSel ? '600' : '500'}" paint-order="stroke" stroke="var(--map-ring-bg)" stroke-width="2.5" stroke-linejoin="round">${escapeHtml(tLoc(loc, 'homeShort'))}</text>
             ` : ''}
           </g>
         `;
@@ -11330,8 +12453,20 @@
             <stop offset="55%" stop-color="#dc2626" stop-opacity="0.2" />
             <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
           </radialGradient>
+          <clipPath id="galactic-disc-clip">
+            <ellipse cx="585" cy="390" rx="520" ry="282" />
+          </clipPath>
           <filter id="rift-blur" x="-10%" y="-40%" width="120%" height="180%">
             <feGaussianBlur stdDeviation="8" />
+          </filter>
+          <filter id="map-node-glow" x="-70%" y="-70%" width="240%" height="240%">
+            <feGaussianBlur stdDeviation="5.5" result="blurA" />
+            <feGaussianBlur stdDeviation="2" result="blurB" />
+            <feMerge>
+              <feMergeNode in="blurA" />
+              <feMergeNode in="blurB" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
           </filter>
         </defs>
 
@@ -11356,24 +12491,55 @@
           <circle cx="500" cy="418" r="345" stroke-dasharray="6 10" stroke-width="0.9" />
         </g>
 
-        <!-- Segmentum Boundary Arcs & Inner Segmentum Solar Ring -->
-        <g fill="none" stroke="var(--map-grid)" stroke-width="1.2" stroke-dasharray="7 6">
-          <ellipse cx="585" cy="390" rx="520" ry="282" />
-          <circle cx="490" cy="418" r="132" stroke-dasharray="5 5" opacity="0.9" />
-          <line x1="361" y1="391" x2="100" y2="344" />
-          <line x1="414" y1="526" x2="340" y2="652" />
-          <line x1="566" y1="526" x2="690" y2="668" />
-          <line x1="552" y1="301" x2="578" y2="108" />
+        <!-- Color-Coded Translucent Segmentum Regions (clipped cleanly to galactic disc) -->
+        <g clip-path="url(#galactic-disc-clip)">
+          ${(() => {
+            const segStyle = (sid, color) => {
+              const isAct = activeSeg === sid;
+              const isDim = activeSeg !== 'all' && !isAct;
+              return `fill="${color}" fill-opacity="${isAct ? '0.20' : (isDim ? '0.025' : '0.075')}" stroke="${color}" stroke-opacity="${isAct ? '0.72' : (isDim ? '0.12' : '0.28')}" stroke-width="${isAct ? '2.2' : '1.1'}"`;
+            };
+            // Exact outer wedge polygons from Solar center (490,418) radiating along the 4 canonical spokes
+            return `
+              <path class="map-seg-wedge" data-seg-region="obscurus" d="M 490 418 L 0 326 L 0 0 L 605 0 L 578 108 Z" ${segStyle('obscurus', '#f43f5e')} />
+              <path class="map-seg-wedge" data-seg-region="pacificus" d="M 490 418 L 285 760 L 0 760 L 0 326 Z" ${segStyle('pacificus', '#38bdf8')} />
+              <path class="map-seg-wedge" data-seg-region="tempestus" d="M 490 418 L 760 760 L 285 760 Z" ${segStyle('tempestus', '#22c55e')} />
+              <path class="map-seg-wedge" data-seg-region="ultima" d="M 490 418 L 578 108 L 605 0 L 1200 0 L 1200 760 L 760 760 Z" ${segStyle('ultima', '#818cf8')} />
+              <circle class="map-seg-wedge" data-seg-region="solar" cx="490" cy="418" r="132" ${segStyle('solar', '#f59e0b')} fill-opacity="${activeSeg === 'solar' ? '0.28' : (activeSeg !== 'all' ? '0.04' : '0.13')}" />
+            `;
+          })()}
         </g>
 
-        <!-- Segmentum & Imperium Region Watermarks -->
-        <g fill="var(--map-sub)" font-size="12" font-weight="700" letter-spacing="1.6">
-          <text x="255" y="68" text-anchor="middle">${ui('SEGMENTUM OBSCURUS', ZH_SEG_MAP['SEGMENTUM OBSCURUS'])}</text>
-          <text x="266" y="466" text-anchor="middle">${ui('PACIFICUS', ZH_SEG_MAP['PACIFICUS'])}</text>
-          <text x="624" y="650" text-anchor="middle">${ui('SEGMENTUM TEMPESTUS', ZH_SEG_MAP['SEGMENTUM TEMPESTUS'])}</text>
-          <text x="905" y="608" text-anchor="middle">${ui('ULTIMA SEGMENTUM', ZH_SEG_MAP['ULTIMA SEGMENTUM'])}</text>
-          <text x="506" y="356" text-anchor="middle">${ui('SOLAR', ZH_SEG_MAP['SOLAR'])}</text>
+        <!-- Crisp Segmentum Boundary Spokes & Inner Solar Ring -->
+        <g fill="none" stroke-linecap="round" pointer-events="none">
+          <ellipse cx="585" cy="390" rx="520" ry="282" stroke="var(--map-grid)" stroke-width="1.6" stroke-dasharray="9 6" />
+          <circle cx="490" cy="418" r="132" stroke="#f59e0b" stroke-opacity="${activeSeg === 'solar' ? '0.92' : '0.52'}" stroke-width="${activeSeg === 'solar' ? '2.4' : '1.6'}" stroke-dasharray="6 5" />
+          <line x1="361" y1="391" x2="72" y2="339" stroke="var(--map-label)" stroke-opacity="${activeSeg === 'obscurus' || activeSeg === 'pacificus' ? '0.72' : '0.32'}" stroke-width="1.6" stroke-dasharray="7 5" />
+          <line x1="421" y1="530" x2="342" y2="656" stroke="var(--map-label)" stroke-opacity="${activeSeg === 'pacificus' || activeSeg === 'tempestus' ? '0.72' : '0.32'}" stroke-width="1.6" stroke-dasharray="7 5" />
+          <line x1="569" y1="524" x2="704" y2="668" stroke="var(--map-label)" stroke-opacity="${activeSeg === 'tempestus' || activeSeg === 'ultima' ? '0.72' : '0.32'}" stroke-width="1.6" stroke-dasharray="7 5" />
+          <line x1="528" y1="292" x2="578" y2="108" stroke="var(--map-label)" stroke-opacity="${activeSeg === 'obscurus' || activeSeg === 'ultima' ? '0.72' : '0.32'}" stroke-width="1.6" stroke-dasharray="7 5" />
         </g>
+
+        <!-- Repositioned Segmentum Pill Badges (clickable, zero label overlap!) -->
+        ${(() => {
+          const pills = [
+            { id: 'obscurus', x: 266, y: 66, w: 184, text: ui('SEGMENTUM OBSCURUS', ZH_SEG_MAP['SEGMENTUM OBSCURUS']), color: '#f43f5e' },
+            { id: 'pacificus', x: 242, y: 496, w: 112, text: ui('PACIFICUS', ZH_SEG_MAP['PACIFICUS']), color: '#38bdf8' },
+            { id: 'tempestus', x: 568, y: 656, w: 108, text: ui('TEMPESTUS', ZH_SEG_MAP['SEGMENTUM TEMPESTUS']), color: '#22c55e' },
+            { id: 'ultima', x: 932, y: 626, w: 156, text: ui('ULTIMA SEGMENTUM', ZH_SEG_MAP['ULTIMA SEGMENTUM']), color: '#818cf8' },
+            { id: 'solar', x: 528, y: 318, w: 72, text: ui('SOLAR', ZH_SEG_MAP['SOLAR']), color: '#f59e0b' }
+          ];
+          return pills.map(p => {
+            const isAct = activeSeg === p.id;
+            const isDim = activeSeg !== 'all' && !isAct;
+            return `
+              <g class="map-seg-label-pill" data-seg-region="${p.id}" opacity="${isDim ? '0.38' : '1'}">
+                <rect x="${(p.x - p.w / 2).toFixed(1)}" y="${p.y - 11}" width="${p.w}" height="21" rx="10.5" fill="var(--map-pill-bg)" stroke="${p.color}" stroke-opacity="${isAct ? '0.95' : '0.52'}" stroke-width="${isAct ? '1.8' : '1.1'}" />
+                <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" fill="${p.color}" font-size="10.5" font-weight="800" letter-spacing="1.1">${escapeHtml(p.text)}</text>
+              </g>
+            `;
+          }).join('');
+        })()}
         <g font-size="13" font-weight="800" letter-spacing="2">
           <text x="728" y="68" text-anchor="middle" fill="${eraMeta.bannerColor}" opacity="0.86">${escapeHtml(eraMeta.banner)}</text>
           <text x="705" y="566" text-anchor="middle" fill="#f59e0b" opacity="0.76">${eraMeta.riftMode === 'full' ? ui('IMPERIUM SANCTUS', ZH_SEG_MAP['IMPERIUM SANCTUS']) : ui('IMPERIUM OF MAN', ZH_SEG_MAP['IMPERIUM OF MAN'])}</text>
@@ -11393,6 +12559,9 @@
         <!-- Webway dashed portal arc to Commorragh -->
         <path d="M 500 418 Q 740 36, 1070 96" fill="none" stroke="#a855f7" stroke-width="1.3" stroke-dasharray="4 6" opacity="0.45" />
 
+        <!-- Multi-location Route Arcs (when a selected book spans 2+ planets) -->
+        ${multiArcsSvg}
+
         <!-- Clickable Galactic Sector Nodes -->
         ${nodesSvg}
         </g>
@@ -11401,12 +12570,19 @@
       bindGalaxyMapPanZoom(svg);
       applyMapViewportTransform();
 
+      svg.querySelectorAll('[data-seg-region]').forEach(el => {
+        el.addEventListener('click', (ev) => {
+          if (mapSuppressClick) return;
+          ev.stopPropagation();
+          setMapSegmentum(el.getAttribute('data-seg-region'));
+        });
+      });
       svg.querySelectorAll('[data-map-loc]').forEach(g => {
         const lid = g.dataset.mapLoc;
         const loc = GALAXY_LOC_MAP[lid];
         const cnt = (byLoc[lid] || []).length;
         const totCnt = (totalByLoc[lid] || []).length;
-        g.addEventListener('mouseenter', (ev) => showMapTooltip(loc, cnt, totCnt, ev));
+        g.addEventListener('mouseenter', (ev) => showMapTooltip(loc, cnt, totCnt, ev, byLoc[lid] || []));
         g.addEventListener('mousemove', (ev) => moveMapTooltip(ev));
         g.addEventListener('mouseleave', () => hideMapTooltip());
         g.addEventListener('click', (ev) => {
@@ -11417,110 +12593,436 @@
         });
       });
 
-      // Render below-map Panel: Selected World Books OR All 24 Worlds Sector Directory
+      // Render below-map Panel: Worlds & Sectors OR Visiting Factions & Events
       const selLoc = state.selectedMapLocId && GALAXY_LOC_MAP[state.selectedMapLocId];
+      const visitingPool = state.mapVisitingScope === 'all' ? baseFiltered : filtered;
+      const panelTab = state.mapPanelTab === 'visiting' ? 'visiting' : 'worlds';
+      const visitingScopeLabel = state.mapVisitingScope === 'all'
+        ? ui('All Eras', '全部纪元')
+        : (curEra === 'all' ? ui('All Eras', '全部纪元') : eraMeta.short);
+
+      const renderEventRowsHtml = (evList, maxItems) => {
+        const shown = typeof maxItems === 'number' ? evList.slice(0, maxItems) : evList;
+        const extra = evList.length - shown.length;
+        return shown.map(ev => {
+          const evBook = BOOK_MAP[ev.bookId];
+          const evTxt = evBook ? tBookField(evBook, 'keyEvent') : ev.event;
+          const bTitle = evBook ? tBookTitle(evBook, true) : ev.title;
+          return `
+            <button type="button" data-map-book="${escapeHtml(ev.bookId)}" class="map-visiting-event-btn space-y-0.5">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-mono font-semibold text-[var(--link)] truncate">${escapeHtml(ev.date || tEra(ERA_MAP[ev.era]).short)}</span>
+                <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(tEra(ERA_MAP[ev.era]).short)}</span>
+              </div>
+              <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(evTxt || bTitle)}</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] truncate">${ui('Book:', '书目：')} ${escapeHtml(bTitle)}</div>
+            </button>
+          `;
+        }).join('') + (extra > 0 ? `<div class="text-[11px] text-[var(--muted-foreground)] px-1">${isZh() ? `还有 ${extra} 部相关书目` : `+${extra} more book ${extra === 1 ? 'event' : 'events'}`}</div>` : '');
+      };
+
+      const renderVisitingToolbarHtml = (showGroupSwitch) => `
+        <div class="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center gap-2">
+            ${showGroupSwitch ? `
+              <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('Group visiting appearances', '外来阵营分组方式')}">
+                <button type="button" data-map-vgroup="planet" aria-pressed="${state.mapVisitingGroupBy !== 'faction'}" class="ui-seg-btn px-2.5 text-xs ${state.mapVisitingGroupBy !== 'faction' ? 'is-active' : ''}">${ui('By Planet', '按星球')}</button>
+                <button type="button" data-map-vgroup="faction" aria-pressed="${state.mapVisitingGroupBy === 'faction'}" class="ui-seg-btn px-2.5 text-xs ${state.mapVisitingGroupBy === 'faction' ? 'is-active' : ''}">${ui('By Faction', '按阵营')}</button>
+              </div>
+            ` : ''}
+            <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('Visiting factions era scope', '外来阵营纪元范围')}">
+              <button type="button" data-map-vscope="timeline" aria-pressed="${state.mapVisitingScope !== 'all'}" class="ui-seg-btn px-2.5 text-xs ${state.mapVisitingScope !== 'all' ? 'is-active' : ''}">${escapeHtml(curEra === 'all' ? ui('Current Era', '当前纪元') : eraMeta.short)}</button>
+              <button type="button" data-map-vscope="all" aria-pressed="${state.mapVisitingScope === 'all'}" class="ui-seg-btn px-2.5 text-xs ${state.mapVisitingScope === 'all' ? 'is-active' : ''}">${ui('All Eras', '全部纪元')}</button>
+            </div>
+          </div>
+          ${showGroupSwitch ? `
+            <input id="map-visiting-search" type="text" autocomplete="off" spellcheck="false"
+              value="${escapeHtml(state.mapVisitingSearch || '')}"
+              placeholder="${ui('Filter planet, faction, or book event…', '筛选星球、阵营或书目事件…')}"
+              aria-label="${ui('Filter visiting factions and events', '筛选外来阵营与事件')}"
+              class="ui-control px-3 w-full md:w-64 text-xs" />
+          ` : ''}
+        </div>
+      `;
+
+      const bindVisitingControls = () => {
+        panel.querySelectorAll('[data-map-ptab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mapPanelTab = btn.getAttribute('data-map-ptab') === 'visiting' ? 'visiting' : 'worlds';
+            renderGalaxyMap();
+          });
+        });
+        panel.querySelectorAll('[data-map-vgroup]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mapVisitingGroupBy = btn.getAttribute('data-map-vgroup') === 'faction' ? 'faction' : 'planet';
+            renderGalaxyMap();
+          });
+        });
+        panel.querySelectorAll('[data-map-vscope]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.mapVisitingScope = btn.getAttribute('data-map-vscope') === 'all' ? 'all' : 'timeline';
+            renderGalaxyMap();
+          });
+        });
+        const vSearch = panel.querySelector('#map-visiting-search');
+        if (vSearch) {
+          let composing = false;
+          vSearch.addEventListener('compositionstart', () => { composing = true; });
+          vSearch.addEventListener('compositionend', (ev) => { composing = false; state.mapVisitingSearch = ev.target.value; renderGalaxyMap(); });
+          vSearch.addEventListener('input', (ev) => {
+            if (composing || ev.isComposing) return;
+            const pos = ev.target.selectionStart;
+            state.mapVisitingSearch = ev.target.value;
+            renderGalaxyMap();
+            const again = panel.querySelector('#map-visiting-search');
+            if (again) {
+              again.focus();
+              try { if (pos !== null) again.setSelectionRange(pos, pos); } catch (e) {}
+            }
+          });
+        }
+        panel.querySelectorAll('[data-map-book]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (state.selectedMapLocId) state.planetBackId = state.selectedMapLocId;
+            toggleBookSelection(btn.dataset.mapBook);
+          });
+        });
+        panel.querySelectorAll('[data-pick-loc]').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            togglePlanetSelection(btn.dataset.pickLoc, btn.getAttribute('data-pick-tab') || 'overview');
+          });
+        });
+      };
+
       if (selLoc) {
         const books = (byLoc[selLoc.id] || []).slice().sort((a, b) => a.order - b.order);
-        panel.innerHTML = `
-          <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${selLoc.color};"></span>
-                <span class="font-semibold" style="color: ${selLoc.color};">${escapeHtml(tLoc(selLoc, 'seg'))}</span>
-                <span class="text-[var(--muted-foreground)]">·</span>
-                <span class="text-[var(--muted-foreground)]">${escapeHtml(tLoc(selLoc, 'side'))}</span>
-              </div>
-              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${escapeHtml(tLoc(selLoc, 'name'))} <span class="font-mono text-sm font-semibold text-[var(--muted-foreground)]">(${books.length})</span></h3>
-              <div class="text-xs font-semibold text-[var(--foreground)]"><span class="text-[var(--muted-foreground)] font-medium">${ui('Home of:', '主阵营 / 势力：')}</span> ${escapeHtml(tLoc(selLoc, 'homeOf'))}</div>
-              <p class="text-xs sm:text-sm text-[var(--muted-foreground)] prose-measure">${escapeHtml(tLoc(selLoc, 'desc'))}</p>
+        const selBrk = getPlanetFactionBreakdown(selLoc.id, visitingPool);
+        const tabHeaderHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
+            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Sector panel views', '星区面板切换')}">
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-3 text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Books at Sector', '星区书目')} (${books.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-3 text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${selBrk.visitingSpecific.length})</button>
             </div>
-            <button type="button" id="map-panel-back-btn" class="ui-btn-secondary">${ui('← All 24 Sectors', '← 全部24个星区')}</button>
+            <button type="button" id="map-panel-back-btn" class="ui-btn-secondary">${ui(`← All ${GALAXY_LOCATIONS.length} Sectors`, `← 全部${GALAXY_LOCATIONS.length}个星区`)}</button>
           </div>
-          ${books.length ? `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${books.map(b => {
-                const tr = TRACK_MAP[b.track];
-                const isSelected = state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id;
-                const cleanTitle = tBookTitle(b, true);
-                const writerLabel = b.author.includes(',') ? b.author.split(',')[0].trim() + '+' : b.author;
-                return `
-                  <button type="button" data-map-book="${escapeHtml(b.id)}" class="map-book-card ${isSelected ? 'is-selected' : ''}" aria-pressed="${isSelected}">
-                    <div class="flex items-center justify-between gap-2 w-full">
-                      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] truncate">
-                        <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr.colorVar};"></span>
-                        <span class="truncate">${escapeHtml(tFormat(getBookFormat(b)))} · #${b.order}</span>
-                      </span>
-                      <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
-                    </div>
-                    <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
-                    <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
-                    <div class="flex flex-wrap items-center gap-1.5 w-full">
-                      ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}
-                    </div>
-                    <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1.5 border-t border-[var(--card-border)] mt-auto">
-                      <span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>
-                      ${getBookLoreCues(b).isMajorShift ? `<span class="font-bold shrink-0" style="color: var(--chart-6);">✦ ${ui('Shift', '剧变')}</span>` : ''}
-                    </div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          ` : `<div class="text-sm text-[var(--muted-foreground)] py-4 flex flex-wrap items-center gap-3"><span>${curEra !== 'all' ? ui(`No books at this location match <strong>${escapeHtml(eraMeta.short)}</strong> (${escapeHtml(eraMeta.range)}).`, `该星区在 <strong>${escapeHtml(eraMeta.short)}</strong>（${escapeHtml(eraMeta.range)}）暂无匹配作品。`) : ui('No books at this location match your current filters.', '该星区暂无符合当前筛选条件的作品。')}</span>${curEra !== 'all' ? `<button type="button" id="map-panel-show-all-eras" class="ui-btn-secondary">${ui('Show All Eras', '显示全部纪元')}</button>` : ''}</div>`}
         `;
+        const locTitleHtml = `
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${selLoc.color};"></span>
+              <span class="font-semibold" style="color: ${selLoc.color};">${escapeHtml(tLoc(selLoc, 'seg'))}</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="text-[var(--muted-foreground)]">${escapeHtml(tLoc(selLoc, 'side'))}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${escapeHtml(tLoc(selLoc, 'name'))}</h3>
+              ${renderWorldStateBadgeHtml(selLoc, curEra)}
+            </div>
+            ${(() => { const svs = getPlanetVisualState(selLoc, curEra); return !svs.isDefault && svs.note ? `<div class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)]">${escapeHtml(svs.note)}</div>` : ''; })()}
+            <div class="text-xs font-semibold text-[var(--foreground)]"><span class="text-[var(--muted-foreground)] font-medium">${ui('Home of:', '主阵营 / 势力：')}</span> ${escapeHtml(tLoc(selLoc, 'homeOf'))}</div>
+            <p class="text-xs sm:text-sm text-[var(--muted-foreground)] prose-measure">${escapeHtml(tLoc(selLoc, 'desc'))}</p>
+          </div>
+        `;
+
+        if (panelTab === 'visiting') {
+          panel.innerHTML = `
+            ${tabHeaderHtml}
+            ${locTitleHtml}
+            ${renderVisitingToolbarHtml(false)}
+            ${selLoc.id === 'galaxy-wide'
+              ? `<div class="text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg px-3.5 py-3">${ui('Multi-sector anthologies span many worlds without a single homeworld. Select any specific planet on the map or return to All 24 Sectors to inspect non-homeworld visits.', '多星区故事集横跨多个世界，无单一母星。请选择具体星球或返回全部24个星区查看外来阵营事件。')}</div>`
+              : (selBrk.visitingSpecific.length ? `
+                <div class="space-y-2">
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span class="text-[var(--muted-foreground)] font-semibold">${ui('Homeworld / Resident:', '本土 / 驻守阵营：')}</span>
+                    ${selBrk.homeFactions.length
+                      ? selBrk.homeFactions.map(h => `<span class="map-home-pill">${escapeHtml(tFaction(h.name))} <span class="font-mono tabular-nums opacity-75">${h.count}</span></span>`).join('')
+                      : `<span class="map-home-pill">${escapeHtml(tLoc(selLoc, 'homeShort'))}</span>`}
+                  </div>
+                  <div class="map-visiting-grid">
+                    ${selBrk.visitingSpecific.map(v => `
+                      <div class="map-visiting-card">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="map-visitor-pill">${escapeHtml(tFaction(v.name))}</span>
+                          <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${isZh() ? `${v.count} 部登场` : `${v.count} ${v.count === 1 ? 'book' : 'books'}`}</span>
+                        </div>
+                        <div class="space-y-1.5">${renderEventRowsHtml(v.events)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : `<div class="text-sm text-[var(--muted-foreground)] py-4 flex flex-wrap items-center gap-3"><span>${ui(`No non-homeworld faction appearances found at this sector in <strong>${escapeHtml(visitingScopeLabel)}</strong>.`, `该星区在 <strong>${escapeHtml(visitingScopeLabel)}</strong> 暂无外来阵营登场记录。`)}</span>${state.mapVisitingScope !== 'all' ? `<button type="button" data-map-vscope="all" class="ui-btn-secondary">${ui('Check All Eras', '查看全部纪元')}</button>` : ''}</div>`)
+            }
+          `;
+        } else {
+          panel.innerHTML = `
+            ${tabHeaderHtml}
+            ${locTitleHtml}
+            ${books.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${books.map(b => {
+                  const tr = TRACK_MAP[b.track];
+                  const isSelected = state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id;
+                  const cleanTitle = tBookTitle(b, true);
+                  const writerLabel = b.author.includes(',') ? b.author.split(',')[0].trim() + '+' : b.author;
+                  return `
+                    <button type="button" data-map-book="${escapeHtml(b.id)}" class="map-book-card ${isSelected ? 'is-selected' : ''}" aria-pressed="${isSelected}">
+                      <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] truncate">
+                          <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr.colorVar};"></span>
+                          <span class="truncate">${escapeHtml(tFormat(getBookFormat(b)))} · #${b.order}</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
+                      </div>
+                      <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
+                      <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
+                      <div class="flex flex-wrap items-center gap-1.5 w-full">
+                        ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}
+                        ${renderLocationTypeBadgeHtml(b)}
+                      </div>
+                      <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1.5 border-t border-[var(--card-border)] mt-auto">
+                        <span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>
+                        ${getBookLoreCues(b).isMajorShift ? `<span class="font-bold shrink-0" style="color: var(--chart-6);">✦ ${ui('Shift', '剧变')}</span>` : ''}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="text-sm text-[var(--muted-foreground)] py-4 flex flex-wrap items-center gap-3"><span>${curEra !== 'all' ? ui(`No books at this location match <strong>${escapeHtml(eraMeta.short)}</strong> (${escapeHtml(eraMeta.range)}).`, `该星区在 <strong>${escapeHtml(eraMeta.short)}</strong>（${escapeHtml(eraMeta.range)}）暂无匹配作品。`) : ui('No books at this location match your current filters.', '该星区暂无符合当前筛选条件的作品。')}</span>${curEra !== 'all' ? `<button type="button" id="map-panel-show-all-eras" class="ui-btn-secondary">${ui('Show All Eras', '显示全部纪元')}</button>` : ''}</div>`}
+            ${(() => {
+              const secBooks = BOOKS.filter(bk => getBookGalaxyLocId(bk) !== selLoc.id && Array.isArray(bk.mapAnchors) && bk.mapAnchors.includes(selLoc.id));
+              if (!secBooks.length) return '';
+              const secOmniSet = new Set();
+              secBooks.forEach(bk => (BOOK_TO_OMNIS[bk.id] || []).forEach(o => secOmniSet.add(o)));
+              const secOmnis = [...secOmniSet];
+              return `
+                <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="ui-section-label">${ui(`Also Referenced Here (${secBooks.length})`, `关联提及书目 (${secBooks.length})`)}</span>
+                    ${secOmnis.length ? `<span class="text-xs text-[var(--muted-foreground)]">${ui('Omnibus:', '关联合集：')} ${secOmnis.map(o => `<strong class="text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</strong>`).join(', ')}</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${secBooks.map(bk => `<button type="button" data-map-book="${escapeHtml(bk.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors"><span>${escapeHtml(tBookTitle(bk, true))}</span><span class="font-mono text-[10px] text-[var(--muted-foreground)]">${escapeHtml(tEra(ERA_MAP[bk.era]).short)}</span></button>`).join('')}
+                  </div>
+                </div>
+              `;
+            })()}
+          `;
+        }
         const showAllErasBtn = document.getElementById('map-panel-show-all-eras');
         if (showAllErasBtn) showAllErasBtn.addEventListener('click', () => setMapTimelineEra('all'));
         const backBtn = document.getElementById('map-panel-back-btn');
         if (backBtn) backBtn.addEventListener('click', () => { state.selectedMapLocId = null; state.planetBackId = null; renderGalaxyMap(); renderInspector(); syncDrawerDom(); });
-        panel.querySelectorAll('[data-map-book]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            state.planetBackId = state.selectedMapLocId;
-            toggleBookSelection(btn.dataset.mapBook);
-          });
-        });
+        bindVisitingControls();
       } else {
-        const sortedLocs = GALAXY_LOCATIONS.slice().sort((a, b) => (byLoc[b.id] || []).length - (byLoc[a.id] || []).length);
+        const segFilteredLocs = activeSeg === 'all'
+          ? GALAXY_LOCATIONS.slice()
+          : GALAXY_LOCATIONS.filter(l => getLocSegmentumId(l) === activeSeg);
+        const sortedLocs = segFilteredLocs.slice().sort((a, b) => (byLoc[b.id] || []).length - (byLoc[a.id] || []).length);
         const activeLocCount = sortedLocs.filter(l => (byLoc[l.id] || []).length > 0).length;
-        const dirTitle = curEra === 'all'
-          ? ui('All 24 Worlds, Sectors & Warzones', '全部 24 个世界、星区与战区')
-          : ui(`Worlds Active ${isUpto ? 'Through' : 'in'} ${eraMeta.short} (${activeLocCount} of 24)`, `${isUpto ? '截至 ' + eraMeta.short : eraMeta.short} 活跃星区（${activeLocCount} / 24）`);
-        panel.innerHTML = `
-          <div class="space-y-1">
-            <h3 class="text-base font-bold text-[var(--foreground)]">${escapeHtml(dirTitle)}</h3>
-            <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${curEra === 'all' ? ui('Click any star marker on the map above — or pick a sector below — to open its interactive Planet Card and browse every book placed there.', '点击上方星图中的任意世界，或从下方选择星区，即可打开交互式星球卡片并浏览所有相关书目。') : ui(`Showing works from ${isUpto ? 'M30 through ' + eraMeta.range : eraMeta.range}. Dimmed sectors have 0 matching works in this era.`, `当前显示 ${isUpto ? '自 M30 至 ' + eraMeta.range : eraMeta.range} 的作品。暗淡显示的星区在本纪元暂无匹配记录。`)}</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            ${sortedLocs.map(l => {
-              const cnt = (byLoc[l.id] || []).length;
-              return `
-                <button type="button" data-pick-loc="${l.id}" class="map-book-card ${cnt === 0 ? 'opacity-45' : ''}">
-                  <div class="flex items-center justify-between gap-2 w-full">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)] truncate">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${l.color};"></span>
-                      <span class="truncate">${escapeHtml(tLoc(l, 'name'))}</span>
-                    </span>
-                    <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--link)] shrink-0">${cnt}</span>
-                  </div>
-                  <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tLoc(l, 'seg'))} · ${escapeHtml(tLoc(l, 'side'))}</div>
-                  <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${ui('Home:', '驻守：')} ${escapeHtml(tLoc(l, 'homeOf'))}</div>
-                </button>
-              `;
-            }).join('')}
+        const activeSegObj = activeSeg !== 'all' ? tSegmentum(MAP_SEGMENTUM_MAP[activeSeg]) : null;
+        const segVisPool = activeSeg === 'all'
+          ? visitingPool
+          : visitingPool.filter(b => getLocSegmentumId(GALAXY_LOC_MAP[getBookGalaxyLocId(b)]) === activeSeg);
+        const planetBreakdowns = segFilteredLocs
+          .filter(l => l.id !== 'galaxy-wide')
+          .map(l => getPlanetFactionBreakdown(l.id, segVisPool))
+          .filter(brk => brk.visitingSpecific.length > 0)
+          .sort((a, b) => b.visitingSpecific.length - a.visitingSpecific.length || b.books.length - a.books.length);
+        const totalVisitingPairs = planetBreakdowns.reduce((sum, brk) => sum + brk.visitingSpecific.length, 0);
+        const byFactionList = getGalaxyVisitingByFaction(segVisPool);
+
+        const globalTabsHtml = `
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--card-border)]">
+            <div class="ui-seg-group shrink-0" role="tablist" aria-label="${ui('Galaxy map panel views', '银河星图面板视图')}">
+              <button type="button" role="tab" aria-selected="${panelTab === 'worlds'}" data-map-ptab="worlds" class="ui-seg-btn px-3 text-xs ${panelTab === 'worlds' ? 'is-active' : ''}">${ui('Worlds & Sectors', '星球与星区')} (${activeLocCount}/${segFilteredLocs.length})</button>
+              <button type="button" role="tab" aria-selected="${panelTab === 'visiting'}" data-map-ptab="visiting" class="ui-seg-btn px-3 text-xs ${panelTab === 'visiting' ? 'is-active' : ''}">${ui('Visiting Factions & Events', '外来阵营与事件')} (${totalVisitingPairs})</button>
+            </div>
+            <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(visitingScopeLabel)}</span>
           </div>
         `;
-        panel.querySelectorAll('[data-pick-loc]').forEach(btn => {
-          btn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            togglePlanetSelection(btn.dataset.pickLoc, 'overview');
+
+        if (panelTab === 'visiting') {
+          const vq = normalizeSearchText(state.mapVisitingSearch || '');
+          let bodyMarkup = '';
+          if (state.mapVisitingGroupBy === 'faction') {
+            const matchedFacs = byFactionList.filter(f => {
+              if (!vq) return true;
+              const hay = normalizeSearchText([
+                f.name, tFaction(f.name),
+                ...f.planets.flatMap(p => [p.loc.name, tLoc(p.loc, 'name'), ...p.events.map(e => e.title + ' ' + e.event)])
+              ].join(' '));
+              return hay.includes(vq);
+            });
+            bodyMarkup = matchedFacs.length ? `
+              <div class="map-visiting-grid">
+                ${matchedFacs.map(f => `
+                  <div class="map-visiting-card">
+                    <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                      <span class="map-visitor-pill">${escapeHtml(tFaction(f.name))}</span>
+                      <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${isZh() ? `${f.planets.length} 个异星 · ${f.totalAppearances} 部` : `${f.planets.length} ${f.planets.length === 1 ? 'world' : 'worlds'} · ${f.totalAppearances} ${f.totalAppearances === 1 ? 'book' : 'books'}`}</span>
+                    </div>
+                    <div class="space-y-2">
+                      ${f.planets.map(pl => `
+                        <div class="map-visiting-faction-block">
+                          <div class="flex items-center justify-between gap-2">
+                            <button type="button" data-pick-loc="${pl.loc.id}" data-pick-tab="factions" class="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)] hover:text-[var(--link)] cursor-pointer truncate">
+                              <span class="w-2 h-2 rounded-full shrink-0" style="background: ${pl.loc.color};"></span>
+                              <span class="truncate">${escapeHtml(tLoc(pl.loc, 'short'))}</span>
+                            </button>
+                            <span class="text-[11px] text-[var(--muted-foreground)] truncate">${ui('Home:', '母星：')} ${escapeHtml(tLoc(pl.loc, 'homeShort'))}</span>
+                          </div>
+                          <div class="space-y-1">${renderEventRowsHtml(pl.events, 2)}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="text-sm text-[var(--muted-foreground)] py-6 text-center">${ui('No visiting faction appearances match your filter.', '暂无符合筛选条件的外来阵营记录。')}</div>`;
+          } else {
+            const matchedPlanets = planetBreakdowns.filter(brk => {
+              if (!vq) return true;
+              const hay = normalizeSearchText([
+                brk.loc.name, tLoc(brk.loc, 'name'), brk.loc.homeOf,
+                ...brk.visitingSpecific.flatMap(v => [v.name, tFaction(v.name), ...v.events.map(e => e.title + ' ' + e.event)])
+              ].join(' '));
+              return hay.includes(vq);
+            });
+            bodyMarkup = matchedPlanets.length ? `
+              <div class="map-visiting-grid">
+                ${matchedPlanets.map(brk => `
+                  <div class="map-visiting-card">
+                    <div class="flex items-start justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
+                      <div class="min-w-0 space-y-0.5">
+                        <button type="button" data-pick-loc="${brk.loc.id}" data-pick-tab="factions" class="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--foreground)] hover:text-[var(--link)] cursor-pointer text-left">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${brk.loc.color};"></span>
+                          <span class="truncate">${escapeHtml(tLoc(brk.loc, 'name'))}</span>
+                        </button>
+                        <div class="text-[11px] text-[var(--muted-foreground)] truncate">${ui('Home:', '母星/驻守：')} ${escapeHtml(tLoc(brk.loc, 'homeOf'))}</div>
+                      </div>
+                      <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--link)] shrink-0">${brk.visitingSpecific.length}</span>
+                    </div>
+                    <div class="space-y-2">
+                      ${brk.visitingSpecific.slice(0, 6).map(v => `
+                        <div class="map-visiting-faction-block">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="map-visitor-pill">${escapeHtml(tFaction(v.name))}</span>
+                            <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">${v.count} ${ui(v.count === 1 ? 'book' : 'books', '部')}</span>
+                          </div>
+                          <div class="space-y-1">${renderEventRowsHtml(v.events, 2)}</div>
+                        </div>
+                      `).join('')}
+                      ${brk.visitingSpecific.length > 6 ? `
+                        <button type="button" data-pick-loc="${brk.loc.id}" data-pick-tab="factions" class="text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer">
+                          ${isZh() ? `查看全部 ${brk.visitingSpecific.length} 个外来阵营 →` : `See all ${brk.visitingSpecific.length} visiting factions on ${tLoc(brk.loc, 'short')} →`}
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<div class="text-sm text-[var(--muted-foreground)] py-6 text-center">${ui('No planets with non-homeworld faction appearances match your filter.', '暂无符合筛选条件的外来阵营星球记录。')}</div>`;
+          }
+
+          panel.innerHTML = `
+            ${globalTabsHtml}
+            <div class="space-y-1 prose-measure">
+              <h3 class="text-base font-bold text-[var(--foreground)]">${ui('Factions Appearing Beyond Their Homeworld', '母星以外登场的外来 / 参战阵营')}</h3>
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${ui('Homeworld residents are filtered out so you can instantly spot invading, allied, or crossing factions and the exact book events bringing them to each planet.', '已自动排除各星球的本土常驻势力，直接展示入侵、援军或客串登场的外来阵营及对应的书目事件。')}</p>
+            </div>
+            ${renderVisitingToolbarHtml(true)}
+            ${bodyMarkup}
+          `;
+        } else {
+          const totalWorlds = segFilteredLocs.length;
+          const dirTitle = activeSegObj
+            ? ui(`${activeSegObj.label} (${activeLocCount} of ${totalWorlds} active)`, `${activeSegObj.label}（${activeLocCount} / ${totalWorlds} 活跃）`)
+            : (curEra === 'all'
+              ? ui(`All ${totalWorlds} Worlds, Sectors & Warzones`, `全部 ${totalWorlds} 个世界、星区与战区`)
+              : ui(`Worlds Active ${isUpto ? 'Through' : 'in'} ${eraMeta.short} (${activeLocCount} of ${totalWorlds})`, `${isUpto ? '截至 ' + eraMeta.short : eraMeta.short} 活跃星区（${activeLocCount} / ${totalWorlds}）`));
+          const renderWorldCard = (l) => {
+            const cnt = (byLoc[l.id] || []).length;
+            const lBrk = l.id !== 'galaxy-wide' && cnt > 0 ? getPlanetFactionBreakdown(l.id, byLoc[l.id] || []) : null;
+            const visCount = lBrk ? lBrk.visitingSpecific.length : 0;
+            return `
+              <button type="button" data-pick-loc="${l.id}" class="map-book-card ${cnt === 0 ? 'opacity-45' : ''}">
+                <div class="flex items-center justify-between gap-2 w-full">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--foreground)] truncate">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${l.color};"></span>
+                    <span class="truncate">${escapeHtml(tLoc(l, 'name'))}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums bg-[var(--card)] text-[var(--link)] shrink-0">${cnt}</span>
+                </div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(tLoc(l, 'seg'))} · ${escapeHtml(tLoc(l, 'side'))}</div>
+                <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${ui('Home:', '驻守：')} ${escapeHtml(tLoc(l, 'homeOf'))}</div>
+                ${renderWorldStateBadgeHtml(l, curEra)}
+                ${visCount > 0 ? `<div class="text-[11px] font-semibold truncate" style="color: var(--warning);">${isZh() ? `+ ${visCount} 个外来阵营登场` : `+ ${visCount} visiting ${visCount === 1 ? 'faction' : 'factions'}`}</div>` : ''}
+              </button>
+            `;
+          };
+          const dirGroupMode = state.mapDirGroupBy === 'count' ? 'count' : 'segmentum';
+          const dirBodyMarkup = dirGroupMode === 'segmentum'
+            ? (activeSeg === 'all' ? MAP_SEGMENTUMS : MAP_SEGMENTUMS.filter(s => s.id === activeSeg)).map(seg => {
+                const segLocs = segFilteredLocs.filter(l => getLocSegmentumId(l) === seg.id)
+                  .sort((a, b) => (byLoc[b.id] || []).length - (byLoc[a.id] || []).length);
+                if (!segLocs.length) return '';
+                const segBookSum = segLocs.reduce((acc, l) => acc + (byLoc[l.id] || []).length, 0);
+                const ts = tSegmentum(seg);
+                return `
+                  <div class="space-y-2.5">
+                    <div class="map-seg-group-hdr" style="--seg-color: ${seg.color};">
+                      <div class="flex flex-wrap items-center gap-2 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${seg.color};"></span>
+                        <span class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(ts.label)}</span>
+                        <span class="text-xs text-[var(--muted-foreground)] hidden sm:inline">${escapeHtml(ts.descLabel)}</span>
+                      </div>
+                      <span class="text-xs font-mono tabular-nums text-[var(--foreground)] shrink-0">${isZh() ? `${segLocs.length} 星区 · ${segBookSum} 部` : `${segLocs.length} ${segLocs.length === 1 ? 'sector' : 'sectors'} · ${segBookSum} ${segBookSum === 1 ? 'book' : 'books'}`}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                      ${segLocs.map(renderWorldCard).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">${sortedLocs.map(renderWorldCard).join('')}</div>`;
+
+          panel.innerHTML = `
+            ${globalTabsHtml}
+            <div class="flex flex-wrap items-start justify-between gap-2.5">
+              <div class="space-y-1">
+                <h3 class="text-base font-bold text-[var(--foreground)]">${escapeHtml(dirTitle)}</h3>
+                <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${activeSegObj ? escapeHtml(activeSegObj.descLabel) : (curEra === 'all' ? ui('Click any star marker or Segmentum region on the map above — or pick a sector below.', '点击上方星图中的任意世界或星域色块，或从下方选择星区。') : ui(`Showing works from ${isUpto ? 'M30 through ' + eraMeta.range : eraMeta.range}. Dimmed sectors have 0 matching works in this era.`, `当前显示 ${isUpto ? '自 M30 至 ' + eraMeta.range : eraMeta.range} 的作品。暗淡显示的星区在本纪元暂无匹配记录。`))}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                ${activeSegObj ? `<button type="button" id="map-panel-clear-seg" class="ui-btn-secondary text-xs">${ui('× All Segmenta', '× 全部星域')}</button>` : ''}
+                <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('Directory grouping', '目录分组方式')}">
+                  <button type="button" data-map-dgroup="segmentum" aria-pressed="${dirGroupMode === 'segmentum'}" class="ui-seg-btn px-2.5 text-xs ${dirGroupMode === 'segmentum' ? 'is-active' : ''}">${ui('By Segmentum', '按星域')}</button>
+                  <button type="button" data-map-dgroup="count" aria-pressed="${dirGroupMode === 'count'}" class="ui-seg-btn px-2.5 text-xs ${dirGroupMode === 'count' ? 'is-active' : ''}">${ui('By Books', '按书目数')}</button>
+                </div>
+              </div>
+            </div>
+            <div class="space-y-4">${dirBodyMarkup}</div>
+          `;
+          const clrSegBtn = panel.querySelector('#map-panel-clear-seg');
+          if (clrSegBtn) clrSegBtn.addEventListener('click', () => setMapSegmentum('all'));
+          panel.querySelectorAll('[data-map-dgroup]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.mapDirGroupBy = btn.getAttribute('data-map-dgroup') === 'count' ? 'count' : 'segmentum';
+              renderGalaxyMap();
+            });
           });
-        });
+        }
+        bindVisitingControls();
       }
     }
 
     function buildPlanetInspectorHtml(locId) {
       const data = getPlanetContextData(locId);
       if (!data) return buildInspectorEmptyHtml();
-      const { loc, allBooks, matchingBooks, relatedOmnis, factions, events, topTrack, connectedLocs } = data;
+      const { loc, allBooks, matchingBooks, relatedOmnis, secondaryAnchoredBooks, factions, events, topTrack, connectedLocs } = data;
       const tab = state.planetDrawerTab || 'overview';
       const showAll = Boolean(state.mapShowAllBooks);
       const listBooks = (showAll || matchingBooks.length === 0) ? allBooks : matchingBooks;
@@ -11600,6 +13102,14 @@
               </div>
             ` : ''}
 
+            ${(secondaryAnchoredBooks && secondaryAnchoredBooks.length) ? `
+              <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+                <div class="ui-section-label">${ui(`Also Referenced Here (${secondaryAnchoredBooks.length})`, `关联提及书目 (${secondaryAnchoredBooks.length})`)}</div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${secondaryAnchoredBooks.slice(0, 8).map(sb => `<button type="button" data-planet-book="${escapeHtml(sb.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors"><span>${escapeHtml(tBookTitle(sb, true))}</span></button>`).join('')}
+                </div>
+              </div>
+            ` : ''}
             ${connectedLocs.length ? `
               <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
                 <div class="ui-section-label">${ui('Connected Worlds & Campaigns', '关联星区与战役线')}</div>
@@ -11678,29 +13188,92 @@
           </div>
         `;
       } else {
+        const useDrawerAll = state.mapVisitingScope === 'all' || state.mapTimelineEra === 'all';
+        const drawerPool = useDrawerAll ? allBooks : matchingBooks;
+        const brk = getPlanetFactionBreakdown(locId, drawerPool);
+        const eraTagLbl = state.mapTimelineEra === 'all' ? ui('All Eras', '全部纪元') : tTimelineMeta(state.mapTimelineEra).short;
         bodyHtml = `
           <div class="space-y-4">
-            <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <button type="button" data-planet-tab="overview" class="planet-tab-btn text-[var(--link)] font-semibold hover:underline cursor-pointer">
                 ${ui('← Back to Overview', '← 返回概览')}
               </button>
-              <span class="text-[var(--muted-foreground)] font-mono tabular-nums">${isZh() ? `${factions.length} 个阵营 · ${events.length} 个事件` : `${factions.length} factions · ${events.length} events`}</span>
+              ${state.mapTimelineEra !== 'all' ? `
+                <div class="ui-seg-group shrink-0" role="group" aria-label="${ui('Drawer faction era scope', '阵营纪元范围')}">
+                  <button type="button" data-drawer-vscope="timeline" aria-pressed="${state.mapVisitingScope !== 'all'}" class="ui-seg-btn px-2 py-0.5 text-[11px] ${state.mapVisitingScope !== 'all' ? 'is-active' : ''}">${escapeHtml(eraTagLbl)}</button>
+                  <button type="button" data-drawer-vscope="all" aria-pressed="${state.mapVisitingScope === 'all'}" class="ui-seg-btn px-2 py-0.5 text-[11px] ${state.mapVisitingScope === 'all' ? 'is-active' : ''}">${ui('All Eras', '全部')}</button>
+                </div>
+              ` : `<span class="text-[var(--muted-foreground)] font-mono tabular-nums">${isZh() ? `${factions.length} 个阵营 · ${events.length} 个事件` : `${factions.length} factions · ${events.length} events`}</span>`}
             </div>
 
-            <div class="space-y-2">
-              <div class="ui-section-label">${ui('Factions Present (click to filter)', '活跃阵营（点击即可按此阵营搜索）')}</div>
-              ${factions.length ? `
-                <div class="flex flex-wrap gap-1.5">
-                  ${factions.map(f => `
-                    <button type="button" data-planet-faction="${escapeHtml(f.name)}"
-                      class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
-                      <span>${escapeHtml(tFaction(f.name))}</span>
-                      <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${f.count}</span>
-                    </button>
-                  `).join('')}
+            ${loc.id !== 'galaxy-wide' ? `
+              <div class="space-y-1.5">
+                <div class="ui-section-label">${ui('Homeworld / Resident Factions', '本土 / 驻守阵营')}</div>
+                ${brk.homeFactions.length ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${brk.homeFactions.map(h => `
+                      <button type="button" data-planet-faction="${escapeHtml(h.name)}" class="map-home-pill hover:border-[var(--primary)] cursor-pointer transition-colors">
+                        <span>${escapeHtml(tFaction(h.name))}</span>
+                        <span class="font-mono tabular-nums opacity-75">${h.count}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(tLoc(loc, 'homeOf'))}</div>`}
+              </div>
+
+              <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="ui-section-label" style="color: var(--warning);">${ui('Other Factions Appearing (Visiting & Events)', '外来 / 参战阵营与书目事件')}</div>
+                  <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">${brk.visitingSpecific.length}</span>
                 </div>
-              ` : `<div class="text-xs text-[var(--muted-foreground)]">${ui('No faction entries linked.', '暂无关联阵营。')}</div>`}
-            </div>
+                ${brk.visitingSpecific.length ? `
+                  <div class="space-y-2">
+                    ${brk.visitingSpecific.map(v => `
+                      <div class="map-visiting-faction-block">
+                        <div class="flex items-center justify-between gap-2">
+                          <button type="button" data-planet-faction="${escapeHtml(v.name)}" class="map-visitor-pill hover:border-[var(--primary)] cursor-pointer transition-colors">
+                            <span>${escapeHtml(tFaction(v.name))}</span>
+                            <span class="font-mono tabular-nums opacity-75">${v.count}</span>
+                          </button>
+                          <button type="button" data-planet-faction="${escapeHtml(v.name)}" class="text-[11px] text-[var(--link)] hover:underline cursor-pointer shrink-0">${ui('Filter', '筛选')}</button>
+                        </div>
+                        <div class="space-y-1">
+                          ${v.events.slice(0, 3).map(ev => {
+                            const evBook = BOOK_MAP[ev.bookId];
+                            return `
+                              <button type="button" data-planet-book="${escapeHtml(ev.bookId)}" class="map-visiting-event-btn space-y-0.5">
+                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                  <span class="font-mono font-semibold text-[var(--link)] truncate">${escapeHtml(ev.date || tEra(ERA_MAP[ev.era]).short)}</span>
+                                  <span class="text-[var(--muted-foreground)] shrink-0">${escapeHtml(tEra(ERA_MAP[ev.era]).short)}</span>
+                                </div>
+                                <div class="text-xs font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(evBook ? tBookField(evBook, 'keyEvent') : ev.event)}</div>
+                                <div class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(evBook ? tBookTitle(evBook) : ev.title)}</div>
+                              </button>
+                            `;
+                          }).join('')}
+                          ${v.events.length > 3 ? `<div class="text-[11px] text-[var(--muted-foreground)] px-1">+${v.events.length - 3} ${ui('more', '部')}</div>` : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : `<div class="text-xs text-[var(--muted-foreground)]">${ui('No non-homeworld faction appearances in this era.', '本纪元暂无外来阵营登场记录。')}</div>`}
+              </div>
+            ` : `
+              <div class="space-y-2">
+                <div class="ui-section-label">${ui('Factions Present (click to filter)', '活跃阵营（点击即可按此阵营搜索）')}</div>
+                ${factions.length ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${factions.map(f => `
+                      <button type="button" data-planet-faction="${escapeHtml(f.name)}"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
+                        <span>${escapeHtml(tFaction(f.name))}</span>
+                        <span class="font-mono tabular-nums text-[var(--muted-foreground)]">${f.count}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : `<div class="text-xs text-[var(--muted-foreground)]">${ui('No faction entries linked.', '暂无关联阵营。')}</div>`}
+              </div>
+            `}
 
             <div class="space-y-2 pt-3 border-t border-[var(--card-border)]">
               <div class="ui-section-label">${ui('Notable Events Timeline', '重要历史事件时间轴')}</div>
@@ -11736,7 +13309,11 @@
               <span class="text-[var(--muted-foreground)]">·</span>
               <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)]">${escapeHtml(tLoc(loc, 'side'))}</span>
             </div>
-            <h2 class="text-lg font-bold text-[var(--foreground)] leading-snug">${escapeHtml(tLoc(loc, 'name'))}</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg font-bold text-[var(--foreground)] leading-snug">${escapeHtml(tLoc(loc, 'name'))}</h2>
+              ${renderWorldStateBadgeHtml(loc, state.mapTimelineEra)}
+            </div>
+            ${(() => { const dvs = getPlanetVisualState(loc, state.mapTimelineEra); return !dvs.isDefault && dvs.note ? `<div class="text-xs text-[var(--foreground)] bg-[var(--content)] rounded-lg px-2.5 py-1.5 border border-[var(--card-border)]">${escapeHtml(dvs.note)}</div>` : ''; })()}
             <div class="text-xs text-[var(--muted-foreground)]">${ui('Home of:', '主阵营 / 势力：')} <span class="font-semibold text-[var(--foreground)]">${escapeHtml(tLoc(loc, 'homeOf'))}</span></div>
             ${topTrack ? `<div class="text-xs text-[var(--muted-foreground)]">${ui('Primary presence:', '主要相关阵营线：')} <span class="font-semibold text-[var(--foreground)]">${escapeHtml(tTrack(topTrack).name)}</span></div>` : ''}
           </div>
@@ -11770,8 +13347,12 @@
       }
       const era = ERA_MAP[b.era];
       const track = TRACK_MAP[b.track];
-      const prevEdges = ADJ_IN[b.id] || [];
-      const nextEdges = ADJ_OUT[b.id] || [];
+      const prevSplit = getCrossEraEdgesForBook(b.id, 'in');
+      const nextSplit = getCrossEraEdgesForBook(b.id, 'out');
+      const prevEdges = prevSplit.visible;
+      const nextEdges = nextSplit.visible;
+      const hiddenPrevEdges = prevSplit.hidden;
+      const hiddenNextEdges = nextSplit.hidden;
 
       const lEra = tEra(era);
       const lTrack = tTrack(track);
@@ -11892,8 +13473,10 @@
       ].filter(Boolean).join('');
 
       const loreImpactText = (typeof b.loreImpact === 'string' && b.loreImpact.trim()) ? b.loreImpact.trim() : '';
-      const prevHtml = renderConnList(prevEdges, 'from', '←');
-      const nextHtml = renderConnList(nextEdges, 'to', '→');
+      const prevCrossPill = renderCrossEraLinkPillsHtml(hiddenPrevEdges, 'in');
+      const nextCrossPill = renderCrossEraLinkPillsHtml(hiddenNextEdges, 'out');
+      const prevHtml = [renderConnList(prevEdges, 'from', '←'), prevCrossPill ? `<div class="pt-1">${prevCrossPill}</div>` : ''].filter(Boolean).join('');
+      const nextHtml = [renderConnList(nextEdges, 'to', '→'), nextCrossPill ? `<div class="pt-1">${nextCrossPill}</div>` : ''].filter(Boolean).join('');
       const omniList = (BOOK_TO_OMNIS[b.id] && BOOK_TO_OMNIS[b.id].length) ? BOOK_TO_OMNIS[b.id] : [];
       const hasLegacyWhy = Boolean(b.loreSignificance && String(b.loreSignificance).trim());
       const hasKeyEvent = Boolean(b.keyEvent && String(b.keyEvent).trim());
@@ -12411,6 +13994,12 @@
         renderInspector();
         if (state.activeTab === 'start') renderStartHome();
       });
+      rootEl.querySelectorAll('[data-cross-era-jump-book]').forEach(btn => {
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          jumpToCrossEraBook(btn.getAttribute('data-cross-era-jump-book'), btn.getAttribute('data-cross-era-jump-scope'));
+        });
+      });
       rootEl.querySelectorAll('.inspector-jump-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.jumpBook;
@@ -12554,6 +14143,14 @@
         });
       });
 
+      rootEl.querySelectorAll('[data-drawer-vscope]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mapVisitingScope = btn.getAttribute('data-drawer-vscope') === 'all' ? 'all' : 'timeline';
+          lastDrawerKey = null;
+          renderInspector();
+          renderGalaxyMap();
+        });
+      });
       rootEl.querySelectorAll('.planet-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.planetDrawerTab = btn.dataset.planetTab;
@@ -13056,7 +14653,7 @@
               </button>
               <span class="path-conf-badge ${conf.cls} shrink-0">${escapeHtml(conf.label)}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}</div>
+            <div class="flex flex-wrap items-center gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}${is30kPrequelBook(b) ? `<span class="era-badge era-badge--30k">${ui('30K Prequel', '30K 前传')}</span>` : ''}</div>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(safeText)}</p>
             ${spoilerText ? (isRev
               ? `<p class="text-xs text-[var(--foreground)] leading-relaxed px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--card-border)]">${escapeHtml(spoilerText)}</p>`
@@ -13151,7 +14748,7 @@
             <div class="path-slicer-row" style="border-color: var(--link);">
               <div class="text-xs sm:text-sm font-bold text-[var(--foreground)]">${escapeHtml(tBookTitle(target))}</div>
               <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${escapeHtml(target.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(target.pubYear))}</span></div>
-              <div class="flex flex-wrap items-center gap-1 mt-1.5">${renderLoreRoleBadgesHtml(target, { compact: true, max: 2, micro: true })}</div>
+              <div class="flex flex-wrap items-center gap-1 mt-1.5">${renderLoreRoleBadgesHtml(target, { compact: true, max: 2, micro: true })}${is30kPrequelBook(target) ? `<span class="era-badge era-badge--30k">${ui('30K Prequel', '30K 前传')}</span>` : ''}</div>
             </div>
           </div>
         </div>
@@ -13180,7 +14777,7 @@
             : (isFaction
               ? `faction:${state.selectedFactionGuideId}:${state.activeFactionGuideId === state.selectedFactionGuideId ? 'filt' : 'idle'}:${state.factionShowAllBooks ? 'all' : 'cap'}:${state.lang}`
               : (isPlanet
-                ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.search}:${state.track}:${state.lang}`
+                ? `planet:${state.selectedMapLocId}:${state.planetDrawerTab}:${state.mapShowAllBooks ? 'all' : 'filt'}:${state.mapTimelineEra}:${state.mapTimelineMode}:${state.mapVisitingScope}:${state.search}:${state.track}:${state.lang}`
                 : 'empty:' + state.lang))));
 
       if (titleEl) {
@@ -13683,7 +15280,7 @@
         if (nextTab === 'start') {
           syncStartUrl(false);
         } else {
-          pushAppUrl({ tab: nextTab, scope: (state.scopeMode !== 'core' && (nextTab === 'graph' || nextTab === 'table')) ? state.scopeMode : undefined });
+          pushAppUrl({ tab: nextTab, eraScope: (nextTab === 'graph' || nextTab === 'table' || nextTab === 'primer') ? state.eraScope : '40k', scope: (state.scopeMode !== 'core' && (nextTab === 'graph' || nextTab === 'table')) ? state.scopeMode : undefined });
         }
       }
       syncScopeBar();
@@ -13708,8 +15305,9 @@
 
     function updateStats() {
       const filtered = getFilteredBooks();
+      const eraPool = getEraScopePoolBooks();
       const sbEl = document.getElementById('stat-books');
-      if (sbEl) sbEl.textContent = `${filtered.length} / ${BOOKS.length}`;
+      if (sbEl) sbEl.textContent = `${filtered.length} / ${eraPool.length}`;
 
       const authors = new Set();
       filtered.forEach(b => parseBookAuthorBuckets(b.author).forEach(n => { if (n !== VARIOUS_AUTHORS_BUCKET) authors.add(n); }));
@@ -13717,10 +15315,12 @@
       if (saEl) saEl.textContent = String(authors.size);
       const seEl = document.getElementById('stat-entries');
       if (seEl) seEl.textContent = String(filtered.filter(b => b.entryPoint).length);
+      const eraEdgeCount = EDGES.filter(e => bookMatchesEraScope(BOOK_MAP[e.from], state.eraScope, true) && bookMatchesEraScope(BOOK_MAP[e.to], state.eraScope, true)).length;
       const statLinksEl = document.getElementById('stat-links');
-      if (statLinksEl) statLinksEl.textContent = String(EDGES.length);
+      if (statLinksEl) statLinksEl.textContent = String(eraEdgeCount);
+      const eraOmniCount = OMNIBUSES.filter(o => o.bookIds.some(bid => BOOK_MAP[bid] && bookMatchesEraScope(BOOK_MAP[bid], state.eraScope, true))).length;
       const omniBadge = document.getElementById('omni-count-badge');
-      if (omniBadge) omniBadge.textContent = String(OMNIBUSES.length);
+      if (omniBadge) omniBadge.textContent = String(eraOmniCount);
 
       // Search clear button & Entry toggle visual state
       const rawQuery = state.search.trim();
@@ -13731,7 +15331,7 @@
 
       // Highlight reset button only when filters or focus are active
       const allFormatsSelected = !state.formats || state.formats.size === ALL_FORMATS.length;
-      const hasAnyFilter = Boolean(state.scopeMode !== 'core' || rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
+      const hasAnyFilter = Boolean(state.eraScope !== '40k' || state.subEra30k !== 'all' || state.scopeMode !== 'core' || rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.classList.toggle('is-active', hasAnyFilter);
@@ -13820,6 +15420,7 @@
       if (!container) return;
       const q = normalizeSearchText(state.search);
       const baseFiltered = BOOKS.filter(b => {
+        if (!bookMatchesEraScope(b)) return false;
         if (!bookMatchesScope(b)) return false;
         if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
@@ -13884,6 +15485,7 @@
       const allActive = state.track === 'all';
       const q = normalizeSearchText(state.search);
       const baseFiltered = BOOKS.filter(b => {
+        if (!bookMatchesEraScope(b)) return false;
         if (!bookMatchesScope(b)) return false;
         if (!bookMatchesActiveFaction(b)) return false;
         if (state.era !== 'all' && b.era !== state.era) return false;
@@ -13937,7 +15539,7 @@
       if (tab === 'start') renderStartHome();
       else if (tab === 'graph') renderGraph();
       else if (tab === 'table') renderTable();
-      else if (tab === 'primer') { renderPrimerStarters(); renderM42CoreSpineSection(); }
+      else if (tab === 'primer') { renderPrimerStarters(); renderReadingPaths(); }
       else if (tab === 'tiers') renderTierList();
       else if (tab === 'map') renderGalaxyMap();
       else if (tab === 'shifts') renderMajorShifts();
@@ -13961,12 +15563,7 @@
       renderStartHereBanner(true);
 
       const eraSelect = document.getElementById('era-select');
-      ERAS.forEach(e => {
-        const opt = document.createElement('option');
-        opt.value = e.id;
-        opt.textContent = `${e.short} — ${e.name}`;
-        eraSelect.appendChild(opt);
-      });
+      syncEraSelectOptions();
 
       // Populate vertical Track quick-jump bar (wrapping pills, zero horizontal scroll)
       const jumpOmniBtn = document.getElementById('jump-omni-btn');
@@ -14193,7 +15790,21 @@
         document.getElementById('filter-bar').classList.toggle('hidden');
       });
 
-      // 3-Tier Scope Toggle: Essential (29) | Main & Starters (127) | All Entries (353)
+      // Global Era Scope Switcher: 40K (M41-M42) | 30K Prequel Era | All Eras
+      // Uses getAttribute('data-era-scope') to avoid DOM dataset hyphen-digit edge cases.
+      document.querySelectorAll('.era-scope-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextEraScope = btn.getAttribute('data-era-scope');
+          if (!['40k', '30k', 'all'].includes(nextEraScope) || state.eraScope === nextEraScope) return;
+          setEraScope(nextEraScope);
+        });
+      });
+      const back30kBtn = document.getElementById('era-30k-back-btn');
+      if (back30kBtn) {
+        back30kBtn.addEventListener('click', () => setEraScope('40k'));
+      }
+
+      // 3-Tier Scope Toggle: Essential (29) | Main & Starters (140 in 40K / 177 total) | All Entries
       document.querySelectorAll('.scope-toggle-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const nextMode = btn.dataset.scopeChoice;
@@ -14204,6 +15815,7 @@
           pushAppUrl({
             tab: state.activeTab,
             era: state.era !== 'all' ? state.era : undefined,
+            eraScope: state.eraScope,
             faction: state.activeFactionGuideId || undefined,
             scope: state.scopeMode !== 'core' ? state.scopeMode : undefined
           }, true);
@@ -14256,8 +15868,11 @@
         updateAllViews();
       });
       document.getElementById('reset-filters-btn').addEventListener('click', () => {
+        state.eraScope = '40k';
+        state.subEra30k = 'all';
         state.search = '';
         state.era = 'all';
+        syncEraSelectOptions();
         state.track = 'all';
         state.format = 'all';
         state.formats = new Set(ALL_FORMATS);
@@ -14401,6 +16016,12 @@
       }
 
       // Galaxy Map controls
+      document.querySelectorAll('[data-map-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetEra = btn.getAttribute('data-map-preset');
+          if (targetEra && ERA_MAP[targetEra]) setMapTimelineEra(targetEra);
+        });
+      });
       const mapTlAllBtn = document.getElementById('map-tl-all');
       if (mapTlAllBtn) {
         mapTlAllBtn.addEventListener('click', () => setMapTimelineEra('all'));

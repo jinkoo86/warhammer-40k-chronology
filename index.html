@@ -1811,26 +1811,56 @@
       --map-rift-glow: #dc2626;
     }
     @keyframes mapPulse {
-      0%, 100% { transform: scale(1); opacity: 0.78; }
-      50% { transform: scale(1.36); opacity: 0.16; }
+      0% { transform: scale(0.96); opacity: 0.92; }
+      65% { transform: scale(1.58); opacity: 0.16; }
+      100% { transform: scale(1.78); opacity: 0; }
+    }
+    @keyframes mapGlowBreathe {
+      0%, 100% { transform: scale(1); opacity: 0.34; }
+      50% { transform: scale(1.24); opacity: 0.62; }
+    }
+    @keyframes mapArcFlow {
+      to { stroke-dashoffset: -44; }
     }
     .map-node-group {
       cursor: pointer;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.22s ease;
     }
     .map-node-group.is-empty {
       opacity: 0.28;
     }
+    .map-node-group.is-dimmed {
+      opacity: 0.42;
+    }
+    .map-node-group.is-highlighted {
+      opacity: 1 !important;
+    }
     .map-node-group:hover .map-node-core {
       stroke-width: 3;
+    }
+    .map-node-glow-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapGlowBreathe 2.2s ease-in-out infinite;
+      pointer-events: none;
     }
     .map-node-pulse {
       transform-box: fill-box;
       transform-origin: center;
-      animation: mapPulse 2.1s ease-in-out infinite;
+      animation: mapPulse 2s ease-out infinite;
+      pointer-events: none;
+    }
+    .map-node-pulse--delayed {
+      animation-delay: 1s;
+    }
+    .map-multi-arc {
+      animation: mapArcFlow 1.6s linear infinite;
+      pointer-events: none;
     }
     @media (prefers-reduced-motion: reduce) {
-      .map-node-pulse { animation: none; opacity: 0.5; }
+      .map-node-pulse,
+      .map-node-glow-halo,
+      .map-multi-arc { animation: none; opacity: 0.55; }
     }
     .map-book-card {
       display: flex;
@@ -3838,6 +3868,330 @@
       border: 1px solid var(--card-border);
       border-left: 3px solid var(--primary);
     }
+    /* 30K / 40K Era Isolation UI */
+    /* Galaxy Map — Color-Coded Segmentum Regions & Filter Strip */
+    .map-seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .map-seg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: var(--content);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .map-seg-pill:hover {
+      border-color: var(--seg-color, var(--primary));
+    }
+    .map-seg-pill.is-active {
+      background: color-mix(in srgb, var(--seg-color, var(--primary)) 22%, var(--card));
+      border-color: var(--seg-color, var(--primary));
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--seg-color, var(--primary)) 32%, transparent);
+    }
+    .map-seg-wedge {
+      cursor: pointer;
+      transition: fill-opacity 0.24s ease, stroke-opacity 0.24s ease, opacity 0.24s ease;
+    }
+    .map-seg-label-pill {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .map-seg-label-pill:hover rect {
+      stroke-width: 1.8;
+    }
+    .map-seg-group-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--seg-color, var(--primary)) 11%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--seg-color, var(--primary)) 36%, transparent);
+      border-left: 4px solid var(--seg-color, var(--primary));
+    }
+    @media (max-width: 639px) {
+      .map-seg-pill {
+        min-height: 36px;
+      }
+    }
+
+    /* Galaxy Map — Timeline-Reactive Shattered World Visual States */
+    @keyframes mapWarpSwirl {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.72; }
+      50% { transform: rotate(12deg) scale(1.08); opacity: 0.94; }
+    }
+    @keyframes mapRockDrift {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(2.5px, -2px); }
+    }
+    .map-state-layer {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .map-warp-tear-layer {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapWarpSwirl 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .map-rock-marker {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mapRockDrift 3.8s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .map-warp-tear-layer,
+      .map-rock-marker { animation: none; }
+    }
+    .map-world-state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      border: 1px solid transparent;
+    }
+    .map-world-state-badge--intact {
+      background: color-mix(in srgb, var(--chart-2) 16%, var(--content));
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--chart-2) 48%, transparent);
+    }
+    .map-world-state-badge--bombed {
+      background: color-mix(in srgb, var(--warning) 18%, var(--content));
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--warning) 55%, transparent);
+    }
+    .map-world-state-badge--shattered_asteroids {
+      background: color-mix(in srgb, var(--chart-2) 18%, var(--content));
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--chart-2) 60%, transparent);
+    }
+    .map-world-state-badge--shattered_asteroids.is-dead {
+      background: color-mix(in srgb, var(--muted-foreground) 18%, var(--content));
+      border-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+    }
+    .map-world-state-badge--warp_swallowed {
+      background: color-mix(in srgb, var(--chart-6) 24%, var(--content));
+      color: var(--foreground);
+      border-color: color-mix(in srgb, var(--chart-4) 65%, transparent);
+    }
+    .map-loctype-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: color-mix(in srgb, var(--chart-6) 14%, var(--card));
+      color: var(--muted-foreground);
+      border: 1px solid var(--card-border);
+    }
+    .map-shift-jump-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .map-shift-jump-btn:hover {
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+    .map-shift-jump-btn.is-active {
+      background: color-mix(in srgb, var(--primary) 18%, var(--card));
+      border-color: var(--primary);
+      color: var(--foreground);
+    }
+
+    /* Galaxy Map — Visiting Factions & Events Tab */
+    .map-visiting-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 12px;
+    }
+    .map-visiting-card {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .map-visiting-faction-block {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .map-visiting-event-btn {
+      width: 100%;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .map-visiting-event-btn:hover {
+      border-color: var(--primary);
+      background: var(--content);
+    }
+    .map-home-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--card);
+      color: var(--muted-foreground);
+      border: 1px dashed var(--border);
+    }
+    .map-visitor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--primary) 16%, var(--content));
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+    }
+    .map-visitor-pill--umbrella {
+      background: var(--content);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+      font-weight: 600;
+    }
+    .era-scope-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .era-scope-group .era-scope-btn.is-active[data-era-scope="30k"] {
+      background: color-mix(in srgb, var(--warning) 22%, var(--card));
+      color: var(--foreground);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 65%, transparent);
+    }
+    .era-30k-banner {
+      background: color-mix(in srgb, var(--warning) 10%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--warning) 58%, transparent);
+      border-left: 4px solid var(--warning);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .era-30k-subpill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+      background: var(--card);
+      color: var(--foreground);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .era-30k-subpill:hover {
+      border-color: var(--warning);
+    }
+    .era-30k-subpill.is-active {
+      background: color-mix(in srgb, var(--warning) 26%, var(--card));
+      border-color: var(--warning);
+      color: var(--foreground);
+    }
+    .cross-era-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      background: color-mix(in srgb, var(--warning) 14%, var(--content));
+      color: var(--foreground);
+      border: 1px dashed color-mix(in srgb, var(--warning) 65%, transparent);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .cross-era-pill:hover {
+      background: color-mix(in srgb, var(--warning) 24%, var(--content));
+      border-color: var(--warning);
+    }
+    .subera-group-row td {
+      background: color-mix(in srgb, var(--warning) 11%, var(--content));
+      border-top: 1px solid color-mix(in srgb, var(--warning) 45%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+      padding: 7px 14px;
+    }
+    .era-bridge-callout {
+      background: color-mix(in srgb, var(--warning) 8%, var(--content));
+      border: 1px solid color-mix(in srgb, var(--warning) 42%, transparent);
+      border-left: 4px solid var(--warning);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .primer-era-bar {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .subera-overview-card {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-top: 3px solid var(--warning);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    @media (max-width: 639px) {
+      .era-scope-btn,
+      .era-30k-subpill,
+      .cross-era-pill {
+        min-height: 40px;
+      }
+      .era-scope-group {
+        max-width: 100%;
+        flex-wrap: wrap;
+      }
+    }
     .skip-link {
       position: fixed;
       top: 8px;
@@ -3914,7 +4268,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="./assets/styles.css?v=937f515a" />
+  <link rel="stylesheet" href="./assets/styles.css?v=e36d03e6" />
 <style>
 :root {
   --background: #0f1115;
@@ -4038,6 +4392,23 @@
       <!-- Always-visible 3-Tier Scope Bar + Slim 4-Badge Legend (shared across Chronology Graph & Data Table) -->
       <div id="lore-scope-bar" class="px-3.5 sm:px-4 py-2 border-t border-[var(--card-border)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2" style="background: color-mix(in srgb, var(--content) 86%, transparent);">
         <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
+          <div id="era-scope-toggle-group" class="ui-seg-group era-scope-group shrink-0" role="group" aria-label="Timeline era scope">
+            <button type="button" id="era-scope-40k-btn" data-era-scope="40k" class="era-scope-btn ui-seg-btn is-active" aria-pressed="true" title="Default view: Warhammer 40,000 (M41–M42) without 30K prequel backlog">
+              <span class="sm:hidden">40K</span>
+              <span class="hidden sm:inline">40K (M41–M42)</span>
+              <span id="era-scope-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">399</span>
+            </button>
+            <button type="button" id="era-scope-30k-btn" data-era-scope="30k" class="era-scope-btn ui-seg-btn" aria-pressed="false" title="Isolate M30–M31 Great Crusade, Horus Heresy, Siege of Terra, and The Scouring">
+              <span class="sm:hidden">30K</span>
+              <span class="hidden sm:inline">30K Prequel Era</span>
+              <span id="era-scope-30k-count" class="font-mono tabular-nums text-[11px] opacity-85">76</span>
+            </button>
+            <button type="button" id="era-scope-all-btn" data-era-scope="all" class="era-scope-btn ui-seg-btn" aria-pressed="false" title="Show both 40K and 30K prequel eras together">
+              <span class="sm:hidden">All</span>
+              <span class="hidden sm:inline">All Eras</span>
+              <span id="era-scope-all-count" class="font-mono tabular-nums text-[11px] opacity-85">475</span>
+            </button>
+          </div>
           <div id="core-spine-toggle-group" class="ui-seg-group shrink-0" role="group" aria-label="Catalog reading scope">
             <button type="button" id="scope-essential-btn" data-scope-choice="essential" class="scope-toggle-btn ui-seg-btn" aria-pressed="false" title="Ultra-focused 29-book highway from M30 Heresy to M42 Lion">
               <span>Essential</span>
@@ -4165,6 +4536,20 @@
           Clear faction
         </button>
       </div>
+    </div>
+
+    <!-- 30K Prequel Era Active Banner (shown in Graph, Table & Guide when eraScope === '30k') -->
+    <div id="era-30k-banner" class="hidden era-30k-banner space-y-2.5" role="region" aria-label="30K Prequel Era notice and sub-era filters">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: var(--warning);" aria-hidden="true"></span>
+          <span id="era-30k-banner-text" class="font-semibold text-[var(--foreground)]">Viewing 30K Prequel Era (M30–M31) — Mythic History</span>
+        </div>
+        <button type="button" id="era-30k-back-btn" class="ui-btn-secondary text-xs shrink-0">
+          ← Back to M41–M42
+        </button>
+      </div>
+      <div id="era-30k-subera-bar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter 30K sub-eras"></div>
     </div>
 
     <!-- Main Workspace: Reflows cleanly on desktop when right Liquid Glass panel opens -->
@@ -4365,6 +4750,29 @@
 
       <!-- TAB 3: UNIVERSE PRIMER & READING PATHS -->
       <section id="view-primer" role="tabpanel" aria-labelledby="tab-btn-primer" class="hidden space-y-6">
+        <div id="primer-era-switcher" class="primer-era-bar flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span id="primer-era-label" class="text-xs font-semibold text-[var(--muted-foreground)]">Timeline Era:</span>
+            <div class="ui-seg-group era-scope-group shrink-0" role="group" aria-label="Guide timeline era scope">
+              <button type="button" id="primer-era-40k-btn" data-era-scope="40k" class="era-scope-btn ui-seg-btn is-active" aria-pressed="true">
+                <span class="sm:hidden">40K</span>
+                <span class="hidden sm:inline">40K (M41–M42)</span>
+                <span id="primer-era-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">399</span>
+              </button>
+              <button type="button" id="primer-era-30k-btn" data-era-scope="30k" class="era-scope-btn ui-seg-btn" aria-pressed="false">
+                <span class="sm:hidden">30K</span>
+                <span class="hidden sm:inline">30K Prequel Era</span>
+                <span id="primer-era-30k-count" class="font-mono tabular-nums text-[11px] opacity-85">76</span>
+              </button>
+              <button type="button" id="primer-era-all-btn" data-era-scope="all" class="era-scope-btn ui-seg-btn" aria-pressed="false">
+                <span class="sm:hidden">All</span>
+                <span class="hidden sm:inline">All Eras</span>
+                <span id="primer-era-all-count" class="font-mono tabular-nums text-[11px] opacity-85">475</span>
+              </button>
+            </div>
+          </div>
+          <span id="primer-era-hint" class="text-xs text-[var(--muted-foreground)]">40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy &amp; Scouring lore.</span>
+        </div>
         <!-- Three Turning Points -->
         <div id="primer-turning-points" class="ui-panel p-6 space-y-6">
           <div class="space-y-2 prose-measure">
@@ -4519,7 +4927,8 @@
             <div class="space-y-1.5 prose-measure">
               <div class="flex flex-wrap items-center gap-2">
                 <h2 class="text-lg font-bold text-[var(--foreground)]">The Galaxy of Warhammer 40,000</h2>
-                <span id="map-count-badge" aria-live="polite" aria-atomic="true" class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]">296 / 296 mapped</span>
+                <span id="map-count-badge" aria-live="polite" aria-atomic="true" class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]">74 / 475 in Early M42</span>
+                <span id="map-active-highlight-pill" aria-live="polite" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold text-[var(--foreground)] border" style="background: color-mix(in srgb, var(--warning) 16%, var(--content)); border-color: color-mix(in srgb, var(--warning) 55%, transparent);"></span>
               </div>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                 Every book in the catalog placed on its canonical world, warzone, or Segmentum. Scrub the dedicated M30 → M42+ timeline below to watch wars shift across the galaxy independently from your Graph/Table filters, or click any world to browse its books, factions, and events.
@@ -4553,7 +4962,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <span class="ui-section-label">Map Timeline · M30 → M42+</span>
-                <span id="map-timeline-era-pill" aria-live="polite" aria-atomic="true" class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums bg-[var(--card)] text-[var(--foreground)]">All Eras</span>
+                <span id="map-timeline-era-pill" aria-live="polite" aria-atomic="true" class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold tabular-nums bg-[var(--card)] text-[var(--foreground)]">Early M42</span>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto min-w-0 max-w-full">
                 <div class="ui-seg-group min-w-0 max-w-full" role="group" aria-label="Map timeline display mode">
@@ -4565,7 +4974,12 @@
                   <button type="button" id="map-tl-play" class="ui-seg-btn px-2.5 font-semibold" aria-pressed="false" title="Play through M30 to M42+">Play</button>
                   <button type="button" id="map-tl-next" class="ui-seg-btn px-2.5" aria-label="Next era" title="Next era">›</button>
                 </div>
-                <button type="button" id="map-tl-all" class="ui-btn-ghost is-active px-2.5" aria-pressed="true">All Eras</button>
+                <div class="ui-seg-group min-w-0 max-w-full" role="group" aria-label="Quick timeline shift presets">
+                  <button type="button" data-map-preset="era2" class="map-shift-jump-btn ui-seg-btn px-2" title="Jump to Horus Heresy (30K)">30K</button>
+                  <button type="button" data-map-preset="era4" class="map-shift-jump-btn ui-seg-btn px-2" title="Jump before the Great Rift (Cadia intact)">Before Rift</button>
+                  <button type="button" data-map-preset="era6" class="map-shift-jump-btn ui-seg-btn px-2 is-active" title="Jump after the Great Rift (Cadia shattered)">After Rift</button>
+                </div>
+                <button type="button" id="map-tl-all" class="ui-btn-ghost px-2.5" aria-pressed="false">All Eras</button>
               </div>
             </div>
 
@@ -4578,12 +4992,14 @@
 
             <div class="flex items-center gap-2.5">
               <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)] shrink-0">All · M30</span>
-              <input type="range" id="map-timeline-slider" class="map-timeline-slider" min="0" max="7" step="1" value="0" aria-label="Scrub Galaxy Map timeline from M30 to M42+" />
+              <input type="range" id="map-timeline-slider" class="map-timeline-slider" min="0" max="7" step="1" value="6" aria-label="Scrub Galaxy Map timeline from M30 to M42+" />
               <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)] shrink-0">M42+</span>
             </div>
 
             <div id="map-timeline-caption" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></div>
           </div>
+
+          <div id="map-segmentum-bar" class="map-seg-bar" role="group" aria-label="Filter Galaxy Map by Segmentum"></div>
 
           <div class="galaxy-stage">
             <svg id="galaxy-map-svg" viewBox="0 0 1200 760" class="w-full h-auto block select-none" role="img" aria-label="Interactive Warhammer 40,000 Galaxy Map showing book locations"></svg>
@@ -4694,14 +5110,16 @@
     <div id="map-tt-seg" class="text-xs font-semibold"></div>
     <div id="map-tt-name" class="text-xs font-bold text-[var(--foreground)] leading-snug mt-0.5"></div>
     <div id="map-tt-home" class="text-xs font-semibold text-[var(--foreground)] mt-0.5"></div>
+    <div id="map-tt-state" class="hidden mt-1"></div>
+    <div id="map-tt-visiting" class="hidden text-xs font-medium mt-0.5" style="color: var(--warning);"></div>
     <div id="map-tt-desc" class="text-xs text-[var(--muted-foreground)] leading-snug mt-0.5"></div>
     <div id="map-tt-count" class="text-xs font-mono font-bold mt-1" style="color: var(--link);"></div>
   </div>
 
   <script>window.W40K_ZH_URL = './assets/data/i18n-zh.json?v=ee7582e1';</script>
-  <script src="./assets/data/catalog.js?v=ba55105b"></script>
+  <script src="./assets/data/catalog.js?v=87b42ba7"></script>
   <script src="./assets/js/prerequisiteSlicer.js?v=4162e457"></script>
   <script src="./assets/data/majorShifts.js?v=8f0bed9f"></script>
-  <script src="./assets/js/app.js?v=a4ecb5ed"></script>
+  <script src="./assets/js/app.js?v=ba6fb93a"></script>
 </body>
 </html>
