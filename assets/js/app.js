@@ -1325,6 +1325,7 @@
       rankedSort: 'rank', // 'rank' | 'newest' | 'chrono'
       iaGuideOpen: false,
       tierRealm: 'all',
+      tier40kEras: new Set(['era3', 'era4', 'era5', 'era6', 'era7']),
       tierGwFilter: 'all',
       tierType: 'all',
       tierTrack: 'all',
@@ -3276,6 +3277,18 @@
 
       if (tab === 'tiers') {
         state.tierMode = modeParam === 'ranked' ? 'ranked' : 'tiers';
+        const realmParam = (sp.get('realm') || '').toLowerCase();
+        state.tierRealm = (realmParam === '40k' || realmParam === 'hh') ? realmParam : 'all';
+        const erasParam = (sp.get('eras') || '').trim().toLowerCase();
+        if (erasParam === 'none') {
+          state.tier40kEras = new Set();
+        } else if (erasParam) {
+          const validSet = new Set(['era3', 'era4', 'era5', 'era6', 'era7']);
+          const picked = erasParam.split(',').map(s => s.trim()).filter(id => validSet.has(id));
+          state.tier40kEras = picked.length ? new Set(picked) : new Set(['era3', 'era4', 'era5', 'era6', 'era7']);
+        } else {
+          state.tier40kEras = new Set(['era3', 'era4', 'era5', 'era6', 'era7']);
+        }
       }
 
       if (tab === 'shifts') {
@@ -9927,11 +9940,88 @@
 
     const IA_SPOTLIGHT_BOOK_IDS = ['xenos', 'malleus', 'hereticus', 'infinite-and-divine', 'assassinorum-kingmaker'];
 
+    const TIER_40K_ERAS = [
+      { id: 'era3', label: 'M31–M32', zhLabel: 'M31–M32', sub: 'Scouring & Beast', zhSub: '大清洗与野兽战争' },
+      { id: 'era4', label: 'Mid M41', zhLabel: 'M41 中期', sub: 'Age of Imperium', zhSub: '帝国时代' },
+      { id: 'era5', label: 'Late M41', zhLabel: 'M41 晚期', sub: 'Time of Ending', zhSub: '终末时代' },
+      { id: 'era6', label: 'Early M42', zhLabel: 'M42 早期', sub: 'Era Indomitus', zhSub: '不屈纪元' },
+      { id: 'era7', label: 'M42+', zhLabel: 'M42+', sub: 'Dark Imperium', zhSub: '黑暗帝国' }
+    ];
+    const TIER_40K_ERA_IDS = TIER_40K_ERAS.map(e => e.id);
+
+    function getTierEntryEra(entry) {
+      const obj = entry.kind === 'book' ? BOOK_MAP[entry.id] : OMNI_MAP[entry.id];
+      return obj ? obj.era : 'era5';
+    }
+
+    function formatSelected40kEraTag() {
+      const sel = TIER_40K_ERAS.filter(e => state.tier40kEras.has(e.id));
+      if (sel.length === TIER_40K_ERAS.length) return ui('M31–M42+ · All 5 Eras', 'M31–M42+ · 全部 5 纪元');
+      if (sel.length === 0) return ui('0 Eras Selected', '未选择纪元');
+      if (sel.length <= 3) return sel.map(e => (isZh() ? e.zhLabel : e.label)).join(' · ');
+      return isZh() ? `已选 ${sel.length} / ${TIER_40K_ERAS.length} 纪元` : `${sel.length} of ${TIER_40K_ERAS.length} Eras`;
+    }
+
+    function render40kEraToggleBarHtml(eraCounts, barId) {
+      const selCount = state.tier40kEras.size;
+      const allOn = selCount === TIER_40K_ERAS.length;
+      const m42Only = selCount === 2 && state.tier40kEras.has('era6') && state.tier40kEras.has('era7');
+      return `
+        <div id="${barId || 'tier-40k-era-bar'}" class="tier-era-bar" role="group" aria-label="${ui('Select or deselect Warhammer 40,000 eras', '勾选或取消勾选战锤 40,000 各纪元')}">
+          <span class="text-[11px] font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('40K Eras:', '40K 纪元：')}</span>
+          ${TIER_40K_ERAS.map(er => {
+            const on = state.tier40kEras.has(er.id);
+            const cnt = eraCounts[er.id] || 0;
+            return `
+              <button type="button" data-tier-40k-era="${er.id}" aria-pressed="${on}" class="tier-era-toggle-pill ${on ? 'is-on' : 'is-off'}" title="${escapeHtml(isZh() ? er.zhSub : er.sub)}">
+                <span aria-hidden="true" class="text-[11px] font-bold">${on ? '✓' : '○'}</span>
+                <span>${escapeHtml(isZh() ? er.zhLabel : er.label)}</span>
+                <span class="font-mono text-[10.5px] tabular-nums opacity-80">${cnt}</span>
+              </button>
+            `;
+          }).join('')}
+          <span class="mx-0.5 text-[var(--card-border)]" aria-hidden="true">|</span>
+          <button type="button" data-tier-40k-era-action="all" aria-pressed="${allOn}" class="tier-era-action-btn ${allOn ? 'is-active' : ''}">${ui('All', '全选')}</button>
+          <button type="button" data-tier-40k-era-action="m42" aria-pressed="${m42Only}" class="tier-era-action-btn ${m42Only ? 'is-active' : ''}">${ui('M42 Only', '仅 M42')}</button>
+          <button type="button" data-tier-40k-era-action="clear" aria-pressed="${selCount === 0}" class="tier-era-action-btn">${ui('Clear', '清空')}</button>
+        </div>
+      `;
+    }
+
+    function bind40kEraToggleEvents(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('[data-tier-40k-era]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-tier-40k-era');
+          if (!id) return;
+          if (state.tier40kEras.has(id)) state.tier40kEras.delete(id);
+          else state.tier40kEras.add(id);
+          syncTiersUrl(true);
+          renderTierList();
+        });
+      });
+      rootEl.querySelectorAll('[data-tier-40k-era-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.getAttribute('data-tier-40k-era-action');
+          if (act === 'all') state.tier40kEras = new Set(TIER_40K_ERA_IDS);
+          else if (act === 'm42') state.tier40kEras = new Set(['era6', 'era7']);
+          else if (act === 'clear') state.tier40kEras = new Set();
+          syncTiersUrl(true);
+          renderTierList();
+        });
+      });
+    }
+
     function syncTiersUrl(replace) {
       try {
         const sp = new URLSearchParams();
         sp.set('view', 'tiers');
         if (state.tierMode === 'ranked') sp.set('mode', 'ranked');
+        if (state.tierRealm && state.tierRealm !== 'all') sp.set('realm', state.tierRealm);
+        if (state.tier40kEras && state.tier40kEras.size < TIER_40K_ERA_IDS.length) {
+          const ordered = TIER_40K_ERA_IDS.filter(id => state.tier40kEras.has(id));
+          sp.set('eras', ordered.length ? ordered.join(',') : 'none');
+        }
         const nextUrl = '?' + sp.toString() + '#tiers';
         if (replace) history.replaceState(null, '', nextUrl);
         else history.pushState(null, '', nextUrl);
@@ -10223,20 +10313,28 @@
       const afterGw = (state.tierGwFilter && state.tierGwFilter !== 'all')
         ? preGw.filter(r => getBookGwStatus(r.book) === state.tierGwFilter)
         : preGw;
-      const cnt40k = afterGw.filter(r => r.realm === '40k').length;
-      const cntHh = afterGw.filter(r => r.realm === 'hh').length;
+      const ranked40kAll = afterGw.filter(r => r.realm === '40k');
+      const ranked40kEraCounts = {};
+      TIER_40K_ERA_IDS.forEach(id => { ranked40kEraCounts[id] = 0; });
+      ranked40kAll.forEach(r => { if (ranked40kEraCounts[r.book.era] !== undefined) ranked40kEraCounts[r.book.era]++; });
+      const ranked40kFiltered = ranked40kAll.filter(r => state.tier40kEras.has(r.book.era));
+      const rankedHh = afterGw.filter(r => r.realm === 'hh');
+      const cnt40k = ranked40kFiltered.length;
+      const cnt40kTotal = ranked40kAll.length;
+      const cntHh = rankedHh.length;
+      const rankedAfterEra = afterGw.filter(r => r.realm !== '40k' || state.tier40kEras.has(r.book.era));
 
       if (realmPillsEl) {
         realmPillsEl.innerHTML = `
           <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Setting:', '时代背景：')}</span>
           <button type="button" data-tier-realm="all" aria-pressed="${state.tierRealm === 'all'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
             <span>${ui('Both Settings', '全部时代')}</span>
-            <span class="font-mono tabular-nums opacity-80">${afterGw.length}</span>
+            <span class="font-mono tabular-nums opacity-80">${rankedAfterEra.length}</span>
           </button>
           <button type="button" data-tier-realm="40k" aria-pressed="${state.tierRealm === '40k'}" class="tier-realm-btn filter-pill ${state.tierRealm === '40k' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
             <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === '40k' ? 'var(--primary-foreground)' : 'var(--primary)'};"></span>
             <span>${ui('Warhammer 40,000', '战锤 40,000')}</span>
-            <span class="font-mono tabular-nums opacity-80">${cnt40k}</span>
+            <span class="font-mono tabular-nums opacity-80">${cnt40k < cnt40kTotal ? `${cnt40k}/${cnt40kTotal}` : cnt40k}</span>
           </button>
           <button type="button" data-tier-realm="hh" aria-pressed="${state.tierRealm === 'hh'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'hh' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
             <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === 'hh' ? 'var(--primary-foreground)' : 'var(--warning)'};"></span>
@@ -10247,6 +10345,7 @@
         realmPillsEl.querySelectorAll('.tier-realm-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.tierRealm = btn.dataset.tierRealm;
+            syncTiersUrl(true);
             renderTierList();
           });
         });
@@ -10276,7 +10375,7 @@
         });
       }
 
-      const pool = state.tierRealm === 'all' ? afterGw : afterGw.filter(r => r.realm === state.tierRealm);
+      const pool = state.tierRealm === 'all' ? rankedAfterEra : rankedAfterEra.filter(r => r.realm === state.tierRealm);
       const cntAcclaimed = pool.filter(r => r.isAcclaimed).length;
       const cntStarter = pool.filter(r => r.isEntry).length;
       const cntIa = pool.filter(r => Boolean(r.book.illustratedAnnotated)).length;
@@ -10319,6 +10418,7 @@
             </div>
           </div>
 
+          ${(state.tierRealm === 'all' || state.tierRealm === '40k') ? render40kEraToggleBarHtml(ranked40kEraCounts, 'tier-ranked-40k-era-bar') : ''}
           <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-[var(--card-border)]">
             <div class="flex flex-wrap items-center gap-1.5">
               ${bandButtons.map(bb => `
@@ -10373,6 +10473,7 @@
           renderRankedRowsInto(tbodyEl, badgeEl, filterAndSort(), BOOKS.length);
         });
       }
+      bind40kEraToggleEvents(container);
       container.querySelectorAll('[data-ranked-band]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.rankedBand = btn.dataset.rankedBand;
@@ -10438,20 +10539,31 @@
       const baseEntries = (state.tierGwFilter && state.tierGwFilter !== 'all')
         ? preGwEntries.filter(e => getTierEntryGw(e) === state.tierGwFilter)
         : preGwEntries;
-      const count40k = baseEntries.filter(e => getTierEntryRealm(e) === '40k').length;
-      const countHh = baseEntries.filter(e => getTierEntryRealm(e) === 'hh').length;
+      const base40kAll = baseEntries.filter(e => getTierEntryRealm(e) === '40k');
+      const era40kCounts = {};
+      TIER_40K_ERA_IDS.forEach(id => { era40kCounts[id] = 0; });
+      base40kAll.forEach(e => {
+        const er = getTierEntryEra(e);
+        if (era40kCounts[er] !== undefined) era40kCounts[er]++;
+      });
+      const filtered40k = base40kAll.filter(e => state.tier40kEras.has(getTierEntryEra(e)));
+      const baseHh = baseEntries.filter(e => getTierEntryRealm(e) === 'hh');
+      const count40k = filtered40k.length;
+      const count40kTotal = base40kAll.length;
+      const countHh = baseHh.length;
+      const eraFilteredEntries = baseEntries.filter(e => getTierEntryRealm(e) !== '40k' || state.tier40kEras.has(getTierEntryEra(e)));
 
       if (realmPillsEl) {
         realmPillsEl.innerHTML = `
           <span class="text-xs font-semibold text-[var(--muted-foreground)] mr-0.5">${ui('Setting:', '时代背景：')}</span>
           <button type="button" data-tier-realm="all" aria-pressed="${state.tierRealm === 'all'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'all' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--muted-foreground)] font-medium hover:text-[var(--foreground)]'}">
             <span>${ui('Both Settings', '全部时代')}</span>
-            <span class="font-mono tabular-nums opacity-80">${baseEntries.length}</span>
+            <span class="font-mono tabular-nums opacity-80">${eraFilteredEntries.length}</span>
           </button>
           <button type="button" data-tier-realm="40k" aria-pressed="${state.tierRealm === '40k'}" class="tier-realm-btn filter-pill ${state.tierRealm === '40k' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
             <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === '40k' ? 'var(--primary-foreground)' : 'var(--primary)'};"></span>
             <span>${ui('Warhammer 40,000', '战锤 40,000')}</span>
-            <span class="font-mono tabular-nums opacity-80">${count40k}</span>
+            <span class="font-mono tabular-nums opacity-80">${count40k < count40kTotal ? `${count40k}/${count40kTotal}` : count40k}</span>
           </button>
           <button type="button" data-tier-realm="hh" aria-pressed="${state.tierRealm === 'hh'}" class="tier-realm-btn filter-pill ${state.tierRealm === 'hh' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'bg-[var(--content)] text-[var(--foreground)] font-medium hover:border-[var(--border)]'}">
             <span class="w-2 h-2 rounded-full shrink-0" style="background: ${state.tierRealm === 'hh' ? 'var(--primary-foreground)' : 'var(--warning)'};"></span>
@@ -10462,6 +10574,7 @@
         realmPillsEl.querySelectorAll('.tier-realm-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             state.tierRealm = btn.dataset.tierRealm;
+            syncTiersUrl(true);
             renderTierList();
           });
         });
@@ -10492,12 +10605,15 @@
       }
 
       const validEntries = state.tierRealm === 'all'
-        ? baseEntries
-        : baseEntries.filter(e => getTierEntryRealm(e) === state.tierRealm);
+        ? eraFilteredEntries
+        : eraFilteredEntries.filter(e => getTierEntryRealm(e) === state.tierRealm);
+      const hasAnyPool = state.tierRealm === 'all'
+        ? baseEntries.length > 0
+        : (state.tierRealm === '40k' ? base40kAll.length > 0 : baseHh.length > 0);
 
       if (badgeEl) badgeEl.textContent = isZh() ? `${validEntries.length} 部精选` : `${validEntries.length} ${validEntries.length === 1 ? 'pick' : 'picks'}`;
 
-      if (!validEntries.length) {
+      if (!hasAnyPool) {
         rowsEl.innerHTML = `<div class="ui-panel p-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No tier list picks match these filters. Try switching to Both Settings / All or clearing Start Here only.', '当前筛选下没有符合条件的榜单作品，请切换回“全部时代/全部”或取消“仅看推荐入门”。')}</div>`;
         return;
       }
@@ -10571,31 +10687,47 @@
 
       const activeRealms = TIER_REALM_DEFS.filter(rd => {
         if (state.tierRealm !== 'all' && rd.id !== state.tierRealm) return false;
+        if (rd.id === '40k') return base40kAll.length > 0;
         return validEntries.some(e => getTierEntryRealm(e) === rd.id);
       });
       const showJumpButtons = activeRealms.length === 2;
 
       rowsEl.innerHTML = activeRealms.map(rd => {
+        const is40k = rd.id === '40k';
         const realmItems = validEntries.filter(e => getTierEntryRealm(e) === rd.id);
-        const rowsHtml = TIER_DEFS.map(rawTd => renderTierCardsRow(rawTd, realmItems.filter(e => e.tier === rawTd.id))).filter(Boolean).join('');
+        const rowsHtml = realmItems.length
+          ? TIER_DEFS.map(rawTd => renderTierCardsRow(rawTd, realmItems.filter(e => e.tier === rawTd.id))).filter(Boolean).join('')
+          : `<div class="ui-panel p-6 text-center space-y-2.5">
+              <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">${ui('No Warhammer 40,000 eras are currently selected. Toggle any era pill above to view picks.', '当前未勾选任何战锤 40,000 纪元。请点击上方任意纪元按钮查看榜单。')}</p>
+              <button type="button" data-tier-40k-era-action="all" class="ui-btn-primary text-xs px-3 py-1.5">${ui('Select All 40K Eras', '全选 40K 纪元')}</button>
+            </div>`;
         const jumpHtml = showJumpButtons
-          ? (rd.id === '40k'
+          ? (is40k
             ? `<button type="button" data-tier-jump="tier-section-hh" class="tier-realm-jump">${ui('Jump to Horus Heresy ↓', '前往荷鲁斯之乱 ↓')}</button>`
             : `<button type="button" data-tier-jump="tier-section-40k" class="tier-realm-jump">${ui('Back to 40,000 ↑', '返回 40,000 ↑')}</button>`)
           : '';
+        const tagText = is40k ? formatSelected40kEraTag() : (isZh() ? rd.zhTag : rd.tag);
+        const countText = is40k
+          ? (realmItems.length < count40kTotal
+            ? (isZh() ? `${realmItems.length} / ${count40kTotal} 部` : `${realmItems.length} / ${count40kTotal} picks`)
+            : (isZh() ? `${realmItems.length} 部` : `${realmItems.length} picks`))
+          : (isZh() ? `${realmItems.length} 部` : `${realmItems.length} picks`);
         return `
           <section id="tier-section-${rd.id}" class="tier-realm-section" aria-label="${escapeHtml(isZh() ? rd.zhTitle : rd.title)}">
             <div class="tier-realm-header" style="--realm-accent: ${rd.accent};">
-              <div class="space-y-1 min-w-0 max-w-2xl">
-                <div class="flex flex-wrap items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${rd.accent};"></span>
-                  <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)] tracking-tight">${escapeHtml(isZh() ? rd.zhTitle : rd.title)}</h3>
-                  <span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold" style="background: color-mix(in srgb, ${rd.accent} 18%, transparent); color: ${rd.accent};">${escapeHtml(isZh() ? rd.zhTag : rd.tag)}</span>
-                  <span class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]">${isZh() ? `${realmItems.length} 部` : `${realmItems.length} picks`}</span>
+              <div class="flex flex-wrap items-center justify-between gap-3 w-full">
+                <div class="space-y-1 min-w-0 max-w-2xl">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${rd.accent};"></span>
+                    <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)] tracking-tight">${escapeHtml(isZh() ? rd.zhTitle : rd.title)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold" style="background: color-mix(in srgb, ${rd.accent} 18%, transparent); color: ${rd.accent};">${escapeHtml(tagText)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-mono tabular-nums bg-[var(--content)] text-[var(--muted-foreground)]">${escapeHtml(countText)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(isZh() ? rd.zhDesc : rd.desc)}</p>
                 </div>
-                <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(isZh() ? rd.zhDesc : rd.desc)}</p>
+                ${jumpHtml}
               </div>
-              ${jumpHtml}
+              ${is40k ? render40kEraToggleBarHtml(era40kCounts) : ''}
             </div>
             <div class="space-y-4">
               ${rowsHtml}
@@ -10603,6 +10735,8 @@
           </section>
         `;
       }).join('');
+
+      bind40kEraToggleEvents(rowsEl);
 
       rowsEl.querySelectorAll('[data-tier-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
