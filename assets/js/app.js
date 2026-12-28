@@ -1139,8 +1139,8 @@
       // Tier List header
       setText('#view-tiers h2', zh ? '战锤必读口碑榜 — 40K 与荷鲁斯之乱' : 'Best of Warhammer — Reader Tier List');
       setHtml('#view-tiers .prose-measure > p', zh
-        ? '新手入坑直通车：清晰划分为 <strong class="text-[var(--foreground)]">战锤 40,000</strong>（M41–M42）与 <strong class="text-[var(--foreground)]">荷鲁斯之乱</strong>（30K 大远征与清剿战争）两大时代。综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 真实读者口碑筛选，摒弃生硬数字打分。第一次接触战锤？勾选 <strong class="text-[var(--foreground)]">★ 仅看推荐入门</strong>，点击任意封面即可探索剧情脉络与星图坐标。'
-        : 'Your cheat sheet to the galaxy’s absolute best stories — cleanly split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M41–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K). Ranked by real reader love across <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong>, not dry star scores. New here? Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong>, then click any cover to uncover its story web and galactic flashpoint.');
+        ? '精选口碑佳作，划分为 <strong class="text-[var(--foreground)]">战锤 40,000</strong>（M31–M42）与 <strong class="text-[var(--foreground)]">荷鲁斯之乱</strong>（30K），综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 读者评价。新手可勾选 <strong class="text-[var(--foreground)]">★ 仅看推荐入门</strong>。'
+        : 'Community favorites split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M31–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K), curated from <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong>. Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong> for beginner-safe picks.');
       setAttr('#tier-realm-pills', 'aria-label', zh ? '按时代背景筛选榜单' : 'Filter tier list by setting');
       setText('.tier-type-btn[data-tier-type="all"]', zh ? '全部' : 'All');
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
@@ -1931,7 +1931,7 @@
         const fEl = btn.querySelector('span.hidden.sm\\:inline');
         if (key === '40k') {
           if (sEl) sEl.textContent = '40K';
-          if (fEl) fEl.textContent = ui('40K (M41–M42)', '40K (M41–M42)');
+          if (fEl) fEl.textContent = ui('40K (M31–M42)', '40K (M31–M42)');
         } else if (key === '30k') {
           if (sEl) sEl.textContent = '30K';
           if (fEl) fEl.textContent = ui('30K Prequel Era', '30K 前传纪元');
@@ -1948,7 +1948,7 @@
       if (primerEraHint) {
         primerEraHint.textContent = curEraScope === '30k'
           ? ui('Showing M30–M31 mythic history (Great Crusade, Heresy, Siege & Scouring).', '当前显示 M30–M31 神话往史（大远征、荷鲁斯之乱、泰拉围城与大清洗）。')
-          : ui('40K (M41–M42) is the clean default view — toggle 30K anytime for Heresy & Scouring lore.', '默认聚焦 40K（M41–M42）主线 —— 随时可切换 30K 浏览前传往史。');
+          : ui('40K (M31–M42) is the clean default view — toggle 30K anytime for Heresy & Scouring lore.', '默认聚焦 40K（M31–M42）主线 —— 随时可切换 30K 浏览前传往史。');
       }
 
       // Render/toggle Amber 30K Banner above Graph, Table, and Guide
@@ -1960,7 +1960,7 @@
           const bTxt = document.getElementById('era-30k-banner-text');
           if (bTxt) bTxt.textContent = ui('Viewing 30K Prequel Era (M30–M31) — Mythic History', '当前浏览：30K 前传纪元（M30–M31）— 神话往史');
           const bBack = document.getElementById('era-30k-back-btn');
-          if (bBack) bBack.textContent = ui('← Back to M41–M42', '← 返回 M41–M42');
+          if (bBack) bBack.textContent = ui('← Back to M31–M42', '← 返回 M31–M42');
           const subBar = document.getElementById('era-30k-subera-bar');
           if (subBar) {
             const b30All = BOOKS.filter(is30kPrequelBook);
@@ -11166,8 +11166,8 @@
               </div>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
                 ${ui(
-                  'Same era-first pillar layout as M42: explore the mythic origins of the Primarchs, the Horus Heresy, Siege of Terra, and The Scouring without cluttering modern 40K reading paths.',
-                  '与 M42 一致的纪元柱状视图：梳理原体往史、《荷鲁斯之乱》《泰拉围城》与《大清洗》，与现代 40K 路线清晰隔离。'
+                  'Mythic origins of the Primarchs, the Horus Heresy, Siege of Terra, and The Scouring — isolated from modern 40K.',
+                  '梳理原体往史、《荷鲁斯之乱》《泰拉围城》与《大清洗》，与现代 40K 清晰隔离。'
                 )}
               </p>
             </div>
@@ -11177,7 +11177,7 @@
                 <button type="button" data-30k-mode="phases" aria-pressed="${viewMode30k === 'phases'}" class="ui-seg-btn px-2.5 text-xs ${viewMode30k === 'phases' ? 'is-active' : ''}">${ui(`5 Phases (${total30k})`, `五大阶段 (${total30k})`)}</button>
               </div>
               <button type="button" id="primer-30k-catalog-btn" class="ui-btn-secondary text-xs">${ui('All 30K in Catalog →', '查看全部 30K 书目 →')}</button>
-              <button type="button" id="primer-back-40k-btn" class="ui-btn-secondary text-xs">${ui('← Back to M41–M42', '← 返回 M41–M42')}</button>
+              <button type="button" id="primer-back-40k-btn" class="ui-btn-secondary text-xs">${ui('← Back to M31–M42', '← 返回 M31–M42')}</button>
             </div>
           </div>
 
@@ -12408,10 +12408,10 @@
         accent: 'var(--primary)',
         title: 'Warhammer 40,000',
         zhTitle: '战锤 40,000',
-        tag: 'M41–M42',
-        zhTag: 'M41–M42',
-        desc: 'The present day of the 41st Millennium — standalones, grimdark noir, alien empires, and galaxy-splitting wars. No 50-book homework required.',
-        zhDesc: '第41个千年的主舞台：独立佳作、冷硬派侦探、异形帝国与撕裂银河的史诗战役——无需先啃50本前作。'
+        tag: 'M31–M42',
+        zhTag: 'M31–M42',
+        desc: 'From post-Heresy & M41 standalones to Era Indomitus — no 50-book homework required.',
+        zhDesc: '从大清洗后与 M41 独立佳作到不屈纪元——无需先啃50本前作。'
       },
       {
         id: 'hh',
