@@ -1,0 +1,23 @@
+{
+  "name": "warhammer-40k-chronology",
+  "version": "0.07.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4174",
+    "typecheck": "tsc --noEmit",
+    "test:schema": "node scripts/validate-schema.mjs",
+    "test:slicer": "node scripts/test-slicer.mjs",
+    "verify": "npm run typecheck && npm run test:schema && npm run build && npm run test:slicer"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.7"
+  }
+}
