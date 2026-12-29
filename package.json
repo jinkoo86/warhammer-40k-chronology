@@ -1,6 +1,6 @@
 {
   "name": "warhammer-40k-chronology",
-  "version": "0.07.0",
+  "version": "0.08.0",
   "private": true,
   "type": "module",
   "scripts": {

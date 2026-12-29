@@ -1,4 +1,4 @@
-# Unofficial Book Guide & Timeline for Warhammer 40,000 (`v0.07`)
+# Unofficial Book Guide & Timeline for Warhammer 40,000 (`v0.08`)
 
 **Live Site:** [https://jinkoo86.github.io/warhammer-40k-chronology/](https://jinkoo86.github.io/warhammer-40k-chronology/)
 
@@ -6,7 +6,17 @@ An unofficial, non-commercial web atlas, beginner onboarding guide, and story-re
 
 ---
 
-## What's New (`v0.06` → `v0.07`)
+## What's New (`v0.07` → `v0.08`)
+
+- **Vite 6 + TypeScript Modular Architecture:** Migrated the 29,560-line single-HTML monolith into a clean, maintainable **`src/`** repository powered by **Vite 6**, **TypeScript 5.7**, and **Tailwind CSS 3.4** (`tsc --noEmit` passing with zero errors; `v0.07-legacy` tag preserved for instant rollback).
+  - **Core TypeScript modules:** `src/types/schema.ts`, `src/core/prerequisiteSlicer.ts`, `src/data/artMap.ts`, `src/components/colophon.ts`, and `src/main.ts`.
+  - **17 cleanly split ES modules:** `src/core/{art,catalog,dom,i18n,nav,shell,state}.js`, `src/views/{start,primer,tiers,map,shifts,graph,table}.js`, `src/components/{drawer,cmdPalette}.js`, and `src/app/init.js` (zero `window.*` app globals, zero inline `onclick=` handlers).
+  - **Pure JSON & subpath-safe static assets:** `src/data/catalog.json` (`643 KB`, cached `data-catalog` chunk), lazy `src/data/majorShifts.json` (`53 KB`, `data-shifts` chunk), `src/data/factionGuides.js` (preserving 41 `RegExp` matchers), and `public/` (`39` abstract SVGs, `og-card.png`, lazy `i18n-zh.json`, `404.html`, `robots.txt`, `sitemap.xml`, `.nojekyll`).
+- **Self-Contained Tests & GitHub Actions CI/CD:** Added repo-local `scripts/validate-schema.mjs` (validating all 476 books, 309 DAG edges, 45 omnibuses, 28 worlds, 7 shifts, 476 ZH translations, and zero legacy JPGs), `scripts/test-slicer.mjs` (testing `prerequisiteSlicer.ts` unit + live catalog rules), and `.github/workflows/deploy.yml` (`npm ci` → `typecheck` → `test:schema` → `test:slicer` → `build` → GitHub Pages deploy).
+- **Bundle & Load Improvements:** Production build completes in **~2 seconds** with automatic content-hashed chunks (`index.html` `14 kB` gzip, `index.css` `22 kB` gzip, `data-catalog` `151 kB` gzip, `index.js` `235 kB` gzip, lazy `data-shifts` `20 kB` gzip, lazy `i18n-zh.json`, and 39 lazy SVGs).
+- **Decoupled Pure Leaf Data Layer:** Moved `tFactionGuide` into `src/core/i18n.js` so `src/core/catalog.js` stays a pure leaf module with zero circular-import TDZ risk.
+
+### Earlier Highlights (`v0.06` → `v0.07`)
 
 - **Rebuilt `Reading Paths` (`?view=primer`) — Clean Pillar Dashboards for Both 40K & 30K:**
   - **40K:** Split clearly into **`M42 Modern Spine (23)`** (compact 4-stage post-Great Rift pillar SVG with `Core #1–#8` marked, single-row 4-camp filter `Imperium & Terra · Space Marines · Chaos · Xenos`, 5-card omnibus/DoF relay strip, zero duplicate card walls) and **`5 Catalog Eras (400)`** (`Post-Heresy & Beast` through `Dark Imperium & Nihilus`, `30 / 86 / 162 / 74 / 48`).
@@ -68,7 +78,8 @@ An unofficial, non-commercial web atlas, beginner onboarding guide, and story-re
 
 Architected, curated, and maintained by **JIN** using **Google Antigravity** — leveraging agentic engineering workflows for iterative UX audits, data-schema & DAG cycle verification (`476/476` zero cycles), bilingual localization, and automated cross-viewport browser QA.
 
-- **Zero-backend static deployment:** Hosted cleanly on GitHub Pages with content-hashed static assets (`assets/styles.css`, `assets/js/app.js`, `assets/js/prerequisiteSlicer.js`, `assets/data/catalog.js`, `assets/data/majorShifts.js`, `assets/data/i18n-zh.json`, `assets/og-card.png`, and `39` lazy-loaded `assets/art/*.svg` abstract geometric motifs).
+- **Zero-backend static deployment (Vite 6 + TypeScript + Tailwind CSS + GitHub Actions):** Automated CI pipeline in `.github/workflows/deploy.yml` runs `typecheck`, `test:schema`, `test:slicer`, and `vite build` (`dist/` with content-hashed chunks, lazy `data-shifts` & `i18n-zh.json`, `assets/og-card.png`, and `39` lazy-loaded `assets/art/*.svg` abstract geometric motifs).
+- **Local Commands:** `npm run dev` · `npm run typecheck` · `npm run test:schema` · `npm run test:slicer` · `npm run build` · `npm run preview`.
 
 ---
 
@@ -79,4 +90,4 @@ Architected, curated, and maintained by **JIN** using **Google Antigravity** —
 
 ---
 
-*Crafted by JIN · Built with Google Antigravity · v0.07 · © 2026*
+*Crafted by JIN · Built with Google Antigravity · v0.08 · © 2026*
