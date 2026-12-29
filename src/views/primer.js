@@ -1184,25 +1184,25 @@ function renderM42CoreSpineSection() {
       const settingNodes40k = [
         // Row 1: Imperium Sanctus (12)
         { id: 'fall-of-cadia',         label: 'The Fall of Cadia',     sub: 'Rath · 999.M41',              x: scx(0), y: 116, w: 214, fk: 'guard',        camp: 'imperium', ev: 'rift',      row: 1 },
-        { id: 'emperors-legion',       label: "The Emperor's Legion",  sub: 'Wraight · 999–000 · Core #1', x: scx(0), y: 170, w: 214, fk: 'custodes',     camp: 'imperium', ev: 'rift',      row: 1 },
-        { id: 'regents-shadow',        label: "The Regent's Shadow",   sub: 'Wraight · ~001 · Core #4',    x: scx(1), y: 116, w: 214, fk: 'custodes',     camp: 'imperium', ev: 'indomitus', row: 1 },
+        { id: 'emperors-legion',       label: "The Emperor's Legion",  sub: 'Wraight · 999–000.M42',       x: scx(0), y: 170, w: 214, fk: 'custodes',     camp: 'imperium', ev: 'rift',      row: 1 },
+        { id: 'regents-shadow',        label: "The Regent's Shadow",   sub: 'Wraight · ~001.M42',          x: scx(1), y: 116, w: 214, fk: 'custodes',     camp: 'imperium', ev: 'indomitus', row: 1 },
         { id: 'avenging-son',          label: 'Crusade of Vengeance',  sub: 'Haley/Clark/Thorpe · DoF #1–3',x:scx(1), y: 170, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'indomitus', row: 1, omniId: 'omni-dawn-of-fire', tip: 'Dawn of Fire: Crusade of Vengeance (Oct 2026, 912p) collects #1 Avenging Son, #2 The Gate of Bones, and #3 The Wolftime.' },
         { id: 'sea-of-souls',          label: 'Sea of Souls',          sub: 'Wraight · DoF #7',            x: scx(1), y: 224, w: 214, fk: 'navy',         camp: 'imperium', ev: 'indomitus', row: 1 },
-        { id: 'the-silent-king-novel', label: 'The Silent King',       sub: 'Haley · DoF #9 · Core #7',    x: scx(2), y: 116, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
-        { id: 'dark-imperium',         label: 'Dark Imperium',         sub: 'Haley · #1 ~012 · Core #5',   x: scx(2), y: 170, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'the-silent-king-novel', label: 'The Silent King',       sub: 'Haley · DoF #9 Finale',       x: scx(2), y: 116, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
+        { id: 'dark-imperium',         label: 'Dark Imperium',         sub: 'Haley · #1 ~012.M42',         x: scx(2), y: 170, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
         { id: 'plague-war',            label: 'Plague War',            sub: 'Haley · #2 ~012.M42',         x: scx(2), y: 224, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
         { id: 'godblight',             label: 'Godblight',             sub: 'Haley · #3 ~012.M42',         x: scx(2), y: 278, w: 214, fk: 'ultramarines', camp: 'marines',  ev: 'plague',    row: 1 },
-        { id: 'cawl-great-work',       label: 'The Great Work',        sub: 'Haley · Cawl #1 · Core #6',   x: scx(3), y: 116, w: 214, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
-        { id: 'archmagos',             label: 'Archmagos',             sub: 'Haley · Cawl #3 · Core #8',   x: scx(3), y: 170, w: 214, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+        { id: 'cawl-great-work',       label: 'The Great Work',        sub: 'Haley · Cawl #1 · ~012+.M42', x: scx(3), y: 116, w: 214, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
+        { id: 'archmagos',             label: 'Archmagos',             sub: 'Haley · Cawl #3 · ~013+.M42', x: scx(3), y: 170, w: 214, fk: 'mechanicus',   camp: 'imperium', ev: 'late',      row: 1, tip: 'Belisarius Cawl arc runs parallel to and after Dark Imperium; Silent King not required.' },
         { id: 'leviathan-hinks',       label: 'Leviathan',             sub: 'Hinks · 10th Ed. Tyranids',   x: scx(3), y: 224, w: 214, fk: 'tyranids',     camp: 'xenos',    ev: 'late',      row: 1 },
         // Row 2: Nihilus & Primarchs (5)
-        { id: 'devastation-of-baal',   label: 'Devastation of Baal',   sub: 'Haley · 999–000 · Core #2',   x: scx(0), y: 368, w: 214, fk: 'blood-angels', camp: 'marines',  ev: 'rift',      row: 2 },
+        { id: 'devastation-of-baal',   label: 'Devastation of Baal',   sub: 'Haley · 999–000.M42',         x: scx(0), y: 368, w: 214, fk: 'blood-angels', camp: 'marines',  ev: 'rift',      row: 2 },
         { id: 'darkness-in-the-blood', label: 'Darkness in the Blood', sub: 'Haley · ~001–005.M42',        x: scx(1), y: 368, w: 214, fk: 'blood-angels', camp: 'marines',  ev: 'indomitus', row: 2 },
         { id: 'creed-ashes-of-cadia',  label: 'Creed: Ashes of Cadia', sub: 'Reid · M42',                  x: scx(2), y: 368, w: 214, fk: 'guard',        camp: 'imperium', ev: 'plague',    row: 2 },
         { id: 'lion-son-of-forest',    label: 'The Lion',              sub: 'Brooks · ~015+.M42',          x: scx(3), y: 368, w: 214, fk: 'dark-angels',  camp: 'marines',  ev: 'late',      row: 2 },
         { id: 'spear-of-emperor',      label: 'Spear of the Emperor',  sub: 'ADB · ~012+.M42',             x: scx(3), y: 422, w: 214, fk: 'spears',       camp: 'marines',  ev: 'late',      row: 2 },
         // Row 3: Chaos & Xenos (6)
-        { id: 'lords-of-silence',      label: 'The Lords of Silence',  sub: 'Wraight · ~000 · Core #3',    x: scx(0), y: 512, w: 214, fk: 'death-guard',  camp: 'chaos',    ev: 'rift',      row: 3 },
+        { id: 'lords-of-silence',      label: 'The Lords of Silence',  sub: 'Wraight · ~000.M42',          x: scx(0), y: 512, w: 214, fk: 'death-guard',  camp: 'chaos',    ev: 'rift',      row: 3 },
         { id: 'brutal-kunnin',         label: "Brutal Kunnin'",        sub: 'Brooks · Early M42',          x: scx(1), y: 512, w: 214, fk: 'orks',         camp: 'xenos',    ev: 'indomitus', row: 3 },
         { id: 'realm-of-silence',      label: 'Realm of Silence',      sub: 'Wraight · 2026 Sequel ★',     x: scx(2), y: 512, w: 214, fk: 'death-guard',  camp: 'chaos',    ev: 'plague',    row: 3, isNew: true },
         { id: 'ghost-legion',          label: 'Ghost Legion',          sub: 'Brooks · 2026 Sequel ★',      x: scx(2), y: 566, w: 214, fk: 'chaos',        camp: 'chaos',    ev: 'plague',    row: 3, isNew: true },
@@ -1239,7 +1239,7 @@ function renderM42CoreSpineSection() {
           <div class="m42-braid-wrap space-y-2" role="region" aria-label="${ui('M42 Modern Spine — 4 Post-Great Rift Stages', 'M42 现代主线 — 大裂隙后四大阶段')}">
             <div class="flex flex-wrap items-center justify-between gap-2 px-1">
               <span class="ui-section-label">${ui('M42 Post-Rift Story · Great Rift › Indomitus › Plague Wars › Late M42', 'M42 裂隙后主线 · 大裂隙开启 › 不屈远征 › 瘟疫战争 › M42 后期')}</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)]">${activeEvent !== 'all' ? ui('Filtered by stage · click active banner to reset', '已按阶段高亮 · 再次点击顶部横幅重置') : ui(`${sNodes.length} essentials across ${settingAuthorCount40k} authors · Core #1–#8 marked`, `${settingAuthorCount40k} 位作者共 ${sNodes.length} 部精选 · 已标注核心 #1–#8`)}</span>
+              <span class="text-xs font-medium text-[var(--muted-foreground)]">${activeEvent !== 'all' ? ui('Filtered by stage · click active banner to reset', '已按阶段高亮 · 再次点击顶部横幅重置') : ui(`${sNodes.length} essentials across ${settingAuthorCount40k} authors`, `${settingAuthorCount40k} 位作者共 ${sNodes.length} 部精选`)}</span>
             </div>
             <svg viewBox="0 0 1000 620" class="m42-braid-svg" role="group" aria-label="${ui('Four post-Great Rift M42 story stages across three galaxy fronts', '横跨三大战线的四个大裂隙后 M42 阶段')}">
               ${m42StageBands.map(eb => {
