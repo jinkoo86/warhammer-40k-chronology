@@ -1,3 +1,4 @@
+import './styles/tokens.css';
 import './styles/main.css';
 import { init } from './app/init';
 import { ensureMajorShiftsLoaded } from './core/catalog';

@@ -114,8 +114,10 @@ function updateStats() {
         const fg = state.activeFactionGuideId ? FACTION_GUIDE_MAP[state.activeFactionGuideId] : null;
         if (fg) {
           const tf = tFactionGuide(fg);
+          fBanner.setAttribute('data-faction', fg.id);
+          fBanner.classList.add('faction-token-card');
           const dot = document.getElementById('active-faction-dot');
-          if (dot) dot.style.background = fg.color;
+          if (dot) dot.style.background = 'var(--f-base)';
           document.getElementById('active-faction-name').textContent = tf.name;
           const totalInFg = getFactionGuideBooks(fg).length;
           document.getElementById('active-faction-count').textContent = isZh()
@@ -123,6 +125,8 @@ function updateStats() {
             : `· ${filtered.length} shown of ${totalInFg} works`;
           fBanner.classList.remove('hidden');
         } else {
+          fBanner.removeAttribute('data-faction');
+          fBanner.classList.remove('faction-token-card');
           fBanner.classList.add('hidden');
         }
       }

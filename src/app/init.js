@@ -418,7 +418,7 @@ function init() {
         // Always close table overflow popovers on outside click
         document.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
         // If user clicked blank space (not inside drawer, cards, rows, or interactive controls), close drawer/highlight
-        const clickedInteractive = ev.target.closest('#detail-drawer, #cmd-palette-backdrop, #lore-scope-bar, #map-timeline-bar, #active-faction-banner, #starter-mode-toggle, #graph-fg-toolbar, #primer-fg-toolbar, .faction-card, .mood-card, .book-card, .omni-card, .tier-card, .map-node-group, .map-book-card, .m42-braid-node, .m42-braid-bridge-btn, .m42-braid-event-btn, .story-web-node, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
+        const clickedInteractive = ev.target.closest('#detail-drawer, #cmd-palette-backdrop, #lore-scope-bar, #map-timeline-bar, #active-faction-banner, #starter-mode-toggle, #graph-fg-toolbar, #primer-fg-toolbar, .faction-card, .mood-card, .book-card, .omni-card, .tier-card, .ranked-row-btn, .map-node-group, .map-book-card, .m42-braid-node, .m42-braid-bridge-btn, .m42-braid-event-btn, .story-web-node, .table-row-item, .path-book-chip, button, a, input, select, label, .row-menu-popover');
         if (!clickedInteractive && (state.drawerOpen || state.focusedGraphId || state.pinnedOmniId || state.selectedFactionGuideId || state.activePathId || (state.activeTab === 'map' && state.selectedMapLocId))) {
           closeDetailDrawer();
         }

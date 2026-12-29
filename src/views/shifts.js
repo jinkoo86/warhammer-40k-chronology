@@ -3,6 +3,7 @@ import * as W40K_SLICER from '../core/prerequisiteSlicer';
 import { openDetailDrawer, renderInspector, resetDrawerKey } from '../components/drawer';
 import { BOOKS, BOOK_MAP, BOOK_TO_OMNIS, ERA_MAP, FACTION_GUIDE_MAP, MAJOR_SHIFTS_DATA, READING_PATHS, STARTER_VIBES, ensureMajorShiftsLoaded, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
+import { getFactionColorVar, getFactionGlyph } from '../core/factionTokens';
 import { ensureBookVisibleForJump, isZh, populateMajorShiftBookIndex, syncEraSelectOptions, syncScopeBar, tBookTitle, tFactionGuide, tVibe, ui } from '../core/i18n';
 import { VIEW_PARAM_TO_TAB, getPowerStatusAccent, navigateFromShiftJump, navigateToGraphSelection, openPathSlicer, pushAppUrl } from '../core/nav';
 import { VALID_TABS, switchTab, updateAllViews, updateStats } from '../core/shell';
@@ -1372,10 +1373,10 @@ function buildStarterCardsHtml(mode, ctx) {
           const idAttr = isPrimer ? ` id="guide-faction-${escapeHtml(fg.id)}"` : '';
           const dataAttr = isPrimer ? `data-guide-faction="${escapeHtml(fg.id)}"` : `data-faction-guide="${escapeHtml(fg.id)}"`;
           return `
-            <button type="button"${idAttr} ${dataAttr} aria-pressed="${isSel}" class="faction-card${isSel || isFilt ? ' is-active' : ''}">
+            <button type="button"${idAttr} ${dataAttr} data-faction="${escapeHtml(fg.id)}" aria-pressed="${isSel}" class="faction-card${isSel || isFilt ? ' is-active' : ''}">
               <div class="w-full space-y-1 min-w-0">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold leading-tight w-full min-w-0">
-                  <span class="w-2 h-2 rounded-full shrink-0" style="background: ${fg.color};"></span>
+                  <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(fg.id)}</span>
                   <span class="truncate text-[var(--foreground)]">${escapeHtml(tf.name)}</span>
                 </span>
                 <span class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)] leading-tight w-full min-w-0">
@@ -1424,50 +1425,7 @@ const START_PICK_ALIASES = {
       'votann': 'leagues-of-votann'
     };
 
-const START_ACCENTS = {
-      'main-galaxy': '#E11D48',
-      'ultramarines': '#2563EB',
-      'blood-angels': '#DC2626',
-      'dark-angels': '#15803D',
-      'black-templars': '#E2E8F0',
-      'space-wolves': '#60A5FA',
-      'inquisition': '#D97706',
-      'custodes-terra': '#F59E0B',
-      'astra-militarum': '#65A30D',
-      'adeptus-mechanicus': '#EF4444',
-      'adepta-sororitas': '#E11D48',
-      'imperial-fists': '#EAB308',
-      'crimson-fists': '#DC2626',
-      'white-scars': '#F8FAFC',
-      'raven-guard': '#64748B',
-      'salamanders': '#16A34A',
-      'iron-hands': '#94A3B8',
-      'imperial-knights': '#CA8A04',
-      'grey-knights': '#94A3B8',
-      'deathwatch': '#64748B',
-      'soul-drinkers': '#A855F7',
-      'death-guard': '#84CC16',
-      'black-legion': '#F59E0B',
-      'night-lords': '#3B82F6',
-      'thousand-sons': '#0284C7',
-      'world-eaters': '#DC2626',
-      'emperors-children': '#D946EF',
-      'alpha-legion': '#06B6D4',
-      'red-corsairs': '#EF4444',
-      'fabius-bile': '#A855F7',
-      'iron-warriors': '#A8A29E',
-      'word-bearers': '#B91C1C',
-      'sons-of-horus': '#14B8A6',
-      'necrons': '#10B981',
-      'orks': '#22C55E',
-      'tyranids': '#A855F7',
-      'aeldari': '#06B6D4',
-      'tau-empire': '#F97316',
-      'drukhari': '#8B5CF6',
-      'ynnari': '#E11D48',
-      'genestealer-cults': '#9333EA',
-      'leagues-of-votann': '#EA580C'
-    };
+const START_ACCENTS = {};
 
 const START_GROUPS = [
       {
@@ -3012,7 +2970,7 @@ function getStartGroupVisibleIds(groupId) {
     }
 
 function getStartAccent(pick) {
-      return START_ACCENTS[pick] || '#E11D48';
+      return getFactionColorVar(pick || 'main-galaxy');
     }
 
 function syncStartUrl(replace) {

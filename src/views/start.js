@@ -2,6 +2,7 @@ import { SCENE_ART_DATA } from '../data/artMap';
 import { closeDetailDrawer, openDetailDrawer, renderInspector, resetDrawerKey } from '../components/drawer';
 import { BOOKS, BOOK_MAP, FACTION_GUIDE_MAP, OMNI_MAP, STARTER_VIBES } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
+import { getFactionColorVar, getFactionGlyph } from '../core/factionTokens';
 import { getBookLoreCues, getScopePoolBooks, isZh, tBookField, tBookTitle, ui } from '../core/i18n';
 import { navigateToGraphSelection, openPathSlicer } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
@@ -68,10 +69,10 @@ function renderStartFactionPills(container) {
         return `
           <button type="button"
             data-start-pick="${escapeHtml(fid)}"
+            data-faction="${escapeHtml(fid)}"
             aria-pressed="${isSel}"
-            style="--faction-accent:${escapeHtml(accent)};"
             class="start-fcard ${isSel ? 'is-selected' : ''}">
-            <span class="start-fcard-dot" aria-hidden="true"></span>
+            <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(fid)}</span>
             <span>${escapeHtml(name)}</span>
             ${hint ? `<span class="start-fcard-hint">· ${escapeHtml(hint)}</span>` : ''}
             ${tag ? `<span class="start-fcard-subtag">${escapeHtml(tag)}</span>` : ''}
@@ -137,7 +138,7 @@ function renderStartHome() {
 
       let activePick = '';
       let cfg = null;
-      let accent = '#E11D48';
+      let accent = getFactionColorVar('main-galaxy');
       let cardHeading = '';
       let statusText = '';
       let formatLabel = '';
@@ -152,7 +153,7 @@ function renderStartHome() {
         state.startVibePick = activePick;
         state.startPick = activePick;
         cfg = START_VIBE_PATHS[activePick] || START_VIBE_PATHS[START_VIBE_ORDER[0]];
-        accent = cfg.accent || '#D97706';
+        accent = cfg.accent || getFactionColorVar('custodes-terra');
         cardHeading = zh ? (cfg.zhLabel || cfg.label) : cfg.label;
         statusText = shieldOn
           ? (zh ? (cfg.zhStatusSafe || cfg.statusSafe) : cfg.statusSafe)
@@ -373,11 +374,11 @@ function renderStartHome() {
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button"
                   data-start-pick="main-galaxy"
+                  data-faction="main-galaxy"
                   aria-pressed="${isMainSel}"
-                  style="--faction-accent:#E11D48;"
                   class="start-fcard ${isMainSel ? 'is-selected' : ''}">
-                  <span class="start-fcard-dot" aria-hidden="true"></span>
-                  <span>${ui('★ Main Galaxy Story', '★ 银河主线剧情')}</span>
+                  <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph('main-galaxy')}</span>
+                  <span>${ui('Main Galaxy Story', '银河主线剧情')}</span>
                 </button>
                 <div class="ui-seg-group" role="tablist" aria-label="${ui('Faction groups', '阵营分类')}">
                   ${START_GROUPS.map(g => {

@@ -392,7 +392,7 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
         return `
           <tr data-ranked-book="${escapeHtml(b.id)}" tabindex="0" role="button" aria-pressed="${isSelected}" class="ranked-row-btn ${isSelected ? 'is-selected' : ''}">
             <td class="px-3 py-3 align-top font-mono tabular-nums text-xs font-bold text-[var(--muted-foreground)] whitespace-nowrap w-14">#${r.rank}</td>
-            <td class="px-3 py-3 align-top min-w-[240px]">
+            <td class="px-3 py-3 align-top min-w-[220px] max-w-[320px]">
               <div class="flex items-start gap-2.5">
                 ${art.src ? `<img src="${art.src}" alt="" width="38" height="38" loading="lazy" decoding="async" class="w-9 h-9 object-cover rounded-lg shrink-0 mt-0.5" style="border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);" />` : ''}
                 <div class="min-w-0 flex-1 space-y-1">
@@ -415,7 +415,7 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
                 </span>
               </div>
             </td>
-            <td class="px-3 py-3 align-top text-xs text-[var(--muted-foreground)] leading-relaxed min-w-[260px]">${reasonHtml}</td>
+            <td class="px-3 py-3 align-top text-xs text-[var(--muted-foreground)] leading-relaxed min-w-[220px]">${reasonHtml}</td>
           </tr>
         `;
       }).join('');
@@ -582,7 +582,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
             </div>
           </div>
 
-          <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
+          <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">

@@ -1733,11 +1733,64 @@
       cursor: pointer;
       transition: background-color 0.14s ease;
     }
+    @keyframes bookSelectPop {
+      0% { transform: scale(0.975); }
+      45% { transform: scale(1.028); }
+      100% { transform: scale(1); }
+    }
+    @keyframes tierCardSelect {
+      0% {
+        transform: scale(0.982);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+      }
+      50% {
+        transform: scale(1.018);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 0%, transparent), 0 8px 22px color-mix(in srgb, var(--primary) 26%, transparent);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 2px var(--primary), 0 6px 18px color-mix(in srgb, var(--primary) 18%, transparent);
+      }
+    }
+    @keyframes tierOmniSelect {
+      0% {
+        transform: scale(0.982);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--chart-6) 55%, transparent);
+      }
+      50% {
+        transform: scale(1.018);
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--chart-6) 0%, transparent), 0 8px 22px color-mix(in srgb, var(--chart-6) 28%, transparent);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 2px var(--chart-6), 0 6px 18px color-mix(in srgb, var(--chart-6) 20%, transparent);
+      }
+    }
+    @keyframes rankedRowFlash {
+      0% {
+        background-position: 100% 0;
+        box-shadow: inset 3px 0 0 var(--primary);
+      }
+      100% {
+        background-position: 0% 0;
+        box-shadow: inset 3px 0 0 var(--primary);
+      }
+    }
+    .ranked-row-btn {
+      scroll-margin-top: 48px;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
     .ranked-row-btn:hover {
       background: color-mix(in srgb, var(--content) 85%, var(--primary) 6%);
     }
+    .ranked-row-btn:active {
+      transform: scale(0.996);
+    }
     .ranked-row-btn.is-selected {
-      background: color-mix(in srgb, var(--primary) 12%, var(--content));
+      background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 16%, var(--content)) 0%, color-mix(in srgb, var(--primary) 8%, var(--content)) 55%, color-mix(in srgb, var(--primary) 20%, var(--card)) 100%);
+      background-size: 200% 100%;
+      box-shadow: inset 3px 0 0 var(--primary);
+      animation: rankedRowFlash 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     .tier-realm-jump:hover {
       background: color-mix(in srgb, var(--foreground) 13%, transparent);
@@ -1754,23 +1807,30 @@
       cursor: pointer;
       background: color-mix(in srgb, var(--content) 82%, transparent);
       border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease, background-color 0.16s ease;
     }
     .tier-card:hover {
+      transform: translateY(-2px);
       border-color: var(--primary);
       background: var(--card);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--foreground) 9%, transparent);
+    }
+    .tier-card:active {
+      transform: scale(0.985);
     }
     .tier-card.is-omni:hover {
       border-color: var(--chart-6);
     }
     .tier-card.is-selected {
       border-color: var(--primary);
-      box-shadow: 0 0 0 2px var(--primary);
+      box-shadow: 0 0 0 2px var(--primary), 0 6px 18px color-mix(in srgb, var(--primary) 18%, transparent);
       background: var(--card);
+      animation: tierCardSelect 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tier-card.is-omni.is-selected {
       border-color: var(--chart-6);
-      box-shadow: 0 0 0 2px var(--chart-6);
+      box-shadow: 0 0 0 2px var(--chart-6), 0 6px 18px color-mix(in srgb, var(--chart-6) 20%, transparent);
+      animation: tierOmniSelect 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Interactive Galaxy Map (Dark Cosmic & Light Astrolabe themes) */
@@ -2152,6 +2212,9 @@
       background: color-mix(in srgb, var(--primary) 10%, var(--card));
       border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
       font-size: 12px;
+    }
+    .cross-view-trail.hidden {
+      display: none;
     }
     .cross-view-trail-btn {
       display: inline-flex;
@@ -2815,7 +2878,7 @@
       align-items: center;
     }
     .start-fcard {
-      --faction-accent: #E11D48;
+      --faction-accent: var(--f-base, var(--faction-main-galaxy-base));
       position: relative;
       isolation: isolate;
       display: inline-flex;
@@ -2835,11 +2898,11 @@
     }
     .start-fcard:hover {
       color: var(--foreground);
-      border-color: color-mix(in srgb, var(--faction-accent) 48%, var(--card-border));
-      background: color-mix(in srgb, var(--faction-accent) 7%, var(--card));
+      border-color: var(--f-border, color-mix(in srgb, var(--faction-accent) 48%, var(--card-border)));
+      background: var(--f-surface, color-mix(in srgb, var(--faction-accent) 7%, var(--card)));
     }
     .start-fcard:focus-visible {
-      outline: 2px solid var(--faction-accent);
+      outline: 2px solid var(--f-base, var(--faction-accent));
       outline-offset: 2px;
     }
     .start-fcard-dot {
@@ -3336,15 +3399,106 @@
     }
     .m42-faction-btn:hover {
       transform: translateY(-1px);
-      border-color: var(--faction-accent, var(--primary));
+      border-color: var(--f-base, var(--faction-accent, var(--primary)));
+      background: var(--f-surface, var(--card));
     }
     .m42-faction-btn.is-active {
-      background: color-mix(in srgb, var(--faction-accent, var(--primary)) 26%, var(--card));
-      border-color: var(--faction-accent, var(--primary));
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--faction-accent, var(--primary)) 36%, transparent);
+      background: color-mix(in srgb, var(--f-base, var(--faction-accent, var(--primary))) 22%, var(--card));
+      border-color: var(--f-base, var(--faction-accent, var(--primary)));
+      color: var(--f-text, var(--foreground));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--f-base, var(--faction-accent, var(--primary))) 36%, transparent);
     }
     .m42-faction-btn.is-dimmed {
       opacity: 0.48;
+    }
+    .m42-spine-filter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--content) 82%, transparent);
+      border: 1px solid var(--card-border);
+    }
+    .m42-spine-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .m42-spine-filter-row--spaced {
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .m42-spine-filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+    .m42-spine-filter-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted-foreground);
+    }
+    .m42-faction-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.78;
+    }
+    .m42-faction-btn--parallel {
+      border-style: dashed;
+    }
+    .m42-ptrack-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted-foreground);
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .m42-ptrack-btn:hover {
+      color: var(--foreground);
+      border-color: var(--f-base, var(--track-accent, var(--primary)));
+      background: var(--f-surface, var(--card));
+    }
+    .m42-ptrack-btn.is-active {
+      color: var(--f-text, var(--foreground));
+      background: color-mix(in srgb, var(--f-base, var(--track-accent, var(--primary))) 20%, var(--card));
+      border-color: var(--f-base, var(--track-accent, var(--primary)));
+    }
+    .m42-ptrack-dot {
+      background: var(--f-base, var(--track-accent, var(--primary)));
+    }
+    .faction-glyph-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      line-height: 1;
+      color: var(--f-base, var(--faction-accent, var(--primary)));
+      flex-shrink: 0;
+    }
+    @media (max-width: 639px) {
+      .m42-faction-btn,
+      .m42-ptrack-btn {
+        min-height: 36px;
+        padding: 4px 10px;
+      }
+      #m42-spine-parallel-section .ui-seg-group {
+        border-radius: 14px;
+      }
     }
     .m42-is-dimmed {
       opacity: 0.28;
@@ -3366,16 +3520,109 @@
     .m42-braid-svg {
       display: block;
       width: 100%;
-      min-width: 720px;
+      min-width: 820px;
       height: auto;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-rendering: geometricPrecision;
+    }
+    .m42-braid-title {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .m42-braid-sub,
+    .m42-braid-date {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      fill: color-mix(in srgb, var(--foreground) 72%, var(--muted-foreground));
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes spinePillPulse {
+      0%, 100% {
+        filter: drop-shadow(0 0 5px color-mix(in srgb, var(--node-accent, var(--primary)) 55%, transparent));
+      }
+      50% {
+        filter: drop-shadow(0 0 11px color-mix(in srgb, var(--node-accent, var(--primary)) 82%, transparent));
+      }
+    }
+    @keyframes spinePillPop {
+      0% { transform: scale(0.95); }
+      48% { transform: scale(1.045); }
+      100% { transform: scale(1); }
+    }
+    @keyframes pathChipPop {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 color-mix(in srgb, var(--chip-accent, var(--primary)) 65%, transparent); }
+      55% { transform: scale(1.04); box-shadow: 0 0 0 5px color-mix(in srgb, var(--chip-accent, var(--primary)) 0%, transparent); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
     }
     .m42-braid-node {
       cursor: pointer;
       outline: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+    .m42-braid-node:hover {
+      transform: translateY(-1.5px);
+      filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--node-accent, var(--primary)) 32%, transparent));
     }
     .m42-braid-node:hover rect.m42-braid-pill,
     .m42-braid-node:focus-visible rect.m42-braid-pill {
-      stroke-width: 2.4;
+      stroke-width: 2.5;
+    }
+    .m42-braid-node.is-selected rect.m42-braid-pill {
+      stroke-width: 3;
+      fill: color-mix(in srgb, var(--node-accent, var(--primary)) 12%, var(--card));
+    }
+    .m42-braid-node.is-selected {
+      animation: spinePillPulse 2.4s ease-in-out infinite;
+    }
+    .m42-braid-node.is-select-pop {
+      animation: spinePillPop 0.34s cubic-bezier(0.22, 1, 0.36, 1), spinePillPulse 2.4s ease-in-out infinite;
+    }
+    [data-m42-omni],
+    [data-30k-omni] {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease;
+    }
+    [data-m42-omni]:hover,
+    [data-30k-omni]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px color-mix(in srgb, var(--foreground) 10%, transparent);
+    }
+    [data-m42-omni].is-selected,
+    [data-30k-omni].is-selected {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 2px var(--warning), 0 6px 16px color-mix(in srgb, var(--warning) 22%, transparent);
+      animation: bookSelectPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .path-book-chip {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .path-book-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px color-mix(in srgb, var(--chip-accent, var(--primary)) 26%, transparent);
+    }
+    .path-book-chip.is-picking {
+      animation: pathChipPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      border-color: var(--chip-accent, var(--primary));
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tier-card,
+      .tier-card.is-selected,
+      .tier-card.is-omni.is-selected,
+      .ranked-row-btn,
+      .ranked-row-btn.is-selected,
+      .m42-braid-node,
+      .m42-braid-node.is-selected,
+      .m42-braid-node.is-select-pop,
+      [data-m42-omni],
+      [data-30k-omni],
+      [data-m42-omni].is-selected,
+      [data-30k-omni].is-selected,
+      .path-book-chip,
+      .path-book-chip.is-picking {
+        animation: none !important;
+        transform: none !important;
+        transition: none !important;
+      }
     }
     .m42-braid-bridge-btn {
       cursor: pointer;
@@ -4582,9 +4829,9 @@
       border-radius: 9999px;
       font-size: 11px;
       font-weight: 600;
-      background: var(--card);
-      color: var(--muted-foreground);
-      border: 1px dashed var(--border);
+      background: var(--f-surface, var(--card));
+      color: var(--f-text, var(--muted-foreground));
+      border: 1px dashed var(--f-border, var(--border));
     }
     .map-visitor-pill {
       display: inline-flex;
@@ -4594,9 +4841,9 @@
       border-radius: 9999px;
       font-size: 11.5px;
       font-weight: 700;
-      background: color-mix(in srgb, var(--primary) 16%, var(--content));
-      color: var(--foreground);
-      border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+      background: var(--f-surface, color-mix(in srgb, var(--primary) 16%, var(--content)));
+      color: var(--f-text, var(--foreground));
+      border: 1px solid var(--f-border, color-mix(in srgb, var(--primary) 42%, transparent));
     }
     .map-visitor-pill--umbrella {
       background: var(--content);

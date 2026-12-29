@@ -3,6 +3,7 @@ import * as W40K_SLICER from '../core/prerequisiteSlicer';
 import { OMNI_ART_KEY, getOmniArt, getSceneArt } from '../core/art';
 import { BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, M42_SPINE_STEP_MAP, MAJOR_SHIFTS_DATA, OMNI_MAP, PARALLEL_ENTRY_MAP, TRACKS, TRACK_MAP, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
+import { getFactionGlyph } from '../core/factionTokens';
 import { ensureBookVisibleForJump, ensureOmniVisibleForJump, getBookLoreCues, getBookLoreRoles, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderCrossEraLinkPillsHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPubYear, tTrack, ui } from '../core/i18n';
 import { buildBookStoryWebHtml, closePathSlicer, getActivePathSlice, getBookCrossConnections, getGuideTargetForBook, getGuideTargetForOmni, navigateToGuideTarget, openBookOnGalaxyMap, openPathSlicer, pushAppUrl, recordNavOrigin, resolveShiftTabForId, returnToNavOrigin, syncMapUrl, syncPathUrl } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
@@ -522,10 +523,10 @@ function buildFactionGuideInspectorHtml(factionId) {
       return `
         <div class="space-y-4">
           <!-- Identity -->
-          <div class="space-y-2">
+          <div class="space-y-2" data-faction="${escapeHtml(fg.id)}">
             <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]">
               <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-                <span class="w-2 h-2 rounded-full" style="background: ${fg.color};"></span>
+                <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(fg.id)}</span>
                 ${ui('Faction Deep-Dive', '阵营深度导览')}
               </span>
               <span>·</span>
@@ -534,7 +535,7 @@ function buildFactionGuideInspectorHtml(factionId) {
             <h2 class="text-lg font-bold text-[var(--foreground)] leading-snug">${escapeHtml(tf.name)}</h2>
             ${isZh() && tf.name !== fg.name ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(fg.name)}</div>` : ''}
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background: color-mix(in srgb, ${fg.color} 18%, transparent); color: var(--foreground);">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold faction-token-badge">
                 ${escapeHtml(tf.vibe)}
               </span>
               ${(fg.parentLineage || fg.lineageLabel) ? `<span class="start-lineage-chip">↳ ${escapeHtml(isZh() ? (fg.zhLineageLabel || fg.lineageLabel) : fg.lineageLabel)}</span>` : ''}
@@ -673,8 +674,8 @@ function buildFactionGuideInspectorHtml(factionId) {
               <div class="ui-section-label">${ui('Explore Rival &amp; Allied Factions', '探索相关与宿敌阵营')}</div>
               <div class="flex flex-wrap gap-2">
                 ${rivals.map(rf => `
-                  <button type="button" data-jump-faction="${escapeHtml(rf.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-transparent hover:border-[var(--primary)] cursor-pointer transition-colors">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${rf.color};"></span>
+                  <button type="button" data-jump-faction="${escapeHtml(rf.id)}" data-faction="${escapeHtml(rf.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium faction-token-badge hover:border-[var(--f-base)] cursor-pointer transition-colors">
+                    <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(rf.id)}</span>
                     <span>${escapeHtml(tFactionGuide(rf).name)}</span>
                   </button>
                 `).join('')}
@@ -1707,6 +1708,9 @@ function closeDetailDrawer() {
         else renderFactionTracks();
       }
       if (hadAnything) {
+        document.querySelectorAll('#m42-spine-parallel-section .m42-braid-node.is-selected, #m42-spine-parallel-section .m42-braid-node.is-select-pop, #m42-spine-parallel-section [data-m42-omni].is-selected, #m42-spine-parallel-section [data-30k-omni].is-selected').forEach(el => {
+          el.classList.remove('is-selected', 'is-select-pop');
+        });
         applyHighlightClasses();
         renderTable();
         if (state.activeTab === 'tiers') renderTierList();

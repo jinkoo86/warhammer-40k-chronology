@@ -2,6 +2,7 @@ import { FACTION_GUIDES } from '../data/factionGuides';
 import { buildInspectorEmptyHtml, closeDetailDrawer, renderInspector, resetDrawerKey, syncDrawerDom, toggleBookSelection } from '../components/drawer';
 import { BOOKS, BOOK_GALAXY_MAP, BOOK_MAP, BOOK_TO_OMNIS, ERAS, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, OMNIBUSES, TRACK_MAP, bookMatchesActiveFaction } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
+import { getFactionGlyph, resolveFactionSlug } from '../core/factionTokens';
 import { ZH_SEG_MAP, bookMatchesCueFilter, getBookLoreCues, getBookSearchHaystack, isZh, renderLoreRoleBadgesHtml, tBookField, tBookTitle, tEra, tFaction, tFormat, tLoc, tOmniTitle, tPubYear, tTimelineMeta, tTrack, ui } from '../core/i18n';
 import { navigateFromShiftJump, navigateToGraphSelection, recordNavOrigin, syncMapUrl } from '../core/nav';
 import { ALL_FORMATS, state } from '../core/state';
@@ -1675,7 +1676,7 @@ function renderGalaxyMap() {
                       ${brk.visitingSpecific.slice(0, 6).map(v => `
                         <div class="map-visiting-faction-block">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="map-visitor-pill">${escapeHtml(tFaction(v.name))}</span>
+                            <span class="map-visitor-pill" data-faction="${escapeHtml(resolveFactionSlug(v.name))}"><span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(v.name)}</span><span>${escapeHtml(tFaction(v.name))}</span></span>
                             <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">${v.count} ${ui(v.count === 1 ? 'book' : 'books', '部')}</span>
                           </div>
                           <div class="space-y-1">${renderEventRowsHtml(v.events, 2)}</div>
@@ -1764,7 +1765,7 @@ function renderGalaxyMap() {
                   <div class="flex flex-wrap items-center gap-1.5 text-xs">
                     <span class="text-[var(--muted-foreground)] font-semibold">${ui('Homeworld / Resident:', '本土 / 驻守阵营：')}</span>
                     ${selBrk.homeFactions.length
-                      ? selBrk.homeFactions.map(h => `<span class="map-home-pill">${escapeHtml(tFaction(h.name))} <span class="font-mono tabular-nums opacity-75">${h.count}</span></span>`).join('')
+                      ? selBrk.homeFactions.map(h => `<span class="map-home-pill" data-faction="${escapeHtml(resolveFactionSlug(h.name))}"><span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(h.name)}</span><span>${escapeHtml(tFaction(h.name))}</span> <span class="font-mono tabular-nums opacity-75">${h.count}</span></span>`).join('')
                       : `<span class="map-home-pill">${escapeHtml(tLoc(selLoc, 'homeShort'))}</span>`}
                   </div>
                   <div class="map-visiting-grid">
@@ -1887,7 +1888,7 @@ function renderGalaxyMap() {
                 ${matchedFacs.map(f => `
                   <div class="map-visiting-card">
                     <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)]">
-                      <span class="map-visitor-pill">${escapeHtml(tFaction(f.name))}</span>
+                      <span class="map-visitor-pill" data-faction="${escapeHtml(resolveFactionSlug(f.name))}"><span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(f.name)}</span><span>${escapeHtml(tFaction(f.name))}</span></span>
                       <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${isZh() ? `${f.planets.length} 个异星 · ${f.totalAppearances} 部` : `${f.planets.length} ${f.planets.length === 1 ? 'world' : 'worlds'} · ${f.totalAppearances} ${f.totalAppearances === 1 ? 'book' : 'books'}`}</span>
                     </div>
                     <div class="space-y-2">
@@ -1935,7 +1936,7 @@ function renderGalaxyMap() {
                       ${brk.visitingSpecific.slice(0, 6).map(v => `
                         <div class="map-visiting-faction-block">
                           <div class="flex items-center justify-between gap-2">
-                            <span class="map-visitor-pill">${escapeHtml(tFaction(v.name))}</span>
+                            <span class="map-visitor-pill" data-faction="${escapeHtml(resolveFactionSlug(v.name))}"><span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(v.name)}</span><span>${escapeHtml(tFaction(v.name))}</span></span>
                             <span class="text-[11px] font-mono tabular-nums text-[var(--muted-foreground)]">${v.count} ${ui(v.count === 1 ? 'book' : 'books', '部')}</span>
                           </div>
                           <div class="space-y-1">${renderEventRowsHtml(v.events, 2)}</div>
@@ -2238,7 +2239,8 @@ function buildPlanetInspectorHtml(locId) {
                 ${brk.homeFactions.length ? `
                   <div class="flex flex-wrap gap-1.5">
                     ${brk.homeFactions.map(h => `
-                      <button type="button" data-planet-faction="${escapeHtml(h.name)}" class="map-home-pill hover:border-[var(--primary)] cursor-pointer transition-colors">
+                      <button type="button" data-planet-faction="${escapeHtml(h.name)}" data-faction="${escapeHtml(resolveFactionSlug(h.name))}" class="map-home-pill hover:border-[var(--f-base)] cursor-pointer transition-colors">
+                        <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(h.name)}</span>
                         <span>${escapeHtml(tFaction(h.name))}</span>
                         <span class="font-mono tabular-nums opacity-75">${h.count}</span>
                       </button>
@@ -2257,7 +2259,8 @@ function buildPlanetInspectorHtml(locId) {
                     ${brk.visitingSpecific.map(v => `
                       <div class="map-visiting-faction-block">
                         <div class="flex items-center justify-between gap-2">
-                          <button type="button" data-planet-faction="${escapeHtml(v.name)}" class="map-visitor-pill hover:border-[var(--primary)] cursor-pointer transition-colors">
+                          <button type="button" data-planet-faction="${escapeHtml(v.name)}" data-faction="${escapeHtml(resolveFactionSlug(v.name))}" class="map-visitor-pill hover:border-[var(--f-base)] cursor-pointer transition-colors">
+                            <span class="faction-glyph-dot shrink-0" aria-hidden="true">${getFactionGlyph(v.name)}</span>
                             <span>${escapeHtml(tFaction(v.name))}</span>
                             <span class="font-mono tabular-nums opacity-75">${v.count}</span>
                           </button>

@@ -1,0 +1,214 @@
+/* ==========================================================================
+ * Locked Faction Design Tokens — Single Source of Truth
+ * Every faction exposes 5 semantic roles via [data-faction="<slug>"]:
+ *   --f-base    Solid fills, active pills, map pins, primary badges
+ *   --f-hover   Interactive hover / pressed state
+ *   --f-surface Soft tinted surface for cards, active rows, callout banners
+ *   --f-border  Subtle outline, divider, and card accent border
+ *   --f-text    WCAG AA (>= 4.5:1) text/icon color on --f-surface
+ * Paired with geometric glyphs in src/core/factionTokens.ts so color is
+ * never the sole indicator of faction identity.
+ * ========================================================================== */
+
+/* Default base values for [data-faction] containers */
+[data-faction] {
+  --f-base: #6366F1;
+  --f-hover: #818CF8;
+  --f-surface: color-mix(in srgb, var(--f-base) 12%, var(--card));
+  --f-border: color-mix(in srgb, var(--f-base) 42%, var(--card-border));
+  --f-text: var(--foreground);
+}
+
+/* Per-slug canonical base tokens (usable by SVG stroke/fill & JS var refs) */
+:root {
+  --faction-main-galaxy-base: #E11D48;
+  --faction-ultramarines-base: #2563EB;
+  --faction-blood-angels-base: #DC2626;
+  --faction-dark-angels-base: #15803D;
+  --faction-black-templars-base: #94A3B8;
+  --faction-space-wolves-base: #60A5FA;
+  --faction-imperial-fists-base: #CA8A04;
+  --faction-crimson-fists-base: #4F46E5;
+  --faction-white-scars-base: #38BDF8;
+  --faction-raven-guard-base: #64748B;
+  --faction-salamanders-base: #16A34A;
+  --faction-iron-hands-base: #71717A;
+  --faction-soul-drinkers-base: #9333EA;
+  --faction-emperors-spears-base: #0EA5E9;
+  --faction-custodes-terra-base: #D97706;
+  --faction-inquisition-base: #C2410C;
+  --faction-astra-militarum-base: #65A30D;
+  --faction-imperial-navy-base: #0284C7;
+  --faction-adeptus-mechanicus-base: #BE123C;
+  --faction-adepta-sororitas-base: #DB2777;
+  --faction-imperial-knights-base: #B45309;
+  --faction-grey-knights-base: #64748B;
+  --faction-deathwatch-base: #475569;
+  --faction-black-legion-base: #A16207;
+  --faction-sons-of-horus-base: #0D9488;
+  --faction-night-lords-base: #3B82F6;
+  --faction-iron-warriors-base: #78716C;
+  --faction-world-eaters-base: #B91C1C;
+  --faction-death-guard-base: #84CC16;
+  --faction-thousand-sons-base: #0891B2;
+  --faction-emperors-children-base: #C026D3;
+  --faction-fabius-bile-base: #A855F7;
+  --faction-alpha-legion-base: #14B8A6;
+  --faction-word-bearers-base: #9F1239;
+  --faction-red-corsairs-base: #E11D48;
+  --faction-necrons-base: #10B981;
+  --faction-orks-base: #22C55E;
+  --faction-tyranids-base: #8B5CF6;
+  --faction-aeldari-base: #06B6D4;
+  --faction-ynnari-base: #EC4899;
+  --faction-drukhari-base: #7C3AED;
+  --faction-tau-empire-base: #EA580C;
+  --faction-genestealer-cults-base: #7E22CE;
+  --faction-leagues-of-votann-base: #D97706;
+  --faction-default-base: #6366F1;
+  --faction-ptrack-terra-base: #D97706;
+  --faction-ptrack-nihilus-base: #DC2626;
+  --faction-ptrack-cawl-bridge-base: #7C3AED;
+  --faction-ptrack-xenos-base: #10B981;
+  --faction-camp-imperium-base: #D97706;
+  --faction-camp-marines-base: #2563EB;
+  --faction-camp-chaos-base: #7C3AED;
+  --faction-camp-xenos-base: #10B981;
+  --faction-camp-terra-base: #D97706;
+  --faction-camp-loyalist-base: #2563EB;
+  --faction-camp-traitor-base: #7C3AED;
+}
+
+/* Dark theme: AA-verified --f-text on tinted --f-surface (#161920 base) */
+[data-faction="main-galaxy"] { --f-base: var(--faction-main-galaxy-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #e96a87; }
+[data-faction="ultramarines"] { --f-base: var(--faction-ultramarines-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #6f98f1; }
+[data-faction="blood-angels"] { --f-base: var(--faction-blood-angels-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #e67071; }
+[data-faction="dark-angels"] { --f-base: var(--faction-dark-angels-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #59a576; }
+[data-faction="black-templars"] { --f-base: var(--faction-black-templars-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #94a3b8; }
+[data-faction="space-wolves"] { --f-base: var(--faction-space-wolves-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #60a5fa; }
+[data-faction="imperial-fists"] { --f-base: var(--faction-imperial-fists-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #cf951d; }
+[data-faction="crimson-fists"] { --f-base: var(--faction-crimson-fists-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #938eee; }
+[data-faction="white-scars"] { --f-base: var(--faction-white-scars-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #38bdf8; }
+[data-faction="raven-guard"] { --f-base: var(--faction-raven-guard-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #909cad; }
+[data-faction="salamanders"] { --f-base: var(--faction-salamanders-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #38b065; }
+[data-faction="iron-hands"] { --f-base: var(--faction-iron-hands-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #9a9aa1; }
+[data-faction="soul-drinkers"] { --f-base: var(--faction-soul-drinkers-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #b679f0; }
+[data-faction="emperors-spears"] { --f-base: var(--faction-emperors-spears-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #1aa9ea; }
+[data-faction="custodes-terra"] { --f-base: var(--faction-custodes-terra-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #de8b2b; }
+[data-faction="inquisition"] { --f-base: var(--faction-inquisition-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #d58260; }
+[data-faction="astra-militarum"] { --f-base: var(--faction-astra-militarum-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #74ac25; }
+[data-faction="imperial-navy"] { --f-base: var(--faction-imperial-navy-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #40a2d4; }
+[data-faction="adeptus-mechanicus"] { --f-base: var(--faction-adeptus-mechanicus-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #d87a92; }
+[data-faction="adepta-sororitas"] { --f-base: var(--faction-adepta-sororitas-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #e571a6; }
+[data-faction="imperial-knights"] { --f-base: var(--faction-imperial-knights-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #cc8d5e; }
+[data-faction="grey-knights"] { --f-base: var(--faction-grey-knights-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #909cad; }
+[data-faction="deathwatch"] { --f-base: var(--faction-deathwatch-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #8e97a4; }
+[data-faction="black-legion"] { --f-base: var(--faction-black-legion-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #bb9051; }
+[data-faction="sons-of-horus"] { --f-base: var(--faction-sons-of-horus-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #48aea5; }
+[data-faction="night-lords"] { --f-base: var(--faction-night-lords-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #619af7; }
+[data-faction="iron-warriors"] { --f-base: var(--faction-iron-warriors-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #9e9a97; }
+[data-faction="world-eaters"] { --f-base: var(--faction-world-eaters-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #d58081; }
+[data-faction="death-guard"] { --f-base: var(--faction-death-guard-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #84cc16; }
+[data-faction="thousand-sons"] { --f-base: var(--faction-thousand-sons-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #38a6c1; }
+[data-faction="emperors-children"] { --f-base: var(--faction-emperors-children-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #d470e1; }
+[data-faction="fabius-bile"] { --f-base: var(--faction-fabius-bile-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #bc7ef8; }
+[data-faction="alpha-legion"] { --f-base: var(--faction-alpha-legion-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #14b8a6; }
+[data-faction="word-bearers"] { --f-base: var(--faction-word-bearers-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #c77a91; }
+[data-faction="red-corsairs"] { --f-base: var(--faction-red-corsairs-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #e96a87; }
+[data-faction="necrons"] { --f-base: var(--faction-necrons-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #10b981; }
+[data-faction="orks"] { --f-base: var(--faction-orks-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #22c55e; }
+[data-faction="tyranids"] { --f-base: var(--faction-tyranids-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #a684f8; }
+[data-faction="aeldari"] { --f-base: var(--faction-aeldari-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #06b6d4; }
+[data-faction="ynnari"] { --f-base: var(--faction-ynnari-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ee6cad; }
+[data-faction="drukhari"] { --f-base: var(--faction-drukhari-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ae87f3; }
+[data-faction="tau-empire"] { --f-base: var(--faction-tau-empire-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ed783c; }
+[data-faction="genestealer-cults"] { --f-base: var(--faction-genestealer-cults-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #b583e3; }
+[data-faction="leagues-of-votann"] { --f-base: var(--faction-leagues-of-votann-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #de8b2b; }
+[data-faction="default"] { --f-base: var(--faction-default-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #9092f4; }
+[data-faction="ptrack-terra"] { --f-base: var(--faction-ptrack-terra-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #de8b2b; }
+[data-faction="ptrack-nihilus"] { --f-base: var(--faction-ptrack-nihilus-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #e67071; }
+[data-faction="ptrack-cawl-bridge"] { --f-base: var(--faction-ptrack-cawl-bridge-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ae87f3; }
+[data-faction="ptrack-xenos"] { --f-base: var(--faction-ptrack-xenos-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #10b981; }
+[data-faction="camp-imperium"] { --f-base: var(--faction-camp-imperium-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #de8b2b; }
+[data-faction="camp-marines"] { --f-base: var(--faction-camp-marines-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #6f98f1; }
+[data-faction="camp-chaos"] { --f-base: var(--faction-camp-chaos-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ae87f3; }
+[data-faction="camp-xenos"] { --f-base: var(--faction-camp-xenos-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #10b981; }
+[data-faction="camp-terra"] { --f-base: var(--faction-camp-terra-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #de8b2b; }
+[data-faction="camp-loyalist"] { --f-base: var(--faction-camp-loyalist-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #6f98f1; }
+[data-faction="camp-traitor"] { --f-base: var(--faction-camp-traitor-base); --f-hover: color-mix(in srgb, var(--f-base) 86%, #ffffff); --f-surface: color-mix(in srgb, var(--f-base) 14%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 46%, var(--card-border)); --f-text: #ae87f3; }
+
+/* Light theme: AA-verified --f-text on tinted --f-surface (#ffffff base) */
+html[data-theme="light"] [data-faction="main-galaxy"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #b71c42; }
+html[data-theme="light"] [data-faction="ultramarines"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #2258ce; }
+html[data-theme="light"] [data-faction="blood-angels"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #bd2427; }
+html[data-theme="light"] [data-faction="dark-angels"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #14703a; }
+html[data-theme="light"] [data-faction="black-templars"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #586478; }
+html[data-theme="light"] [data-faction="space-wolves"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #3c659c; }
+html[data-theme="light"] [data-faction="imperial-fists"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7f5c13; }
+html[data-theme="light"] [data-faction="crimson-fists"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #4f46e5; }
+html[data-theme="light"] [data-faction="white-scars"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #246a91; }
+html[data-theme="light"] [data-faction="raven-guard"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #536178; }
+html[data-theme="light"] [data-faction="salamanders"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #14723f; }
+html[data-theme="light"] [data-faction="iron-hands"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #62646e; }
+html[data-theme="light"] [data-faction="soul-drinkers"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #8630d7; }
+html[data-theme="light"] [data-faction="emperors-spears"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #0e6c9d; }
+html[data-theme="light"] [data-faction="custodes-terra"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #925513; }
+html[data-theme="light"] [data-faction="inquisition"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #a73b11; }
+html[data-theme="light"] [data-faction="astra-militarum"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #436b19; }
+html[data-theme="light"] [data-faction="imperial-navy"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #0569a0; }
+html[data-theme="light"] [data-faction="adeptus-mechanicus"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #be123c; }
+html[data-theme="light"] [data-faction="adepta-sororitas"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #b22468; }
+html[data-theme="light"] [data-faction="imperial-knights"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #9b4a0e; }
+html[data-theme="light"] [data-faction="grey-knights"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #536178; }
+html[data-theme="light"] [data-faction="deathwatch"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #475569; }
+html[data-theme="light"] [data-faction="black-legion"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #8b570c; }
+html[data-theme="light"] [data-faction="sons-of-horus"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #0e6f6c; }
+html[data-theme="light"] [data-faction="night-lords"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #2e62b9; }
+html[data-theme="light"] [data-faction="iron-warriors"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #635f5f; }
+html[data-theme="light"] [data-faction="world-eaters"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #b91c1c; }
+html[data-theme="light"] [data-faction="death-guard"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #4a7220; }
+html[data-theme="light"] [data-faction="thousand-sons"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #0a6c89; }
+html[data-theme="light"] [data-faction="emperors-children"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #9d23b1; }
+html[data-theme="light"] [data-faction="fabius-bile"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7a42b9; }
+html[data-theme="light"] [data-faction="alpha-legion"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #12706e; }
+html[data-theme="light"] [data-faction="word-bearers"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #9f1239; }
+html[data-theme="light"] [data-faction="red-corsairs"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #b71c42; }
+html[data-theme="light"] [data-faction="necrons"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #10705a; }
+html[data-theme="light"] [data-faction="orks"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #196e44; }
+html[data-theme="light"] [data-faction="tyranids"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #6c4bc3; }
+html[data-theme="light"] [data-faction="aeldari"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #0a6e88; }
+html[data-theme="light"] [data-faction="ynnari"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #aa3978; }
+html[data-theme="light"] [data-faction="drukhari"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7738e3; }
+html[data-theme="light"] [data-faction="tau-empire"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #a84515; }
+html[data-theme="light"] [data-faction="genestealer-cults"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7e22ce; }
+html[data-theme="light"] [data-faction="leagues-of-votann"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #925513; }
+html[data-theme="light"] [data-faction="default"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #5256c9; }
+html[data-theme="light"] [data-faction="ptrack-terra"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #925513; }
+html[data-theme="light"] [data-faction="ptrack-nihilus"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #bd2427; }
+html[data-theme="light"] [data-faction="ptrack-cawl-bridge"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7738e3; }
+html[data-theme="light"] [data-faction="ptrack-xenos"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #10705a; }
+html[data-theme="light"] [data-faction="camp-imperium"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #925513; }
+html[data-theme="light"] [data-faction="camp-marines"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #2258ce; }
+html[data-theme="light"] [data-faction="camp-chaos"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7738e3; }
+html[data-theme="light"] [data-faction="camp-xenos"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #10705a; }
+html[data-theme="light"] [data-faction="camp-terra"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #925513; }
+html[data-theme="light"] [data-faction="camp-loyalist"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #2258ce; }
+html[data-theme="light"] [data-faction="camp-traitor"] { --f-hover: color-mix(in srgb, var(--f-base) 84%, #0f172a); --f-surface: color-mix(in srgb, var(--f-base) 10%, var(--card)); --f-border: color-mix(in srgb, var(--f-base) 40%, var(--card-border)); --f-text: #7738e3; }
+
+/* Shared semantic component helpers for [data-faction] */
+.faction-token-badge {
+  background: var(--f-surface);
+  border: 1px solid var(--f-border);
+  color: var(--f-text);
+}
+.faction-token-dot {
+  background: var(--f-base);
+}
+.faction-token-card {
+  border-color: var(--f-border);
+  border-left: 3px solid var(--f-base);
+  background: var(--f-surface);
+}
+.faction-token-pill-text {
+  color: var(--f-text);
+}
