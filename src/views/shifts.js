@@ -9,7 +9,7 @@ import { VALID_TABS, switchTab, updateAllViews, updateStats } from '../core/shel
 import { state } from '../core/state';
 import { scheduleDrawConnections } from './graph';
 import { GALAXY_LOC_MAP, MAP_SEGMENTUM_MAP, frameMapLocations, frameMapSegmentum } from './map';
-import { renderReadingPaths } from './primer';
+import { renderReadingPaths } from '../core/lazyViews';
 import { renderPrimerStarters, renderStartHereBanner } from './start';
 import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets } from './table';
 

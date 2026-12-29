@@ -80,6 +80,7 @@ Architected, curated, and maintained by **JIN** using **Google Antigravity** —
 
 - **Zero-backend static deployment (Vite 6 + TypeScript + Tailwind CSS + GitHub Actions):** Automated CI pipeline in `.github/workflows/deploy.yml` runs `typecheck`, `test:schema`, `test:slicer`, and `vite build` (`dist/` with content-hashed chunks, lazy `data-shifts` & `i18n-zh.json`, `assets/og-card.png`, and `39` lazy-loaded `assets/art/*.svg` abstract geometric motifs).
 - **Local Commands:** `npm run dev` · `npm run typecheck` · `npm run test:schema` · `npm run test:slicer` · `npm run build` · `npm run preview`.
+- **Adding New Books / Omnibuses:** Follow the step-by-step checklist in [docs/CATALOG_UPDATE.md](docs/CATALOG_UPDATE.md).
 
 ---
 

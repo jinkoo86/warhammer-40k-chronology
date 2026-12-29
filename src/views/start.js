@@ -9,7 +9,7 @@ import { state } from '../core/state';
 import { applyHighlightClasses } from './graph';
 import { renderGalaxyMap } from './map';
 import { START_FACTION_HINTS, START_GROUPS, START_M42_PATHS, START_VIBE_ORDER, START_VIBE_PATHS, bindSharedBuyerStrip, buildSharedBuyerStripHtml, getOmnibusPageTotals, getStartAccent, getStartBuyerTip, getStartCommitmentMeta, getStartGroupForFaction, getStartGroupVisibleIds, getStartStoreLinks, isClassicStartPick, parseBookPageRange, resolveStartPick, resolveStartVibe, syncStartUrl } from './shifts';
-import { renderTierList } from './tiers';
+import { renderTierList } from '../core/lazyViews';
 
 function renderStartFactionPills(container) {
       if (!container) return;

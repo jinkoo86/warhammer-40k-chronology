@@ -8,7 +8,7 @@ import { VALID_TABS, renderFormatPills, renderTrackPills, switchTab, updateAllVi
 import { ALL_FORMATS, state } from './state';
 import { applyHighlightClasses, scheduleDrawConnections } from '../views/graph';
 import { GALAXY_LOC_MAP, MAP_SEGMENTUM_MAP, frameMapLocations, frameMapSegmentum, getBookAllGalaxyLocIds, getBookGalaxyLocId, getLocSegmentumId, getMapFilteredBooks, renderGalaxyMap } from '../views/map';
-import { renderReadingPaths } from '../views/primer';
+import { renderReadingPaths } from './lazyViews';
 import { renderCuePills, renderPrimerStarters, renderStartHereBanner } from '../views/start';
 import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets, renderTable } from '../views/table';
 

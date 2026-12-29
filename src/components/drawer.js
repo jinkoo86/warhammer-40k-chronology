@@ -9,11 +9,11 @@ import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
 import { applyHighlightClasses, buildOfficialLinksHtml, getBookFormat, getFilteredBooks, horizLayout, renderFactionTracks, renderHorizontalNodeGraph } from '../views/graph';
 import { GALAXY_LOC_MAP, buildPlanetInspectorHtml, getBookGalaxyLocId, getPlanetContextData, hideMapTooltip, matchFactionGuideIdByName, renderGalaxyMap, setMapTimelineEra, togglePlanetSelection } from '../views/map';
-import { renderReadingPaths } from '../views/primer';
+import { renderReadingPaths } from '../core/lazyViews';
 import { bindSharedBuyerStrip, buildBuyerTipForBook, buildBuyerTipForOmni, buildSharedBuyerStripHtml, getEditionSearchTag, getOmnibusPageTotals, getStartCommitmentMeta, getStoreLinksForItem, parseBookPageRange, renderMajorShifts } from '../views/shifts';
 import { openFactionGuide, renderPrimerStarters, renderStartHereBanner, renderStartHome } from '../views/start';
 import { openAuthorWorksPage, renderTable } from '../views/table';
-import { renderTierList } from '../views/tiers';
+import { renderTierList } from '../core/lazyViews';
 
 function buildInspectorHtml(b) {
       if (!b) {

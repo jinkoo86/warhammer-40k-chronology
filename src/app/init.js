@@ -9,11 +9,11 @@ import { switchTab, updateAllViews, updateStats } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
 import { applyHighlightClasses, computeGraphLayout, hideEdgeTooltip, normalizeSearchText, renderGraph, scheduleDrawConnections } from '../views/graph';
 import { FACTION_TO_HOME_WORLD_RULES, GALAXY_LOC_MAP, animateMapViewportTo, frameMapLocations, getBookGalaxyLocId, getLocSegmentumId, getMapEraIndex, getMapFilteredBooks, hideMapTooltip, renderGalaxyMap, setMapTimelineEra, setMapZoomAt, toggleMapTimelinePlayback } from '../views/map';
-import { renderReadingPaths, setShowParallelTracks } from '../views/primer';
+import { renderReadingPaths, setShowParallelTracks } from '../core/lazyViews';
 import { applyUrlState } from '../views/shifts';
 import { openFactionGuide, renderPrimerStarters, renderStartHereBanner } from '../views/start';
 import { renderTable, syncAuthorsUrl } from '../views/table';
-import { renderTierList, syncTiersUrl } from '../views/tiers';
+import { renderTierList, syncTiersUrl } from '../core/lazyViews';
 
 function init() {
       // Populate Era dropdown & load saved onboarding/spoiler preferences
@@ -701,8 +701,8 @@ function init() {
       renderFooterCredit(() => isZh());
       computeGraphLayout();
       renderPrimerStarters();
-      renderReadingPaths();
       applyUrlState();
+      if (state.activeTab === 'primer') renderReadingPaths();
       requestAnimationFrame(() => document.documentElement.classList.add('ui-ready'));
     }
 

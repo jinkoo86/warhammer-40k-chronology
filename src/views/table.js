@@ -7,7 +7,7 @@ import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
 import { applyHighlightClasses, getBookFormat, getBookGwStatus, getFilteredBooks, normalizeSearchText, renderGwBadgeHtml, renderGwFilterBarHtml } from './graph';
 import { getBookGalaxyLocId } from './map';
-import { setShowParallelTracks } from './primer';
+import { setShowParallelTracks } from '../core/lazyViews';
 
 function syncAuthorsUrl(replace) {
       const sp = new URLSearchParams();

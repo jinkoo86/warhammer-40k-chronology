@@ -1,6 +1,7 @@
+import type { Book, Omnibus } from '../types/schema';
 import { SCENE_ART_DATA } from '../data/artMap';
 
-const SCENE_CAPTIONS = {
+const SCENE_CAPTIONS: Record<string, string> = {
       'emperor-custodes': 'Adeptus Custodes & Imperial Palace — Golden Throne Guardians',
       'heresy-siege': 'Horus Heresy — Great Crusade & Orbital Siege Warfare',
       'ultramarines-primarch': 'Ultramarines & Primarch Roboute Guilliman — Indomitus Crusade',
@@ -42,7 +43,7 @@ const SCENE_CAPTIONS = {
       'emperors-children': "Emperor's Children — Sonic Excess & Gilded Ruin"
     };
 
-const BOOK_ART_KEY = {
+const BOOK_ART_KEY: Record<string, string> = {
       'valdor': 'emperor-custodes',
       'last-church': 'emperor-custodes',
       'master-of-mankind': 'emperor-custodes',
@@ -496,7 +497,7 @@ const BOOK_ART_KEY = {
       'pawns-of-chaos': 'chaos-traitors'
     };
 
-const OMNI_ART_KEY = {
+const OMNI_ART_KEY: Record<string, string> = {
       'omni-hh-crusade': 'heresy-siege',
       'omni-hh-prospero': 'thousand-sons-sorcery',
       'omni-beast-arises': 'orks-waaagh',
@@ -544,7 +545,7 @@ const OMNI_ART_KEY = {
       'omni-gothic-war': 'imperial-guard-war'
     };
 
-function getSceneArt(b) {
+function getSceneArt(b: Pick<Book, "id" | "track">): { key: string; src: string; caption: string } {
       let key = BOOK_ART_KEY[b.id];
       if (!key) {
         if (b.track === 'chaos') key = 'chaos-traitors';
@@ -556,7 +557,7 @@ function getSceneArt(b) {
       return { key, src: SCENE_ART_DATA[key] || '', caption: SCENE_CAPTIONS[key] || '' };
     }
 
-function getOmniArt(o) {
+function getOmniArt(o: Pick<Omnibus, "id">): { key: string; src: string; caption: string } {
       const key = OMNI_ART_KEY[o.id] || 'heresy-siege';
       return { key, src: SCENE_ART_DATA[key] || '', caption: SCENE_CAPTIONS[key] || '' };
     }

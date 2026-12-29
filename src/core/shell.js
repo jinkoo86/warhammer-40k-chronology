@@ -6,11 +6,11 @@ import { pushAppUrl, renderCrossViewTrailBar } from './nav';
 import { ALL_FORMATS, state } from './state';
 import { getBookFormat, getFilteredBooks, normalizeSearchText, renderGraph, scheduleDrawConnections } from '../views/graph';
 import { hideMapTooltip, renderGalaxyMap, stopMapTimelinePlayback } from '../views/map';
-import { renderReadingPaths } from '../views/primer';
+import { renderReadingPaths } from './lazyViews';
 import { renderMajorShifts, syncStartUrl } from '../views/shifts';
 import { renderCuePills, renderPrimerStarters, renderStartHereBanner, renderStartHome } from '../views/start';
 import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets, renderTable } from '../views/table';
-import { renderTierList } from '../views/tiers';
+import { renderTierList } from './lazyViews';
 
 const VALID_TABS = ['start', 'graph', 'table', 'primer', 'tiers', 'map', 'shifts'];
 

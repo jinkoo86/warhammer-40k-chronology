@@ -8,7 +8,7 @@ import { updateAllViews } from './shell';
 import { state } from './state';
 import { getBookFormat, getFilteredBooks, normalizeSearchText } from '../views/graph';
 import { GALAXY_LOC_MAP, GALAXY_TIMELINE_META, getBookGalaxyLocId } from '../views/map';
-import { renderReadingPaths } from '../views/primer';
+import { renderReadingPaths } from './lazyViews';
 import { renderPrimerStarters, renderStartHereBanner, renderStartHome } from '../views/start';
 import { syncAuthorsUrl } from '../views/table';
 
@@ -448,12 +448,18 @@ function applyStaticI18n() {
       setText('#primer-vibes-heading', zh ? '……或按阅读风格起步' : '…or start by vibe');
       const pathsCard = document.getElementById('primer-paths-section');
       if (pathsCard) {
-        pathsCard.querySelector('h2').textContent = zh
-          ? `${READING_PATHS.length} 条精选阅读路线`
-          : `${READING_PATHS.length} Curated Reading Paths`;
-        pathsCard.querySelector('p').textContent = zh
-          ? '点击任意书名即可直达编年史图谱对应节点并打开详情，或高亮整条阅读路线。'
-          : 'Click any book to jump to its node in the Chronology Graph, or highlight the full path down the faction tracks.';
+        const pathsH2 = pathsCard.querySelector('h2');
+        if (pathsH2) {
+          pathsH2.textContent = zh
+            ? `${READING_PATHS.length} 条精选阅读路线`
+            : `${READING_PATHS.length} Curated Reading Paths`;
+        }
+        const pathsP = pathsCard.querySelector('p');
+        if (pathsP) {
+          pathsP.textContent = zh
+            ? '点击任意书名即可直达编年史图谱对应节点并打开详情，或高亮整条阅读路线。'
+            : 'Click any book to jump to its node in the Chronology Graph, or highlight the full path down the faction tracks.';
+        }
       }
 
       // Tier List header
@@ -484,7 +490,7 @@ function applyStaticI18n() {
       setText('#map-tl-all', zh ? '全部纪元' : 'All Eras');
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.07 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.08 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh
@@ -561,7 +567,7 @@ async function applyLanguage(langChoice, persist) {
       renderStartHereBanner(true);
       renderPrimerStarters();
       renderTrackJumpBar();
-      renderReadingPaths();
+      if (state.activeTab === 'primer') renderReadingPaths();
       resetDrawerKey();
       updateAllViews();
       if (cmdPaletteOpen) renderCmdPaletteResults();
