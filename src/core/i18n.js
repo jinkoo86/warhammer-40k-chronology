@@ -493,7 +493,7 @@ function applyStaticI18n() {
       setText('#map-tl-all', zh ? '全部纪元' : 'All Eras');
       setAttr('#close-drawer-btn', 'aria-label', zh ? '关闭详情面板' : 'Close detail panel');
 
-      // Footer legal & source links text (preserve professional JIN v0.08 colophon)
+      // Footer legal & source links text (preserve professional JIN v0.09 colophon)
       const colophonPs = document.querySelectorAll('#colophon .max-w-4xl p');
       if (colophonPs[0]) {
         colophonPs[0].textContent = zh

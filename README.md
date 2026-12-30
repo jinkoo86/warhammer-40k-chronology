@@ -1,4 +1,4 @@
-# Unofficial Book Guide & Timeline for Warhammer 40,000 (`v0.08`)
+# Unofficial Book Guide & Timeline for Warhammer 40,000 (`v0.09`)
 
 **Live Site:** [https://jinkoo86.github.io/warhammer-40k-chronology/](https://jinkoo86.github.io/warhammer-40k-chronology/)
 
@@ -6,7 +6,14 @@ An unofficial, non-commercial web atlas, beginner onboarding guide, and story-re
 
 ---
 
-## What's New (`v0.07` → `v0.08`)
+## What's New (`v0.08` → `v0.09`)
+
+- **Verified Official Audiobook Coverage (`198 / 476` works · `197 / 336` novels + *Era of Ruin*):** Added optional `audiobook` & `audioNarrator` metadata (validated in `scripts/validate-schema.mjs`), crisp CSP-safe teal **`Audio`** badges, Detail Drawer **`Official Audio Available` + narrator** callouts, Reading Paths SVG `<title>` / chip indicators, and **`Audio only`** / **`Audio Verified`** filters on Top Books. Covers **100%** of available Top Books direct picks (`102 / 105`), **100%** of Reading Paths (`62 / 62`), **100%** of 30K novels (`53 / 53`), and **100%** of available 2018–2026 40K novels (`48 / 53`).
+- **Top Books Recalibration (`116 → 127` picks) & Omnibus Fix (`45 → 46`):** Added **Warhammer Guild** (`/10` scores) and **Woehammer** as references, promoted *The First Heretic* (`A → S`) and *First and Only* (`B → A`), added 9 direct picks plus *Ghost Legion* and *Tomb World* in `Watch`, added Aaron Dembski-Bowden's ***Armageddon* (`2013` duology)** (`omni-armageddon-adb`), and corrected ***War for Armageddon: The Omnibus*** to **`2018`** (`880p`, ISBN `978-1784967550`).
+- **Unified Faction Design Tokens (`tokens.css`):** Locked `56` `[data-faction]` semantic tokens across Dark & Light themes (all WCAG AA ≥ `5.20:1`) with unique geometric glyphs across every view, restored full 40K/30K Spine filter bars inside Reading Paths, upgraded Reading Paths SVG typography, added selection animations, and removed `Core #1–#8` clutter from the 40K timeline.
+- **Hardening & Performance:** Strict CSP headers, `strictNullChecks` TypeScript core, lazy-loaded `primer` and `tiers` chunks, GitHub Actions v7/v5 upgrades, `All 476 Ranked` overflow fix, empty `.cross-view-trail` bar fix, and `zh` null guard.
+
+### Earlier Highlights (`v0.07` → `v0.08`)
 
 - **Vite 6 + TypeScript Modular Architecture:** Migrated the 29,560-line single-HTML monolith into a clean, maintainable **`src/`** repository powered by **Vite 6**, **TypeScript 5.7**, and **Tailwind CSS 3.4** (`tsc --noEmit` passing with zero errors; `v0.07-legacy` tag preserved for instant rollback).
   - **Core TypeScript modules:** `src/types/schema.ts`, `src/core/prerequisiteSlicer.ts`, `src/data/artMap.ts`, `src/components/colophon.ts`, and `src/main.ts`.
@@ -57,7 +64,7 @@ An unofficial, non-commercial web atlas, beginner onboarding guide, and story-re
 1. **Start Here (`/`):** Defaults to **Pick by Vibe** (**`14`** era-agnostic mono-author mood picks) with a unified switch to **Pick by Faction** (`?view=start&pick=<slug>`, plain-English 2-word hints on all `41` factions, `Pre-2017 Classics` toggle `OFF` by default), 3 Galaxy Orientation cards, honest length/commitment tags, verified edition/print-run **Buyer Tips**, `Warhammer Store` / `Amazon` / `Audible` (`US | UK | AU | EU | JP`) / `Goodreads` search links + **Copy Title & Author**, `Spoiler-Shield`, and centered Story Timeline handoff.
 2. **Reading Paths (`?view=primer`):** Toggle between **`M42 Modern Spine (23)`** (4-stage post-Great Rift pillar chart, 5 camp + 15 locked faction chips, `Core Spine Only` toggle with Parallel Tracks shelf, 5-card omnibus/DoF relay strip) and **`5 Catalog Eras (400)`** on 40K — or **`Core Spine (26)`** (4 camp + 11 legion/faction chips) and **`5 Phases (76)`** on 30K — followed by **12** single-author, reader-rated reading paths (`8` 40K · `4` 30K) with filter pills (`All`, `Starter`, `M42`, `Top Rated`, `30K`) and a default-collapsed **30-Sec Lore & Dating Primer** drawer.
 3. **Top Books (`?view=tiers`):**
-   - **Tier List (`S–B` · `127` picks):** Split between *Warhammer 40,000* (`100`, with interactive select/deselectable 40K Era toggles across `M31–M32`, `Mid M41`, `Late M41`, `Early M42`, and `M42+` synced to `?view=tiers&eras=...`) and *The Horus Heresy* (`27`), calibrated against community consensus plus published **Warhammer Guild** `/10` scores and **Woehammer** reviews, including `NEW / Watchlist` releases (*Ghost Legion*, *Tomb World*, *Wrath of Terra*, *The Wicked and the Warped*, *Dawn of Fire Vol I*, *The Green Tide*, *Yarrick*), locked `data-faction` tokens + geometric glyphs, and filters for setting, edition type, era/print status, track, and `★ Start Here only`.
+   - **Tier List (`S–B` · `127` picks):** Split between *Warhammer 40,000* (`100`, with interactive select/deselectable 40K Era toggles across `M31–M32`, `Mid M41`, `Late M41`, `Early M42`, and `M42+` synced to `?view=tiers&eras=...`) and *The Horus Heresy* (`27`), calibrated against community consensus plus published **Warhammer Guild** `/10` scores and **Woehammer** reviews, including `NEW / Watchlist` releases (*Ghost Legion*, *Tomb World*, *Wrath of Terra*, *The Wicked and the Warped*, *Dawn of Fire Vol I*, *The Green Tide*, *Yarrick*), locked `data-faction` tokens + geometric glyphs, verified **`Audio`** badges & **`Audio only`** toggle (`198` verified across catalog), and filters for setting, edition type, era/print status, track, and `★ Start Here only`.
    - **All 476 Ranked (`?view=tiers&mode=ranked#tiers`):** Every book in the catalog ordered across 8 transparent community consensus bands with IME-safe search, band pills (including `✦ Illustrated & Annotated (5)`), and multi-sort.
    - **Illustrated & Annotated Spotlight:** Collapsible collector guide tracing GW's flagship hardback line from *Eisenhorn: Xenos* (February 2022) onward with clickable book chips and verified references.
 4. **Galaxy Map (`?view=map`):** Interactive SVG Star Chart defaulting to **Early M42** (`74 / 476`) across **28** canonical worlds & sectors (`Nostramo`, `Tsagualsa`, `Nocturne`, `Chogoris`, etc.) with color-coded **Segmentum** divisions, **Worlds** / **Faction Appearances** tabs, glowing multi-location book route arcs + **Multi-Sector** constellation glow, timeline-reactive shattered/warp-swallowed states (**Caliban + The Rock**, **Cadia**, **Nostramo**, **Prospero**, **Isstvan**), frosted bottom-right **Zoom HUD** (`Ctrl + Scroll`, two-finger pinch-zoom, keyboard `+`/`-`/`0`/`Esc`), **Find World / Faction** jump search, smooth camera framing, shareable URL state (`era`, `tmode`, `seg`, `world`, `locs`), zoom-aware mobile labels, and bidirectional **Open in Graph / Table** links.
@@ -91,4 +98,4 @@ Architected, curated, and maintained by **JIN** using **Google Antigravity** —
 
 ---
 
-*Crafted by JIN · Built with Google Antigravity · v0.08 · © 2026*
+*Crafted by JIN · Built with Google Antigravity · v0.09 · © 2026*
