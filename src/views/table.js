@@ -1,7 +1,7 @@
 import { openDetailDrawer, scrollToBookInGraph, scrollToOmniInGraph, syncDrawerDom, toggleBookSelection } from '../components/drawer';
 import { AUTHOR_LANES, BOOKS, BOOK_MAP, BOOK_TO_OMNIS, ERAS, ERA_MAP, M42_SPINE_STEP_MAP, OMNIBUSES, OMNI_MAP, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, TRACK_MAP, bookMatchesActiveFaction } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
-import { DATA_AS_OF_YEAR, THIRTY_K_SUB_ERA_MAP, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, is30kPrequelBook, isZh, jumpToCrossEraBook, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tLoc, tOmniTitle, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
+import { DATA_AS_OF_YEAR, THIRTY_K_SUB_ERA_MAP, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tLoc, tOmniTitle, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
 import { navigateFromShiftJump, openPathSlicer, pushAppUrl } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -596,7 +596,7 @@ function renderAuthorWorksSubPage() {
               <div class="text-[11px] text-[var(--muted-foreground)] truncate max-w-[340px]" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)}${scopeTxt ? ` · <span class="font-mono">${escapeHtml(scopeTxt)}</span>` : ''}</div>
             </td>
             <td class="px-2.5 py-2.5 text-left whitespace-nowrap">
-              <div class="flex flex-col items-start gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}</div>
+              <div class="flex flex-col items-start gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}</div>
             </td>
             <td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(tPubYear(b.pubYear))}</td>
             <td class="px-2.5 py-2.5 text-left text-xs text-[var(--muted-foreground)] whitespace-nowrap">
@@ -1535,7 +1535,7 @@ function renderTable() {
               </div>
             </td>
             <td class="col-role text-left">
-              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${(() => {
+              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}${(() => {
                 const pt = PARALLEL_ENTRY_MAP[b.id];
                 if (pt) {
                   const ab = BOOK_MAP[pt.entry.anchorBookId];

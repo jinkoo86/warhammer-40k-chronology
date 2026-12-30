@@ -1,7 +1,7 @@
 import { closeDetailDrawer, openDetailDrawer, scrollToBookInGraph, scrollToOmniInGraph, toggleBookSelection, toggleOmniSelection } from '../components/drawer';
 import { ADJ_IN, ADJ_OUT, BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERAS, ERA_MAP, FACTION_GUIDE_MAP, M42_CORE_SPINE, OMNIBUSES, OMNI_MAP, PARALLEL_BY_ANCHOR, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, READING_PATHS, STARTER_VIBES, TRACKS, TRACK_MAP, bookMatchesActiveFaction, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
-import { THIRTY_K_SUB_ERAS, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookSearchHaystack, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, sortBooksByCatalogMode, tBookSeries, tBookTitle, tEra, tFactionGuide, tOmniTitle, tPath, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
+import { THIRTY_K_SUB_ERAS, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookSearchHaystack, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, sortBooksByCatalogMode, tBookSeries, tBookTitle, tEra, tFactionGuide, tOmniTitle, tPath, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
 import { TRACK_TO_GUIDE_TARGET, getActivePathSlice, navigateToGuideTarget, pushAppUrl } from '../core/nav';
 import { updateAllViews, updateStats } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -730,7 +730,7 @@ function buildBookCardHtml(b, currentTrack, activePathObj) {
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 w-full min-w-0">
-            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}<div class="mt-1">${renderGwBadgeHtml(getBookGwStatus(b))}</div>
+            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}<div class="mt-1 flex flex-wrap items-center gap-1">${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}</div>
           </div>
           <div class="flex-1 flex flex-col justify-between gap-2.5 w-full min-w-0">
             <div class="space-y-1.5 min-w-0">
@@ -1793,7 +1793,7 @@ function renderHorizontalNodeGraph() {
               <div class="${isShort ? 'text-[14px]' : 'text-[16px]'} font-extrabold text-[var(--foreground)] leading-tight line-clamp-2">${escapeHtml(cleanTitle)}</div>
               <div class="text-[13px] font-bold text-[var(--secondary-foreground)] truncate leading-snug">${escapeHtml(writerLabel)}</div>
             </div>
-            <div class="flex items-center gap-1 w-full overflow-hidden">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}</div>
+            <div class="flex items-center gap-1 w-full overflow-hidden">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}${renderAudioIconOnlyHtml(b)}</div>
           </button>
         `;
       });

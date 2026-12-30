@@ -77,6 +77,7 @@ export const state: Record<string, any> = {
   tierType: 'all',
   tierTrack: 'all',
   tierBeginnerOnly: false,
+  tierAudioOnly: false,
   selectedMapLocId: null,
   selectedMapLocIds: [],
   mapMultiSelectMode: false,

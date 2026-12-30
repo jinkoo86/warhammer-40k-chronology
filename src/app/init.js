@@ -480,6 +480,13 @@ function init() {
           renderTierList();
         });
       }
+      const tierAudioToggle = document.getElementById('tier-audio-toggle');
+      if (tierAudioToggle) {
+        tierAudioToggle.addEventListener('change', (ev) => {
+          state.tierAudioOnly = ev.target.checked;
+          renderTierList();
+        });
+      }
 
       // Galaxy Map controls
       document.querySelectorAll('[data-map-preset]').forEach(btn => {

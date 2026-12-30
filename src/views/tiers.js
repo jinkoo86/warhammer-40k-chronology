@@ -2,7 +2,8 @@ import { toggleBookSelection, toggleOmniSelection } from '../components/drawer';
 import { getOmniArt, getSceneArt } from '../core/art';
 import { BOOKS, BOOK_MAP, EDGES, ERA_MAP, OMNIBUSES, OMNI_MAP, TIER_ENTRIES, TRACKS, TRACK_MAP } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
-import { getBookLoreCues, getBookLoreRoles, getBookSearchHaystack, isZh, renderEraBadgeHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tOmniTitle, tPubYear, tTierDef, tTierSource, tTierWhy, tTrack, ui } from '../core/i18n';
+import { getFactionToken, resolveFactionSlug } from '../core/factionTokens';
+import { getBookLoreCues, getBookLoreRoles, getBookSearchHaystack, isZh, renderAudioBadgeHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tOmniTitle, tPubYear, tTierDef, tTierSource, tTierWhy, tTrack, ui } from '../core/i18n';
 import { state } from '../core/state';
 import { getBookFormat, getBookGwStatus, getOmniGwStatus, normalizeSearchText, renderGwBadgeHtml, renderGwFilterBarHtml } from './graph';
 import { getOmnibusPageTotals } from './shifts';
@@ -46,6 +47,18 @@ function getTierEntryTrack(entry) {
         return firstBk ? firstBk.track : 'core';
       }
       return 'core';
+    }
+
+function getTierEntryFactionToken(entry) {
+      let bk = null;
+      if (entry.kind === 'book' && BOOK_MAP[entry.id]) {
+        bk = BOOK_MAP[entry.id];
+      } else if (entry.kind === 'omni' && OMNI_MAP[entry.id]) {
+        const o = OMNI_MAP[entry.id];
+        bk = o.bookIds.map(bid => BOOK_MAP[bid]).find(Boolean) || null;
+      }
+      const raw = bk && Array.isArray(bk.factions) && bk.factions.length ? bk.factions[0] : (bk ? bk.track : 'default');
+      return getFactionToken(resolveFactionSlug(raw));
     }
 
 function getTierEntryRealm(entry) {
@@ -378,7 +391,7 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
         const b = r.book;
         const bm = RANKED_BAND_META[r.band];
         const art = getSceneArt(b);
-        const tr = TRACK_MAP[b.track];
+        const fTok = getFactionToken(resolveFactionSlug(Array.isArray(b.factions) && b.factions.length ? b.factions[0] : b.track));
         const isSelected = state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id;
         const cleanTitle = tBookTitle(b, true);
         const reasonHtml = r.tierEntry
@@ -390,7 +403,7 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
           ? (r.band === 'omni' ? `${r.parentOmniTier} 级合集收录` : bm.zhBadge)
           : (r.band === 'omni' ? `Via ${r.parentOmniTier}-Tier Omni` : bm.badge);
         return `
-          <tr data-ranked-book="${escapeHtml(b.id)}" tabindex="0" role="button" aria-pressed="${isSelected}" class="ranked-row-btn ${isSelected ? 'is-selected' : ''}">
+          <tr data-ranked-book="${escapeHtml(b.id)}" data-faction="${escapeHtml(fTok.slug)}" tabindex="0" role="button" aria-pressed="${isSelected}" class="ranked-row-btn ${isSelected ? 'is-selected' : ''}">
             <td class="px-3 py-3 align-top font-mono tabular-nums text-xs font-bold text-[var(--muted-foreground)] whitespace-nowrap w-14">#${r.rank}</td>
             <td class="px-3 py-3 align-top min-w-[220px] max-w-[320px]">
               <div class="flex items-start gap-2.5">
@@ -399,7 +412,7 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
                   <div class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(cleanTitle)}</div>
                   <div class="text-xs text-[var(--muted-foreground)] truncate" title="${escapeHtml(tBookSeries(b))}">${escapeHtml(tBookSeries(b))} · ${escapeHtml(b.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(String(b.pubYear).split('(')[0].trim()))}</span></div>
                   <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                    ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${b.illustratedAnnotated ? `<span class="ia-edition-badge">✦ I&amp;A</span>` : ''}
+                    ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}${b.illustratedAnnotated ? `<span class="ia-edition-badge">✦ I&amp;A</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -409,10 +422,11 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
                 <span class="ranked-band-pill" style="background: color-mix(in srgb, ${bm.color} 15%, transparent); color: ${bm.color}; border-color: color-mix(in srgb, ${bm.color} 32%, transparent);">
                   ${escapeHtml(bandText)}
                 </span>
-                <span class="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${tr ? tr.colorVar : 'var(--primary)'};"></span>
-                  ${escapeHtml(tEra(ERA_MAP[b.era]).short)}
+                <span class="tier-faction-pill faction-token-badge">
+                  <span class="faction-glyph-dot" aria-hidden="true">${fTok.glyph}</span>
+                  <span>${escapeHtml(isZh() ? fTok.zhLabel : fTok.label)}</span>
                 </span>
+                <span class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(tEra(ERA_MAP[b.era]).short)}</span>
               </div>
             </td>
             <td class="px-3 py-3 align-top text-xs text-[var(--muted-foreground)] leading-relaxed min-w-[220px]">${reasonHtml}</td>
@@ -439,6 +453,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
 
       const preGw = allRanked.filter(r => {
         if (state.tierBeginnerOnly && !r.isEntry) return false;
+        if (state.tierAudioOnly && r.book.audiobook !== true) return false;
         if (state.tierTrack !== 'all' && r.book.track !== state.tierTrack) return false;
         return true;
       });
@@ -521,6 +536,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
       const pool = state.tierRealm === 'all' ? rankedAfterEra : rankedAfterEra.filter(r => r.realm === state.tierRealm);
       const cntAcclaimed = pool.filter(r => r.isAcclaimed).length;
       const cntStarter = pool.filter(r => r.isEntry).length;
+      const cntAudio = pool.filter(r => r.book.audiobook === true).length;
       const cntIa = pool.filter(r => Boolean(r.book.illustratedAnnotated)).length;
 
       const filterAndSort = () => {
@@ -528,6 +544,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
         let out = pool.filter(r => {
           if (state.rankedBand === 'acclaimed' && !r.isAcclaimed) return false;
           if (state.rankedBand === 'starter' && !r.isEntry) return false;
+          if (state.rankedBand === 'audio' && r.book.audiobook !== true) return false;
           if (state.rankedBand === 'ia' && !r.book.illustratedAnnotated) return false;
           if (q && !getBookSearchHaystack(r.book).includes(q)) return false;
           return true;
@@ -544,6 +561,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
         { id: 'all', label: ui(`All (${pool.length})`, `全部 (${pool.length})`) },
         { id: 'acclaimed', label: ui(`Acclaimed S–B + Omnibus (${cntAcclaimed})`, `口碑佳作 S–B 及合集 (${cntAcclaimed})`) },
         { id: 'starter', label: ui(`★ Safe First Reads (${cntStarter})`, `★ 零门槛入门 (${cntStarter})`) },
+        { id: 'audio', label: ui(`Audio Verified (${cntAudio})`, `官方有声书 (${cntAudio})`) },
         { id: 'ia', label: ui(`✦ Illustrated & Annotated (${cntIa})`, `✦ 插图注释版 (${cntIa})`) }
       ];
 
@@ -554,8 +572,8 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
               <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${ui('Complete Catalog Ranked by Reader Consensus', '全目录读者口碑总榜')}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
                 ${ui(
-                  'Every book in our catalog ordered from S-tier masterpieces and acclaimed omnibus staples down to core lore, deep cuts, and pre-retcon classics — ranked by community consensus across r/40kLore, r/Blacklibrary, and Goodreads (no invented numeric scores).',
-                  '将目录中全部作品按读者共识由高到低排序：从 S 级传世神作、口碑合集成员到核心主线、进阶拓展与旧版经典——依据 r/40kLore、r/Blacklibrary 与 Goodreads 社区评价整理（绝不虚构星级数字）。'
+                  'Every book in our catalog ordered from S-tier masterpieces and acclaimed omnibus staples down to core lore, deep cuts, and pre-retcon classics — ranked by community consensus across r/40kLore, r/Blacklibrary, Goodreads, Warhammer Guild, and Woehammer (no invented numeric scores).',
+                  '将目录中全部作品按读者共识由高到低排序：从 S 级传世神作、口碑合集成员到核心主线、进阶拓展与旧版经典——依据 r/40kLore、r/Blacklibrary、Goodreads、Warhammer Guild 与 Woehammer 社区评价整理（绝不虚构星级数字）。'
                 )}
               </p>
             </div>
@@ -632,6 +650,8 @@ function renderTierList() {
       const pillsEl = document.getElementById('tier-track-pills');
       const badgeEl = document.getElementById('tier-count-badge');
       const begLabel = document.getElementById('tier-beginner-label');
+      const audioLabel = document.getElementById('tier-audio-label');
+      const audioToggle = document.getElementById('tier-audio-toggle');
       if (!rowsEl) return;
 
       const isRanked = state.tierMode === 'ranked';
@@ -648,6 +668,8 @@ function renderTierList() {
       renderIaSpotlight();
 
       if (begLabel) begLabel.classList.toggle('is-checked', state.tierBeginnerOnly);
+      if (audioLabel) audioLabel.classList.toggle('is-checked', Boolean(state.tierAudioOnly));
+      if (audioToggle) audioToggle.checked = Boolean(state.tierAudioOnly);
       document.querySelectorAll('.tier-type-btn').forEach(btn => {
         const active = btn.dataset.tierType === state.tierType;
         btn.classList.toggle('is-active', active);
@@ -664,6 +686,7 @@ function renderTierList() {
         if (e.kind === 'omni' && !OMNI_MAP[e.id]) return false;
         if (state.tierType !== 'all' && e.kind !== state.tierType) return false;
         if (state.tierBeginnerOnly && !e.beginner) return false;
+        if (state.tierAudioOnly && (e.kind !== 'book' || BOOK_MAP[e.id].audiobook !== true)) return false;
         if (state.tierTrack !== 'all' && getTierEntryTrack(e) !== state.tierTrack) return false;
         return true;
       });
@@ -780,7 +803,7 @@ function renderTierList() {
                 const isOmni = e.kind === 'omni';
                 const obj = isOmni ? OMNI_MAP[e.id] : BOOK_MAP[e.id];
                 const art = isOmni ? getOmniArt(obj) : getSceneArt(obj);
-                const tr = TRACK_MAP[getTierEntryTrack(e)];
+                const fTok = getTierEntryFactionToken(e);
                 const cleanTitle = isOmni ? tOmniTitle(obj) : tBookTitle(obj, true);
                 const authorStr = obj.author.includes(',') ? obj.author.split(',')[0].trim() + '+' : obj.author;
                 const yearStr = tPubYear(String(obj.pubYear).split('(')[0].trim());
@@ -796,7 +819,7 @@ function renderTierList() {
                       return `${renderEraBadgeHtml(obj)}${c.totalLinks ? ` <span class="font-mono text-[11px] text-[var(--link)]">→ ${c.totalLinks}</span>` : ''}`;
                     })();
                 return `
-                  <button type="button" data-tier-kind="${e.kind}" data-tier-id="${escapeHtml(obj.id)}"
+                  <button type="button" data-tier-kind="${e.kind}" data-tier-id="${escapeHtml(obj.id)}" data-faction="${escapeHtml(fTok.slug)}"
                     class="tier-card ${isOmni ? 'is-omni' : ''} ${isSelected ? 'is-selected' : ''}" aria-pressed="${isSelected}">
                     <div class="flex items-start gap-2.5 w-full">
                       ${art.src
@@ -806,7 +829,7 @@ function renderTierList() {
                         <div class="flex flex-wrap items-center gap-1.5">
                           ${kindPill}
                           <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(yearStr)}</span>
-                          ${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}${renderGwBadgeHtml(getTierEntryGw(e))}
+                          ${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}${renderGwBadgeHtml(getTierEntryGw(e))}${!isOmni ? renderAudioBadgeHtml(obj, { compact: true }) : ''}
                         </div>
                         <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
                         <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(authorStr)}</div>
@@ -814,9 +837,12 @@ function renderTierList() {
                     </div>
                     <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(tTierWhy(e))}</p>
                     <div class="mt-auto pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-1.5 text-xs">
-                      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)] truncate">
-                        <span class="w-2 h-2 rounded-full shrink-0" style="background: ${tr ? tr.colorVar : 'var(--primary)'};"></span>
-                        <span class="truncate">${escapeHtml(tTierSource(e.source))}</span>
+                      <span class="inline-flex items-center gap-1.5 min-w-0">
+                        <span class="tier-faction-pill faction-token-badge shrink-0">
+                          <span class="faction-glyph-dot" aria-hidden="true">${fTok.glyph}</span>
+                          <span>${escapeHtml(isZh() ? fTok.zhLabel : fTok.label)}</span>
+                        </span>
+                        <span class="text-[11px] text-[var(--muted-foreground)] truncate">${escapeHtml(tTierSource(e.source))}</span>
                       </span>
                       <span class="inline-flex items-center gap-1 shrink-0">${loreCue}</span>
                     </div>

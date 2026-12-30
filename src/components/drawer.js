@@ -4,7 +4,7 @@ import { OMNI_ART_KEY, getOmniArt, getSceneArt } from '../core/art';
 import { BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, M42_SPINE_STEP_MAP, MAJOR_SHIFTS_DATA, OMNI_MAP, PARALLEL_ENTRY_MAP, TRACKS, TRACK_MAP, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
 import { getFactionGlyph } from '../core/factionTokens';
-import { ensureBookVisibleForJump, ensureOmniVisibleForJump, getBookLoreCues, getBookLoreRoles, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderCrossEraLinkPillsHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPubYear, tTrack, ui } from '../core/i18n';
+import { ensureBookVisibleForJump, ensureOmniVisibleForJump, getBookLoreCues, getBookLoreRoles, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPubYear, tTrack, ui } from '../core/i18n';
 import { buildBookStoryWebHtml, closePathSlicer, getActivePathSlice, getBookCrossConnections, getGuideTargetForBook, getGuideTargetForOmni, navigateToGuideTarget, openBookOnGalaxyMap, openPathSlicer, pushAppUrl, recordNavOrigin, resolveShiftTabForId, returnToNavOrigin, syncMapUrl, syncPathUrl } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -206,6 +206,17 @@ function buildInspectorHtml(b) {
             </div>
             ${b.editionNote ? `<div class="text-[11.5px] font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
           </header>
+
+          ${b.audiobook === true ? `
+            <div class="drawer-audio-callout" role="status" aria-label="${escapeHtml(ui('Official audiobook verified', '已核实官方有声书'))}">
+              ${renderAudioBadgeHtml(b, { prominent: true })}
+              <span class="drawer-audio-narrator">
+                ${b.audioNarrator
+                  ? (isZh() ? `演播：<strong>${escapeHtml(b.audioNarrator)}</strong> · ` : `Narrated by <strong>${escapeHtml(b.audioNarrator)}</strong> · `)
+                  : ''}${ui('Unabridged Black Library / Audible', 'Black Library / Audible 无删减官方版')}
+              </span>
+            </div>
+          ` : ''}
 
           <!-- 2. THE HOOK: 1-2 sentence spoiler-free premise -->
           ${dispHook ? `<p class="drawer-hook prose-measure">${escapeHtml(dispHook)}</p>` : ''}

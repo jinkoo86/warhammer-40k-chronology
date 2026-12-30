@@ -27,6 +27,9 @@
       --chart-4: #f87171;
       --chart-5: #fbbf24;
       --chart-6: #c084fc;
+      --audio-accent: #2dd4bf;
+      --audio-surface: rgba(45, 212, 191, 0.14);
+      --audio-border: rgba(45, 212, 191, 0.42);
     }
     html[data-theme="light"] {
       color-scheme: light;
@@ -50,6 +53,9 @@
       --chart-4: #dc2626;
       --chart-5: #d97706;
       --chart-6: #7c3aed;
+      --audio-accent: #0f766e;
+      --audio-surface: rgba(15, 118, 110, 0.10);
+      --audio-border: rgba(15, 118, 110, 0.36);
     }
 
     /* Horizontal Swimlane Node Graph (all 5 tracks vertically, all 7 eras & links horizontally!) */
@@ -1712,6 +1718,68 @@
       border: 1px solid color-mix(in srgb, var(--warning) 42%, transparent);
       white-space: nowrap;
     }
+    .audio-svg-icon {
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .audio-inline-icon {
+      display: inline-flex;
+      align-items: center;
+      color: var(--audio-accent);
+    }
+    .audio-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      background: var(--audio-surface);
+      color: var(--audio-accent);
+      border: 1px solid var(--audio-border);
+      white-space: nowrap;
+    }
+    .audio-verified-badge--prominent {
+      padding: 3px 9px;
+      font-size: 11px;
+      gap: 5px;
+    }
+    .audio-verified-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--audio-accent);
+      flex-shrink: 0;
+      line-height: 1;
+    }
+    .drawer-audio-callout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--audio-surface);
+      border: 1px solid var(--audio-border);
+      font-size: 12px;
+      color: var(--foreground);
+    }
+    .drawer-audio-narrator {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+    }
+    .drawer-audio-narrator strong {
+      color: var(--foreground);
+      font-weight: 600;
+    }
+    #tier-audio-label.is-checked {
+      border-color: var(--audio-border);
+      background: var(--audio-surface);
+      color: var(--audio-accent);
+    }
     .ia-spotlight-card {
       background: linear-gradient(135deg, color-mix(in srgb, var(--warning) 8%, var(--card)), var(--card) 60%);
       border: 1px solid color-mix(in srgb, var(--warning) 32%, var(--card-border));
@@ -1728,6 +1796,17 @@
       font-weight: 700;
       white-space: nowrap;
       border: 1px solid transparent;
+    }
+    .tier-faction-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 9999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      white-space: nowrap;
     }
     .ranked-row-btn {
       cursor: pointer;

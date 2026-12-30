@@ -2,7 +2,7 @@ import { openDetailDrawer, renderInspector, resetDrawerKey, scrollToBookInGraph,
 import { BOOKS, BOOK_MAP, M42_CORE_SPINE, M42_SPINE_STEP_MAP, OMNI_MAP, PARALLEL_BY_ANCHOR, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, READING_PATHS } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
 import { getFactionToken, resolveFactionSlug } from '../core/factionTokens';
-import { THIRTY_K_SUB_ERAS, ensureBookVisibleForJump, get30kSubEra, is30kPrequelBook, isZh, renderLoreRoleBadgesHtml, setEraScope, syncEraSelectOptions, tBookTitle, tPath, tPubYear, tSubEra30k, ui } from '../core/i18n';
+import { THIRTY_K_SUB_ERAS, ensureBookVisibleForJump, get30kSubEra, getAudioTooltipText, is30kPrequelBook, isZh, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderLoreRoleBadgesHtml, setEraScope, syncEraSelectOptions, tBookTitle, tPath, tPubYear, tSubEra30k, ui } from '../core/i18n';
 import { navigateToGraphSelection, openPathSlicer, pushAppUrl, recordNavOrigin } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -581,8 +581,10 @@ function renderM42CoreSpineSection() {
                 const lit = isLit30k(n);
                 const isSel30 = state.drawerOpen && !state.pinnedOmniId && state.selectedId === n.id;
                 const isFacHi = activeFac30k === n.fk || (activeFac30k === 'all' && activeCamp30k === camp30);
+                const audioTip30 = getAudioTooltipText(BOOK_MAP[n.id]);
                 return `
-                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'} ${isSel30 ? 'is-selected' : ''}" style="--node-accent: ${fm.color};" role="button" tabindex="0" data-30k-node="${escapeHtml(n.id)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en)}">
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'} ${isSel30 ? 'is-selected' : ''}" style="--node-accent: ${fm.color};" role="button" tabindex="0" data-30k-node="${escapeHtml(n.id)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en + (audioTip30 ? '. ' + audioTip30 : ''))}">
+                    <title>${escapeHtml(n.label + ' — ' + fm.en + (audioTip30 ? ' · ' + audioTip30 : ''))}</title>
                     <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 23}" width="${n.w}" height="46" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${isSel30 ? '3' : (isFacHi ? '2.6' : '1.7')}" />
                     <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 23}" width="6" height="46" rx="3" fill="${fm.color}" />
                     <text class="m42-braid-title" x="${n.x + 2.5}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="11.8" font-weight="700">${escapeHtml(n.label)}</text>
@@ -1130,9 +1132,11 @@ function renderM42CoreSpineSection() {
               ${nodes.map(n => {
                 const fm = M42_FACTION_META[n.fk] || M42_FACTION_META.default;
                 const lit = isLitNode(n);
+                const audioTipB = getAudioTooltipText(BOOK_MAP[n.id]);
+                const braidTip = [n.tip, audioTipB].filter(Boolean).join(' · ');
                 return `
-                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'}" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.fk)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en + (n.tip ? '. ' + n.tip : ''))}">
-                    ${n.tip ? `<title>${escapeHtml(n.tip)}</title>` : ''}
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'}" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.fk)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en + (braidTip ? '. ' + braidTip : ''))}">
+                    ${braidTip ? `<title>${escapeHtml(braidTip)}</title>` : ''}
                     <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="${n.w}" height="40" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${activeFaction === n.fk ? '2.6' : '1.7'}" />
                     <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 20}" width="6" height="40" rx="3" fill="${fm.color}" />
                     <text x="${n.x + 2}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="10" font-weight="800">${escapeHtml(n.label)}</text>
@@ -1273,9 +1277,11 @@ function renderM42CoreSpineSection() {
                 const lit = isLitNode(n);
                 const isSel = curSelId === n.id;
                 const isFacHi = activeFaction === n.fk || (activeFaction === 'all' && activeCamp40k === n.camp);
+                const audioTipS = getAudioTooltipText(BOOK_MAP[n.id]);
+                const settingTip = [n.tip, audioTipS].filter(Boolean).join(' · ');
                 return `
-                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'} ${isSel ? 'is-selected' : ''}" style="--node-accent: ${fm.color};" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.fk)}" data-braid-camp="${escapeHtml(n.camp)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en)}">
-                    ${n.tip ? `<title>${escapeHtml(n.tip)}</title>` : ''}
+                  <g class="m42-braid-node ${lit ? '' : 'm42-is-dimmed'} ${isSel ? 'is-selected' : ''}" style="--node-accent: ${fm.color};" role="button" tabindex="0" data-braid-book="${escapeHtml(n.id)}" ${n.omniId ? `data-braid-omni="${escapeHtml(n.omniId)}"` : ''} data-braid-faction="${escapeHtml(n.fk)}" data-braid-camp="${escapeHtml(n.camp)}" aria-label="${escapeHtml(n.label + ' — ' + fm.en + (audioTipS ? '. ' + audioTipS : ''))}">
+                    ${settingTip ? `<title>${escapeHtml(settingTip)}</title>` : ''}
                     <rect class="m42-braid-pill" x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 23}" width="${n.w}" height="46" rx="10" fill="var(--card)" stroke="${fm.color}" stroke-width="${isSel ? '2.8' : (isFacHi ? '2.5' : '1.7')}" />
                     <rect x="${(n.x - n.w / 2).toFixed(1)}" y="${n.y - 23}" width="6" height="46" rx="3" fill="${fm.color}" />
                     <text class="m42-braid-title" x="${n.x + 2.5}" y="${n.y - 3}" text-anchor="middle" fill="var(--foreground)" font-size="12.2" font-weight="700">${escapeHtml(n.label)}</text>
@@ -1343,6 +1349,7 @@ function renderM42CoreSpineSection() {
                         <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
                           <span>${escapeHtml(pb.author)}</span><span>·</span><span class="font-mono">${escapeHtml(tPubYear(pb.pubYear))}</span>
                           ${pb.scope ? `<span>·</span><span class="font-mono">${escapeHtml(pb.scope)}</span>` : ''}
+                          ${renderAudioBadgeHtml(pb, { compact: true })}
                           <button type="button" data-m42-graph="${escapeHtml(pb.id)}" class="ml-auto font-semibold text-[var(--link)] hover:underline cursor-pointer">${ui('Timeline →', '时间线 →')}</button>
                         </div>
                         <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(isZh() ? en.zhNote : en.note)}</p>
@@ -1409,6 +1416,7 @@ function renderM42CoreSpineSection() {
                         <span>·</span>
                         <span class="font-mono tabular-nums">${escapeHtml(tPubYear(pb.pubYear))}</span>
                         ${pb.scope ? `<span>·</span><span class="font-mono">${escapeHtml(pb.scope)}</span>` : ''}
+                        ${renderAudioBadgeHtml(pb, { compact: true })}
                       </div>
                       <p class="text-[11px] text-[var(--muted-foreground)] leading-snug">${escapeHtml(note)}</p>
                     </div>
@@ -2021,10 +2029,11 @@ function renderReadingPaths() {
                   : (curScope === '30k' && !is30 ? '<span class="era-badge era-badge--40k" style="font-size:9px;padding:0 5px;">40K</span>' : '');
                 const fmChip = getBookFactionColorMeta(bk);
                 return `
-                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" style="--chip-accent: ${fmChip.color};" title="${escapeHtml(isZh() ? fmChip.zh : fmChip.en)}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
+                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" style="--chip-accent: ${fmChip.color};" title="${escapeHtml((isZh() ? fmChip.zh : fmChip.en) + (getAudioTooltipText(bk) ? ' · ' + getAudioTooltipText(bk) : ''))}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
                     <span class="w-2 h-2 rounded-full shrink-0" style="background: ${fmChip.color};"></span>
                     <span class="font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${i + 1}.</span>
                     <span>${escapeHtml(tBookTitle(bk))}</span>
+                    ${renderAudioIconOnlyHtml(bk)}
                     ${eraTag}
                   </button>
                 `;

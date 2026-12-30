@@ -509,6 +509,7 @@ const OMNI_ART_KEY: Record<string, string> = {
       'omni-night-lords': 'night-lords-terror',
       'omni-path-eldar': 'aeldari-craftworld',
       'omni-forges-mars': 'mechanicus-forge',
+      'omni-armageddon-adb': 'black-templars-crusade',
       'omni-armageddon': 'black-templars-crusade',
       'omni-twice-dead-king': 'necrons-tomb',
       'omni-yarrick': 'imperial-guard-war',

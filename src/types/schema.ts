@@ -48,6 +48,8 @@ export interface Book {
   scope?: string;
   entryStatus?: string;
   availability?: string;
+  audiobook?: boolean;
+  audioNarrator?: string;
   povFactions?: string[];
   antagonists?: string[];
   vibeTags?: string[];

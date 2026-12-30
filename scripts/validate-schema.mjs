@@ -33,6 +33,13 @@ for (const b of BOOKS) {
   }
   assert(eMap[b.era], `Book ${b.id} invalid era: ${b.era}`);
   assert(tMap[b.track], `Book ${b.id} invalid track: ${b.track}`);
+  if (b.audiobook !== undefined) {
+    assert.strictEqual(typeof b.audiobook, 'boolean', `Book ${b.id} audiobook must be boolean`);
+  }
+  if (b.audioNarrator !== undefined) {
+    assert(typeof b.audioNarrator === 'string' && b.audioNarrator.trim().length > 0, `Book ${b.id} invalid audioNarrator`);
+    assert.strictEqual(b.audiobook, true, `Book ${b.id} has audioNarrator without audiobook: true`);
+  }
 }
 
 // 2. Edges valid + spoilerSafeRationale + DAG cycle check
@@ -146,6 +153,7 @@ console.log('Schema validation PASS:', JSON.stringify({
   tiers: TIER_ENTRIES.length,
   worlds: GALAXY_LOCATIONS.length,
   zhBooks: Object.keys(zhPack.ZH_BOOKS).length,
+  audiobookVerified: BOOKS.filter(b => b.audiobook === true).length,
   shifts: (shiftsData.shifts || []).length,
   artSvgs: artFiles.length
 }));

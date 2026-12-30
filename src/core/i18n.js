@@ -215,6 +215,7 @@ function tTierSource(src) {
       if (!isZh()) return src;
       if (src === 'New / Announced') return '新作 / 已公布';
       if (src === 'Early Reviews · r/Blacklibrary') return '早期书评 · r/Blacklibrary';
+      if (src === 'Early Reviews · r/Necrontyr & r/Blacklibrary') return '早期书评 · r/Necrontyr & r/Blacklibrary';
       return src;
     }
 
@@ -465,13 +466,15 @@ function applyStaticI18n() {
       // Tier List header
       setText('#view-tiers h2', zh ? '战锤必读口碑榜 — 40K 与荷鲁斯之乱' : 'Best of Warhammer — Reader Tier List');
       setHtml('#view-tiers .prose-measure > p', zh
-        ? '精选口碑佳作，划分为 <strong class="text-[var(--foreground)]">战锤 40,000</strong>（M31–M42）与 <strong class="text-[var(--foreground)]">荷鲁斯之乱</strong>（30K），综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong> 与 <strong class="text-[var(--foreground)]">Goodreads</strong> 读者评价。新手可勾选 <strong class="text-[var(--foreground)]">★ 仅看推荐入门</strong>。'
-        : 'Community favorites split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M31–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K), curated from <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, and <strong class="text-[var(--foreground)]">Goodreads</strong>. Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong> for beginner-safe picks.');
+        ? '精选口碑佳作，划分为 <strong class="text-[var(--foreground)]">战锤 40,000</strong>（M31–M42）与 <strong class="text-[var(--foreground)]">荷鲁斯之乱</strong>（30K），综合 <strong class="text-[var(--foreground)]">r/40kLore</strong>、<strong class="text-[var(--foreground)]">r/Blacklibrary</strong>、<strong class="text-[var(--foreground)]">Goodreads</strong>、<a href="https://warhammerguild.com/reviews/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Warhammer Guild</a> 与 <a href="https://woehammer.com/category/reviews/book-reviews/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Woehammer</a> 评价。新手可勾选 <strong class="text-[var(--foreground)]">★ 仅看推荐入门</strong>。'
+        : 'Community favorites split between <strong class="text-[var(--foreground)]">Warhammer 40,000</strong> (M31–M42) and <strong class="text-[var(--foreground)]">The Horus Heresy</strong> (30K), curated from <strong class="text-[var(--foreground)]">r/40kLore</strong>, <strong class="text-[var(--foreground)]">r/Blacklibrary</strong>, <strong class="text-[var(--foreground)]">Goodreads</strong>, <a href="https://warhammerguild.com/reviews/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Warhammer Guild</a>, and <a href="https://woehammer.com/category/reviews/book-reviews/" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Woehammer</a>. Toggle <strong class="text-[var(--foreground)]">★ Start Here only</strong> for beginner-safe picks.');
       setAttr('#tier-realm-pills', 'aria-label', zh ? '按时代背景筛选榜单' : 'Filter tier list by setting');
       setText('.tier-type-btn[data-tier-type="all"]', zh ? '全部' : 'All');
       setText('.tier-type-btn[data-tier-type="book"]', zh ? '单行本' : 'Books');
       setText('.tier-type-btn[data-tier-type="omni"]', zh ? '合集' : 'Omnibuses');
       setHtml('#tier-beginner-label > span', zh ? '<span style="color: var(--warning);">★</span> 仅看推荐入门' : '<span style="color: var(--warning);">★</span> Start Here only');
+      setText('#tier-audio-label-text', zh ? '仅看官方有声书' : 'Audio only');
+      setAttr('#tier-audio-label', 'title', zh ? '仅显示已核实推出 Black Library / Audible 官方无删减有声书的作品' : 'Show only titles verified with an official Black Library / Audible unabridged audiobook');
       setText('#tier-mode-tiers-btn', zh ? '分级榜（S–B）' : 'Tier List (S–B)');
       setText('#tier-mode-ranked-btn', zh ? `全部 ${BOOKS.length} 部排行` : `All ${BOOKS.length} Ranked`);
       setText('#tier-mode-hint', zh
@@ -1354,4 +1357,32 @@ function tFactionGuide(fg) {
       return { name: fg.name, vibe: fg.vibe, tagline: fg.tagline, overview: fg.overview };
     }
 
-export { DATA_AS_OF_YEAR, LORE_ROLE_META, TAB_TO_VIEW_PARAM, THIRTY_K_SUB_ERAS, THIRTY_K_SUB_ERA_MAP, ZH_SEG_MAP, applyLanguage, applyStaticI18n, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, ensurePathVisibleForJump, ensureZhLoaded, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, getScopePoolBooks, hasZhData, is30kPrequelBook, isZh, jumpToCrossEraBook, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, renderTrackJumpBar, setEraScope, sortBooksByCatalogMode, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPath, tPubYear, tSubEra30k, tTierDef, tTierSource, tTierWhy, tTimelineMeta, tTrack, tVibe, ui };
+const AUDIO_HEADPHONE_SVG = '<svg class="audio-svg-icon" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5V8a5.5 5.5 0 0 1 11 0v1.5"/><rect x="2" y="9" width="3" height="4.5" rx="1.2"/><rect x="11" y="9" width="3" height="4.5" rx="1.2"/></svg>';
+
+function getAudioTooltipText(book) {
+      if (!book || book.audiobook !== true) return '';
+      const base = ui('Official Black Library / Audible unabridged audiobook', '已核实 Black Library / Audible 官方无删减有声书');
+      if (book.audioNarrator) {
+        return isZh() ? `${base} · 演播：${book.audioNarrator}` : `${base} · Narrated by ${book.audioNarrator}`;
+      }
+      return base;
+    }
+
+function renderAudioBadgeHtml(book, opts) {
+      if (!book || book.audiobook !== true) return '';
+      const o = opts || {};
+      const tip = getAudioTooltipText(book);
+      const cls = o.prominent ? 'audio-verified-badge audio-verified-badge--prominent' : 'audio-verified-badge';
+      const label = o.prominent
+        ? ui('Official Audio Available', '官方有声书已上线')
+        : ui('Audio', '有声书');
+      return `<span class="${cls}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${AUDIO_HEADPHONE_SVG}<span>${escapeHtml(label)}</span></span>`;
+    }
+
+function renderAudioIconOnlyHtml(book) {
+      if (!book || book.audiobook !== true) return '';
+      const tip = getAudioTooltipText(book);
+      return `<span class="audio-verified-icon" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${AUDIO_HEADPHONE_SVG}</span>`;
+    }
+
+export { DATA_AS_OF_YEAR, LORE_ROLE_META, TAB_TO_VIEW_PARAM, THIRTY_K_SUB_ERAS, THIRTY_K_SUB_ERA_MAP, ZH_SEG_MAP, applyLanguage, applyStaticI18n, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, ensurePathVisibleForJump, ensureZhLoaded, get30kSubEra, getAudioTooltipText, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, getScopePoolBooks, hasZhData, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, renderTrackJumpBar, setEraScope, sortBooksByCatalogMode, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPath, tPubYear, tSubEra30k, tTierDef, tTierSource, tTierWhy, tTimelineMeta, tTrack, tVibe, ui };
