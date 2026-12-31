@@ -128,8 +128,8 @@ for (const b of BOOKS) assert(zhPack.ZH_BOOKS[b.id], `Missing ZH translation for
 const is30 = b => b.era === 'era1' || b.era === 'era2' || /horus heresy|siege of terra|the scouring/i.test(b.series || '');
 const count30 = BOOKS.filter(is30).length;
 const count40 = BOOKS.length - count30;
-assert.strictEqual(count40, 400, `Expected 400 40K books, got ${count40}`);
-assert.strictEqual(count30, 76, `Expected 76 30K books, got ${count30}`);
+assert.strictEqual(count40, 413, `Expected 413 40K books, got ${count40}`);
+assert.strictEqual(count30, 97, `Expected 97 30K books, got ${count30}`);
 
 const artFiles = fs.readdirSync(path.join(root, 'public/assets/art'));
 assert(artFiles.length >= 39, `Expected >=39 art SVGs, found ${artFiles.length}`);

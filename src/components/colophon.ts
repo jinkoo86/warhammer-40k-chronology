@@ -18,7 +18,7 @@ export const COLOPHON_CREDIT: ColophonConfig = {
   zhLabel: '设计与开发',
   name: 'JIN',
   href: null,
-  version: 'v0.09',
+  version: 'v0.10',
   builtWith: 'Built with Antigravity',
   zhBuiltWith: '由 Antigravity 辅助构建',
   year: '© 2026',
