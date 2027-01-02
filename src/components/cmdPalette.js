@@ -117,29 +117,35 @@ function executeCmdPaletteItem(item) {
         state.shiftsMode = 'chain';
         state.shiftsCategory = 'all';
         state.drawerOpen = false;
-        switchTab('shifts');
+        switchTab('shifts', { fromHash: true });
         pushAppUrl({ tab: 'shifts', shiftsTab: 'chain' });
-        requestAnimationFrame(() => {
+        const focusShift = () => {
+          if (state.activeTab !== 'shifts') return;
           const el = document.getElementById('shift-card-' + item.id);
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             pulseElement(el.querySelector('.shift-card') || el);
           }
-        });
+        };
+        if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusShift);
+        else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusShift)).catch(() => {});
       } else if (item.kind === 'mover') {
         state.shiftsMode = 'm42';
         state.powerGroupFilter = 'all';
         state.powerStatusFilter = 'all';
         state.drawerOpen = false;
-        switchTab('shifts');
+        switchTab('shifts', { fromHash: true });
         pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
-        requestAnimationFrame(() => {
+        const focusMover = () => {
+          if (state.activeTab !== 'shifts') return;
           const el = document.querySelector(`[data-power-card="${item.id}"]`) || document.getElementById('view-shifts');
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             pulseElement(el);
           }
-        });
+        };
+        if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusMover);
+        else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusMover)).catch(() => {});
       }
     }
 
@@ -194,7 +200,11 @@ function renderCmdPaletteResults() {
 let lastCmdOpener = null;
 
 function openCmdPalette() {
-      if (!MAJOR_SHIFTS_DATA) ensureMajorShiftsLoaded().then(() => { if (cmdPaletteOpen) renderCmdPaletteResults(); });
+      if (!MAJOR_SHIFTS_DATA) {
+        ensureMajorShiftsLoaded()
+          .then(() => { if (cmdPaletteOpen) renderCmdPaletteResults(); })
+          .catch(() => {});
+      }
       const bd = document.getElementById('cmd-palette-backdrop');
       const inp = document.getElementById('cmd-palette-input');
       if (!bd || !inp) return;

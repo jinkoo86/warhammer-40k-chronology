@@ -2,7 +2,7 @@ import { openDetailDrawer, renderInspector, resetDrawerKey, scrollToBookInGraph,
 import { BOOKS, BOOK_MAP, M42_CORE_SPINE, M42_SPINE_STEP_MAP, OMNI_MAP, PARALLEL_BY_ANCHOR, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, READING_PATHS } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
 import { getFactionToken, resolveFactionSlug } from '../core/factionTokens';
-import { THIRTY_K_SUB_ERAS, ensureBookVisibleForJump, get30kSubEra, getAudioTooltipText, is30kPrequelBook, isZh, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderLoreRoleBadgesHtml, setEraScope, syncEraSelectOptions, tBookTitle, tPath, tPubYear, tSubEra30k, ui } from '../core/i18n';
+import { TAXONOMY_ERAS, TAXONOMY_ERA_META, TAXONOMY_TIER_META, TAXONOMY_TIER_ORDER, THIRTY_K_SUB_ERAS, ensureBookVisibleForJump, get30kSubEra, getAudioTooltipText, getBookTaxonomyEra, getBookTier, is30kPrequelBook, isBookGateway, isZh, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderLoreRoleBadgesHtml, renderTaxonomyTierBadgeHtml, setEraScope, syncEraSelectOptions, tBookTitle, tPath, tPubYear, tSubEra30k, ui } from '../core/i18n';
 import { navigateToGraphSelection, openPathSlicer, pushAppUrl, recordNavOrigin } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -705,7 +705,8 @@ function renderM42CoreSpineSection() {
           state.scopeMode = 'all';
           state.tableSubTab = 'books';
           syncEraSelectOptions();
-          switchTab('table');
+          switchTab('table', { fromHash: true });
+          pushAppUrl({ tab: 'table', eraScope: '30k', scope: 'all' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
         root.querySelectorAll('[data-30k-mode]').forEach(btn => {
@@ -865,8 +866,15 @@ function renderM42CoreSpineSection() {
         root.querySelectorAll('[data-m42-graph]').forEach(btn => {
           btn.addEventListener('click', () => {
             const bid = btn.dataset.m42Graph;
-            ensureBookVisibleForJump(bid);
-            switchTab('graph');
+            const expanded = ensureBookVisibleForJump(bid);
+            state.selectedId = bid;
+            state.focusedGraphId = bid;
+            state.pinnedOmniId = null;
+            state.activePathId = null;
+            switchTab('graph', { fromHash: true });
+            pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
+            if (window.innerWidth >= 1024) openDetailDrawer();
+            else { state.drawerOpen = false; syncDrawerDom(); }
             updateAllViews();
             requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph(bid, true)));
           });
@@ -880,7 +888,8 @@ function renderM42CoreSpineSection() {
             state.era = 'all';
             state.scopeMode = 'all';
             syncEraSelectOptions();
-            switchTab(tab);
+            switchTab(tab, { fromHash: true });
+            pushAppUrl({ tab, eraScope: '30k', scope: 'all' });
             window.scrollTo({ top: 0, behavior: 'smooth' });
           });
         });
@@ -1584,7 +1593,8 @@ function renderM42CoreSpineSection() {
           state.tableSeriesFilter = null;
           state.tableAuthorFilter = null;
           syncEraSelectOptions();
-          switchTab('table');
+          switchTab('table', { fromHash: true });
+          pushAppUrl({ tab: 'table', eraScope: '40k', scope: 'all' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       }
@@ -1601,7 +1611,8 @@ function renderM42CoreSpineSection() {
           state.tableSeriesFilter = null;
           state.tableAuthorFilter = null;
           syncEraSelectOptions();
-          switchTab(tab);
+          switchTab(tab, { fromHash: true });
+          pushAppUrl({ tab, era: phId, eraScope: '40k', scope: 'all' });
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
@@ -1861,12 +1872,17 @@ function renderM42CoreSpineSection() {
       if (hiBtn) {
         hiBtn.addEventListener('click', () => {
           state.activePathId = 'm42-core-spine';
+          state.eraScope = '40k';
+          state.subEra30k = 'all';
+          state.era = 'all';
           state.focusedGraphId = null;
           state.pinnedOmniId = null;
           state.activeFactionGuideId = null;
           state.selectedFactionGuideId = null;
           state.activeVibeGlowId = null;
-          switchTab('graph');
+          syncEraSelectOptions();
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', path: 'm42-core-spine', scope: state.scopeMode !== 'core' ? state.scopeMode : undefined });
           updateAllViews();
           requestAnimationFrame(() => requestAnimationFrame(() => scrollToBookInGraph('emperors-legion', true)));
         });
@@ -1897,7 +1913,8 @@ function renderM42CoreSpineSection() {
           state.focusedGraphId = bid;
           state.pinnedOmniId = null;
           state.activePathId = null;
-          switchTab('graph');
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: (expanded || state.scopeMode === 'all') ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           if (window.innerWidth >= 1024) openDetailDrawer();
           else { state.drawerOpen = false; syncDrawerDom(); }
           updateAllViews();
@@ -1958,13 +1975,89 @@ function renderReadingPaths() {
         curCat = 'all';
         state.primerPathFilter = 'all';
       }
+      const curTaxEra = state.primerTaxEraFilter || 'all';
+      const curTaxTier = state.primerTierFilter || 'all';
+      const curTaxGw = Boolean(state.primerGatewayOnly);
+      const anyTaxActive = curTaxEra !== 'all' || curTaxTier !== 'all' || curTaxGw;
+      const matchesPrimerTax = (bid, te, ti, gw) => {
+        const bk = BOOK_MAP[bid];
+        if (!bk) return false;
+        if (te !== 'all' && getBookTaxonomyEra(bk) !== te) return false;
+        if (ti !== 'all' && getBookTier(bk) !== ti) return false;
+        if (gw && !isBookGateway(bk)) return false;
+        return true;
+      };
+      // When an orthogonal taxonomy filter is active, inspect across ALL Reading Paths so 30K-Heresy / M41-PreRift never silently zero out
+      const taxSourcePaths = anyTaxActive ? READING_PATHS : eraPaths;
+      const taxBar = document.getElementById('primer-taxonomy-bar');
+      if (taxBar) {
+        const uniqBooks = new Set();
+        READING_PATHS.forEach(p => p.books.forEach(bid => { if (BOOK_MAP[bid]) uniqBooks.add(bid); }));
+        const allPathBooks = Array.from(uniqBooks);
+        const eraCounts = {};
+        TAXONOMY_ERAS.forEach(k => { eraCounts[k] = 0; });
+        allPathBooks.forEach(bid => {
+          if (matchesPrimerTax(bid, 'all', curTaxTier, curTaxGw)) eraCounts[getBookTaxonomyEra(BOOK_MAP[bid])]++;
+        });
+        const tierCounts = {};
+        TAXONOMY_TIER_ORDER.forEach(k => { tierCounts[k] = 0; });
+        allPathBooks.forEach(bid => {
+          if (matchesPrimerTax(bid, curTaxEra, 'all', curTaxGw)) tierCounts[getBookTier(BOOK_MAP[bid])]++;
+        });
+        const gwCnt = allPathBooks.filter(bid => matchesPrimerTax(bid, curTaxEra, curTaxTier, true)).length;
+        taxBar.innerHTML = `
+          <div class="tax-filter-bar" role="group" aria-label="${ui('Filter reading paths by era, tier, and gateway status', '按分类纪元、分级与新手安全筛选阅读路线')}">
+            <div class="tax-filter-group">
+              <span class="tax-filter-label">${ui('Era:', '纪元：')}</span>
+              <button type="button" data-primer-tax-era="all" aria-pressed="${curTaxEra === 'all'}" class="tax-filter-btn ${curTaxEra === 'all' ? 'is-active' : ''}">${ui('All', '全部')}</button>
+              ${TAXONOMY_ERAS.map(k => {
+                const m = TAXONOMY_ERA_META[k];
+                return `<button type="button" data-primer-tax-era="${k}" aria-pressed="${curTaxEra === k}" title="${escapeHtml(isZh() ? m.zhDesc : m.desc)}" class="tax-filter-btn ${curTaxEra === k ? 'is-active' : ''}">${escapeHtml(isZh() ? m.zhLabel : m.label)} <span class="tax-filter-cnt">${eraCounts[k] || 0}</span></button>`;
+              }).join('')}
+            </div>
+            <span class="hidden sm:inline-block ui-divider-v"></span>
+            <div class="tax-filter-group">
+              <span class="tax-filter-label">${ui('Tier:', '分级：')}</span>
+              <button type="button" data-primer-tax-tier="all" aria-pressed="${curTaxTier === 'all'}" class="tax-filter-btn ${curTaxTier === 'all' ? 'is-active' : ''}">${ui('All', '全部')}</button>
+              ${TAXONOMY_TIER_ORDER.map(k => {
+                const m = TAXONOMY_TIER_META[k];
+                return `<button type="button" data-primer-tax-tier="${k}" aria-pressed="${curTaxTier === k}" title="${escapeHtml(isZh() ? m.zhDesc : m.desc)}" class="tax-filter-btn ${curTaxTier === k ? 'is-active' : ''}">${escapeHtml(isZh() ? m.zhLabel : m.label)} <span class="tax-filter-cnt">${tierCounts[k] || 0}</span></button>`;
+              }).join('')}
+            </div>
+            <span class="hidden sm:inline-block ui-divider-v"></span>
+            <button type="button" data-primer-tax-gateway="1" aria-pressed="${curTaxGw}" title="${ui('Highlight paths with safe no-prerequisite entry points', '筛选包含无需前置阅读安全入口的路线')}" class="tax-filter-btn is-gateway ${curTaxGw ? 'is-active' : ''}"><span class="tax-gateway-dot" aria-hidden="true"></span><span>${ui('Newcomer-Safe', '新手安全')}</span> <span class="tax-filter-cnt">${gwCnt}</span></button>
+            ${anyTaxActive ? `<button type="button" id="primer-tax-reset-btn" class="tax-filter-reset">${ui('Clear', '清除')}</button>` : ''}
+          </div>
+        `;
+        taxBar.querySelectorAll('[data-primer-tax-era]').forEach(btn => {
+          btn.addEventListener('click', () => { state.primerTaxEraFilter = btn.dataset.primerTaxEra || 'all'; renderReadingPaths(); });
+        });
+        taxBar.querySelectorAll('[data-primer-tax-tier]').forEach(btn => {
+          btn.addEventListener('click', () => { state.primerTierFilter = btn.dataset.primerTaxTier || 'all'; renderReadingPaths(); });
+        });
+        const gwBtn = taxBar.querySelector('[data-primer-tax-gateway]');
+        if (gwBtn) gwBtn.addEventListener('click', () => { state.primerGatewayOnly = !state.primerGatewayOnly; renderReadingPaths(); });
+        const rstBtn = taxBar.querySelector('#primer-tax-reset-btn');
+        if (rstBtn) rstBtn.addEventListener('click', () => {
+          state.primerTaxEraFilter = 'all';
+          state.primerTierFilter = 'all';
+          state.primerGatewayOnly = false;
+          renderReadingPaths();
+        });
+      }
+      const catFiltered = curCat === 'all'
+        ? taxSourcePaths
+        : taxSourcePaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === curCat);
+      const pathsToShow = anyTaxActive
+        ? catFiltered.filter(p => p.books.some(bid => matchesPrimerTax(bid, curTaxEra, curTaxTier, curTaxGw)))
+        : catFiltered;
+      const taxMatchedSourcePaths = anyTaxActive
+        ? taxSourcePaths.filter(p => p.books.some(bid => matchesPrimerTax(bid, curTaxEra, curTaxTier, curTaxGw)))
+        : taxSourcePaths;
       const filterBar = document.getElementById('primer-path-filter-bar');
-      const pathsToShow = curCat === 'all'
-        ? eraPaths
-        : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === curCat);
       if (filterBar) {
         filterBar.innerHTML = filterDefs.map(fd => {
-          const cnt = fd.id === 'all' ? eraPaths.length : eraPaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === fd.id).length;
+          const cnt = fd.id === 'all' ? taxMatchedSourcePaths.length : taxMatchedSourcePaths.filter(p => (PATH_CATEGORY_MAP[p.id] || 'acclaimed') === fd.id).length;
           if (fd.id !== 'all' && cnt === 0) return '';
           const act = curCat === fd.id;
           return `<button type="button" data-path-cat="${fd.id}" aria-pressed="${act}" class="px-2.5 py-1 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${act ? 'bg-[var(--primary)] text-white border-[var(--primary)]' : 'bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--card-border)] hover:text-[var(--foreground)]'}">${isZh() ? fd.zh : fd.en} <span class="font-mono tabular-nums opacity-75">${cnt}</span></button>`;
@@ -1976,16 +2069,18 @@ function renderReadingPaths() {
           });
         });
       }
-      const hidden30kPathsCount = curScope === '40k'
+      const hidden30kPathsCount = (!anyTaxActive && curScope === '40k')
         ? READING_PATHS.length - eraPaths.length
         : 0;
       const heading = document.getElementById('primer-paths-heading');
       if (heading) {
-        heading.textContent = curScope === '30k'
-          ? (isZh() ? `${pathsToShow.length} 条 30K 同作者路线` : `${pathsToShow.length} 30K Author-Led Paths`)
-          : (curScope === '40k'
-            ? (isZh() ? `${pathsToShow.length} 条 40K 同作者路线` : `${pathsToShow.length} 40K Reading Paths`)
-            : (isZh() ? `${pathsToShow.length} 条同作者精选路线` : `${pathsToShow.length} Curated Author Paths`));
+        heading.textContent = anyTaxActive
+          ? (isZh() ? `${pathsToShow.length} 条匹配路线` : `${pathsToShow.length} Matching Reading Paths`)
+          : (curScope === '30k'
+            ? (isZh() ? `${pathsToShow.length} 条 30K 同作者路线` : `${pathsToShow.length} 30K Author-Led Paths`)
+            : (curScope === '40k'
+              ? (isZh() ? `${pathsToShow.length} 条 40K 同作者路线` : `${pathsToShow.length} 40K Reading Paths`)
+              : (isZh() ? `${pathsToShow.length} 条同作者精选路线` : `${pathsToShow.length} Curated Author Paths`)));
       }
       const container = document.getElementById('reading-paths-grid');
       const cardsMarkup = pathsToShow.map(rawPath => {
@@ -1993,7 +2088,7 @@ function renderReadingPaths() {
         const hidden30Books = curScope === '40k'
           ? path.books.filter(bid => BOOK_MAP[bid] && is30kPrequelBook(BOOK_MAP[bid]))
           : [];
-        const displayBooks = curScope === '40k'
+        const displayBooks = (!anyTaxActive && curScope === '40k')
           ? path.books.filter(bid => BOOK_MAP[bid] && !is30kPrequelBook(BOOK_MAP[bid]))
           : path.books;
         const lastBookId = displayBooks[displayBooks.length - 1] || rawPath.books[rawPath.books.length - 1];
@@ -2007,9 +2102,11 @@ function renderReadingPaths() {
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-[var(--foreground)]">${escapeHtml(path.name)}</h3>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
-                ${escapeHtml(path.badge)} · <span class="font-mono tabular-nums">${displayBooks.length}</span>
-              </span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">
+                  ${escapeHtml(path.badge)} · <span class="font-mono tabular-nums">${displayBooks.length}</span>
+                </span>
+              </div>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] leading-snug" title="${escapeHtml(path.desc)}">${escapeHtml(shortDesc)}</p>
             ${ratingMeta}
@@ -2028,11 +2125,13 @@ function renderReadingPaths() {
                   ? '<span class="era-badge era-badge--30k" style="font-size:9px;padding:0 5px;">30K</span>'
                   : (curScope === '30k' && !is30 ? '<span class="era-badge era-badge--40k" style="font-size:9px;padding:0 5px;">40K</span>' : '');
                 const fmChip = getBookFactionColorMeta(bk);
+                const taxMatched = anyTaxActive ? matchesPrimerTax(bid, curTaxEra, curTaxTier, curTaxGw) : false;
+                const taxChipCls = anyTaxActive ? (taxMatched ? ' is-tax-match' : ' is-tax-dim') : '';
                 return `
-                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" style="--chip-accent: ${fmChip.color};" title="${escapeHtml((isZh() ? fmChip.zh : fmChip.en) + (getAudioTooltipText(bk) ? ' · ' + getAudioTooltipText(bk) : ''))}" class="path-book-chip inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
-                    <span class="w-2 h-2 rounded-full shrink-0" style="background: ${fmChip.color};"></span>
+                  <button type="button" data-book="${bid}" data-path-id="${escapeHtml(path.id)}" style="--chip-accent: ${fmChip.color};" title="${escapeHtml((isZh() ? fmChip.zh : fmChip.en) + ' · ' + getBookTaxonomyEra(bk) + ' · ' + getBookTier(bk) + (isBookGateway(bk) ? ' · Newcomer-Safe' : '') + (getAudioTooltipText(bk) ? ' · ' + getAudioTooltipText(bk) : ''))}" class="path-book-chip${taxChipCls} inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs bg-[var(--card)] hover:bg-[var(--background)] text-[var(--foreground)] cursor-pointer transition-colors">
                     <span class="font-mono tabular-nums font-semibold text-[var(--muted-foreground)]">${i + 1}.</span>
                     <span>${escapeHtml(tBookTitle(bk))}</span>
+                    ${taxMatched ? renderTaxonomyTierBadgeHtml(bk, { compact: true }) : ''}
                     ${renderAudioIconOnlyHtml(bk)}
                     ${eraTag}
                   </button>
@@ -2059,7 +2158,10 @@ function renderReadingPaths() {
           <button type="button" id="paths-switch-30k-btn" class="cross-era-pill">${ui('View 30K Prequel Paths →', '查看 30K 前传路线 →')}</button>
         </div>
       ` : '';
-      container.innerHTML = cardsMarkup + hiddenNoticeMarkup;
+      const emptyTaxMarkup = (anyTaxActive && !pathsToShow.length)
+        ? `<div class="col-span-full px-4 py-6 rounded-xl text-center text-xs bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">${ui('No curated reading paths contain a book matching this Era + Tier + Newcomer-Safe combination.', '当前精选路线中没有同时满足该纪元、分级与新手安全条件的书目。')}</div>`
+        : '';
+      container.innerHTML = (cardsMarkup || emptyTaxMarkup) + hiddenNoticeMarkup;
       const p30Btn = container.querySelector('#paths-switch-30k-btn');
       if (p30Btn) p30Btn.addEventListener('click', () => setEraScope('30k', { scrollToTop: true }));
       container.querySelectorAll('[data-path-jump-30k]').forEach(btn => {

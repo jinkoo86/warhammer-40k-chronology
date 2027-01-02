@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <meta name="description" content="Unofficial, non-commercial reading guide and chronology visualizer for Warhammer 40,000 and Black Library novels across 510 works, 49 omnibuses, 7 eras, 5 faction tracks, 41 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
+  <meta name="description" content="Unofficial, non-commercial reading guide and chronology visualizer for Warhammer 40,000 and Black Library novels across 512 works, 50 omnibuses, 7 eras, 5 faction tracks, 41 faction deep-dives, tier list, galaxy map, and major shifts (M30 to M42+)." />
   <meta property="og:title" content="Unofficial Book Guide &amp; Timeline for Warhammer 40,000" />
-  <meta property="og:description" content="Explore 510 Warhammer 40,000 novels, anthologies, novellas, and short stories across 7 views: Start Here, Reading Paths, Top Books, Galaxy Map, Lore Changes, Story Timeline, and Full Catalog." />
+  <meta property="og:description" content="Explore 512 Warhammer 40,000 novels, anthologies, novellas, and short stories across 7 views: Start Here, Reading Paths, Top Books, Galaxy Map, Lore Changes, Story Timeline, and Full Catalog." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Cpath d='M16 5l2.2 8.8L27 16l-8.8 2.2L16 27l-2.2-8.8L5 16l8.8-2.2z' fill='%232563eb'/%3E%3C/svg%3E" />
   <title>Unofficial Book Guide &amp; Timeline for Warhammer 40,000</title>
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Abstract preview card for the Unofficial Book Guide and Timeline for Warhammer 40,000" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Unofficial Book Guide &amp; Timeline for Warhammer 40,000" />
-  <meta name="twitter:description" content="Unofficial, non-commercial reading guide exploring 510 Warhammer 40,000 novels, anthologies, novellas, and short stories across Start Here, Reading Paths, Top Books, Galaxy Map, Lore Changes, Story Timeline, and Full Catalog." />
+  <meta name="twitter:description" content="Unofficial, non-commercial reading guide exploring 512 Warhammer 40,000 novels, anthologies, novellas, and short stories across Start Here, Reading Paths, Top Books, Galaxy Map, Lore Changes, Story Timeline, and Full Catalog." />
   <meta name="twitter:image" content="https://jinkoo86.github.io/warhammer-40k-chronology/assets/og-card.png" />
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
@@ -31,9 +31,9 @@
       <div class="px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3">
         <div class="flex items-center justify-between gap-2 min-w-0">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
-            <h1 class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
+            <span class="text-base sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
               Book Guide for Warhammer 40,000
-            </h1>
+            </span>
             <span id="unofficial-fan-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--warning)] border border-[var(--card-border)]" title="Non-commercial fan-made reading guide — not affiliated with Games Workshop Ltd.">
               Unofficial Fan Guide
             </span>
@@ -77,9 +77,9 @@
             <span class="hidden sm:inline">Galaxy Map</span>
           </button>
           <span class="nav-group-divider" role="presentation" aria-hidden="true"></span>
-          <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Lore Changes — Structural Shifts &amp; Special Lore Events" title="Structural Shifts &amp; Special Lore Events">
+          <button type="button" role="tab" id="tab-btn-shifts" aria-controls="view-shifts" aria-selected="false" data-tab="shifts" class="tab-btn ui-seg-btn flex-1 sm:flex-initial" aria-label="Lore &amp; IP — Structural Shifts, Temporal Lag &amp; GW Production Cycle" title="Structural Shifts, Canon vs. Retcon, M42 Pacing &amp; GW Plastic-First Flywheel">
             <span class="sm:hidden">Lore</span>
-            <span class="hidden sm:inline">Lore Changes</span>
+            <span class="hidden sm:inline">Lore &amp; IP</span>
           </button>
           <button type="button" role="tab" id="tab-btn-graph" aria-controls="view-graph" aria-selected="false" data-tab="graph" class="tab-btn ui-seg-btn flex-1 sm:flex-initial">
             <span class="sm:hidden">Timeline</span>
@@ -113,13 +113,13 @@
       </div>
 
       <!-- Always-visible 3-Tier Scope Bar + Slim 4-Badge Legend (shared across Chronology Graph & Data Table) -->
-      <div id="lore-scope-bar" class="px-3.5 sm:px-4 py-2 border-t border-[var(--card-border)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2" style="background: color-mix(in srgb, var(--content) 86%, transparent);">
+      <div id="lore-scope-bar" class="px-3.5 sm:px-4 py-2 border-t border-[var(--card-border)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2">
         <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2.5 min-w-0">
           <div id="era-scope-toggle-group" class="ui-seg-group era-scope-group shrink-0" role="group" aria-label="Timeline era scope">
             <button type="button" id="era-scope-40k-btn" data-era-scope="40k" class="era-scope-btn ui-seg-btn is-active" aria-pressed="true" title="Default view: Warhammer 40,000 (M31–M42) without 30K prequel backlog">
               <span class="sm:hidden">40K</span>
               <span class="hidden sm:inline">40K (M31–M42)</span>
-              <span id="era-scope-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">413</span>
+              <span id="era-scope-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">415</span>
             </button>
             <button type="button" id="era-scope-30k-btn" data-era-scope="30k" class="era-scope-btn ui-seg-btn" aria-pressed="false" title="Isolate M30–M31 Great Crusade, Horus Heresy, Siege of Terra, and The Scouring">
               <span class="sm:hidden">30K</span>
@@ -301,6 +301,9 @@
                 <button type="button" data-layout="horizontal" class="layout-btn ui-seg-btn" aria-pressed="false">
                   Horizontal
                 </button>
+                <button type="button" data-layout="table" class="layout-btn ui-seg-btn" aria-pressed="false">
+                  Table
+                </button>
               </div>
               <button id="toggle-links-btn" type="button" class="ui-btn-ghost is-active shrink-0" aria-pressed="true">
                 Connections
@@ -333,6 +336,9 @@
             Open Start Here →
           </button>
         </section>
+
+        <!-- Card Faction Filter (Imperium / Chaos / Xenos pillars): select faction(s) to spotlight matching cards, blur the rest, and pause link animations -->
+        <div id="graph-faction-filter" class="graph-faction-sticky ui-panel px-4 py-2.5 bg-[var(--content)]" role="group" aria-label="Filter Story Timeline cards by faction"></div>
 
         <!-- Unified Sticky HUD: Legend Bar + Dynamic Before / Up next / Omnibus Strip follow the user while scrolling -->
         <div id="graph-sticky-hud" class="graph-sticky-hud">
@@ -426,6 +432,9 @@
         <div id="horiz-node-scroll" class="hidden horiz-viewport custom-scroll">
           <div id="horiz-canvas" class="horiz-canvas"></div>
         </div>
+
+        <!-- STORY TIMELINE BOOK TABLE MODE (with Original Cover Image thumbnails & Author breathing room) -->
+        <div id="story-timeline-table-wrap" class="hidden ui-panel overflow-hidden"></div>
       </section>
 
       <!-- TAB 2: COMPLETE DATA TABLE -->
@@ -444,6 +453,7 @@
           <div id="table-count-label" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></div>
         </div>
         <div id="table-gw-bar" class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center gap-1.5 bg-[var(--content)]/60"></div>
+        <div id="table-taxonomy-bar" class="px-4 py-2 border-b border-[var(--card-border)] bg-[var(--content)]/55"></div>
         <div id="table-parallel-bar" class="px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center gap-1.5 bg-[var(--content)]/45"></div>
         <div id="table-author-filter-bar" class="hidden px-4 py-2 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs bg-[var(--content)]"></div>
         <div id="table-subview-books" class="w-full table-scroll-wrap custom-scroll">
@@ -478,7 +488,7 @@
               <button type="button" id="primer-era-40k-btn" data-era-scope="40k" class="era-scope-btn ui-seg-btn is-active" aria-pressed="true">
                 <span class="sm:hidden">40K</span>
                 <span class="hidden sm:inline">40K (M31–M42)</span>
-                <span id="primer-era-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">413</span>
+                <span id="primer-era-40k-count" class="font-mono tabular-nums text-[11px] opacity-85">415</span>
               </button>
               <button type="button" id="primer-era-30k-btn" data-era-scope="30k" class="era-scope-btn ui-seg-btn" aria-pressed="false">
                 <span class="sm:hidden">30K</span>
@@ -499,6 +509,7 @@
             <h2 id="primer-paths-heading" class="text-lg font-bold text-[var(--foreground)]">Curated Reading Paths</h2>
             <div id="primer-path-filter-bar" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter curated reading paths"></div>
           </div>
+          <div id="primer-taxonomy-bar" class="pt-1 pb-2 border-b border-[var(--card-border)]"></div>
           <div id="reading-paths-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-3"></div>
         </div>
 
@@ -594,9 +605,9 @@
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
             <div class="ui-seg-group min-w-0 max-w-full" role="tablist" aria-label="Tier List display mode">
               <button type="button" role="tab" id="tier-mode-tiers-btn" data-tier-mode="tiers" class="tier-mode-btn ui-seg-btn is-active px-3" aria-selected="true">Tier List (S–B)</button>
-              <button type="button" role="tab" id="tier-mode-ranked-btn" data-tier-mode="ranked" class="tier-mode-btn ui-seg-btn px-3" aria-selected="false">All 510 Ranked</button>
+              <button type="button" role="tab" id="tier-mode-ranked-btn" data-tier-mode="ranked" class="tier-mode-btn ui-seg-btn px-3" aria-selected="false">All 512 Ranked</button>
             </div>
-            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to All 510 Ranked to browse every book ordered by reader consensus.</span>
+            <span id="tier-mode-hint" class="text-xs text-[var(--muted-foreground)]">Switch to All 512 Ranked to browse every book ordered by reader consensus.</span>
           </div>
 
           <div class="flex flex-wrap items-start justify-between gap-4">
@@ -772,7 +783,7 @@
             <a href="https://woehammer.com/category/reviews/book-reviews/" target="_blank" rel="noopener noreferrer" class="site-colophon-link">Woehammer</a>
           </p>
           <p id="colophon-currency" class="site-colophon-note">
-            Snapshot: Dec 2026 · Role tags (Essential / Core Spine / Entry Point / Pre-Retcon) follow 10th-Ed canon; updated manually.
+            Snapshot: Jan 2027 · Role tags follow 10th-Ed canon; all visual art uses original abstract geometric SVG motifs (zero GW artwork or book covers).
           </p>
         </div>
         <div id="footer-credit-mount" class="shrink-0 sm:text-right">

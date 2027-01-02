@@ -104,10 +104,15 @@ let shiftsLoadPromise: Promise<Record<string, any>> | null = null;
 export async function ensureMajorShiftsLoaded(): Promise<Record<string, any>> {
   if (MAJOR_SHIFTS_DATA) return MAJOR_SHIFTS_DATA;
   if (!shiftsLoadPromise) {
-    shiftsLoadPromise = import('../data/majorShifts.json').then(m => {
-      MAJOR_SHIFTS_DATA = ((m as { default?: Record<string, any> }).default || m) as Record<string, any>;
-      return MAJOR_SHIFTS_DATA;
-    });
+    shiftsLoadPromise = import('../data/majorShifts.json')
+      .then(m => {
+        MAJOR_SHIFTS_DATA = ((m as { default?: Record<string, any> }).default || m) as Record<string, any>;
+        return MAJOR_SHIFTS_DATA;
+      })
+      .catch(err => {
+        shiftsLoadPromise = null;
+        throw err;
+      });
   }
   return shiftsLoadPromise;
 }

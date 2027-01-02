@@ -280,7 +280,7 @@ function applyStaticI18n() {
         primer: [zh ? '路线' : 'Paths', zh ? '阅读路线' : 'Reading Paths'],
         tiers: [zh ? '精选' : 'Top', zh ? '高分书单' : 'Top Books'],
         map: [zh ? '星图' : 'Map', zh ? '银河星图' : 'Galaxy Map'],
-        shifts: [zh ? '设定' : 'Lore', zh ? '设定变迁' : 'Lore Changes'],
+        shifts: [zh ? '设定' : 'Lore', zh ? '设定与 IP' : 'Lore & IP'],
         graph: [zh ? '时间线' : 'Timeline', zh ? '故事时间线' : 'Story Timeline'],
         table: [zh ? '目录' : 'Catalog', zh ? '全部书目' : 'Full Catalog']
       };
@@ -291,8 +291,8 @@ function applyStaticI18n() {
         if (spans[0]) spans[0].textContent = pair[0];
         if (spans[1]) spans[1].textContent = pair[1];
       });
-      setAttr('#tab-btn-shifts', 'aria-label', zh ? '设定变迁 — 重大结构剧变与特殊事件' : 'Lore Changes — Structural Shifts & Special Lore Events');
-      setAttr('#tab-btn-shifts', 'title', zh ? '重大结构剧变与特殊事件' : 'Structural Shifts & Special Lore Events');
+      setAttr('#tab-btn-shifts', 'aria-label', zh ? '设定与 IP — 重大结构剧变、叙事时间差与 GW 制作机制' : 'Lore & IP — Structural Shifts, Temporal Lag & GW Production Cycle');
+      setAttr('#tab-btn-shifts', 'title', zh ? '结构剧变、正史对比、M42 进度与 GW 塑胶优先飞轮' : 'Structural Shifts, Canon vs. Retcon, M42 Pacing & GW Plastic-First Flywheel');
 
       setAttr('#lang-toggle-group', 'aria-label', zh ? '界面语言' : 'Language');
       setAttr('#theme-toggle-group', 'aria-label', zh ? '配色主题' : 'Color theme');
@@ -1379,10 +1379,167 @@ function renderAudioBadgeHtml(book, opts) {
       return `<span class="${cls}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${AUDIO_HEADPHONE_SVG}<span>${escapeHtml(label)}</span></span>`;
     }
 
+function getPreBlTooltipText(obj) {
+      if (!obj || obj.preBlackLibrary !== true) return '';
+      return ui(
+        'Pre-Black Library (1990–1995) — released before Black Library’s 1999 Year Zero (First and Only / Space Wolf)',
+        '黑图书馆前（1990–1995）—— 出版于 1999 年黑图书馆“零年”之前（《首个与唯一》/《太空野狼》之前）'
+      );
+    }
+
+function renderPreBlBadgeHtml(obj, opts) {
+      if (!obj || obj.preBlackLibrary !== true) return '';
+      const o = opts || {};
+      const tip = getPreBlTooltipText(obj);
+      const cls = o.prominent ? 'pre-bl-badge pre-bl-badge--prominent' : 'pre-bl-badge';
+      const label = o.prominent
+        ? ui('Pre-Black Library · Pre-1999', '黑图书馆前 · 1999 年前')
+        : ui('Pre-BL', '黑图书馆前');
+      return `<span class="${cls}" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"><span aria-hidden="true">◆</span><span>${escapeHtml(label)}</span></span>`;
+    }
+
 function renderAudioIconOnlyHtml(book) {
       if (!book || book.audiobook !== true) return '';
       const tip = getAudioTooltipText(book);
       return `<span class="audio-verified-icon" title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}">${AUDIO_HEADPHONE_SVG}</span>`;
     }
 
-export { DATA_AS_OF_YEAR, LORE_ROLE_META, TAB_TO_VIEW_PARAM, THIRTY_K_SUB_ERAS, THIRTY_K_SUB_ERA_MAP, ZH_SEG_MAP, applyLanguage, applyStaticI18n, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, ensurePathVisibleForJump, ensureZhLoaded, get30kSubEra, getAudioTooltipText, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, getScopePoolBooks, hasZhData, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, renderTrackJumpBar, setEraScope, sortBooksByCatalogMode, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPath, tPubYear, tSubEra30k, tTierDef, tTierSource, tTierWhy, tTimelineMeta, tTrack, tVibe, ui };
+const TAXONOMY_ERAS = ['30K-Heresy', '30K-Scouring', 'M41-PreRift', 'M42-Indomitus'];
+
+const TAXONOMY_ERA_META = {
+      '30K-Heresy': {
+        label: '30K-Heresy',
+        zhLabel: '30K-大叛乱',
+        desc: 'Great Crusade, Horus Heresy, and Siege of Terra (M30–014.M31).',
+        zhDesc: '大远征、荷鲁斯之乱与泰拉围城时期（M30–014.M31）。'
+      },
+      '30K-Scouring': {
+        label: '30K-Scouring',
+        zhLabel: '30K-大清洗',
+        desc: 'Immediate post-Siege retribution and exile into the Eye of Terror (~014+.M31).',
+        zhDesc: '围城后的反攻清算与叛军退入恐惧之眼初期（~014+.M31）。'
+      },
+      'M41-PreRift': {
+        label: 'M41-PreRift',
+        zhLabel: 'M41-裂隙前',
+        desc: 'Classic pre-Great Rift era spanning M32 through 999.M41.',
+        zhDesc: '大裂隙开启前的经典时期（M32 至 999.M41）。'
+      },
+      'M42-Indomitus': {
+        label: 'M42-Indomitus',
+        zhLabel: 'M42-不屈纪元',
+        desc: 'Post-Great Rift modern timeline, Indomitus Crusade, and Imperium Nihilus.',
+        zhDesc: '大裂隙后的现代时间线、不屈远征与暗黑帝国。'
+      }
+    };
+
+const TAXONOMY_TIER_ORDER = ['Essential', 'Evergreen', 'Cult', 'Standard', 'Skip'];
+
+const TAXONOMY_TIER_META = {
+      Essential: {
+        key: 'Essential',
+        label: 'Essential',
+        zhLabel: '主线必读',
+        cls: 'tax-tier--essential',
+        desc: 'Plot and lore anchors required to follow the main timeline.',
+        zhDesc: '推动主时间线的核心剧情锚点。'
+      },
+      Evergreen: {
+        key: 'Evergreen',
+        label: 'Evergreen',
+        zhLabel: '常青经典',
+        cls: 'tax-tier--evergreen',
+        desc: 'Timeless craft that holds up regardless of edition shifts.',
+        zhDesc: '跨越版本更迭依然出众的常青佳作。'
+      },
+      Cult: {
+        key: 'Cult',
+        label: 'Cult',
+        zhLabel: '小众邪典',
+        cls: 'tax-tier--cult',
+        desc: 'Bleak, surreal, or formula-breaking black sheep and cult classics.',
+        zhDesc: '暗黑、超现实或打破常规公式的邪典/冷门佳作。'
+      },
+      Standard: {
+        key: 'Standard',
+        label: 'Standard',
+        zhLabel: '常规书目',
+        cls: 'tax-tier--standard',
+        desc: 'Standard series entry or tie-in; read when interested in the faction or arc.',
+        zhDesc: '常规系列或衍生作品，按阵营兴趣选读即可。'
+      },
+      Skip: {
+        key: 'Skip',
+        label: 'Skip',
+        zhLabel: '建议跳过',
+        cls: 'tax-tier--skip',
+        desc: 'Widely skippable backlog filler with minimal lore or craft payoff.',
+        zhDesc: '社区普遍认为可跳过的填充向作品。'
+      }
+    };
+
+const TAXONOMY_SCOURING_FALLBACK_IDS = new Set([
+      'ashes-of-imperium', 'wrath-of-terra', 'sons-of-wrath', 'kharn-eater-of-worlds', 'extinction-adb'
+    ]);
+
+function getBookTaxonomyEra(b) {
+      if (!b) return 'M41-PreRift';
+      if (b.taxonomyEra && TAXONOMY_ERA_META[b.taxonomyEra]) return b.taxonomyEra;
+      if (TAXONOMY_SCOURING_FALLBACK_IDS.has(b.id)) return '30K-Scouring';
+      if (b.era === 'era1' || b.era === 'era2') return '30K-Heresy';
+      if (b.era === 'era6' || b.era === 'era7') return 'M42-Indomitus';
+      return 'M41-PreRift';
+    }
+
+function getBookTier(b) {
+      if (!b) return 'Standard';
+      if (b.tier && TAXONOMY_TIER_META[b.tier]) return b.tier;
+      return 'Standard';
+    }
+
+function isBookGateway(b) {
+      if (!b) return false;
+      return b.gateway === true;
+    }
+
+function renderTaxonomyTierBadgeHtml(b, opts) {
+      if (!b) return '';
+      const o = opts || {};
+      const t = getBookTier(b);
+      if (o.hideStandard && t === 'Standard') return '';
+      const m = TAXONOMY_TIER_META[t] || TAXONOMY_TIER_META.Standard;
+      const lbl = isZh() ? m.zhLabel : m.label;
+      const tip = isZh() ? m.zhDesc : m.desc;
+      return `<span class="tax-tier-badge ${m.cls}${o.compact ? ' tax-tier-badge--compact' : ''}" data-tax-tier-badge="${m.key}" title="${escapeHtml(tip)}">${escapeHtml(lbl)}</span>`;
+    }
+
+function renderTaxonomyEraTextHtml(b, opts) {
+      if (!b) return '';
+      const o = opts || {};
+      const te = getBookTaxonomyEra(b);
+      const m = TAXONOMY_ERA_META[te];
+      const lbl = isZh() ? m.zhLabel : m.label;
+      const tip = isZh() ? m.zhDesc : m.desc;
+      return `<span class="tax-era-text${o.compact ? ' tax-era-text--compact' : ''}" data-tax-era-badge="${te}" title="${escapeHtml(tip)}">${escapeHtml(lbl)}</span>`;
+    }
+
+function renderGatewayBadgeHtml(b, opts) {
+      if (!isBookGateway(b)) return '';
+      const o = opts || {};
+      const lbl = o.short
+        ? ui('Gateway', '入门')
+        : ui('Newcomer-Safe', '新手安全');
+      const tip = ui('No prior series reading required — safe on-ramp.', '无需前置系列阅读即可上手的新手安全入口。');
+      return `<span class="tax-gateway-pill${o.compact ? ' tax-gateway-pill--compact' : ''}" title="${escapeHtml(tip)}"><span class="tax-gateway-dot" aria-hidden="true"></span><span>${escapeHtml(lbl)}</span></span>`;
+    }
+
+function renderTaxonomyBadgesHtml(b, opts) {
+      if (!b) return '';
+      const o = opts || {};
+      const parts = [renderTaxonomyTierBadgeHtml(b, o)];
+      if (o.showEra !== false) parts.push(renderTaxonomyEraTextHtml(b, o));
+      if (o.showGateway) parts.push(renderGatewayBadgeHtml(b, { compact: o.compact, short: o.shortGateway }));
+      return parts.filter(Boolean).join('');
+    }
+
+export { DATA_AS_OF_YEAR, LORE_ROLE_META, TAB_TO_VIEW_PARAM, TAXONOMY_ERAS, TAXONOMY_ERA_META, TAXONOMY_TIER_META, TAXONOMY_TIER_ORDER, THIRTY_K_SUB_ERAS, THIRTY_K_SUB_ERA_MAP, ZH_SEG_MAP, applyLanguage, applyStaticI18n, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, ensurePathVisibleForJump, ensureZhLoaded, get30kSubEra, getAudioTooltipText, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getBookTaxonomyEra, getBookTier, getCrossEraEdgesForBook, getEraScopePoolBooks, getPreBlTooltipText, getScopePoolBooks, hasZhData, is30kPrequelBook, isBookGateway, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderGatewayBadgeHtml, renderLoreRoleBadgesHtml, renderPreBlBadgeHtml, renderTaxonomyBadgesHtml, renderTaxonomyEraTextHtml, renderTaxonomyTierBadgeHtml, renderTrackJumpBar, setEraScope, sortBooksByCatalogMode, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPath, tPubYear, tSubEra30k, tTierDef, tTierSource, tTierWhy, tTimelineMeta, tTrack, tVibe, ui };

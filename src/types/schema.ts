@@ -1,4 +1,6 @@
 export type EraId = 'era1' | 'era2' | 'era3' | 'era4' | 'era5' | 'era6' | 'era7';
+export type TaxonomyEra = '30K-Heresy' | '30K-Scouring' | 'M41-PreRift' | 'M42-Indomitus';
+export type BookTier = 'Essential' | 'Evergreen' | 'Cult' | 'Standard' | 'Skip';
 export type EraScope = '40k' | '30k';
 export type SubEra30kId = 'crusade' | 'early_heresy' | 'mid_heresy' | 'siege' | 'scouring';
 export type TabId = 'start' | 'primer' | 'tiers' | 'map' | 'shifts' | 'graph' | 'table';
@@ -36,6 +38,7 @@ export interface Book {
   author: string;
   pubYear: string;
   pubYearNum?: number;
+  editionNote?: string;
   inUniverseDate: string;
   factions: string[];
   keyEvent: string;
@@ -50,6 +53,11 @@ export interface Book {
   availability?: string;
   audiobook?: boolean;
   audioNarrator?: string;
+  preBlackLibrary?: boolean;
+  /** Orthogonal era taxonomy (non-colliding with Book.era foreign key 'era1'..'era7') */
+  taxonomyEra?: TaxonomyEra;
+  tier?: BookTier;
+  gateway?: boolean;
   povFactions?: string[];
   antagonists?: string[];
   vibeTags?: string[];
@@ -81,12 +89,15 @@ export interface Omnibus {
   subtitle?: string;
   author?: string;
   pubYear?: string;
+  pubYearNum?: number;
+  editionNote?: string;
   pages?: number;
   isbn?: string;
   status?: string;
   bookIds: string[];
   extraContents?: string;
   era?: EraId;
+  preBlackLibrary?: boolean;
   [key: string]: unknown;
 }
 

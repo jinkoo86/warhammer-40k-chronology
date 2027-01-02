@@ -40,6 +40,20 @@ for (const b of BOOKS) {
     assert(typeof b.audioNarrator === 'string' && b.audioNarrator.trim().length > 0, `Book ${b.id} invalid audioNarrator`);
     assert.strictEqual(b.audiobook, true, `Book ${b.id} has audioNarrator without audiobook: true`);
   }
+  if (b.preBlackLibrary !== undefined) {
+    assert.strictEqual(typeof b.preBlackLibrary, 'boolean', `Book ${b.id} preBlackLibrary must be boolean`);
+  }
+  const validTaxEras = new Set(['30K-Heresy', '30K-Scouring', 'M41-PreRift', 'M42-Indomitus']);
+  if (b.taxonomyEra !== undefined) {
+    assert(validTaxEras.has(b.taxonomyEra), `Book ${b.id} invalid taxonomyEra: ${b.taxonomyEra}`);
+  }
+  const validTiers = new Set(['Essential', 'Evergreen', 'Cult', 'Standard', 'Skip']);
+  if (b.tier !== undefined) {
+    assert(validTiers.has(b.tier), `Book ${b.id} invalid tier: ${b.tier}`);
+  }
+  if (b.gateway !== undefined) {
+    assert.strictEqual(typeof b.gateway, 'boolean', `Book ${b.id} gateway must be boolean`);
+  }
 }
 
 // 2. Edges valid + spoilerSafeRationale + DAG cycle check
@@ -128,13 +142,29 @@ for (const b of BOOKS) assert(zhPack.ZH_BOOKS[b.id], `Missing ZH translation for
 const is30 = b => b.era === 'era1' || b.era === 'era2' || /horus heresy|siege of terra|the scouring/i.test(b.series || '');
 const count30 = BOOKS.filter(is30).length;
 const count40 = BOOKS.length - count30;
-assert.strictEqual(count40, 413, `Expected 413 40K books, got ${count40}`);
+assert.strictEqual(count40, 415, `Expected 415 40K books, got ${count40}`);
 assert.strictEqual(count30, 97, `Expected 97 30K books, got ${count30}`);
 
 const artFiles = fs.readdirSync(path.join(root, 'public/assets/art'));
 assert(artFiles.length >= 39, `Expected >=39 art SVGs, found ${artFiles.length}`);
-assert(!artFiles.some(f => /\.jpe?g$/i.test(f)), 'Legacy JPG found in public/assets/art/');
+assert(artFiles.every(f => /\.svg$/i.test(f)), 'Non-SVG file found in public/assets/art/');
 assert(fs.existsSync(path.join(root, 'public/assets/og-card.png')), 'Missing public/assets/og-card.png');
+
+const publicDir = path.join(root, 'public');
+const walkPublic = (dir, rel = '') => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const relPath = rel ? `${rel}/${entry.name}` : entry.name;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkPublic(fullPath, relPath);
+    else {
+      assert(!/\.(jpe?g|webp)$/i.test(entry.name), `Unexpected raster asset in public/: ${relPath}`);
+      if (/\.png$/i.test(entry.name)) {
+        assert.strictEqual(relPath, 'assets/og-card.png', `Unexpected PNG asset in public/: ${relPath}`);
+      }
+    }
+  }
+};
+walkPublic(publicDir);
 
 const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 assert(indexHtml.includes('id="colophon"'), 'Missing #colophon footer');
@@ -154,6 +184,10 @@ console.log('Schema validation PASS:', JSON.stringify({
   worlds: GALAXY_LOCATIONS.length,
   zhBooks: Object.keys(zhPack.ZH_BOOKS).length,
   audiobookVerified: BOOKS.filter(b => b.audiobook === true).length,
+  preBlackLibrary: BOOKS.filter(b => b.preBlackLibrary === true).length,
+  taxonomyEra: BOOKS.reduce((acc, b) => { if (b.taxonomyEra) acc[b.taxonomyEra] = (acc[b.taxonomyEra] || 0) + 1; return acc; }, {}),
+  tier: BOOKS.reduce((acc, b) => { if (b.tier) acc[b.tier] = (acc[b.tier] || 0) + 1; return acc; }, {}),
+  gateway: BOOKS.filter(b => b.gateway === true).length,
   shifts: (shiftsData.shifts || []).length,
   artSvgs: artFiles.length
 }));

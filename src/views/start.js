@@ -3,8 +3,9 @@ import { closeDetailDrawer, openDetailDrawer, renderInspector, resetDrawerKey } 
 import { BOOKS, BOOK_MAP, FACTION_GUIDE_MAP, OMNI_MAP, STARTER_VIBES } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
 import { getFactionColorVar, getFactionGlyph } from '../core/factionTokens';
-import { getBookLoreCues, getScopePoolBooks, isZh, tBookField, tBookTitle, ui } from '../core/i18n';
+import { getBookLoreCues, getScopePoolBooks, isZh, renderGatewayBadgeHtml, renderTaxonomyTierBadgeHtml, tBookField, tBookTitle, ui } from '../core/i18n';
 import { navigateToGraphSelection, openPathSlicer } from '../core/nav';
+import { syncTiersUrl } from '../core/lazyViews';
 import { switchTab, updateAllViews } from '../core/shell';
 import { state } from '../core/state';
 import { applyHighlightClasses } from './graph';
@@ -238,6 +239,7 @@ function renderStartHome() {
                   <div class="flex items-center gap-2 min-w-0">
                     <span class="font-mono text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-[var(--content)] text-[var(--muted-foreground)] shrink-0">${i + 1}</span>
                     <button type="button" data-start-open-book="${escapeHtml(b.id)}" class="font-semibold text-[var(--foreground)] hover:text-[var(--link)] truncate text-left cursor-pointer">${escapeHtml(tBookTitle(b))}</button>
+                    ${isVibeMode ? `<span class="hidden sm:inline-flex items-center gap-1 shrink-0">${renderTaxonomyTierBadgeHtml(b, { compact: true, hideStandard: true })}${renderGatewayBadgeHtml(b, { compact: true, short: true })}</span>` : ''}
                   </div>
                   <span class="text-[10.5px] font-mono text-[var(--muted-foreground)] shrink-0">${escapeHtml(b.format === 'Novel' ? ui('Novel', '长篇') : b.format)}${bpTxt ? ` · ${escapeHtml(bpTxt)}` : ''}</span>
                 </li>
@@ -328,7 +330,10 @@ function renderStartHome() {
                     <div class="space-y-2">
                       <div class="flex items-center justify-between gap-2">
                         <span class="start-step-badge">${escapeHtml(stepLbl)}</span>
-                        <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(b.pubYear || '')}</span>
+                        <div class="flex flex-wrap items-center justify-end gap-1">
+                          ${isVibeMode ? `${renderTaxonomyTierBadgeHtml(b, { compact: true, hideStandard: true })}${renderGatewayBadgeHtml(b, { compact: true, short: true })}` : ''}
+                          <span class="text-[11px] font-mono text-[var(--muted-foreground)]">${escapeHtml(b.pubYear || '')}</span>
+                        </div>
                       </div>
                       <div>
                         <h3 class="text-base font-extrabold text-[var(--foreground)] leading-snug">${escapeHtml(tBookTitle(b))}</h3>
@@ -585,7 +590,7 @@ function renderStartHome() {
               </button>
             </div>
             <button type="button" id="start-veteran-bypass-btn" class="font-semibold text-[var(--link)] hover:underline cursor-pointer">
-              ${ui('Already know 40K? Jump to Chronology Graph →', '老粉直达编年史图谱 →')}
+              ${ui('Already know 40K? Jump to Story Timeline →', '老粉直达故事时间线 →')}
             </button>
           </div>
         </div>
@@ -741,8 +746,8 @@ function renderStartHome() {
       if (openRankedBtn) {
         openRankedBtn.addEventListener('click', () => {
           state.tierMode = 'ranked';
-          switchTab('tiers');
-          try { history.replaceState(null, '', '?view=tiers&mode=ranked#tiers'); } catch (e) {}
+          switchTab('tiers', { fromHash: true });
+          syncTiersUrl(false);
         });
       }
       const openPathsBtn = root.querySelector('#start-open-paths-btn');

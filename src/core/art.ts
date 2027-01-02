@@ -493,6 +493,8 @@ const BOOK_ART_KEY: Record<string, string> = {
       'kharn-eater-of-worlds': 'world-eaters-berserkers',
       'lucius-the-faultless-blade': 'emperors-children',
       'space-marine-watson': 'imperial-fists',
+      'harlequin': 'inquisition-noir',
+      'chaos-child': 'inquisition-noir',
       'farseer-king': 'aeldari-craftworld',
       'pawns-of-chaos': 'chaos-traitors'
     };
@@ -503,6 +505,7 @@ const OMNI_ART_KEY: Record<string, string> = {
       'omni-beast-arises': 'orks-waaagh',
       'omni-eisenhorn': 'inquisition-noir',
       'omni-ravenor': 'inquisition-noir',
+      'omni-inquisition-war': 'inquisition-noir',
       'omni-gaunts-founding': 'imperial-guard-war',
       'omni-cain-hero': 'imperial-guard-war',
       'omni-crimson-fists': 'crimson-fists',

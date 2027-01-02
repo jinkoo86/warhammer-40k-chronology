@@ -3,7 +3,7 @@ import { getOmniArt, getSceneArt } from '../core/art';
 import { BOOKS, BOOK_MAP, EDGES, ERA_MAP, OMNIBUSES, OMNI_MAP, TIER_ENTRIES, TRACKS, TRACK_MAP } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
 import { getFactionToken, resolveFactionSlug } from '../core/factionTokens';
-import { getBookLoreCues, getBookLoreRoles, getBookSearchHaystack, isZh, renderAudioBadgeHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tOmniTitle, tPubYear, tTierDef, tTierSource, tTierWhy, tTrack, ui } from '../core/i18n';
+import { getBookLoreCues, getBookLoreRoles, getBookSearchHaystack, isZh, renderAudioBadgeHtml, renderEraBadgeHtml, renderGatewayBadgeHtml, renderLoreRoleBadgesHtml, renderPreBlBadgeHtml, renderTaxonomyEraTextHtml, renderTaxonomyTierBadgeHtml, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tOmniTitle, tPubYear, tTierDef, tTierSource, tTierWhy, tTrack, ui } from '../core/i18n';
 import { state } from '../core/state';
 import { getBookFormat, getBookGwStatus, getOmniGwStatus, normalizeSearchText, renderGwBadgeHtml, renderGwFilterBarHtml } from './graph';
 import { getOmnibusPageTotals } from './shifts';
@@ -177,10 +177,13 @@ function syncTiersUrl(replace) {
           const ordered = TIER_40K_ERA_IDS.filter(id => state.tier40kEras.has(id));
           sp.set('eras', ordered.length ? ordered.join(',') : 'none');
         }
-        const nextUrl = '?' + sp.toString() + '#tiers';
-        if (replace) history.replaceState(null, '', nextUrl);
-        else history.pushState(null, '', nextUrl);
-      } catch (e) {}
+        const nextHash = '#tiers?' + sp.toString();
+        if (window.location.hash === nextHash) return;
+        if (replace) history.replaceState(null, '', nextHash);
+        else history.pushState(null, '', nextHash);
+      } catch (e) {
+        try { window.location.hash = '#tiers'; } catch (e2) {}
+      }
     }
 
 function renderIaSpotlight() {
@@ -387,7 +390,8 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
         tbodyEl.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-xs text-[var(--muted-foreground)]">${ui('No books match these filters. Try clearing search or switching Setting/Track back to All.', '当前筛选下没有匹配书目，请清空搜索或将时代/阵营切回全部。')}</td></tr>`;
         return;
       }
-      tbodyEl.innerHTML = visibleRows.map(r => {
+      const isCustomSort = state.rankedSort !== 'rank';
+      tbodyEl.innerHTML = visibleRows.map((r, idx) => {
         const b = r.book;
         const bm = RANKED_BAND_META[r.band];
         const art = getSceneArt(b);
@@ -404,15 +408,31 @@ function renderRankedRowsInto(tbodyEl, countBadgeEl, visibleRows, totalPool) {
           : (r.band === 'omni' ? `Via ${r.parentOmniTier}-Tier Omni` : bm.badge);
         return `
           <tr data-ranked-book="${escapeHtml(b.id)}" data-faction="${escapeHtml(fTok.slug)}" tabindex="0" role="button" aria-pressed="${isSelected}" class="ranked-row-btn ${isSelected ? 'is-selected' : ''}">
-            <td class="px-3 py-3 align-top font-mono tabular-nums text-xs font-bold text-[var(--muted-foreground)] whitespace-nowrap w-14">#${r.rank}</td>
+            <td class="px-3 py-3 align-top font-mono tabular-nums text-xs font-bold text-[var(--muted-foreground)] whitespace-nowrap w-16">
+              <div class="text-[var(--foreground)]">#${isCustomSort ? idx + 1 : r.rank}</div>
+              ${isCustomSort && idx + 1 !== r.rank ? `<div class="text-[10px] font-normal text-[var(--muted-foreground)] opacity-80">Tier #${r.rank}</div>` : ''}
+            </td>
             <td class="px-3 py-3 align-top min-w-[220px] max-w-[320px]">
               <div class="flex items-start gap-2.5">
-                ${art.src ? `<img src="${art.src}" alt="" width="38" height="38" loading="lazy" decoding="async" class="w-9 h-9 object-cover rounded-lg shrink-0 mt-0.5" style="border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);" />` : ''}
+                ${art.src ? `<img src="${art.src}" alt="" width="44" height="32" loading="lazy" decoding="async" class="w-11 h-8 rounded-md object-cover shrink-0 border border-[var(--card-border)] mt-0.5" />` : ''}
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(cleanTitle)}</div>
                   <div class="text-xs text-[var(--muted-foreground)] truncate" title="${escapeHtml(tBookSeries(b))}">${escapeHtml(tBookSeries(b))} · ${escapeHtml(b.author)} · <span class="font-mono tabular-nums">${escapeHtml(tPubYear(String(b.pubYear).split('(')[0].trim()))}</span></div>
-                  <div class="flex flex-wrap items-center gap-1 pt-0.5">
-                    ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}${b.illustratedAnnotated ? `<span class="ia-edition-badge">✦ I&amp;A</span>` : ''}
+                  <div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px] text-[var(--muted-foreground)]">
+                    ${renderTaxonomyTierBadgeHtml(b, { compact: true, hideStandard: true })}
+                    ${renderTaxonomyEraTextHtml(b, { compact: true })}
+                    ${renderGatewayBadgeHtml(b, { compact: true, short: true })}
+                    ${(() => {
+                      const tags = [];
+                      if (b.preBlackLibrary === true) tags.push(ui('Pre-BL', '黑图书馆前'));
+                      if (r.isEntry) tags.push(ui('Entry Point', '入坑起点'));
+                      else if (r.isCore) tags.push(ui('Core Spine', '核心主线'));
+                      if (b.audiobook === true) tags.push(ui('Audio', '有声书'));
+                      if (b.illustratedAnnotated) tags.push('✦ I&A');
+                      const gw = getBookGwStatus(b);
+                      if (gw === 'pre-retcon') tags.push(ui('Pre-Retcon', '旧设定'));
+                      return tags.length ? `<span class="ranked-meta-inline">${escapeHtml(tags.join(' · '))}</span>` : '';
+                    })()}
                   </div>
                 </div>
               </div>
@@ -572,8 +592,8 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
               <h3 class="text-sm sm:text-base font-bold text-[var(--foreground)]">${ui('Complete Catalog Ranked by Reader Consensus', '全目录读者口碑总榜')}</h3>
               <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
                 ${ui(
-                  'Every book in our catalog ordered from S-tier masterpieces and acclaimed omnibus staples down to core lore, deep cuts, and pre-retcon classics — ranked by community consensus across r/40kLore, r/Blacklibrary, Goodreads, Warhammer Guild, and Woehammer (no invented numeric scores).',
-                  '将目录中全部作品按读者共识由高到低排序：从 S 级传世神作、口碑合集成员到核心主线、进阶拓展与旧版经典——依据 r/40kLore、r/Blacklibrary、Goodreads、Warhammer Guild 与 Woehammer 社区评价整理（绝不虚构星级数字）。'
+                  'Every book in our catalog ordered across transparent community consensus bands (S–B Tier picks, acclaimed omnibus inclusions, core spine milestones, and deep-cut reads).',
+                  '按社区口碑分级（S–B 级精选、高口碑合集收录、核心主线里程碑与深度补完）对全目录作品透明排序。'
                 )}
               </p>
             </div>
@@ -593,7 +613,7 @@ function renderCompleteRankedCatalog(realmPillsEl, tierGwPillsEl, pillsEl, badge
                 class="flex-1 sm:w-56 px-3 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] focus:outline-none focus:border-[var(--primary)]" />
               <select id="ranked-sort-select" aria-label="${ui('Sort complete ranked catalog', '全目录排序方式')}"
                 class="px-2.5 py-1.5 rounded-lg text-xs bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)] cursor-pointer">
-                <option value="rank" ${state.rankedSort === 'rank' ? 'selected' : ''}>${ui('Sort: Reader Consensus', '排序：读者口碑')}</option>
+                <option value="rank" ${state.rankedSort === 'rank' ? 'selected' : ''}>${ui('Sort: Curated Tier Rank', '排序：编辑口碑分级')}</option>
                 <option value="newest" ${state.rankedSort === 'newest' ? 'selected' : ''}>${ui('Sort: Newest Published', '排序：最新出版')}</option>
                 <option value="chrono" ${state.rankedSort === 'chrono' ? 'selected' : ''}>${ui('Sort: Chronology (M30→M42)', '排序：时间线 (M30→M42)')}</option>
               </select>
@@ -822,14 +842,12 @@ function renderTierList() {
                   <button type="button" data-tier-kind="${e.kind}" data-tier-id="${escapeHtml(obj.id)}" data-faction="${escapeHtml(fTok.slug)}"
                     class="tier-card ${isOmni ? 'is-omni' : ''} ${isSelected ? 'is-selected' : ''}" aria-pressed="${isSelected}">
                     <div class="flex items-start gap-2.5 w-full">
-                      ${art.src
-                        ? `<img src="${art.src}" alt="" width="44" height="44" loading="lazy" decoding="async" class="w-11 h-11 object-cover rounded-[10px] shrink-0" style="border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);" />`
-                        : `<span class="w-11 h-11 rounded-[10px] shrink-0 bg-[var(--card)]"></span>`}
+                      ${art.src ? `<img src="${art.src}" alt="" width="52" height="38" loading="lazy" decoding="async" class="w-[52px] h-[38px] rounded-lg object-cover shrink-0 border border-[var(--card-border)] mt-0.5" />` : ''}
                       <div class="min-w-0 flex-1 space-y-1">
                         <div class="flex flex-wrap items-center gap-1.5">
                           ${kindPill}
                           <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${escapeHtml(yearStr)}</span>
-                          ${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}${renderGwBadgeHtml(getTierEntryGw(e))}${!isOmni ? renderAudioBadgeHtml(obj, { compact: true }) : ''}
+                          ${renderPreBlBadgeHtml(obj)}${isOmni ? (e.beginner ? `<span class="role-badge role-badge--entry">${ui('Entry Point', '入坑起点')}</span>` : '') : `${renderTaxonomyTierBadgeHtml(obj, { compact: true, hideStandard: true })}${renderTaxonomyEraTextHtml(obj, { compact: true })}${renderLoreRoleBadgesHtml(obj, { compact: true, max: 2 })}`}${renderGwBadgeHtml(getTierEntryGw(e))}${!isOmni ? renderAudioBadgeHtml(obj, { compact: true }) : ''}
                         </div>
                         <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
                         <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(authorStr)}</div>

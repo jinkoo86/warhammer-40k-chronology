@@ -11,6 +11,9 @@ import { state } from '../core/state';
 import { scheduleDrawConnections } from './graph';
 import { GALAXY_LOC_MAP, MAP_SEGMENTUM_MAP, frameMapLocations, frameMapSegmentum } from './map';
 import { renderReadingPaths } from '../core/lazyViews';
+import { IP_DIRECTION_DATA } from '../data/ipDirectionData';
+import { POWER_ARC_PROFILES } from '../data/powerArcsData';
+import { renderIpDirection } from './ipDirection';
 import { renderPrimerStarters, renderStartHereBanner } from './start';
 import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets } from './table';
 
@@ -22,12 +25,23 @@ function renderMajorShifts() {
           root.dataset.msLoading = '1';
           root.innerHTML = '<div class="ui-panel p-6 text-sm text-[var(--muted-foreground)]">Loading Lore Changes…</div>';
         }
-        ensureMajorShiftsLoaded().then((loaded) => {
-          delete root.dataset.msLoading;
-          populateMajorShiftBookIndex(loaded);
-          renderMajorShifts();
-          if (state.drawerOpen) renderInspector();
-        });
+        ensureMajorShiftsLoaded()
+          .then((loaded) => {
+            delete root.dataset.msLoading;
+            populateMajorShiftBookIndex(loaded);
+            if (state.activeTab === 'shifts') {
+              renderMajorShifts();
+              if (state.drawerOpen) renderInspector();
+            }
+          })
+          .catch((err) => {
+            delete root.dataset.msLoading;
+            console.error('[W40K] Failed to load Lore & IP data:', err);
+            if (state.activeTab !== 'shifts') return;
+            root.innerHTML = `<div class="ui-panel p-6 flex flex-wrap items-center justify-between gap-3 text-sm"><span class="text-[var(--muted-foreground)]">${ui('Could not load Lore & IP archive. Please retry.', '设定与 IP 数据加载失败，请重试。')}</span><button type="button" id="shifts-retry-btn" class="ui-btn-secondary">${ui('Retry', '重试')}</button></div>`;
+            const retryBtn = document.getElementById('shifts-retry-btn');
+            if (retryBtn) retryBtn.addEventListener('click', () => renderMajorShifts());
+          });
         return;
       }
       const data = MAJOR_SHIFTS_DATA || {};
@@ -38,7 +52,7 @@ function renderMajorShifts() {
       const pm = data.powerMatrix || { primarchs: [], movers: [] };
       const mysteries = data.mysteries || [];
       const retcons = data.retcons || [];
-      const mode = (state.shiftsMode === 'canon' || state.shiftsMode === 'm42') ? state.shiftsMode : 'chain';
+      const mode = (state.shiftsMode === 'canon' || state.shiftsMode === 'm42' || state.shiftsMode === 'ip') ? state.shiftsMode : 'chain';
       const activeCat = state.shiftsCategory || 'all';
       const activeCanon = state.shiftsCanonFilter || 'all';
       const shieldOn = Boolean(state.spoilerShield);
@@ -55,26 +69,26 @@ function renderMajorShifts() {
         <div class="ui-panel p-5 sm:p-6 space-y-2">
           <div class="space-y-1.5 prose-measure">
             <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider" style="color: var(--warning);">
-              <span>${ui('Structural Lore Archive · 1993 – 2026', '结构剧变档案 · 1993 – 2026')}</span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)]">${ui('10th-Ed Canon Snapshot · Dec 2026', '第10版设定基准 · 2026年12月')}</span>
+              <span>${ui('Lore & IP Archive · 1987 – 2027', '设定与 IP 档案 · 1987 – 2027')}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium normal-case tracking-normal bg-[var(--content)] text-[var(--muted-foreground)]">${ui('10th-Ed Canon + Confirmed 11th-Ed Tracker', '第10版正史 + 已官宣第11版追踪')}</span>
             </div>
             <h2 class="text-lg sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-              ${ui('Major Shifts — Structural Shifts & M42 Power Board', '重大剧变 — 宇宙结构重构与 M42 银河现势')}
+              ${ui('Lore & IP — Beginner’s Guide', '设定与 IP — 新手速览指南')}
             </h2>
             <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
               ${ui(
-                'Trace the causal domino chain, compare canon vs. overwritten retcons, or inspect the live M42 power matrix and open plot threads.',
-                '追踪重大剧变的因果多米诺链，对比现行正史与吃书更迭，或速览 M42 银河权力矩阵与未解悬念。'
+                'Four simple lenses, zero repeat: what changed in the story, what got rewritten, who matters right now, and how GW’s releases drive the books.',
+                '四个清晰视角、零重复：故事发生了什么剧变、哪些设定被重写、当下谁在主导，以及 GW 产品节奏如何驱动小说。'
               )}
             </p>
           </div>
         </div>
       `;
 
-      // Sticky 3-sub-tab bar with persistent Spoiler-Shield on the right
+      // Sticky 4-sub-tab bar with persistent Spoiler-Shield on the right
       const subTabBarHtml = `
-        <div class="shifts-subtab-bar" role="region" aria-label="${ui('Major Shifts navigation', '重大剧变子标签导航')}">
-          <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Major Shifts sub-tabs', '重大剧变子视图')}">
+        <div class="shifts-subtab-bar" role="region" aria-label="${ui('Lore & IP navigation', '设定与 IP 子标签导航')}">
+          <div class="shifts-mode-group ui-seg-group shrink-0" role="tablist" aria-label="${ui('Lore & IP sub-tabs', '设定与 IP 子视图')}">
             <button type="button" role="tab" id="shifts-mode-chain" data-shifts-mode="chain" aria-selected="${mode === 'chain'}" class="ui-seg-btn px-3 ${mode === 'chain' ? 'is-active' : ''}">
               ${ui('How We Got Here', '事件脉络')}
             </button>
@@ -82,7 +96,10 @@ function renderMajorShifts() {
               ${ui('Canon vs. Retcon', '正史 vs. 吃书')}
             </button>
             <button type="button" role="tab" id="shifts-mode-m42" data-shifts-mode="m42" aria-selected="${mode === 'm42'}" class="ui-seg-btn px-3 ${mode === 'm42' ? 'is-active' : ''}">
-              ${ui('Current M42', '当前 M42')}
+              ${ui('30K & M42', '30K 与 M42')}
+            </button>
+            <button type="button" role="tab" id="shifts-mode-ip" data-shifts-mode="ip" aria-selected="${mode === 'ip'}" class="ui-seg-btn px-3 ${mode === 'ip' ? 'is-active' : ''}">
+              ${ui('Behind the Lore', '幕后与版本')}
             </button>
           </div>
           <button type="button" id="shifts-spoiler-btn" aria-pressed="${shieldOn}" class="spoiler-shield-btn${shieldOn ? ' is-active' : ''}" title="${ui('Blur end-state outcomes & M42 twists (click any blurred block to reveal)', '模糊隐藏结局与 M42 剧透（点击任意模糊区块即可单独揭晓）')}">
@@ -93,10 +110,259 @@ function renderMajorShifts() {
         ${shieldOn ? `
           <div class="flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl text-xs" style="background: color-mix(in srgb, var(--warning) 12%, var(--content)); border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent); color: var(--foreground);">
             <span class="font-semibold" style="color: var(--warning);">🛡 ${ui('Spoiler-Shield Active:', '剧透护盾生效中：')}</span>
-            <span class="text-[var(--muted-foreground)]">${ui('End-state outcomes and M42 twists are blurred across all 3 tabs. Click any blurred card to reveal it individually.', '结局与 M42 关键反转已在全部 3 个子标签中模糊隐藏，点击任意模糊区块即可单独查看。')}</span>
+            <span class="text-[var(--muted-foreground)]">${ui('End-state outcomes and M42 twists are blurred across all 4 sub-tabs. Click any blurred card to reveal it individually.', '结局与 M42 关键反转已在全部 4 个子标签中模糊隐藏，点击任意模糊区块即可单独查看。')}</span>
           </div>
         ` : ''}
       `;
+
+      // Unified Edition vs. Novel Pacing (The Temporal Lag) — 40K & 30K side-by-side inside one collapsible card
+
+      const buildHeresyStatusHtml = () => {
+        const phases = IP_DIRECTION_DATA.heresyPhases || [];
+        if (!phases.length) return '';
+        const cardsHtml = phases.map(ph => {
+          const sKey = 'hh-phase:' + ph.id;
+          const blurSp = Boolean(ph.spoilerText) && !isRevealed(sKey);
+          const anchorPills = ph.anchorBookIds.map(bid => {
+            const bk = BOOK_MAP[bid];
+            if (!bk) return '';
+            if (blurSp && bid === 'end-and-the-death') {
+              return `<button type="button" data-reveal-spoiler="${escapeHtml(sKey)}" class="pacing-book-pill spoiler-pill is-blurred">${escapeHtml(tBookTitle(bk))}</button>`;
+            }
+            return `<button type="button" data-pacing-book="${escapeHtml(bk.id)}" class="pacing-book-pill" title="${escapeHtml(bk.author)} · ${escapeHtml(bk.pubYear)}"><span class="truncate">📖 ${escapeHtml(tBookTitle(bk))}</span></button>`;
+          }).join('');
+          const spoilerHtml = ph.spoilerText
+            ? (blurSp
+                ? `<div class="spoiler-wrap spoiler-shielded"><p class="spoiler-content text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(ph.spoilerText)}</p><button type="button" data-reveal-spoiler="${escapeHtml(sKey)}" class="spoiler-overlay-btn"><span class="spoiler-overlay-pill">👁 ${ui('Reveal Siege ending', '查看围攻结局')}</span></button></div>`
+                : `<p class="text-xs text-[var(--foreground)] leading-relaxed">${escapeHtml(ph.spoilerText)}</p>`)
+            : '';
+          return `
+            <article class="hh-phase-card${ph.isComplete ? '' : ' is-active'}">
+              <div class="hh-phase-top">
+                <span class="hh-phase-step">${escapeHtml(ph.step)} · ${escapeHtml(ph.years)}</span>
+                <span class="hh-status-pill${ph.isComplete ? ' is-complete' : ' is-active'}">${escapeHtml(ph.statusLabel)}</span>
+              </div>
+              <h4 class="hh-phase-title">${escapeHtml(ph.title)}</h4>
+              <p class="hh-phase-summary">${escapeHtml(ph.summary)}</p>
+              ${spoilerHtml}
+              <div class="flex flex-wrap gap-1.5 mt-auto pt-2">${anchorPills}</div>
+            </article>
+          `;
+        }).join('');
+        return `
+          <section id="hh-status-module" class="ui-panel p-5 sm:p-6 space-y-4" aria-labelledby="hh-status-title">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1 prose-measure">
+                <div class="ui-section-label">${ui('30K Origins · Horus Heresy & The Scouring', '30K 起源 · 荷鲁斯之乱与大清洗')}</div>
+                <h3 id="hh-status-title" class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Horus Heresy Arc → How the 18 Primarchs Reached M42', '荷鲁斯之乱主线 → 18 位原体如何进入 M42')}</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">${ui('Every “Dead”, “Daemon Ascendant”, or “Missing” Primarch in the matrix below traces straight back to these four 30K phases.', '下方矩阵中每一位「阵亡 / 升魔 / 失踪」原体的命运，都直接源自这四个 30K 阶段。')}</p>
+              </div>
+              <button type="button" data-goto-shifts-mode="ip" class="ui-btn-secondary text-xs shrink-0">${ui('30K & 40K Edition Pacing →', '查看 30K & 40K 版本滞后 →')}</button>
+            </div>
+            <div class="hh-phases-grid">${cardsHtml}</div>
+          </section>
+        `;
+      };
+
+      // Single source of truth for Edition vs. Novel Pacing (Temporal Lag) + Flywheel stage matching
+      const buildUnifiedPacingModuleHtml = () => {
+        const pacingGap = data.editionPacingGap || null;
+        const pacingEditions = (pacingGap && Array.isArray(pacingGap.editions)) ? pacingGap.editions : [];
+        const hhRows = IP_DIRECTION_DATA.heresyPacingRows || [];
+        if (!pacingEditions.length && !hhRows.length) return '';
+        const stageMap = {
+          ed8: { stages: 'stage3,stage4', window: ui('2017–2025 (Observed)', '2017–2025（已观察）'), forecast: false },
+          ed9: { stages: 'stage3', window: ui('2023–2027+ (Active Peak)', '2023–2027+（推进高峰）'), forecast: false },
+          ed10: { stages: 'stage2,stage3', window: ui('Est. 2026–2029 (Forecast)', '预计 2026–2029（预测）'), forecast: true },
+          ed11: { stages: 'stage1,stage2', window: ui('Est. 2029–2032 (Forecast)', '预计 2029–2032（预测）'), forecast: true }
+        };
+        const pacingAccentFor = (st) => {
+          if (st === 'wrapping_up' || st === 'complete') return 'var(--chart-2)';
+          if (st === 'in_progress' || st === 'active') return 'var(--warning)';
+          if (st === 'early_tie_in' || st === 'bridge') return 'var(--chart-3)';
+          return 'var(--muted-foreground)';
+        };
+        const colLblEdition = ui('Edition & Years', '版本与年份');
+        const colLblCampaign = ui('Tabletop Front', '桌面核心战役');
+        const colLblStatus = ui('Novel Status & Window', '小说进度与窗口');
+        const colLblNovels = ui('Anchor Books & Lag Note', '锚点小说与滞后说明');
+
+        const rows40kHtml = pacingEditions.map(ed => {
+          const pacingKey = 'pacing:' + ed.id;
+          const blurRow = Boolean(ed.spoilerSensitive) && !isRevealed(pacingKey);
+          const pAccent = pacingAccentFor(ed.novelStatus);
+          const pct = Number.isFinite(ed.progressPct) ? Math.max(0, Math.min(100, ed.progressPct)) : 0;
+          const meta = stageMap[ed.id] || { stages: 'stage2', window: '', forecast: false };
+          const campaignMain = escapeHtml(zh ? ed.zhCampaignFocus : ed.campaignFocus);
+          const campaignSpoilerText = zh ? (ed.zhCampaignFocusSpoiler || '') : (ed.campaignFocusSpoiler || '');
+          const campaignHtml = campaignSpoilerText
+            ? (blurRow
+                ? `${campaignMain}<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-spoiler-inline" aria-label="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}">${escapeHtml(campaignSpoilerText)}</button>`
+                : `${campaignMain}${escapeHtml(campaignSpoilerText)}`)
+            : campaignMain;
+          const summaryText = escapeHtml(zh ? ed.zhStatusSummary : ed.statusSummary);
+          const summaryHtml = blurRow
+            ? `<div class="spoiler-wrap spoiler-shielded"><p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p><button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="spoiler-overlay-btn"><span class="spoiler-overlay-pill">👁 ${ui('Click to reveal M42 spoilers', '点击显示 M42 剧透')}</span></button></div>`
+            : `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p>`;
+          const anchors = Array.isArray(ed.anchorBooks) ? ed.anchorBooks : [];
+          let anchorsHtml = '';
+          if (anchors.length > 0) {
+            anchorsHtml = anchors.map(ab => {
+              const book = ab && ab.id ? BOOK_MAP[ab.id] : null;
+              const prefix = zh ? (ab.zhPrefix || '') : (ab.prefix || '');
+              const label = book ? (prefix + tBookTitle(book)) : (zh ? (ab.zhFallbackTitle || ab.fallbackTitle || '') : (ab.fallbackTitle || ''));
+              if (blurRow && ab.spoiler) {
+                return `<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-book-pill spoiler-pill is-blurred">${escapeHtml(label)}</button>`;
+              }
+              if (book) {
+                return `<button type="button" data-pacing-book="${escapeHtml(book.id)}" class="pacing-book-pill" title="${escapeHtml(book.author)} · ${escapeHtml(book.pubYear)}"><span class="truncate">📖 ${escapeHtml(label)}</span><span aria-hidden="true">→</span></button>`;
+              }
+              return `<span class="pacing-book-fallback">${escapeHtml(label)}</span>`;
+            }).join('');
+          } else {
+            const emptyLbl = zh ? (ed.zhEmptyAnchorLabel || '等待重大 M42 主线小说') : (ed.emptyAnchorLabel || 'Pending major M42 novels');
+            anchorsHtml = `<span class="pacing-book-fallback">${escapeHtml(emptyLbl)}</span>`;
+          }
+          return `
+            <tr data-pacing-row="${escapeHtml(ed.id)}" data-pacing-group="40k" data-fc-stages="${escapeHtml(meta.stages)}" style="--pacing-accent: ${pAccent};">
+              <td data-label="${escapeHtml(colLblEdition)}">
+                <div class="font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? ed.zhEdition : ed.edition)}</div>
+                <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)]">${escapeHtml(ed.years)}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblCampaign)}">
+                <div class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${campaignHtml}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblStatus)}">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="pacing-status-badge" style="color: ${pAccent}; border-color: color-mix(in srgb, ${pAccent} 45%, transparent); background: color-mix(in srgb, ${pAccent} 12%, var(--card));">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${pAccent};"></span>
+                    ${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}
+                  </span>
+                  ${meta.window ? `<span class="ip-fc-window-pill${meta.forecast ? ' is-forecast' : ''}">${escapeHtml(meta.window)}</span>` : ''}
+                </div>
+                <div class="pacing-progress-row" role="progressbar" aria-label="${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="pacing-progress-track">
+                    <div class="pacing-progress-fill" style="width: ${pct}%; background: ${pAccent};"></div>
+                  </div>
+                  <span class="text-[11px] font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">~${pct}%</span>
+                </div>
+                ${summaryHtml}
+              </td>
+              <td data-label="${escapeHtml(colLblNovels)}">
+                <div class="flex flex-wrap gap-1.5 mb-2">${anchorsHtml}</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? ed.zhLagNote : ed.lagNote)}</p>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        const rows30kHtml = hhRows.map(r => {
+          const pAccent = pacingAccentFor(r.novelStatusKey);
+          const pKey = 'pacing:' + r.id;
+          const blurRow = Boolean(r.spoilerSensitive) && !isRevealed(pKey);
+          const anchorsHtml = r.anchorBookIds.map(bid => {
+            const book = BOOK_MAP[bid];
+            if (!book) return '';
+            if (blurRow && bid === 'end-and-the-death') {
+              return `<button type="button" data-reveal-spoiler="${escapeHtml(pKey)}" class="pacing-book-pill spoiler-pill is-blurred">${escapeHtml(tBookTitle(book))}</button>`;
+            }
+            return `<button type="button" data-pacing-book="${escapeHtml(book.id)}" class="pacing-book-pill" title="${escapeHtml(book.author)} · ${escapeHtml(book.pubYear)}"><span class="truncate">📖 ${escapeHtml(tBookTitle(book))}</span><span aria-hidden="true">→</span></button>`;
+          }).join('');
+          return `
+            <tr data-hh-pacing-row="${escapeHtml(r.id)}" data-pacing-group="30k" data-fc-stages="${escapeHtml(r.stageIds.join(','))}" style="--pacing-accent: ${pAccent};">
+              <td data-label="${escapeHtml(colLblEdition)}">
+                <div class="font-bold text-[var(--foreground)] leading-snug">${escapeHtml(r.edition)}</div>
+                <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)]">${escapeHtml(r.years)}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblCampaign)}">
+                <div class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${escapeHtml(r.tabletopFront)}</div>
+              </td>
+              <td data-label="${escapeHtml(colLblStatus)}">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="pacing-status-badge" style="color: ${pAccent}; border-color: color-mix(in srgb, ${pAccent} 45%, transparent); background: color-mix(in srgb, ${pAccent} 12%, var(--card));">
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${pAccent};"></span>
+                    ${escapeHtml(r.novelStatusLabel)}
+                  </span>
+                  <span class="ip-fc-window-pill${r.isForecast ? ' is-forecast' : ''}">${escapeHtml(r.windowLabel)}</span>
+                </div>
+                <div class="pacing-progress-row" role="progressbar" aria-label="${escapeHtml(r.novelStatusLabel)}" aria-valuenow="${r.progressPct}" aria-valuemin="0" aria-valuemax="100">
+                  <div class="pacing-progress-track">
+                    <div class="pacing-progress-fill" style="width: ${r.progressPct}%; background: ${pAccent};"></div>
+                  </div>
+                  <span class="text-[11px] font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">${r.progressPct}%</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(r.novelWaveSummary)}</p>
+              </td>
+              <td data-label="${escapeHtml(colLblNovels)}">
+                <div class="flex flex-wrap gap-1.5 mb-2">${anchorsHtml}</div>
+                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(r.lagNote)}</p>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section id="edition-pacing-module" class="ip-fc-panel space-y-3" aria-labelledby="edition-pacing-title">
+            <div class="space-y-2">
+              <div class="ip-tracker-kicker-row">
+                <span class="ip-section-kicker">${ui('40K & 30K · Temporal Lag → Flywheel Forecast', '40K 与 30K · 叙事时间差 → 飞轮预测')}</span>
+                <span class="ip-fc-model-badge">${ui('MODELLED FROM HISTORICAL LAG — NOT RUMORS', '基于历史滞后模型 — 非传闻')}</span>
+              </div>
+              <div class="pacing-unified-controls">
+                <h3 id="edition-pacing-title" class="ip-fc-title">${ui('Edition vs. Novel Pacing (The Temporal Lag)', '版本周期 vs. 小说进度（叙事时间差）')}</h3>
+                <button type="button" id="pacing-collapse-toggle" class="pacing-collapse-btn" aria-expanded="true" aria-controls="edition-pacing-body">${ui('Collapse ▴', '收起 ▴')}</button>
+              </div>
+              <p class="ip-section-sub">${ui('Same framework, opposite clocks: in 40K tabletop editions lead and novels follow 3–6+ yrs later; in 30K novels led first (2006–2024) and plastic editions followed. Hover a Flywheel stage above to highlight matching rows.', '同一框架、反向时钟：40K 是桌面领先、小说滞后 3–6+ 年；30K 则是小说率先完结（2006–2024），塑胶桌面版随后跟进。悬停上方飞轮阶段可高亮对应行。')}</p>
+            </div>
+            <div id="edition-pacing-body" class="space-y-3">
+              <div class="ui-seg-group" role="group" aria-label="${ui('Filter pacing table by setting', '按设定筛选进度表')}">
+                <button type="button" class="ui-seg-btn is-active" data-pacing-filter="all" aria-pressed="true">${ui('All', '全部')} (${pacingEditions.length + hhRows.length})</button>
+                <button type="button" class="ui-seg-btn" data-pacing-filter="40k" aria-pressed="false">40K · M42 (${pacingEditions.length})</button>
+                <button type="button" class="ui-seg-btn" data-pacing-filter="30k" aria-pressed="false">30K · Heresy (${hhRows.length})</button>
+              </div>
+              <div class="pacing-gap-wrap">
+                <table class="pacing-gap-table">
+                  <caption class="sr-only">${ui('Unified comparison of Warhammer 40,000 and Horus Heresy tabletop editions against Black Library novel pacing', '战锤 40,000 与荷鲁斯之乱桌面版本与黑图书馆小说进度统一对比表')}</caption>
+                  <colgroup>
+                    <col style="width: 16%;" />
+                    <col style="width: 23%;" />
+                    <col style="width: 34%;" />
+                    <col style="width: 27%;" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th scope="col">${escapeHtml(colLblEdition)}</th>
+                      <th scope="col">${escapeHtml(colLblCampaign)}</th>
+                      <th scope="col">${escapeHtml(colLblStatus)}</th>
+                      <th scope="col">${escapeHtml(colLblNovels)}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="pacing-group-row" data-pacing-group="40k">
+                      <td colspan="4">
+                        <div class="pacing-group-inner">
+                          <span class="pacing-group-title">${ui('Warhammer 40,000 (M42)', '战锤 40,000（M42）')}</span>
+                          <span class="ip-fc-model-badge">${ui('TABLETOP LED → NOVELS FOLLOWED (+3–6 YR LAG)', '桌面领先 → 小说跟进（+3–6 年滞后）')}</span>
+                        </div>
+                      </td>
+                    </tr>
+                    ${rows40kHtml}
+                    <tr class="pacing-group-row is-hh" data-pacing-group="30k">
+                      <td colspan="4">
+                        <div class="pacing-group-inner">
+                          <span class="pacing-group-title">${ui('Horus Heresy (30K)', '荷鲁斯之乱（30K）')}</span>
+                          <span class="hh-reverse-lag-badge">${ui('NOVELS LED → TABLETOP FOLLOWED (REVERSE LAG)', '小说领先 → 桌面跟进（反向滞后）')}</span>
+                        </div>
+                      </td>
+                    </tr>
+                    ${rows30kHtml}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        `;
+      };
 
       let bodyHtml = '';
 
@@ -260,24 +526,14 @@ function renderMajorShifts() {
           `;
         }).join('');
 
-        const nonShiftRowsHtml = nonShifts.map(ns => `
-          <tr>
-            <td>
-              <div class="font-semibold text-[var(--foreground)]">${escapeHtml(zh ? ns.zhCampaign : ns.campaign)}</div>
-              <div class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] mt-0.5">${escapeHtml(ns.year)}</div>
-            </td>
-            <td class="text-[var(--muted-foreground)]">${escapeHtml(zh ? ns.zhApparentStakes : ns.apparentStakes)}</td>
-            <td class="text-[var(--foreground)]">${escapeHtml(zh ? ns.zhOutcome : ns.outcome)}</td>
-            <td>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${escapeHtml(zh ? ns.zhVerdict : ns.verdict)}</span>
-            </td>
-          </tr>
-        `).join('');
-
         bodyHtml = `
           <div class="ui-panel p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="ui-section-label">${ui('Domino Effect Chain · Click any milestone to jump', '多米诺连锁链 · 点击节点直达对应剧变')}</span>
+              <div class="space-y-0.5">
+                <span class="ui-section-label">${ui('Story Shifts · Start Here for Lore Basics', '故事剧变 · 新手先看这里')}</span>
+                <p class="text-xs text-[var(--muted-foreground)]">${ui('Only the 7 big turning points that permanently reshaped the galaxy, in order.', '按顺序只列出 7 个永久改变银河格局的大事件。')}</p>
+              </div>
+              <button type="button" data-goto-shifts-mode="canon" class="ui-btn-secondary text-xs shrink-0">${ui('What got retconned? →', '哪些设定被吃书？→')}</button>
             </div>
             <div class="domino-strip" role="navigation" aria-label="${ui('Causal chain of major Warhammer 40k shifts', '重大剧变因果链')}">
               ${dominoHtml}
@@ -354,9 +610,9 @@ function renderMajorShifts() {
 
         const canonFilters = [
           { id: 'all', label: ui('All', '全部'), cnt: canonItems.length },
-          { id: 'true-shift', label: ui('True Shift', '真正剧变'), cnt: allShifts.length },
-          { id: 'retcon', label: ui('Retcon', '设定吃书'), cnt: retcons.length },
-          { id: 'non-shift', label: ui('Non-Shift', '非剧变'), cnt: nonShifts.length }
+          { id: 'true-shift', label: ui('Kept Canon', '保留正史'), cnt: allShifts.length },
+          { id: 'retcon', label: ui('Rewritten', '吃书重写'), cnt: retcons.length },
+          { id: 'non-shift', label: ui('Local / Reset', '局部 / 重置'), cnt: nonShifts.length }
         ];
 
         const visibleCanon = activeCanon === 'all'
@@ -432,7 +688,7 @@ function renderMajorShifts() {
             ${canonCardsHtml}
           </div>
         `;
-      } else {
+      } else if (mode === 'm42') {
         // SUB-TAB 3: M42 FRONTLINES (Power Matrix at top + Open Threads ledger grouped by status)
         const pGroup = state.powerGroupFilter || 'all';
         const pStatus = state.powerStatusFilter || 'all';
@@ -450,6 +706,9 @@ function renderMajorShifts() {
           const accent = getPowerStatusAccent(item.statusKey);
           const cardKey = kindPrefix + ':' + item.id;
           const blurThis = Boolean(item.spoiler) && !isRevealed(cardKey);
+          const arc = POWER_ARC_PROFILES[item.id] || null;
+          const fSlug = arc ? arc.factionSlug : 'default';
+          const fGlyph = getFactionGlyph(fSlug);
           const jumpsHtml = (item.jumps || []).map((j, idx) => `
             <button type="button" data-power-jump="${escapeHtml(kindPrefix)}:${escapeHtml(item.id)}:${idx}" class="shift-jump-btn ui-btn-ghost text-xs px-2.5 py-1">
               <span>${escapeHtml(zh ? j.zhLabel : j.label)}</span>
@@ -457,21 +716,36 @@ function renderMajorShifts() {
             </button>
           `).join('');
 
-          return `
-            <div class="power-card" data-power-card="${escapeHtml(item.id)}" style="--status-accent: ${accent};">
-              <div class="space-y-2">
-                <div class="flex flex-wrap items-start justify-between gap-2">
-                  <div class="min-w-0">
-                    <h4 class="text-sm font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? item.zhName : item.name)}</h4>
-                    <div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(zh ? item.zhFaction : item.faction)}</div>
+          const railHtml = arc ? `
+            <div class="parc-rail" aria-label="${escapeHtml(ui('30K to M42 progression', '30K 至 M42 演变脉络'))}">
+              ${arc.steps.map((st, idx) => {
+                const isMaskedStep = blurThis && idx === 3;
+                const tone = isMaskedStep ? 'stasis' : st.tone;
+                const glyph = tone === 'dead' ? '×' : (tone === 'daemon' ? '◆' : (tone === 'missing' ? '?' : ''));
+                const titleTxt = isMaskedStep
+                  ? ui('Hidden by Spoiler-Shield — click card to reveal', '剧透护盾已隐藏 — 点击卡片揭晓')
+                  : `${st.eraLabel}: ${st.detail}`;
+                return `
+                  <div class="parc-step is-${tone}" title="${escapeHtml(titleTxt)}">
+                    <span class="parc-dot" aria-hidden="true">${glyph}</span>
+                    <span class="parc-era">${escapeHtml(st.eraLabel)}</span>
+                    <span class="parc-tag">${isMaskedStep ? '•••' : escapeHtml(st.tag)}</span>
                   </div>
-                  <span class="status-pill${blurThis ? ' spoiler-pill is-blurred' : ''}"${blurThis ? ` data-reveal-spoiler="${escapeHtml(cardKey)}"` : ''}>
-                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${accent};"></span>
-                    ${escapeHtml(zh ? item.zhStatus : item.status)}
-                  </span>
-                </div>
+                `;
+              }).join('')}
+            </div>
+          ` : '';
+
+          const bioHtml = arc ? `
+            <div class="parc-bio">
+              <div class="parc-bio-row is-then">
+                <span class="parc-bio-label">${escapeHtml(arc.thenLabel)}</span>
+                <p class="parc-bio-text">${escapeHtml(arc.usedToBe)}</p>
+              </div>
+              <div class="parc-bio-row is-now">
+                <span class="parc-bio-label">${escapeHtml(ui('Now (M42)', '现况（M42）'))}</span>
                 <div class="spoiler-wrap${blurThis ? ' spoiler-shielded' : ''}">
-                  <p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? item.zhNote : item.note)}</p>
+                  <p class="spoiler-content parc-bio-text">${escapeHtml(arc.nowSummary)}</p>
                   ${blurThis ? `
                     <button type="button" data-reveal-spoiler="${escapeHtml(cardKey)}" class="spoiler-overlay-btn">
                       <span class="spoiler-overlay-pill">👁 ${ui('Reveal M42 status', '查看 M42 现况')}</span>
@@ -479,8 +753,37 @@ function renderMajorShifts() {
                   ` : ''}
                 </div>
               </div>
-              ${jumpsHtml ? `<div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap gap-1.5">${jumpsHtml}</div>` : ''}
             </div>
+          ` : `
+            <div class="spoiler-wrap${blurThis ? ' spoiler-shielded' : ''}">
+              <p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? item.zhNote : item.note)}</p>
+              ${blurThis ? `
+                <button type="button" data-reveal-spoiler="${escapeHtml(cardKey)}" class="spoiler-overlay-btn">
+                  <span class="spoiler-overlay-pill">👁 ${ui('Reveal M42 status', '查看 M42 现况')}</span>
+                </button>
+              ` : ''}
+            </div>
+          `;
+
+          return `
+            <article class="power-card parc-card" data-power-card="${escapeHtml(item.id)}" data-faction="${escapeHtml(fSlug)}" style="--status-accent: ${accent};">
+              <div class="parc-head">
+                <div class="parc-id">
+                  <span class="parc-glyph" aria-hidden="true">${fGlyph}</span>
+                  <div class="min-w-0">
+                    <h4 class="text-sm font-extrabold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? item.zhName : item.name)}</h4>
+                    <div class="text-[11.5px] text-[var(--muted-foreground)] truncate">${escapeHtml(zh ? item.zhFaction : item.faction)}</div>
+                  </div>
+                </div>
+                <span class="status-pill${blurThis ? ' spoiler-pill is-blurred' : ''}"${blurThis ? ` data-reveal-spoiler="${escapeHtml(cardKey)}"` : ''}>
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${accent};"></span>
+                  ${escapeHtml(zh ? item.zhStatus : item.status)}
+                </span>
+              </div>
+              ${railHtml}
+              ${bioHtml}
+              ${jumpsHtml ? `<div class="parc-footer">${jumpsHtml}</div>` : ''}
+            </article>
           `;
         };
 
@@ -578,142 +881,13 @@ function renderMajorShifts() {
           </div>
         `).join('');
 
-        const pacingGap = data.editionPacingGap || null;
-        const pacingEditions = (pacingGap && Array.isArray(pacingGap.editions)) ? pacingGap.editions : [];
-        const pacingAccentFor = (st) => {
-          if (st === 'wrapping_up') return 'var(--chart-2)';
-          if (st === 'in_progress') return 'var(--warning)';
-          if (st === 'early_tie_in') return 'var(--chart-3)';
-          return 'var(--muted-foreground)';
-        };
-        const colLblEdition = ui('Edition & Years', '版本与年份');
-        const colLblCampaign = ui('Tabletop Main Events / Campaigns', '桌面核心事件 / 战役');
-        const colLblStatus = ui('Black Library Status', '黑图书馆小说进度');
-        const colLblNovels = ui('Key Novels & Lag Note', '关键锚点小说与滞后说明');
-
-        const pacingRowsHtml = pacingEditions.map(ed => {
-          const pacingKey = 'pacing:' + ed.id;
-          const blurRow = Boolean(ed.spoilerSensitive) && !isRevealed(pacingKey);
-          const pAccent = pacingAccentFor(ed.novelStatus);
-          const pct = Number.isFinite(ed.progressPct) ? Math.max(0, Math.min(100, ed.progressPct)) : 0;
-
-          const campaignMain = escapeHtml(zh ? ed.zhCampaignFocus : ed.campaignFocus);
-          const campaignSpoilerText = zh ? (ed.zhCampaignFocusSpoiler || '') : (ed.campaignFocusSpoiler || '');
-          const campaignHtml = campaignSpoilerText
-            ? (blurRow
-                ? `${campaignMain}<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-spoiler-inline" aria-label="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}" title="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}">${escapeHtml(campaignSpoilerText)}</button>`
-                : `${campaignMain}${escapeHtml(campaignSpoilerText)}`)
-            : campaignMain;
-
-          const summaryText = escapeHtml(zh ? ed.zhStatusSummary : ed.statusSummary);
-          const summaryHtml = blurRow
-            ? `
-              <div class="spoiler-wrap spoiler-shielded">
-                <p class="spoiler-content text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p>
-                <button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="spoiler-overlay-btn">
-                  <span class="spoiler-overlay-pill">👁 ${ui('Click to reveal M42 spoilers', '点击显示 M42 剧透')}</span>
-                </button>
-              </div>
-            `
-            : `<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${summaryText}</p>`;
-
-          const anchors = Array.isArray(ed.anchorBooks) ? ed.anchorBooks : [];
-          let anchorsHtml = '';
-          if (anchors.length > 0) {
-            anchorsHtml = anchors.map(ab => {
-              const book = ab && ab.id ? BOOK_MAP[ab.id] : null;
-              const prefix = zh ? (ab.zhPrefix || '') : (ab.prefix || '');
-              const label = book
-                ? (prefix + tBookTitle(book))
-                : (zh ? (ab.zhFallbackTitle || ab.fallbackTitle || '') : (ab.fallbackTitle || ''));
-              if (blurRow && ab.spoiler) {
-                return `<button type="button" data-reveal-spoiler="${escapeHtml(pacingKey)}" class="pacing-book-pill spoiler-pill is-blurred" aria-label="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}" title="${escapeHtml(ui('Click to reveal M42 spoilers', '点击显示 M42 剧透'))}">${escapeHtml(label)}</button>`;
-              }
-              if (book) {
-                return `<button type="button" data-pacing-book="${escapeHtml(book.id)}" class="pacing-book-pill" title="${escapeHtml(book.author)} · ${escapeHtml(book.pubYear)}"><span class="truncate">📖 ${escapeHtml(label)}</span><span aria-hidden="true">→</span></button>`;
-              }
-              return `<span class="pacing-book-fallback">${escapeHtml(label)}</span>`;
-            }).join('');
-          } else {
-            const emptyLbl = zh ? (ed.zhEmptyAnchorLabel || '等待重大 M42 主线小说') : (ed.emptyAnchorLabel || 'Pending major M42 novels');
-            anchorsHtml = `<span class="pacing-book-fallback">${escapeHtml(emptyLbl)}</span>`;
-          }
-
-          return `
-            <tr data-pacing-row="${escapeHtml(ed.id)}" style="--pacing-accent: ${pAccent};">
-              <td data-label="${escapeHtml(colLblEdition)}">
-                <div class="font-bold text-[var(--foreground)] leading-snug">${escapeHtml(zh ? ed.zhEdition : ed.edition)}</div>
-                <div class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)]">${escapeHtml(ed.years)}</div>
-              </td>
-              <td data-label="${escapeHtml(colLblCampaign)}">
-                <div class="text-xs sm:text-[13px] text-[var(--foreground)] leading-relaxed">${campaignHtml}</div>
-              </td>
-              <td data-label="${escapeHtml(colLblStatus)}">
-                <div>
-                  <span class="pacing-status-badge pacing-status-badge--${escapeHtml(ed.novelStatus)}">
-                    <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${pAccent};"></span>
-                    ${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}
-                  </span>
-                </div>
-                <div class="pacing-progress-row" role="progressbar" aria-label="${escapeHtml(zh ? ed.zhStatusLabel : ed.statusLabel)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
-                  <div class="pacing-progress-track">
-                    <div class="pacing-progress-fill" style="width: ${pct}%; background: ${pAccent};"></div>
-                  </div>
-                  <span class="text-[11px] font-mono font-semibold tabular-nums text-[var(--muted-foreground)]">~${pct}%</span>
-                </div>
-                ${summaryHtml}
-              </td>
-              <td data-label="${escapeHtml(colLblNovels)}">
-                <div class="flex flex-wrap gap-1.5 mb-2">${anchorsHtml}</div>
-                <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(zh ? ed.zhLagNote : ed.lagNote)}</p>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        const pacingModuleHtml = pacingEditions.length ? `
-          <section id="edition-pacing-module" class="ui-panel p-5 sm:p-6 space-y-4" aria-labelledby="edition-pacing-title">
-            <div class="space-y-2">
-              <div class="space-y-1 prose-measure">
-                <div class="ui-section-label">${ui('Temporal Lag · Tabletop vs. Black Library', '叙事时间差 · 桌面版本 vs. 黑图书馆')}</div>
-                <h3 id="edition-pacing-title" class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Edition vs. Novel Pacing (The Temporal Lag)', '版本周期 vs. 小说进度（叙事时间差）')}</h3>
-              </div>
-              <div class="pacing-context-banner">
-                ${escapeHtml(zh ? pacingGap.zhContextBanner : pacingGap.contextBanner)}
-              </div>
-            </div>
-            <div class="pacing-gap-wrap">
-              <table class="pacing-gap-table">
-                <caption class="sr-only">${ui('Comparison of Warhammer 40,000 tabletop editions against Black Library novel completion status', '战锤 40,000 桌面大版本周期与黑图书馆小说收官进度对比表')}</caption>
-                <colgroup>
-                  <col style="width: 16%;" />
-                  <col style="width: 24%;" />
-                  <col style="width: 32%;" />
-                  <col style="width: 28%;" />
-                </colgroup>
-                <thead>
-                  <tr>
-                    <th scope="col">${escapeHtml(colLblEdition)}</th>
-                    <th scope="col">${escapeHtml(colLblCampaign)}</th>
-                    <th scope="col">${escapeHtml(colLblStatus)}</th>
-                    <th scope="col">${escapeHtml(colLblNovels)}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${pacingRowsHtml}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        ` : '';
-
         bodyHtml = `
-          ${pacingModuleHtml}
+          ${buildHeresyStatusHtml()}
           <div class="ui-panel p-5 sm:p-6 space-y-5">
             <div class="space-y-3">
               <div class="space-y-1 prose-measure">
-                <div class="ui-section-label">${ui('M42 Power Matrix', 'M42 银河权力矩阵')}</div>
-                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Primarchs & Key Galactic Movers', '基因原体与非原体核心推手')}</h3>
+                <div class="ui-section-label">${ui('30K → M42 Power Matrix', '30K → M42 银河权力矩阵')}</div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Primarchs (30K Fates → M42 Status) & Key Galactic Movers', '基因原体（30K 结局 → M42 现况）与核心推手')}</h3>
               </div>
               <div class="shifts-filter-strip" role="tablist" aria-label="${ui('Filter power matrix group', '筛选权力矩阵阵营组')}">
                 <div class="ui-seg-group shrink-0">
@@ -732,6 +906,15 @@ function renderMajorShifts() {
                   </button>
                 `).join('')}
               </div>
+              <div class="parc-legend" aria-label="${escapeHtml(ui('Era progression dot legend', '阶段节点图例'))}">
+                <span class="parc-leg-item is-active"><span class="parc-leg-dot"></span>${ui('Active', '活跃')}</span>
+                <span class="parc-leg-item is-turned"><span class="parc-leg-dot"></span>${ui('Turned / Changed', '转变 / 堕落')}</span>
+                <span class="parc-leg-item is-daemon"><span class="parc-leg-dot">◆</span>${ui('Daemon / Warp', '升魔 / 亚空间')}</span>
+                <span class="parc-leg-item is-stasis"><span class="parc-leg-dot"></span>${ui('Stasis / Sleep', '沉睡 / 静滞')}</span>
+                <span class="parc-leg-item is-missing"><span class="parc-leg-dot">?</span>${ui('Missing / Myth', '失踪 / 传说')}</span>
+                <span class="parc-leg-item is-dead"><span class="parc-leg-dot">×</span>${ui('Dead', '阵亡')}</span>
+                <span class="parc-leg-hint">${ui('Hover any era dot for details', '悬停节点查看详情')}</span>
+              </div>
             </div>
 
             ${sections.map(sec => `
@@ -740,7 +923,7 @@ function renderMajorShifts() {
                   <h4 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">${escapeHtml(sec.title)}</h4>
                   <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${sec.count}</span>
                 </div>
-                ${sec.count ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${sec.html}</div>`
+                ${sec.count ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${sec.html}</div>`
                   : `<div class="py-4 text-center text-xs text-[var(--muted-foreground)]">${ui('No figures match the selected status filter.', '当前状态筛选下暂无匹配人物。')}</div>`}
               </div>
             `).join('')}
@@ -751,15 +934,72 @@ function renderMajorShifts() {
               <div class="ui-section-label">${ui('Open Threads Ledger · M42', '未解悬念账本 · M42')}</div>
               <h3 class="text-base sm:text-lg font-bold text-[var(--foreground)]">${ui('Unresolved Mysteries Grouped by Status', '按状态分组的未解谜团与主线')}</h3>
               <p class="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
-                ${ui('Major narrative Chekhov’s guns grouped by progression status across Black Library and campaign lore.', '黑图书馆小说与战役书中目前仍在推进、部分兑现或长期悬置的核心伏笔。')}
+                ${ui('Big unanswered questions from recent books, grouped by whether GW is actively answering them.', '近期小说里留下的重大未解悬念，按 GW 是否正在推进解答分组。')}
               </p>
             </div>
             ${mysteryGroupsHtml}
           </div>
         `;
+      } else if (mode === 'ip') {
+        bodyHtml = `<div id="shifts-ip-host" class="space-y-6"></div>`;
       }
 
       root.innerHTML = headerHtml + subTabBarHtml + bodyHtml;
+
+      if (mode === 'ip') {
+        const ipHost = document.getElementById('shifts-ip-host');
+        renderIpDirection(ipHost, {
+          pacingModuleHtml: buildUnifiedPacingModuleHtml()
+        });
+        const collapseBtn = document.getElementById('pacing-collapse-toggle');
+        const pacingBody = document.getElementById('edition-pacing-body');
+        if (collapseBtn && pacingBody) {
+          collapseBtn.addEventListener('click', () => {
+            const nextOpen = pacingBody.hidden;
+            pacingBody.hidden = !nextOpen;
+            collapseBtn.setAttribute('aria-expanded', String(nextOpen));
+            collapseBtn.textContent = nextOpen ? ui('Collapse ▴', '收起 ▴') : ui('Expand ▾', '展开 ▾');
+          });
+        }
+        root.querySelectorAll('[data-pacing-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const f = btn.dataset.pacingFilter || 'all';
+            root.querySelectorAll('[data-pacing-filter]').forEach(b => {
+              const isAct = b.dataset.pacingFilter === f;
+              b.classList.toggle('is-active', isAct);
+              b.setAttribute('aria-pressed', String(isAct));
+            });
+            root.querySelectorAll('#edition-pacing-body [data-pacing-group]').forEach(tr => {
+              const grp = tr.dataset.pacingGroup;
+              tr.classList.toggle('is-hidden-group', f !== 'all' && grp !== f);
+            });
+          });
+        });
+      }
+
+      root.querySelectorAll('[data-goto-shifts-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetMode = btn.dataset.gotoShiftsMode;
+          if (!targetMode) return;
+          state.shiftsMode = targetMode;
+          pushAppUrl({ tab: 'shifts', shiftsTab: targetMode });
+          renderMajorShifts();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      const openFwBtn = document.getElementById('pacing-open-flywheel-btn');
+      if (openFwBtn) {
+        openFwBtn.addEventListener('click', () => {
+          state.shiftsMode = 'ip';
+          pushAppUrl({ tab: 'shifts', shiftsTab: 'ip' });
+          renderMajorShifts();
+          requestAnimationFrame(() => {
+            const el = document.getElementById('edition-pacing-module') || document.getElementById('ip-flywheel-heading');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
 
       // Wire Spoiler-Shield toggle
       const shieldBtn = document.getElementById('shifts-spoiler-btn');
@@ -790,7 +1030,7 @@ function renderMajorShifts() {
       root.querySelectorAll('[data-shifts-mode]').forEach(btn => {
         btn.addEventListener('click', () => {
           const raw = btn.dataset.shiftsMode;
-          const nextMode = (raw === 'canon' || raw === 'm42') ? raw : 'chain';
+          const nextMode = (raw === 'canon' || raw === 'm42' || raw === 'ip') ? raw : 'chain';
           if (state.shiftsMode === nextMode) return;
           const restoreFocus = document.activeElement === btn;
           state.shiftsMode = nextMode;
@@ -935,8 +1175,15 @@ function renderMajorShifts() {
     }
 
 function applyUrlState() {
+      const rawHashFull = (window.location.hash || '').replace(/^#/, '').trim();
+      const hqIdx = rawHashFull.indexOf('?');
+      const rawHash = (hqIdx >= 0 ? rawHashFull.slice(0, hqIdx) : rawHashFull).trim();
+      const hashQueryStr = hqIdx >= 0 ? rawHashFull.slice(hqIdx + 1) : '';
       const sp = new URLSearchParams(window.location.search || '');
-      const rawHash = (window.location.hash || '').replace(/^#/, '').trim();
+      if (hashQueryStr) {
+        const hsp = new URLSearchParams(hashQueryStr);
+        hsp.forEach((v, k) => sp.set(k, v));
+      }
       const viewParam = (sp.get('view') || '').toLowerCase();
       const hasTargetParam = Boolean((sp.get('target') || '').trim());
       const hasExplicitRoute = Boolean(viewParam || hasTargetParam || VALID_TABS.includes(rawHash));
@@ -948,6 +1195,27 @@ function applyUrlState() {
       const omni = sp.get('omni') || '';
       const era = sp.get('era') || '';
       const world = sp.get('world') || '';
+      const cleanInvalidParam = (keys) => {
+        try {
+          const cleanSp = new URLSearchParams(sp.toString());
+          keys.forEach(k => cleanSp.delete(k));
+          const cq = cleanSp.toString();
+          history.replaceState(null, '', '#' + (rawHash || tab) + (cq ? '?' + cq : ''));
+        } catch (e) {}
+      };
+      if (book && !BOOK_MAP[book]) {
+        state.pathNotice = ui(`Unknown book "${book}" — cleared from URL.`, `未找到书目“${book}”，已清除无效参数。`);
+        cleanInvalidParam(['book']);
+      } else if (omni && !OMNI_MAP[omni]) {
+        state.pathNotice = ui(`Unknown omnibus "${omni}" — cleared from URL.`, `未找到合集“${omni}”，已清除无效参数。`);
+        cleanInvalidParam(['omni']);
+      } else if (world && !GALAXY_LOC_MAP[world]) {
+        state.pathNotice = ui(`Unknown world "${world}" — cleared from URL.`, `未找到星球“${world}”，已清除无效参数。`);
+        cleanInvalidParam(['world']);
+      } else if (faction && !FACTION_GUIDE_MAP[faction]) {
+        state.pathNotice = ui(`Unknown faction "${faction}" — cleared from URL.`, `未找到阵营“${faction}”，已清除无效参数。`);
+        cleanInvalidParam(['faction']);
+      }
       const modeParam = (sp.get('mode') || '').toLowerCase();
       const shiftsTabParam = (sp.get('tab') || '').toLowerCase();
       const scopeParam = (sp.get('scope') || '').toLowerCase();
@@ -957,7 +1225,7 @@ function applyUrlState() {
           state.eraScope = '30k';
           state.subEra30k = 'all';
         } else if (eraLower === 'all') {
-          state.eraScope = '40k';
+          state.eraScope = 'all';
           state.subEra30k = 'all';
         } else if (eraLower === '40k') {
           state.eraScope = '40k';
@@ -977,7 +1245,8 @@ function applyUrlState() {
         }
         syncEraSelectOptions();
       }
-      const parsedPath = W40K_SLICER.parsePathUrlParams(window.location.search || '', window.location.hash || '', BOOKS);
+      const effectiveSearch = sp.toString() ? ('?' + sp.toString()) : '';
+      const parsedPath = W40K_SLICER.parsePathUrlParams(effectiveSearch, rawHash ? ('#' + rawHash) : '', BOOKS);
 
       if (parsedPath && parsedPath.spoiler === 'safe') state.spoilerShield = true;
       else if (parsedPath && parsedPath.spoiler === 'full') state.spoilerShield = false;
@@ -1047,13 +1316,14 @@ function applyUrlState() {
           `未找到目标书目“${parsedPath.invalidTarget}”，已自动清除无效链接参数。`
         );
         try {
-          const cleanSp = new URLSearchParams(window.location.search || '');
+          const cleanSp = new URLSearchParams(sp.toString());
           cleanSp.delete('target');
           cleanSp.delete('depth');
           cleanSp.delete('ctx');
           cleanSp.delete('core');
           const cq = cleanSp.toString();
-          history.replaceState(null, '', (cq ? '?' + cq : window.location.pathname) + (window.location.hash || ''));
+          const cleanHash = '#' + (rawHash || 'graph') + (cq ? '?' + cq : '');
+          history.replaceState(null, '', cleanHash);
         } catch (e) {}
       } else if (parsedPath && parsedPath.targetId) {
         state.pathNotice = null;
@@ -1088,7 +1358,9 @@ function applyUrlState() {
       }
 
       if (tab === 'shifts') {
-        if (shiftsTabParam === 'chain' || shiftsTabParam === 'canon' || shiftsTabParam === 'm42') {
+        if (viewParam === 'ip-direction' || viewParam === 'ip' || shiftsTabParam === 'ip' || shiftsTabParam === 'ip-direction') {
+          state.shiftsMode = 'ip';
+        } else if (shiftsTabParam === 'chain' || shiftsTabParam === 'canon' || shiftsTabParam === 'm42') {
           state.shiftsMode = shiftsTabParam;
         } else {
           state.shiftsMode = modeParam === 'state' ? 'm42' : 'chain';
@@ -2991,20 +3263,23 @@ function syncStartUrl(replace) {
         else sp.set('mode', 'faction');
         if (showClassic) sp.set('classic', '1');
       }
-      const curSp = new URLSearchParams(window.location.search || '');
+      const curFullHash = (window.location.hash || '').replace(/^#/, '');
+      const curHq = curFullHash.includes('?') ? curFullHash.slice(curFullHash.indexOf('?') + 1) : '';
+      const curSp = new URLSearchParams(curHq || window.location.search || '');
       const curSpoiler = curSp.get('spoiler');
       if (curSpoiler === 'safe' || curSpoiler === 'full') {
         sp.set('view', 'start');
         sp.set('spoiler', curSpoiler);
       }
       const q = sp.toString();
-      const nextUrl = q ? ('?' + q) : window.location.pathname;
+      const nextHash = '#start' + (q ? '?' + q : '');
       try {
-        const cur = q ? (window.location.search + window.location.hash) : (window.location.pathname + window.location.search + window.location.hash);
-        if (nextUrl === cur) return;
-        if (replace) history.replaceState(null, '', nextUrl);
-        else history.pushState(null, '', nextUrl);
-      } catch (e) {}
+        if (window.location.hash === nextHash) return;
+        if (replace) history.replaceState(null, '', nextHash);
+        else history.pushState(null, '', nextHash);
+      } catch (e) {
+        try { window.location.hash = nextHash; } catch (e2) {}
+      }
     }
 
 export { START_FACTION_HINTS, START_GROUPS, START_M42_PATHS, START_VIBE_ORDER, START_VIBE_PATHS, applyUrlState, bindSharedBuyerStrip, buildBuyerTipForBook, buildBuyerTipForOmni, buildSharedBuyerStripHtml, getEditionSearchTag, getOmnibusPageTotals, getStartAccent, getStartBuyerTip, getStartCommitmentMeta, getStartGroupForFaction, getStartGroupVisibleIds, getStartStoreLinks, getStoreLinksForItem, isClassicStartPick, parseBookPageRange, renderMajorShifts, resolveStartPick, resolveStartVibe, syncStartUrl };

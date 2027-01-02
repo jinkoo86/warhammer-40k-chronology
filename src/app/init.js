@@ -115,7 +115,7 @@ function init() {
         }, { passive: true });
       }
       function applyLayoutMode(mode) {
-        state.layoutMode = mode === 'horizontal' ? 'horizontal' : 'vertical';
+        state.layoutMode = mode === 'horizontal' ? 'horizontal' : (mode === 'table' ? 'table' : 'vertical');
         document.querySelectorAll('.layout-btn').forEach(btn => {
           const active = btn.dataset.layout === state.layoutMode;
           btn.classList.toggle('is-active', active);
@@ -344,6 +344,7 @@ function init() {
         state.scopeMode = 'core';
         state.autoExpandedNotice = null;
         state.cueFilter = 'all';
+        state.graphFactionFilter.clear();
         state.catalogSort = 'chronological';
         state.entryOnly = false;
         state.drawerOpen = false;
@@ -361,12 +362,15 @@ function init() {
         state.factionBackId = null;
         state.factionShowAllBooks = false;
         state.pinnedOmniId = null;
+        state.pathTargetId = null;
         document.getElementById('search-input').value = '';
         renderStartHereBanner(false);
         eraSelect.value = 'all';
         if (sortSelect) sortSelect.value = 'chronological';
         document.getElementById('entry-only-toggle').checked = false;
-        pushAppUrl({ tab: state.activeTab }, true);
+        if (state.activeTab === 'table') syncAuthorsUrl(true);
+        else if (state.activeTab === 'tiers') syncTiersUrl(true);
+        else pushAppUrl({ tab: state.activeTab }, true);
         updateAllViews();
       });
 

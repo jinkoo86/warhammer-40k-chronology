@@ -92,7 +92,7 @@ function updateStats() {
 
       // Highlight reset button only when filters or focus are active
       const allFormatsSelected = !state.formats || state.formats.size === ALL_FORMATS.length;
-      const hasAnyFilter = Boolean(state.eraScope !== '40k' || state.subEra30k !== 'all' || state.scopeMode !== 'core' || rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
+      const hasAnyFilter = Boolean(state.eraScope !== '40k' || state.subEra30k !== 'all' || state.scopeMode !== 'core' || rawQuery || state.era !== 'all' || state.track !== 'all' || !allFormatsSelected || state.entryOnly || (state.cueFilter && state.cueFilter !== 'all') || state.graphFactionFilter.size > 0 || (state.catalogSort && state.catalogSort !== 'chronological') || state.activeFactionGuideId || state.selectedFactionGuideId || state.focusedGraphId || state.activePathId || state.pinnedOmniId || state.drawerOpen);
       const resetBtn = document.getElementById('reset-filters-btn');
       if (resetBtn) {
         resetBtn.classList.toggle('is-active', hasAnyFilter);

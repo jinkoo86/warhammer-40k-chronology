@@ -1,10 +1,10 @@
 import { FACTION_GUIDES } from '../data/factionGuides';
 import * as W40K_SLICER from '../core/prerequisiteSlicer';
 import { OMNI_ART_KEY, getOmniArt, getSceneArt } from '../core/art';
-import { BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, M42_SPINE_STEP_MAP, MAJOR_SHIFTS_DATA, OMNI_MAP, PARALLEL_ENTRY_MAP, TRACKS, TRACK_MAP, getFactionGuideBooks } from '../core/catalog';
+import { BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, M42_SPINE_STEP_MAP, MAJOR_SHIFTS_DATA, OMNI_MAP, PARALLEL_ENTRY_MAP, TRACKS, TRACK_MAP, ensureMajorShiftsLoaded, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml, pulseElement } from '../core/dom';
 import { getFactionGlyph } from '../core/factionTokens';
-import { ensureBookVisibleForJump, ensureOmniVisibleForJump, getBookLoreCues, getBookLoreRoles, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderLoreRoleBadgesHtml, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPubYear, tTrack, ui } from '../core/i18n';
+import { ensureBookVisibleForJump, ensureOmniVisibleForJump, getBookLoreCues, getBookLoreRoles, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderGatewayBadgeHtml, renderLoreRoleBadgesHtml, renderPreBlBadgeHtml, renderTaxonomyEraTextHtml, renderTaxonomyTierBadgeHtml, tBookField, tBookSeries, tBookTitle, tCaption, tEra, tFaction, tFactionGuide, tFormat, tLoc, tOmniField, tOmniStatus, tOmniTitle, tPubYear, tTrack, ui } from '../core/i18n';
 import { buildBookStoryWebHtml, closePathSlicer, getActivePathSlice, getBookCrossConnections, getGuideTargetForBook, getGuideTargetForOmni, navigateToGuideTarget, openBookOnGalaxyMap, openPathSlicer, pushAppUrl, recordNavOrigin, resolveShiftTabForId, returnToNavOrigin, syncMapUrl, syncPathUrl } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -177,35 +177,34 @@ function buildInspectorHtml(b) {
             </button>
           ` : ''))}
 
-          ${art.src ? `
-            <div class="space-y-2">
-              <img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCaption)} · ${ui('Abstract faction palette motif · Non-official, no GW artwork (official pages linked below)', '抽象阵营配色几何图 · 非官方、无 GW 原画（下方可跳转官方页面与维基）')}</div>
-              ${buildOfficialLinksHtml(b.title, b.author)}
+          <div class="space-y-2">
+            <div class="drawer-cover-showcase">
+              ${art.src ? `<img src="${art.src}" alt="${escapeHtml(dispCaption)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />` : ''}
+              <div class="drawer-cover-details space-y-1.5 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+                  ${track ? `<span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]"><span class="w-2 h-2 rounded-full" style="background: ${track.colorVar};"></span>${escapeHtml(lTrack.name)}</span>` : ''}
+                  ${b.series ? `<span>·</span><span>${escapeHtml(tBookSeries(b))}</span>` : ''}
+                </div>
+                <h2 class="text-lg font-bold leading-snug text-[var(--foreground)]">${escapeHtml(dispTitle)}</h2>
+                ${isZh() && dispTitle !== b.title ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(b.title)}</div>` : ''}
+                <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                  ${b.author ? `<span class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(b.author)}</span>` : ''}
+                  ${dispYear ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${escapeHtml(dispYear)}</span>` : ''}
+                  ${dispFormat ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(tFormat(dispFormat))}</span>` : ''}
+                  ${b.illustratedAnnotated ? `<span class="ia-edition-badge" title="${escapeHtml(tBookField(b, 'editionNote'))}">✦ ${ui('I&A', '插图注释')} · ${escapeHtml(b.illustratedAnnotated)}</span>` : ''}
+                </div>
+                ${b.editionNote ? `<div class="text-[11.5px] font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
+              </div>
+            </div>
+            ${buildOfficialLinksHtml(b.title, b.author)}
+          </div>
+
+          ${b.preBlackLibrary === true ? `
+            <div class="drawer-pre-bl-callout" role="note" aria-label="${escapeHtml(ui('Pre-Black Library era title', '黑图书馆前时期作品'))}">
+              ${renderPreBlBadgeHtml(b, { prominent: true })}
+              <span class="drawer-pre-bl-note">${ui('One of the five 1990–1995 pre-Black Library works released before 1999’s Year Zero (First and Only & Space Wolf).', '1999 年黑图书馆“零年”（《首个与唯一》《太空野狼》）之前仅有的五部 1990–1995 早期作品之一。')}</span>
             </div>
           ` : ''}
-
-          <!-- 1. HEADER: Title, Author, Release Year, Format badge -->
-          <header class="space-y-1.5">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-              ${track ? `
-                <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-                  <span class="w-2 h-2 rounded-full" style="background: ${track.colorVar};"></span>
-                  ${escapeHtml(lTrack.name)}
-                </span>
-              ` : ''}
-              ${b.series ? `<span>·</span><span>${escapeHtml(tBookSeries(b))}</span>` : ''}
-            </div>
-            <h2 class="text-lg font-bold leading-snug text-[var(--foreground)]">${escapeHtml(dispTitle)}</h2>
-            ${isZh() && dispTitle !== b.title ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(b.title)}</div>` : ''}
-            <div class="flex flex-wrap items-center gap-2 pt-0.5">
-              ${b.author ? `<span class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(b.author)}</span>` : ''}
-              ${dispYear ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold" style="background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--link);">${escapeHtml(dispYear)}</span>` : ''}
-              ${dispFormat ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--content)] text-[var(--foreground)] border border-[var(--card-border)]">${escapeHtml(tFormat(dispFormat))}</span>` : ''}
-              ${b.illustratedAnnotated ? `<span class="ia-edition-badge" title="${escapeHtml(tBookField(b, 'editionNote'))}">✦ ${ui('I&A', '插图注释')} · ${escapeHtml(b.illustratedAnnotated)}</span>` : ''}
-            </div>
-            ${b.editionNote ? `<div class="text-[11.5px] font-medium" style="color: var(--warning);">${escapeHtml(tBookField(b, 'editionNote'))}</div>` : ''}
-          </header>
 
           ${b.audiobook === true ? `
             <div class="drawer-audio-callout" role="status" aria-label="${escapeHtml(ui('Official audiobook verified', '已核实官方有声书'))}">
@@ -268,6 +267,9 @@ function buildInspectorHtml(b) {
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${renderLoreRoleBadgesHtml(b, { max: 2 })}
+              ${renderTaxonomyTierBadgeHtml(b)}
+              ${renderTaxonomyEraTextHtml(b)}
+              ${renderGatewayBadgeHtml(b)}
               ${cues.isMajorShift ? `<span class="lore-cue-badge lore-cue-badge--shift">✦ ${ui('Major Shift', '重大剧变')}</span>` : ''}
               ${cues.hasDirectSequel ? `<span class="lore-cue-badge lore-cue-badge--sequel">→ ${ui('Direct Sequel', '正传续作')} (${cues.sequelCount})</span>` : ''}
               ${cues.isCrossFaction ? `<span class="lore-cue-badge lore-cue-badge--cross">⇄ ${ui('Cross-Faction', '跨阵营联动')}</span>` : ''}
@@ -329,7 +331,7 @@ function buildInspectorHtml(b) {
                 <button type="button" data-pin-omni="${escapeHtml(o.id)}" class="inspector-omni-btn w-full text-left px-4 py-2 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--chart-6)] cursor-pointer space-y-1 transition-colors">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</span>
-                    <span class="font-semibold" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>
+                    ${o.status === 'Out of Print' ? '' : `<span class="font-semibold" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>`}
                   </div>
                   <div class="text-[var(--muted-foreground)]">${escapeHtml(tPubYear(o.pubYear))}${(() => { const op = getOmnibusPageTotals(o); return op ? ` · <span class="font-mono font-semibold text-[var(--foreground)]" title="${escapeHtml(ui(op.noteEn, op.noteZh))}">${escapeHtml(op.label)}</span>` : ''; })()} · ${escapeHtml(tOmniField(o, 'extraContents'))}</div>
                 </button>
@@ -395,34 +397,36 @@ function buildOmniInspectorHtml(o) {
               ← ${ui('Back to ', '返回 ')}${escapeHtml(tFactionGuide(backFactionOmni).name)}
             </button>
           ` : '')}
-          ${oArt.src ? `
-            <div class="space-y-2">
-              <img src="${oArt.src}" alt="${escapeHtml(dispCap)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />
-              <div class="text-xs text-[var(--muted-foreground)] italic">${escapeHtml(dispCap)} · ${ui('Abstract faction palette motif · Non-official, no GW artwork (official pages linked below)', '抽象阵营配色几何图 · 非官方、无 GW 原画（下方可跳转官方页面与维基）')}</div>
-              ${buildOfficialLinksHtml(o.title, o.author)}
+          <div class="space-y-2">
+            <div class="drawer-cover-showcase">
+              ${oArt.src ? `<img src="${oArt.src}" alt="${escapeHtml(dispCap)}" width="360" height="144" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl" />` : ''}
+              <div class="drawer-cover-details space-y-1.5 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                  <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
+                    <span class="w-2 h-2 rounded-full" style="background: ${isNew ? 'var(--warning)' : 'var(--chart-6)'};"></span>
+                    ${ui('Omnibus Edition', '合集版本')}
+                  </span>
+                  ${o.status === 'Out of Print' ? '' : `<span class="text-[var(--muted-foreground)]">·</span>
+                  <span class="font-semibold" style="color: ${isNew ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>`}
+                </div>
+                <h2 class="text-lg font-bold leading-snug text-[var(--foreground)]">${escapeHtml(dispOmniTitle)}</h2>
+                ${isZh() && dispOmniTitle !== o.title ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(o.title)}</div>` : ''}
+                <div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">${escapeHtml(o.author)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-mono tabular-nums font-bold" style="background: color-mix(in srgb, ${isNew ? 'var(--warning)' : 'var(--primary)'} 18%, transparent); color: ${isNew ? 'var(--warning)' : 'var(--primary)'};">${escapeHtml(tPubYear(o.pubYear))}</span>
+                  <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(era.short)}</span>
+                </div>
+              </div>
+            </div>
+            ${buildOfficialLinksHtml(o.title, o.author)}
+          </div>
+
+          ${o.preBlackLibrary === true ? `
+            <div class="drawer-pre-bl-callout" role="note" aria-label="${escapeHtml(ui('Pre-Black Library era omnibus', '黑图书馆前时期合集'))}">
+              ${renderPreBlBadgeHtml(o, { prominent: true })}
+              <span class="drawer-pre-bl-note">${ui('Collects three of the four full-length 1990–1995 novels published before Black Library’s 1999 Year Zero (Draco, Harlequin, Chaos Child).', '收录 1999 年黑图书馆“零年”之前四部全长小说中的三部（《德拉科》《丑角》《混沌之子》）。')}</span>
             </div>
           ` : ''}
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-                <span class="w-2 h-2 rounded-full" style="background: ${isNew ? 'var(--warning)' : 'var(--chart-6)'};"></span>
-                ${ui('Omnibus Edition', '合集版本')}
-              </span>
-              <span class="text-[var(--muted-foreground)]">·</span>
-              <span class="font-semibold" style="color: ${isNew ? 'var(--warning)' : 'var(--chart-6)'};">
-                ${escapeHtml(tOmniStatus(o))}
-              </span>
-            </div>
-            <h2 class="text-lg leading-snug">
-              <span class="font-bold text-[var(--foreground)]">${escapeHtml(dispOmniTitle)}</span>
-              <span class="text-sm font-normal text-[var(--muted-foreground)]"> · ${escapeHtml(o.author)}</span>
-            </h2>
-            ${isZh() && dispOmniTitle !== o.title ? `<div class="text-xs text-[var(--muted-foreground)]">${escapeHtml(o.title)}</div>` : ''}
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-mono tabular-nums font-bold" style="background: color-mix(in srgb, ${isNew ? 'var(--warning)' : 'var(--primary)'} 18%, transparent); color: ${isNew ? 'var(--warning)' : 'var(--primary)'};">${ui('Released ', '出版于 ')}${escapeHtml(tPubYear(o.pubYear))}</span>
-              <span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(era.short)}</span>
-            </div>
-          </div>
 
           <div class="bg-[var(--content)] rounded-lg p-3.5 space-y-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
@@ -626,7 +630,7 @@ function buildFactionGuideInspectorHtml(factionId) {
                   <button type="button" data-faction-omni="${escapeHtml(o.id)}" class="faction-step-card w-full text-left px-3.5 py-2.5 rounded-lg text-xs bg-[var(--content)] border border-transparent hover:border-[var(--chart-6)] cursor-pointer space-y-1 transition-colors">
                     <div class="flex items-center justify-between gap-2">
                       <span class="font-bold text-[var(--foreground)]">${escapeHtml(tOmniTitle(o))}</span>
-                      <span class="font-semibold shrink-0" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>
+                      ${o.status === 'Out of Print' ? '' : `<span class="font-semibold shrink-0" style="color: ${o.status === 'New / Announced' ? 'var(--warning)' : 'var(--chart-6)'};">${escapeHtml(tOmniStatus(o))}</span>`}
                     </div>
                     <div class="text-[var(--muted-foreground)] font-mono tabular-nums">${escapeHtml(tPubYear(o.pubYear))} · ${ui(`${o.bookIds.length} works`, `共 ${o.bookIds.length} 部`)}</div>
                   </button>
@@ -929,8 +933,8 @@ function bindInspectorEvents(rootEl) {
           state.focusedGraphId = bid;
           state.pinnedOmniId = null;
           state.activePathId = null;
-          switchTab('graph');
-          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           if (window.innerWidth < 1024) {
             state.drawerOpen = false;
             syncDrawerDom();
@@ -999,13 +1003,16 @@ function bindInspectorEvents(rootEl) {
           pushAppUrl({ tab: 'shifts', shiftsTab: targetTab });
           renderMajorShifts();
           syncDrawerDom();
-          requestAnimationFrame(() => {
-            const el = sid && (document.getElementById('shift-card-' + sid) || document.querySelector(`[data-shift-id="${sid}"]`) || document.getElementById('edition-pacing-section'));
+          const focusShift = () => {
+            if (state.activeTab !== 'shifts') return;
+            const el = sid && (document.getElementById('shift-card-' + sid) || document.querySelector(`[data-shift-id="${sid}"]`) || document.getElementById('edition-pacing-module'));
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'center' });
               pulseElement(el.querySelector('.shift-card') || el);
             }
-          });
+          };
+          if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusShift);
+          else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusShift)).catch(() => {});
         });
       });
 
@@ -1030,28 +1037,34 @@ function bindInspectorEvents(rootEl) {
           state.drawerOpen = false;
           switchTab('tiers', { fromHash: true });
           pushAppUrl({ tab: 'tiers' });
-          renderTierList();
-          syncDrawerDom();
-          requestAnimationFrame(() => {
-            const el = document.querySelector(`#view-tiers [data-tier-id="${bid}"]`) || document.querySelector(`#view-tiers [data-book-id="${bid}"]`);
+          const focusTier = () => {
+            if (state.activeTab !== 'tiers') return;
+            const omniIds = (BOOK_TO_OMNIS[bid] || []).map(o => o.id);
+            const el = document.querySelector(`#view-tiers [data-tier-id="${bid}"]`)
+              || omniIds.map(oid => document.querySelector(`#view-tiers [data-tier-id="${oid}"]`)).find(Boolean);
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
-          });
+          };
+          renderTierList(() => requestAnimationFrame(focusTier));
+          syncDrawerDom();
         });
       });
 
       rootEl.querySelectorAll('[data-open-pacing-row]').forEach(btn => {
         btn.addEventListener('click', () => {
           recordNavOrigin();
-          state.shiftsMode = 'm42';
+          state.shiftsMode = 'ip';
           state.drawerOpen = false;
           switchTab('shifts', { fromHash: true });
-          pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
+          pushAppUrl({ tab: 'shifts', shiftsTab: 'ip' });
           renderMajorShifts();
           syncDrawerDom();
-          requestAnimationFrame(() => {
-            const el = document.getElementById('edition-pacing-section') || document.querySelector('.edition-pacing-card');
+          const focusPacing = () => {
+            if (state.activeTab !== 'shifts') return;
+            const el = document.getElementById('edition-pacing-module') || document.getElementById('ip-flywheel-heading');
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
-          });
+          };
+          if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusPacing);
+          else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusPacing)).catch(() => {});
         });
       });
 
@@ -1114,23 +1127,38 @@ function bindInspectorEvents(rootEl) {
             pushAppUrl({ tab: 'shifts', shiftsTab: cx.shiftTab });
             renderMajorShifts();
             syncDrawerDom();
-            requestAnimationFrame(() => {
+            const focusSwShift = () => {
+              if (state.activeTab !== 'shifts') return;
               const el = document.getElementById('shift-card-' + cx.shiftId);
               if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el.querySelector('.shift-card') || el); }
-            });
+            };
+            if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusSwShift);
+            else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusSwShift)).catch(() => {});
           } else if (cx.pacingHit) {
-            state.shiftsMode = 'm42';
+            state.shiftsMode = 'ip';
             state.drawerOpen = false;
             switchTab('shifts', { fromHash: true });
-            pushAppUrl({ tab: 'shifts', shiftsTab: 'm42' });
+            pushAppUrl({ tab: 'shifts', shiftsTab: 'ip' });
             renderMajorShifts();
             syncDrawerDom();
+            const focusSwPacing = () => {
+              if (state.activeTab !== 'shifts') return;
+              const el = document.getElementById('edition-pacing-module') || document.getElementById('ip-flywheel-heading');
+              if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
+            };
+            if (MAJOR_SHIFTS_DATA) requestAnimationFrame(focusSwPacing);
+            else ensureMajorShiftsLoaded().then(() => requestAnimationFrame(focusSwPacing)).catch(() => {});
           } else if (cx.tierEntry) {
+            const targetTierId = cx.tierEntry.id;
             state.tierMode = 'tiers';
             state.drawerOpen = false;
             switchTab('tiers', { fromHash: true });
             pushAppUrl({ tab: 'tiers' });
-            renderTierList();
+            renderTierList(() => requestAnimationFrame(() => {
+              if (state.activeTab !== 'tiers') return;
+              const el = document.querySelector(`#view-tiers [data-tier-id="${targetTierId}"]`);
+              if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); pulseElement(el); }
+            }));
             syncDrawerDom();
           }
         }
@@ -1321,9 +1349,8 @@ function bindInspectorEvents(rootEl) {
           state.selectedFactionGuideId = null;
           state.pathTargetId = null;
           resetDrawerKey();
-          switchTab('graph');
-          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
-          else pushAppUrl({ tab: 'graph', book: bid });
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           openDetailDrawer();
           updateAllViews();
           requestAnimationFrame(() => {

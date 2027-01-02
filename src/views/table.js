@@ -1,7 +1,7 @@
 import { openDetailDrawer, scrollToBookInGraph, scrollToOmniInGraph, syncDrawerDom, toggleBookSelection } from '../components/drawer';
 import { AUTHOR_LANES, BOOKS, BOOK_MAP, BOOK_TO_OMNIS, ERAS, ERA_MAP, M42_SPINE_STEP_MAP, OMNIBUSES, OMNI_MAP, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, TRACK_MAP, bookMatchesActiveFaction } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
-import { DATA_AS_OF_YEAR, THIRTY_K_SUB_ERA_MAP, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getCrossEraEdgesForBook, getEraScopePoolBooks, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tLoc, tOmniTitle, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
+import { DATA_AS_OF_YEAR, TAXONOMY_ERAS, TAXONOMY_ERA_META, TAXONOMY_TIER_META, TAXONOMY_TIER_ORDER, THIRTY_K_SUB_ERA_MAP, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookLoreRoles, getBookSearchHaystack, getBookTaxonomyEra, getBookTier, getCrossEraEdgesForBook, getEraScopePoolBooks, is30kPrequelBook, isBookGateway, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderGatewayBadgeHtml, renderLoreRoleBadgesHtml, renderPreBlBadgeHtml, renderTaxonomyEraTextHtml, renderTaxonomyTierBadgeHtml, setEraScope, syncEraSelectOptions, syncScopeBar, tBookField, tBookSeries, tBookTitle, tEra, tFormat, tLoc, tOmniTitle, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
 import { navigateFromShiftJump, openPathSlicer, pushAppUrl } from '../core/nav';
 import { switchTab, updateAllViews } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
@@ -40,18 +40,19 @@ function syncAuthorsUrl(replace) {
         if (state.scopeMode !== 'core') {
           sp.set('scope', state.scopeMode);
         }
-        if (state.eraScope === '30k') {
+        if (state.eraScope === '30k' || state.eraScope === 'all') {
           sp.set('era', state.eraScope);
         }
       }
-      const nextHash = '#table';
-      const nextUrl = '?' + sp.toString() + nextHash;
+      const q = sp.toString();
+      const nextHash = '#table' + (q ? '?' + q : '');
       try {
-        const curUrl = window.location.search + window.location.hash;
-        if (nextUrl === curUrl) return;
-        if (replace) history.replaceState(null, '', nextUrl);
-        else history.pushState(null, '', nextUrl);
-      } catch (e) {}
+        if (window.location.hash === nextHash) return;
+        if (replace) history.replaceState(null, '', nextHash);
+        else history.pushState(null, '', nextHash);
+      } catch (e) {
+        try { window.location.hash = nextHash; } catch (e2) {}
+      }
     }
 
 const VARIOUS_AUTHORS_BUCKET = 'Various / Anthologies';
@@ -196,28 +197,28 @@ function renderAuthorsSubTab() {
         const lane = laneByName.get(a.name);
         return `
           <tr class="hover:bg-[var(--content)] transition-colors">
-            <td class="px-2.5 py-2 font-semibold whitespace-nowrap">
+            <td class="px-1.5 py-2 font-semibold whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5">
                 <button type="button" data-author-books="${escapeHtml(a.name)}" class="text-left text-[var(--link)] hover:underline cursor-pointer">${escapeHtml(a.name === VARIOUS_AUTHORS_BUCKET ? ui(VARIOUS_AUTHORS_BUCKET, '群星 / 选集') : a.name)}</button>
                 ${lane ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]" title="${escapeHtml(isZh() ? lane.zhLaneTitle : lane.laneTitle)}">${ui('Lane', '专栏')}</span>` : ''}
               </div>
             </td>
-            <td class="px-2.5 py-2 whitespace-nowrap">
+            <td class="px-1.5 py-2 whitespace-nowrap">
               <span class="author-status-badge ${sm.cls}">
                 <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background: ${sm.dot};"></span>
                 ${escapeHtml(sm.label)}
               </span>
             </td>
-            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
-            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs font-bold text-[var(--foreground)] whitespace-nowrap">${a.total}</td>
-            <td class="px-2 py-2 text-right font-mono tabular-nums text-xs whitespace-nowrap">
+            <td class="px-1.5 py-2 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(span)}</td>
+            <td class="px-1.5 py-2 text-right font-mono tabular-nums text-xs font-bold text-[var(--foreground)] whitespace-nowrap">${a.total}</td>
+            <td class="px-1.5 py-2 text-right font-mono tabular-nums text-xs whitespace-nowrap">
               <span class="${a.core > 0 ? 'font-bold text-[var(--link)]' : 'text-[var(--muted-foreground)]'}">${a.core}</span>
             </td>
-            <td class="px-2.5 py-2 text-xs text-[var(--muted-foreground)]">
-              <div class="truncate max-w-[200px] text-[var(--foreground)]">${flagHtml || (lane ? escapeHtml(isZh() ? lane.zhLaneTitle : lane.laneTitle) : '—')}</div>
-              <div class="text-[11px] truncate max-w-[200px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
+            <td class="px-1.5 py-2 text-xs text-[var(--muted-foreground)]">
+              <div class="truncate max-w-[170px] text-[var(--foreground)]">${flagHtml || (lane ? escapeHtml(isZh() ? lane.zhLaneTitle : lane.laneTitle) : '—')}</div>
+              <div class="text-[11px] truncate max-w-[170px]">${escapeHtml(a.eraLabels.join(' · '))}</div>
             </td>
-            <td class="px-2.5 py-2 text-right whitespace-nowrap">
+            <td class="px-1.5 py-2 text-right whitespace-nowrap">
               <button type="button" data-author-books="${escapeHtml(a.name)}" class="ui-btn-secondary text-xs px-2 py-1">
                 ${ui('Author Page →', '作者专页 →')}
               </button>
@@ -365,17 +366,17 @@ function renderAuthorsSubTab() {
         </div>
 
         <!-- Sortable Authors Table -->
-        <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-hidden">
+        <div class="w-full table-scroll-wrap custom-scroll rounded-xl border border-[var(--card-border)] overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] bg-[var(--content)] border-b border-[var(--card-border)]">
-                <th data-author-sort="name" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
-                <th data-author-sort="status" class="px-2.5 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Activity', '活跃度')}${sortArrow('status')}</th>
-                <th data-author-sort="maxYear" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Span', '跨度')}${sortArrow('maxYear')}</th>
-                <th data-author-sort="total" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Works', '作品数')}${sortArrow('total')}</th>
-                <th data-author-sort="core" class="px-2 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core', '核心')}${sortArrow('core')}</th>
-                <th class="px-2.5 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
-                <th class="px-2.5 py-2.5 text-right whitespace-nowrap">${ui('Page', '专页')}</th>
+                <th data-author-sort="name" class="px-2 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Author', '作者')}${sortArrow('name')}</th>
+                <th data-author-sort="status" class="px-2 py-2.5 cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Activity', '活跃度')}${sortArrow('status')}</th>
+                <th data-author-sort="maxYear" class="px-1.5 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Span', '跨度')}${sortArrow('maxYear')}</th>
+                <th data-author-sort="total" class="px-1.5 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Works', '作品数')}${sortArrow('total')}</th>
+                <th data-author-sort="core" class="px-1.5 py-2.5 text-right cursor-pointer hover:text-[var(--foreground)] select-none whitespace-nowrap">${ui('Core', '核心')}${sortArrow('core')}</th>
+                <th class="px-2 py-2.5 whitespace-nowrap">${ui('Flagships & Eras', '代表作与纪元')}</th>
+                <th class="px-2 py-2.5 text-right whitespace-nowrap">${ui('Page', '专页')}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--card-border)]">
@@ -591,12 +592,14 @@ function renderAuthorWorksSubPage() {
         return `
           <tr data-author-row-id="${escapeHtml(b.id)}" class="table-row-item cursor-pointer transition-colors hover:bg-[var(--content)] ${selectedCls}">
             <td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${b.order}</td>
-            <td class="px-2.5 py-2.5 text-left min-w-[220px]">
-              <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(dispTitle)}</div>
-              <div class="text-[11px] text-[var(--muted-foreground)] truncate max-w-[340px]" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)}${scopeTxt ? ` · <span class="font-mono">${escapeHtml(scopeTxt)}</span>` : ''}</div>
+            <td class="px-2.5 py-2.5 text-left min-w-[260px]">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(dispTitle)}</div>
+                <div class="text-[11px] text-[var(--muted-foreground)] truncate max-w-[300px]" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)}${scopeTxt ? ` · <span class="font-mono">${escapeHtml(scopeTxt)}</span>` : ''}</div>
+              </div>
             </td>
             <td class="px-2.5 py-2.5 text-left whitespace-nowrap">
-              <div class="flex flex-col items-start gap-1">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}</div>
+              <div class="flex flex-col items-start gap-1">${renderPreBlBadgeHtml(b)}${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}</div>
             </td>
             <td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)] whitespace-nowrap">${escapeHtml(tPubYear(b.pubYear))}</td>
             <td class="px-2.5 py-2.5 text-left text-xs text-[var(--muted-foreground)] whitespace-nowrap">
@@ -795,9 +798,8 @@ function renderAuthorWorksSubPage() {
           state.focusedGraphId = bid;
           state.pinnedOmniId = null;
           state.activePathId = null;
-          switchTab('graph');
-          if (expanded) pushAppUrl({ tab: 'graph', book: bid, scope: 'all' });
-          else pushAppUrl({ tab: 'graph', book: bid });
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           if (window.innerWidth >= 1024) openDetailDrawer();
           else { state.drawerOpen = false; syncDrawerDom(); }
           updateAllViews();
@@ -1240,6 +1242,10 @@ function renderTable() {
       if (lanesWrap) lanesWrap.classList.toggle('hidden', !isLanes);
       const gwBarPre = document.getElementById('table-gw-bar');
       if (gwBarPre) gwBarPre.classList.toggle('hidden', !isBooks);
+      const taxBarPre = document.getElementById('table-taxonomy-bar');
+      if (taxBarPre) taxBarPre.classList.toggle('hidden', !isBooks);
+      const auditBarPre = document.getElementById('table-audit-bar');
+      if (auditBarPre) auditBarPre.classList.toggle('hidden', !isBooks);
       const pBarPre = document.getElementById('table-parallel-bar');
       if (pBarPre) pBarPre.classList.toggle('hidden', !isBooks);
       if (authorFilterBar && !isBooks) authorFilterBar.classList.add('hidden');
@@ -1348,6 +1354,94 @@ function renderTable() {
       const gwFiltered = state.tableGwFilter && state.tableGwFilter !== 'all'
         ? baseFiltered.filter(b => getBookGwStatus(b) === state.tableGwFilter)
         : baseFiltered;
+      const curTaxEra = state.tableTaxEraFilter || 'all';
+      const curTaxTier = state.tableTierFilter || 'all';
+      const curGatewayOnly = Boolean(state.tableGatewayOnly);
+      const matchesTax = (b, te, ti, gw) => {
+        if (te !== 'all' && getBookTaxonomyEra(b) !== te) return false;
+        if (ti !== 'all' && getBookTier(b) !== ti) return false;
+        if (gw && !isBookGateway(b)) return false;
+        return true;
+      };
+      const taxBar = document.getElementById('table-taxonomy-bar');
+      if (taxBar) {
+        taxBar.classList.toggle('hidden', !isBooks);
+        // Cross-era counts use BOOKS under the same tier/gateway filters so switching 30K/40K feels seamless
+        const allForEraBtn = (state.scopeMode === 'all' ? BOOKS : BOOKS.filter(b => bookMatchesScope(b)))
+          .filter(b => (state.tableGwFilter && state.tableGwFilter !== 'all' ? getBookGwStatus(b) === state.tableGwFilter : true))
+          .filter(b => matchesTax(b, 'all', curTaxTier, curGatewayOnly));
+        const eraBtnCounts = {};
+        TAXONOMY_ERAS.forEach(k => { eraBtnCounts[k] = 0; });
+        allForEraBtn.forEach(b => { eraBtnCounts[getBookTaxonomyEra(b)]++; });
+        const eraPoolForCounts = gwFiltered.filter(b => matchesTax(b, curTaxEra, 'all', curGatewayOnly));
+        const tierBtnCounts = { all: eraPoolForCounts.length };
+        TAXONOMY_TIER_ORDER.forEach(k => { tierBtnCounts[k] = 0; });
+        eraPoolForCounts.forEach(b => { tierBtnCounts[getBookTier(b)]++; });
+        const gwBtnCount = gwFiltered.filter(b => matchesTax(b, curTaxEra, curTaxTier, true)).length;
+        const anyTaxActive = curTaxEra !== 'all' || curTaxTier !== 'all' || curGatewayOnly;
+        taxBar.innerHTML = `
+          <div class="tax-filter-bar" role="group" aria-label="${ui('Orthogonal era, tier, and gateway filters', '正交纪元、分级与新手安全筛选')}">
+            <div class="tax-filter-group">
+              <span class="tax-filter-label">${ui('Tax Era:', '分类纪元：')}</span>
+              <button type="button" data-table-tax-era="all" aria-pressed="${curTaxEra === 'all'}" class="tax-filter-btn ${curTaxEra === 'all' ? 'is-active' : ''}">${ui('All', '全部')} <span class="tax-filter-cnt">${gwFiltered.filter(b => matchesTax(b, 'all', curTaxTier, curGatewayOnly)).length}</span></button>
+              ${TAXONOMY_ERAS.map(k => {
+                const m = TAXONOMY_ERA_META[k];
+                return `<button type="button" data-table-tax-era="${k}" aria-pressed="${curTaxEra === k}" title="${escapeHtml(isZh() ? m.zhDesc : m.desc)}" class="tax-filter-btn ${curTaxEra === k ? 'is-active' : ''}">${escapeHtml(isZh() ? m.zhLabel : m.label)} <span class="tax-filter-cnt">${eraBtnCounts[k] || 0}</span></button>`;
+              }).join('')}
+            </div>
+            <span class="hidden sm:inline-block ui-divider-v"></span>
+            <div class="tax-filter-group">
+              <span class="tax-filter-label">${ui('Tier:', '分级：')}</span>
+              <button type="button" data-table-tax-tier="all" aria-pressed="${curTaxTier === 'all'}" class="tax-filter-btn ${curTaxTier === 'all' ? 'is-active' : ''}">${ui('All', '全部')} <span class="tax-filter-cnt">${tierBtnCounts.all}</span></button>
+              ${TAXONOMY_TIER_ORDER.map(k => {
+                const m = TAXONOMY_TIER_META[k];
+                return `<button type="button" data-table-tax-tier="${k}" aria-pressed="${curTaxTier === k}" title="${escapeHtml(isZh() ? m.zhDesc : m.desc)}" class="tax-filter-btn ${curTaxTier === k ? 'is-active' : ''}">${escapeHtml(isZh() ? m.zhLabel : m.label)} <span class="tax-filter-cnt">${tierBtnCounts[k] || 0}</span></button>`;
+              }).join('')}
+            </div>
+            <span class="hidden sm:inline-block ui-divider-v"></span>
+            <button type="button" data-table-tax-gateway="1" aria-pressed="${curGatewayOnly}" title="${ui('Show only books that do not require prior series reading', '仅显示无需前置系列阅读即可上手的新手安全作品')}" class="tax-filter-btn is-gateway ${curGatewayOnly ? 'is-active' : ''}"><span class="tax-gateway-dot" aria-hidden="true"></span><span>${ui('Newcomer-Safe', '新手安全')}</span> <span class="tax-filter-cnt">${gwBtnCount}</span></button>
+            ${anyTaxActive ? `<button type="button" id="table-tax-reset-btn" class="tax-filter-reset">${ui('Clear', '清除')}</button>` : ''}
+          </div>
+        `;
+        taxBar.querySelectorAll('[data-table-tax-era]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.tableTaxEra || 'all';
+            state.tableTaxEraFilter = val;
+            if ((val === '30K-Heresy' || val === '30K-Scouring') && state.eraScope !== '30k') {
+              setEraScope('30k', { replace: true });
+              return;
+            }
+            if ((val === 'M41-PreRift' || val === 'M42-Indomitus') && state.eraScope === '30k') {
+              setEraScope('40k', { replace: true });
+              return;
+            }
+            renderTable();
+          });
+        });
+        taxBar.querySelectorAll('[data-table-tax-tier]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.tableTierFilter = btn.dataset.tableTaxTier || 'all';
+            renderTable();
+          });
+        });
+        const gwToggleBtn = taxBar.querySelector('[data-table-tax-gateway]');
+        if (gwToggleBtn) {
+          gwToggleBtn.addEventListener('click', () => {
+            state.tableGatewayOnly = !state.tableGatewayOnly;
+            renderTable();
+          });
+        }
+        const taxResetBtn = taxBar.querySelector('#table-tax-reset-btn');
+        if (taxResetBtn) {
+          taxResetBtn.addEventListener('click', () => {
+            state.tableTaxEraFilter = 'all';
+            state.tableTierFilter = 'all';
+            state.tableGatewayOnly = false;
+            renderTable();
+          });
+        }
+      }
+      const taxFiltered = gwFiltered.filter(b => matchesTax(b, curTaxEra, curTaxTier, curGatewayOnly));
       const pBar = document.getElementById('table-parallel-bar');
       if (pBar) {
         pBar.classList.toggle('hidden', !isBooks || state.eraScope === '30k');
@@ -1358,13 +1452,13 @@ function renderTable() {
           return Boolean(PARALLEL_ENTRY_MAP[b.id] && PARALLEL_ENTRY_MAP[b.id].track.id === key);
         };
         const pChoices = [
-          { id: 'all', label: ui('All', '全部'), count: gwFiltered.length },
-          { id: 'm42-spine', label: ui('M42 Core Spine', 'M42 核心主线'), count: gwFiltered.filter(b => matchesParallelFilter(b, 'm42-spine')).length },
-          { id: 'parallel-all', label: ui('All Parallel', '全部并行支线'), count: gwFiltered.filter(b => matchesParallelFilter(b, 'parallel-all')).length },
+          { id: 'all', label: ui('All', '全部'), count: taxFiltered.length },
+          { id: 'm42-spine', label: ui('M42 Core Spine', 'M42 核心主线'), count: taxFiltered.filter(b => matchesParallelFilter(b, 'm42-spine')).length },
+          { id: 'parallel-all', label: ui('All Parallel', '全部并行支线'), count: taxFiltered.filter(b => matchesParallelFilter(b, 'parallel-all')).length },
           ...PARALLEL_TRACKS.map(tr => ({
             id: tr.id,
             label: isZh() ? tr.zhShortLabel : tr.shortLabel,
-            count: gwFiltered.filter(b => matchesParallelFilter(b, tr.id)).length
+            count: taxFiltered.filter(b => matchesParallelFilter(b, tr.id)).length
           }))
         ];
         const curPF = state.tableParallelFilter || 'all';
@@ -1382,12 +1476,12 @@ function renderTable() {
         });
       }
       const filtered = state.tableParallelFilter && state.tableParallelFilter !== 'all'
-        ? gwFiltered.filter(b => {
+        ? taxFiltered.filter(b => {
             if (state.tableParallelFilter === 'm42-spine') return Boolean(M42_SPINE_STEP_MAP[b.id]);
             if (state.tableParallelFilter === 'parallel-all') return Boolean(PARALLEL_ENTRY_MAP[b.id]);
             return Boolean(PARALLEL_ENTRY_MAP[b.id] && PARALLEL_ENTRY_MAP[b.id].track.id === state.tableParallelFilter);
           })
-        : gwFiltered;
+        : taxFiltered;
 
       filtered.sort((a, b) => {
         let va = a[state.sortKey];
@@ -1535,7 +1629,7 @@ function renderTable() {
               </div>
             </td>
             <td class="col-role text-left">
-              <div class="flex flex-col items-start gap-1 min-w-0">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}${(() => {
+              <div class="flex flex-col items-start gap-1 min-w-0">${renderPreBlBadgeHtml(b)}${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}<div class="flex flex-wrap gap-1">${renderTaxonomyTierBadgeHtml(b, { compact: true })}${renderGatewayBadgeHtml(b, { compact: true, short: true })}</div>${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}${(() => {
                 const pt = PARALLEL_ENTRY_MAP[b.id];
                 if (pt) {
                   const ab = BOOK_MAP[pt.entry.anchorBookId];
@@ -1554,6 +1648,7 @@ function renderTable() {
             <td class="col-era text-left text-xs text-[var(--muted-foreground)] break-words">
               <div class="flex flex-col items-start gap-0.5">
                 <div class="flex items-center gap-1.5 flex-wrap">${renderEraBadgeHtml(b)}<span class="font-medium text-[var(--foreground)]">${escapeHtml(era.short)}</span></div>
+                ${renderTaxonomyEraTextHtml(b, { compact: true })}
                 <span class="font-mono tabular-nums text-[11px] text-[var(--muted-foreground)]">${escapeHtml(b.inUniverseDate)}</span>
               </div>
             </td>
@@ -1640,12 +1735,13 @@ function renderTable() {
           ev.stopPropagation();
           const bid = btn.dataset.id;
           tbody.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
-          ensureBookVisibleForJump(bid);
+          const expanded = ensureBookVisibleForJump(bid);
           state.selectedId = bid;
           state.focusedGraphId = bid;
           state.activePathId = null;
           state.pinnedOmniId = null;
-          switchTab('graph');
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', book: bid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           updateAllViews();
           requestAnimationFrame(() => scrollToBookInGraph(bid));
         });
@@ -1686,12 +1782,13 @@ function renderTable() {
           ev.stopPropagation();
           const oid = btn.dataset.omni;
           tbody.querySelectorAll('.row-menu-popover').forEach(p => p.classList.add('hidden'));
-          ensureOmniVisibleForJump(oid);
+          const expanded = ensureOmniVisibleForJump(oid);
           state.pinnedOmniId = oid;
           state.selectedId = null;
           state.focusedGraphId = null;
           state.activePathId = null;
-          switchTab('graph');
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', omni: oid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           openDetailDrawer();
           updateAllViews();
           requestAnimationFrame(() => scrollToOmniInGraph(oid));
@@ -1723,11 +1820,13 @@ function renderTable() {
         chip.addEventListener('click', (ev) => {
           ev.stopPropagation();
           const oid = chip.dataset.tableOmni;
+          const expanded = ensureOmniVisibleForJump(oid);
           state.pinnedOmniId = oid;
           state.selectedId = null;
           state.focusedGraphId = null;
           state.activePathId = null;
-          switchTab('graph');
+          switchTab('graph', { fromHash: true });
+          pushAppUrl({ tab: 'graph', omni: oid, scope: expanded ? 'all' : (state.scopeMode !== 'core' ? state.scopeMode : undefined) });
           openDetailDrawer();
           updateAllViews();
           requestAnimationFrame(() => scrollToOmniInGraph(oid));

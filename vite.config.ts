@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: '/warhammer-40k-chronology/',
+  base: './',
   build: {
     outDir: 'dist',
     emptyOutDir: true,

@@ -8,9 +8,9 @@ import { VALID_TABS, renderFormatPills, renderTrackPills, switchTab, updateAllVi
 import { ALL_FORMATS, state } from './state';
 import { applyHighlightClasses, scheduleDrawConnections } from '../views/graph';
 import { GALAXY_LOC_MAP, MAP_SEGMENTUM_MAP, frameMapLocations, frameMapSegmentum, getBookAllGalaxyLocIds, getBookGalaxyLocId, getLocSegmentumId, getMapFilteredBooks, renderGalaxyMap } from '../views/map';
-import { renderReadingPaths } from './lazyViews';
+import { renderReadingPaths, renderTierList, syncTiersUrl } from './lazyViews';
 import { renderCuePills, renderPrimerStarters, renderStartHereBanner } from '../views/start';
-import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets, renderTable } from '../views/table';
+import { VARIOUS_AUTHORS_BUCKET, parseBookAuthorBuckets, renderTable, syncAuthorsUrl } from '../views/table';
 
 const VIEW_PARAM_TO_TAB = {
       start: 'start',
@@ -23,7 +23,9 @@ const VIEW_PARAM_TO_TAB = {
       tiers: 'tiers',
       map: 'map',
       shifts: 'shifts',
-      'major-shifts': 'shifts'
+      'major-shifts': 'shifts',
+      'ip-direction': 'shifts',
+      ip: 'shifts'
     };
 
 const TRACK_TO_GUIDE_TARGET = {
@@ -83,26 +85,36 @@ function getActivePathSlice() {
       });
     }
 
+function toHashRoute(urlWithSearchAndHash) {
+      const s = String(urlWithSearchAndHash || '');
+      const hIdx = s.indexOf('#');
+      const searchPart = (hIdx >= 0 ? s.slice(0, hIdx) : s).replace(/^\?/, '').trim();
+      const hashPart = (hIdx >= 0 ? s.slice(hIdx + 1) : '').replace(/\?.*$/, '').trim() || 'graph';
+      return '#' + hashPart + (searchPart ? '?' + searchPart : '');
+    }
+
 function syncPathUrl(replace) {
       if (!W40K_SLICER) return;
       const tab = (state.activeTab === 'table' || state.activeTab === 'graph') ? state.activeTab : 'graph';
       const targetBook = state.pathTargetId ? BOOK_MAP[state.pathTargetId] : null;
       const existingEraSearch = state.eraScope !== '40k' ? ('?era=' + encodeURIComponent(state.eraScope)) : '';
-      const nextUrl = W40K_SLICER.serializePathUrlParams({
+      const rawUrl = W40K_SLICER.serializePathUrlParams({
         view: TAB_TO_VIEW_PARAM[tab] || 'chronology',
         target: targetBook ? (targetBook.slug || targetBook.id) : null,
         depth: state.pathDepth,
         includeContext: state.pathIncludeContext,
         coreOnly: state.pathCoreOnly,
         spoiler: state.spoilerShield ? 'safe' : 'full',
-        hash: window.location.hash || ('#' + tab)
-      }, existingEraSearch, window.location.hash || ('#' + tab));
+        hash: '#' + tab
+      }, existingEraSearch, '#' + tab);
+      const nextHash = toHashRoute(rawUrl);
       try {
-        const curUrl = window.location.search + window.location.hash;
-        if (nextUrl === curUrl) return;
-        if (replace) history.replaceState(null, '', nextUrl);
-        else history.pushState(null, '', nextUrl);
-      } catch (e) {}
+        if (window.location.hash === nextHash) return;
+        if (replace) history.replaceState(null, '', nextHash);
+        else history.pushState(null, '', nextHash);
+      } catch (e) {
+        try { window.location.hash = nextHash; } catch (e2) {}
+      }
     }
 
 function openPathSlicer(bookId, opts) {
@@ -201,10 +213,19 @@ function closePathSlicer(opts) {
       state.pathTargetId = null;
       resetDrawerKey();
       if (!o.skipUrl) {
-        pushAppUrl({
-          tab: state.activeTab,
-          scope: (state.scopeMode !== 'core' && (state.activeTab === 'graph' || state.activeTab === 'table')) ? state.scopeMode : undefined
-        }, Boolean(o.replace));
+        if (state.activeTab === 'table') {
+          syncAuthorsUrl(Boolean(o.replace));
+        } else if (state.activeTab === 'tiers') {
+          syncTiersUrl(Boolean(o.replace));
+        } else {
+          pushAppUrl({
+            tab: state.activeTab,
+            era: state.era !== 'all' ? state.era : undefined,
+            faction: state.activeFactionGuideId || undefined,
+            path: state.activePathId || undefined,
+            scope: (state.scopeMode !== 'core' && (state.activeTab === 'graph' || state.activeTab === 'table')) ? state.scopeMode : undefined
+          }, Boolean(o.replace));
+        }
       }
       if (o.keepBook && state.selectedId && BOOK_MAP[state.selectedId]) {
         renderInspector();
@@ -245,29 +266,32 @@ function buildAppUrl(params) {
       }
       if (params.faction && FACTION_GUIDE_MAP[params.faction]) sp.set('faction', params.faction);
       if (params.vibe && BOOK_MAP[params.vibe]) sp.set('vibe', params.vibe);
-      if (params.path && READING_PATHS.some(p => p.id === params.path)) sp.set('path', params.path);
+      if (params.path && (params.path === 'm42-core-spine' || READING_PATHS.some(p => p.id === params.path))) sp.set('path', params.path);
       if (params.book && BOOK_MAP[params.book]) sp.set('book', params.book);
       if (params.omni && OMNI_MAP[params.omni]) sp.set('omni', params.omni);
       if (tab === 'shifts') {
-        const sTab = (params.shiftsTab === 'canon' || params.shiftsTab === 'm42' || params.shiftsTab === 'chain')
+        const sTab = (params.shiftsTab === 'canon' || params.shiftsTab === 'm42' || params.shiftsTab === 'chain' || params.shiftsTab === 'ip')
           ? params.shiftsTab
-          : (params.mode === 'state' ? 'm42' : (state.shiftsMode === 'canon' || state.shiftsMode === 'm42' ? state.shiftsMode : 'chain'));
+          : (params.mode === 'state' ? 'm42' : (state.shiftsMode === 'canon' || state.shiftsMode === 'm42' || state.shiftsMode === 'ip' ? state.shiftsMode : 'chain'));
         sp.set('tab', sTab);
       }
       if ((tab === 'graph' || tab === 'table') && (params.scope === 'all' || params.scope === 'essential')) sp.set('scope', params.scope);
       const q = sp.toString();
-      const preserveHash = (params.preserveHash && window.location.hash) ? window.location.hash : ('#' + tab);
-      return (q ? '?' + q : '') + preserveHash;
+      const baseHash = (params.preserveHash && window.location.hash)
+        ? window.location.hash.split('?')[0]
+        : ('#' + tab);
+      return baseHash + (q ? '?' + q : '');
     }
 
 function pushAppUrl(params, replace) {
+      const nextHash = buildAppUrl(params);
       try {
-        const nextUrl = buildAppUrl(params);
-        const curUrl = window.location.search + window.location.hash;
-        if (nextUrl === curUrl) return;
-        if (replace) history.replaceState(null, '', nextUrl);
-        else history.pushState(null, '', nextUrl);
-      } catch (e) {}
+        if (window.location.hash === nextHash) return;
+        if (replace) history.replaceState(null, '', nextHash);
+        else history.pushState(null, '', nextHash);
+      } catch (e) {
+        try { window.location.hash = nextHash; } catch (e2) {}
+      }
     }
 
 function syncMapUrl(replace) {
@@ -321,18 +345,40 @@ function snapshotNavOrigin(customLabel, customZhLabel) {
         bookId: state.selectedId || null,
         omniId: state.pinnedOmniId || null,
         factionGuideId: state.selectedFactionGuideId || null,
+        activeFactionGuideId: state.activeFactionGuideId || null,
+        activePathId: state.activePathId || null,
+        activeVibeGlowId: state.activeVibeGlowId || null,
+        pathTargetId: state.pathTargetId || null,
+        pathDepth: state.pathDepth || 'full',
+        pathIncludeContext: Boolean(state.pathIncludeContext),
+        pathCoreOnly: Boolean(state.pathCoreOnly),
+        drawerOpen: Boolean(state.drawerOpen),
         locId: state.selectedMapLocId || null,
         locIds: Array.isArray(state.selectedMapLocIds) ? state.selectedMapLocIds.slice() : [],
         mapEra: state.mapTimelineEra || 'era6',
         mapMode: state.mapTimelineMode || 'only',
         mapSeg: state.mapSegmentum || 'all',
         shiftsMode: state.shiftsMode || 'chain',
+        shiftsCategory: state.shiftsCategory || 'all',
+        powerGroupFilter: state.powerGroupFilter || 'all',
+        powerStatusFilter: state.powerStatusFilter || 'all',
         tableSubTab: state.tableSubTab || 'books',
         authorName: state.tableAuthorName || null,
+        tableAuthorFilter: state.tableAuthorFilter || null,
         tableSeriesFilter: state.tableSeriesFilter || null,
+        tableParallelFilter: state.tableParallelFilter || 'all',
         tierMode: state.tierMode || 'tiers',
+        tierRealm: state.tierRealm || 'all',
+        tier40kEras: state.tier40kEras ? Array.from(state.tier40kEras) : null,
         eraScope: state.eraScope || '40k',
+        subEra30k: state.subEra30k || 'all',
         era: state.era || 'all',
+        track: state.track || 'all',
+        formats: state.formats ? Array.from(state.formats) : ALL_FORMATS.slice(),
+        cueFilter: state.cueFilter || 'all',
+        entryOnly: Boolean(state.entryOnly),
+        catalogSort: state.catalogSort || 'chronological',
+        layoutMode: state.layoutMode || 'vertical',
         search: state.search || '',
         scopeMode: state.scopeMode || 'core',
         scrollY: window.scrollY || 0
@@ -388,17 +434,35 @@ function returnToNavOrigin() {
       if (!Array.isArray(state.navOriginStack) || !state.navOriginStack.length) return;
       const snap = state.navOriginStack.pop();
       state.eraScope = snap.eraScope || state.eraScope;
+      state.subEra30k = snap.subEra30k || 'all';
       state.era = snap.era || 'all';
+      state.track = snap.track || 'all';
+      state.formats = Array.isArray(snap.formats) ? new Set(snap.formats) : new Set(ALL_FORMATS);
+      state.cueFilter = snap.cueFilter || 'all';
+      state.entryOnly = Boolean(snap.entryOnly);
+      state.catalogSort = snap.catalogSort || 'chronological';
+      state.layoutMode = snap.layoutMode || 'vertical';
       if (typeof snap.search === 'string') {
         state.search = snap.search;
         const si = document.getElementById('search-input');
         if (si) si.value = snap.search;
       }
+      const etEl = document.getElementById('entry-only-toggle');
+      if (etEl) etEl.checked = state.entryOnly;
+      const csEl = document.getElementById('catalog-sort-select');
+      if (csEl) csEl.value = state.catalogSort;
       if (snap.scopeMode) state.scopeMode = snap.scopeMode;
       syncEraSelectOptions();
       state.selectedId = snap.bookId && BOOK_MAP[snap.bookId] ? snap.bookId : null;
       state.pinnedOmniId = snap.omniId && OMNI_MAP[snap.omniId] ? snap.omniId : null;
       state.selectedFactionGuideId = snap.factionGuideId && FACTION_GUIDE_MAP[snap.factionGuideId] ? snap.factionGuideId : null;
+      state.activeFactionGuideId = snap.activeFactionGuideId && FACTION_GUIDE_MAP[snap.activeFactionGuideId] ? snap.activeFactionGuideId : null;
+      state.activePathId = snap.activePathId && READING_PATHS.some(p => p.id === snap.activePathId) ? snap.activePathId : null;
+      state.activeVibeGlowId = snap.activeVibeGlowId && BOOK_MAP[snap.activeVibeGlowId] ? snap.activeVibeGlowId : null;
+      state.pathTargetId = snap.pathTargetId && BOOK_MAP[snap.pathTargetId] ? snap.pathTargetId : null;
+      state.pathDepth = snap.pathDepth === 'direct' ? 'direct' : 'full';
+      state.pathIncludeContext = Boolean(snap.pathIncludeContext);
+      state.pathCoreOnly = Boolean(snap.pathCoreOnly);
       state.selectedMapLocId = snap.locId && GALAXY_LOC_MAP[snap.locId] ? snap.locId : null;
       state.selectedMapLocIds = Array.isArray(snap.locIds) ? snap.locIds.filter(id => Boolean(GALAXY_LOC_MAP[id])) : [];
       if (snap.tab === 'map') {
@@ -406,25 +470,50 @@ function returnToNavOrigin() {
         state.mapTimelineMode = snap.mapMode || 'only';
         state.mapSegmentum = snap.mapSeg || 'all';
       }
-      if (snap.tab === 'shifts') state.shiftsMode = snap.shiftsMode || 'chain';
+      if (snap.tab === 'shifts') {
+        state.shiftsMode = snap.shiftsMode || 'chain';
+        state.shiftsCategory = snap.shiftsCategory || 'all';
+        state.powerGroupFilter = snap.powerGroupFilter || 'all';
+        state.powerStatusFilter = snap.powerStatusFilter || 'all';
+      }
       if (snap.tab === 'table') {
         state.tableSubTab = snap.tableSubTab || 'books';
         state.tableAuthorName = snap.authorName || null;
+        state.tableAuthorFilter = snap.tableAuthorFilter || null;
         state.tableSeriesFilter = snap.tableSeriesFilter || null;
+        state.tableParallelFilter = snap.tableParallelFilter || 'all';
       } else {
         state.tableSeriesFilter = null;
+        state.tableAuthorFilter = null;
       }
-      if (snap.tab === 'tiers') state.tierMode = snap.tierMode || 'tiers';
-      state.drawerOpen = Boolean(state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || (snap.tab === 'map' && state.selectedMapLocIds.length === 1));
+      if (snap.tab === 'tiers') {
+        state.tierMode = snap.tierMode || 'tiers';
+        state.tierRealm = snap.tierRealm || 'all';
+        if (Array.isArray(snap.tier40kEras)) state.tier40kEras = new Set(snap.tier40kEras);
+      }
+      const restoreOpen = Boolean(snap.drawerOpen && (state.pathTargetId || state.selectedId || state.pinnedOmniId || state.selectedFactionGuideId || (snap.tab === 'map' && state.selectedMapLocIds.length === 1)));
       resetDrawerKey();
       switchTab(snap.tab, { fromHash: true });
-      pushAppUrl({
-        tab: snap.tab,
-        book: state.selectedId || undefined,
-        omni: state.pinnedOmniId || undefined,
-        world: (snap.tab === 'map' && state.selectedMapLocIds.length === 1) ? state.selectedMapLocIds[0] : undefined,
-        shiftsTab: snap.tab === 'shifts' ? state.shiftsMode : undefined
-      }, true);
+      state.drawerOpen = restoreOpen;
+      if (state.pathTargetId && (snap.tab === 'graph' || snap.tab === 'table')) {
+        syncPathUrl(true);
+      } else if (snap.tab === 'table') {
+        syncAuthorsUrl(true);
+      } else if (snap.tab === 'tiers') {
+        syncTiersUrl(true);
+      } else {
+        pushAppUrl({
+          tab: snap.tab,
+          era: (snap.tab === 'graph' && state.era !== 'all') ? state.era : undefined,
+          faction: state.activeFactionGuideId || undefined,
+          path: state.activePathId || undefined,
+          book: state.selectedId || undefined,
+          omni: state.pinnedOmniId || undefined,
+          world: (snap.tab === 'map' && state.selectedMapLocIds.length === 1) ? state.selectedMapLocIds[0] : undefined,
+          shiftsTab: snap.tab === 'shifts' ? state.shiftsMode : undefined,
+          scope: (state.scopeMode !== 'core' && snap.tab === 'graph') ? state.scopeMode : undefined
+        }, true);
+      }
       updateAllViews();
       if (snap.tab === 'map' && state.mapSegmentum !== 'all') frameMapSegmentum(state.mapSegmentum);
       else if (snap.tab === 'map' && state.selectedMapLocIds.length >= 1 && state.selectedMapLocIds[0] !== 'galaxy-wide') frameMapLocations(state.selectedMapLocIds, { maxZoom: 1.9 });
@@ -477,7 +566,7 @@ function resolveShiftTabForId(sid) {
       if (Array.isArray(d.retcons) && d.retcons.some(r => r.id === sid)) return 'canon';
       if (Array.isArray(d.nonShifts) && d.nonShifts.some(n => n.id === sid)) return 'canon';
       if (Array.isArray(d.mysteries) && d.mysteries.some(m => m.id === sid)) return 'm42';
-      if (d.editionPacingGap && Array.isArray(d.editionPacingGap.editions) && d.editionPacingGap.editions.some(e => e.id === sid)) return 'm42';
+      if (d.editionPacingGap && Array.isArray(d.editionPacingGap.editions) && d.editionPacingGap.editions.some(e => e.id === sid)) return 'ip';
       return 'chain';
     }
 
@@ -501,7 +590,7 @@ function getBookCrossConnections(b, prevEdges, nextEdges, omniList, validMapAnch
         ? (MAJOR_SHIFTS_DATA.editionPacingGap.editions.find(ed => Array.isArray(ed.anchorBooks) && ed.anchorBooks.some(a => a.id === b.id)) || null)
         : null;
       const shiftId = cues.shiftId || null;
-      const shiftTab = shiftId ? resolveShiftTabForId(shiftId) : (pacingHit ? 'm42' : 'chain');
+      const shiftTab = shiftId ? resolveShiftTabForId(shiftId) : (pacingHit ? 'ip' : 'chain');
       const mapIds = Array.isArray(validMapAnchors) ? validMapAnchors.filter(id => id !== 'galaxy-wide') : [];
       return {
         graphCount: (prevEdges ? prevEdges.length : 0) + (nextEdges ? nextEdges.length : 0),
@@ -616,10 +705,8 @@ function navigateToGraphSelection(opts) {
       state.search = '';
       const si = document.getElementById('search-input');
       if (si) si.value = '';
-      if (o.eraScope === '30k' || o.eraScope === '40k') {
+      if (o.eraScope === '30k' || o.eraScope === '40k' || o.eraScope === 'all') {
         state.eraScope = o.eraScope;
-      } else if (o.eraScope === 'all') {
-        state.eraScope = '40k';
       } else if (o.era === 'era1' || o.era === 'era2') {
         state.eraScope = '30k';
       } else if (o.era === 'era3') {
@@ -646,7 +733,7 @@ function navigateToGraphSelection(opts) {
       state.factionBackId = null;
 
       state.activeFactionGuideId = (o.faction && FACTION_GUIDE_MAP[o.faction]) ? o.faction : null;
-      state.activePathId = (o.path && READING_PATHS.some(p => p.id === o.path)) ? o.path : null;
+      state.activePathId = (o.path && (o.path === 'm42-core-spine' || READING_PATHS.some(p => p.id === o.path))) ? o.path : null;
       state.pinnedOmniId = (o.omni && OMNI_MAP[o.omni]) ? o.omni : null;
       state.activeVibeGlowId = (o.vibe && BOOK_MAP[o.vibe]) ? o.vibe : null;
 
@@ -662,6 +749,10 @@ function navigateToGraphSelection(opts) {
       if (state.activePathId) {
         const pObj = READING_PATHS.find(p => p.id === state.activePathId);
         if (pObj) ensurePathVisibleForJump(pObj);
+        else if (state.activePathId === 'm42-core-spine') {
+          state.eraScope = '40k';
+          syncEraSelectOptions();
+        }
       }
       if (state.activeFactionGuideId) {
         const fgCheck = FACTION_GUIDE_MAP[state.activeFactionGuideId];

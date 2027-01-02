@@ -121,7 +121,7 @@ export function resolveFactionSlug(rawKey?: string | null): string {
   const k = String(rawKey).trim().toLowerCase();
   if (FACTION_TOKENS[k]) return k;
   if (FACTION_ALIASES[k]) return FACTION_ALIASES[k];
-  if (/custodes|high lords|sisters of silence/.test(k)) return 'custodes-terra';
+  if (/custodes|high lords|sisters of silence|the emperor|^terra$|remembrancers|thunder warriors/.test(k)) return 'custodes-terra';
   if (/inquisition/.test(k)) return 'inquisition';
   if (/death guard|nurgle/.test(k)) return 'death-guard';
   if (/imperial navy/.test(k)) return 'imperial-navy';
@@ -135,8 +135,9 @@ export function resolveFactionSlug(rawKey?: string | null): string {
   if (/raven guard/.test(k)) return 'raven-guard';
   if (/salamanders/.test(k)) return 'salamanders';
   if (/iron hands/.test(k)) return 'iron-hands';
+  if (/soul drinkers/.test(k)) return 'soul-drinkers';
   if (/ultramarines|primaris marines/.test(k)) return 'ultramarines';
-  if (/mechanicus|mechanicum/.test(k)) return 'adeptus-mechanicus';
+  if (/mechanicus|mechanicum|collegia titanica/.test(k)) return 'adeptus-mechanicus';
   if (/emperor's spears/.test(k)) return 'emperors-spears';
   if (/grey knights/.test(k)) return 'grey-knights';
   if (/deathwatch/.test(k)) return 'deathwatch';
@@ -150,8 +151,12 @@ export function resolveFactionSlug(rawKey?: string | null): string {
   if (/\bork/.test(k)) return 'orks';
   if (/t'au|\btau\b/.test(k)) return 'tau-empire';
   if (/votann/.test(k)) return 'leagues-of-votann';
-  if (/sororitas|sisters of battle/.test(k)) return 'adepta-sororitas';
-  if (/astra militarum|cadian|krieg|tanith|valhallan/.test(k)) return 'astra-militarum';
+  if (/sororitas|sisters of battle|ecclesiarchy/.test(k)) return 'adepta-sororitas';
+  if (/tzeentch/.test(k)) return 'thousand-sons';
+  if (/khorne/.test(k)) return 'world-eaters';
+  if (/slaanesh/.test(k)) return 'emperors-children';
+  if (/titan legions|dark mechanicum/.test(k)) return 'adeptus-mechanicus';
+  if (/astra militarum|cadian|krieg|tanith|valhallan|imperial guard|steel legion|commissariat|imperial army|macharius/.test(k)) return 'astra-militarum';
   if (/night lords/.test(k)) return 'night-lords';
   if (/thousand sons/.test(k)) return 'thousand-sons';
   if (/world eaters/.test(k)) return 'world-eaters';
@@ -160,7 +165,7 @@ export function resolveFactionSlug(rawKey?: string | null): string {
   if (/word bearers/.test(k)) return 'word-bearers';
   if (/red corsairs/.test(k)) return 'red-corsairs';
   if (/iron warriors/.test(k)) return 'iron-warriors';
-  if (/sons of horus/.test(k)) return 'sons-of-horus';
+  if (/sons of horus|luna wolves/.test(k)) return 'sons-of-horus';
   if (/fabius bile/.test(k)) return 'fabius-bile';
   if (/black legion|chaos/.test(k)) return 'black-legion';
   return 'default';
@@ -169,6 +174,61 @@ export function resolveFactionSlug(rawKey?: string | null): string {
 export function getFactionToken(rawKey?: string | null): FactionTokenMeta {
   const slug = resolveFactionSlug(rawKey);
   return FACTION_TOKENS[slug] || FACTION_TOKENS.default;
+}
+
+const GENERIC_FACTION_LABELS: Record<string, string> = {
+  chaos: 'camp-chaos',
+  'chaos cults': 'camp-chaos',
+  'chaos space marines': 'camp-chaos',
+  daemons: 'camp-chaos',
+  'traitor legions': 'camp-chaos',
+  'blood pact': 'camp-chaos',
+  'sons of sek': 'camp-chaos',
+  imperium: 'camp-imperium',
+  'rogue traders': 'camp-imperium',
+  'adeptus arbites': 'camp-imperium',
+  'varangantua enforcers': 'camp-imperium',
+  'varangantua probators': 'camp-imperium',
+  enforcers: 'camp-imperium',
+  'officio assassinorum': 'camp-imperium',
+  'callidus assassins': 'camp-imperium',
+  'navigator house belisarius': 'camp-imperium',
+  'adeptus astra telepathica': 'camp-imperium',
+  'living saint sabbat': 'camp-imperium',
+  pdf: 'camp-imperium',
+  'space marines': 'camp-marines',
+  'space marines (multiple chapters)': 'camp-marines',
+  xenos: 'camp-xenos'
+};
+
+/**
+ * Resolves a book's `factions` list into unique, ordered faction tokens (same glyph/colour
+ * tokens used by Start Here). Specific factions win over generic labels (Chaos, Imperium, ...).
+ */
+export function getBookFactionTokens(factions?: string[] | null, max = 3): { tokens: FactionTokenMeta[]; extra: number } {
+  const specific: FactionTokenMeta[] = [];
+  const generic: FactionTokenMeta[] = [];
+  const seen = new Set<string>();
+  (factions || []).forEach((raw) => {
+    const key = String(raw || '').trim().toLowerCase();
+    if (!key) return;
+    const gSlug = GENERIC_FACTION_LABELS[key];
+    const slug = gSlug || resolveFactionSlug(key);
+    if (slug === 'default' || seen.has(slug)) return;
+    seen.add(slug);
+    (gSlug ? generic : specific).push(FACTION_TOKENS[slug]);
+  });
+  const all = specific.length ? specific : generic;
+  if (!all.length) return { tokens: [FACTION_TOKENS.default], extra: 0 };
+  return { tokens: all.slice(0, max), extra: Math.max(0, all.length - max) };
+}
+
+export type FactionPillar = 'imperium' | 'chaos' | 'xenos';
+export const FACTION_PILLARS: FactionPillar[] = ['imperium', 'chaos', 'xenos'];
+
+/** The big three pillars: Space Marines (loyalist chapters) roll up under Imperium. */
+export function getFactionPillar(meta: FactionTokenMeta): FactionPillar {
+  return meta.camp === 'chaos' ? 'chaos' : meta.camp === 'xenos' ? 'xenos' : 'imperium';
 }
 
 export function getFactionColorVar(rawKey?: string | null): string {

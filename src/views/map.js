@@ -2,6 +2,7 @@ import { FACTION_GUIDES } from '../data/factionGuides';
 import { buildInspectorEmptyHtml, closeDetailDrawer, renderInspector, resetDrawerKey, syncDrawerDom, toggleBookSelection } from '../components/drawer';
 import { BOOKS, BOOK_GALAXY_MAP, BOOK_MAP, BOOK_TO_OMNIS, ERAS, ERA_MAP, FACTION_GUIDE_MAP, GALAXY_LOCATIONS, OMNIBUSES, TRACK_MAP, bookMatchesActiveFaction } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
+import { getSceneArt } from '../core/art';
 import { getFactionGlyph, resolveFactionSlug } from '../core/factionTokens';
 import { ZH_SEG_MAP, bookMatchesCueFilter, getBookLoreCues, getBookSearchHaystack, isZh, renderLoreRoleBadgesHtml, tBookField, tBookTitle, tEra, tFaction, tFormat, tLoc, tOmniTitle, tPubYear, tTimelineMeta, tTrack, ui } from '../core/i18n';
 import { navigateFromShiftJump, navigateToGraphSelection, recordNavOrigin, syncMapUrl } from '../core/nav';
@@ -1803,11 +1804,16 @@ function renderGalaxyMap() {
                         </span>
                         <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold tabular-nums shrink-0" style="background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--link);">${escapeHtml(tPubYear(b.pubYear))}</span>
                       </div>
-                      <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
-                      <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
-                      <div class="flex flex-wrap items-center gap-1.5 w-full">
-                        ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}
-                        ${renderLocationTypeBadgeHtml(b)}
+                      <div class="flex items-start gap-2.5 w-full">
+                        ${(() => { const mArt = getSceneArt(b); return mArt.src ? `<img src="${mArt.src}" alt="" width="44" height="32" loading="lazy" decoding="async" class="w-11 h-8 rounded-md object-cover shrink-0 border border-[var(--card-border)] mt-0.5" />` : ''; })()}
+                        <div class="min-w-0 flex-1 space-y-1">
+                          <div class="text-sm font-bold text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(cleanTitle)}</div>
+                          <div class="text-xs font-medium text-[var(--secondary-foreground)] truncate">${escapeHtml(writerLabel)}</div>
+                          <div class="flex flex-wrap items-center gap-1.5 w-full">
+                            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}
+                            ${renderLocationTypeBadgeHtml(b)}
+                          </div>
+                        </div>
                       </div>
                       <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] pt-1.5 border-t border-[var(--card-border)] mt-auto">
                         <span class="font-mono truncate">${escapeHtml(b.inUniverseDate)}</span>

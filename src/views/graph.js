@@ -1,11 +1,14 @@
 import { closeDetailDrawer, openDetailDrawer, scrollToBookInGraph, scrollToOmniInGraph, toggleBookSelection, toggleOmniSelection } from '../components/drawer';
 import { ADJ_IN, ADJ_OUT, BOOKS, BOOK_MAP, BOOK_TO_OMNIS, EDGES, ERAS, ERA_MAP, FACTION_GUIDE_MAP, M42_CORE_SPINE, OMNIBUSES, OMNI_MAP, PARALLEL_BY_ANCHOR, PARALLEL_ENTRY_MAP, PARALLEL_TRACKS, READING_PATHS, STARTER_VIBES, TRACKS, TRACK_MAP, bookMatchesActiveFaction, getFactionGuideBooks } from '../core/catalog';
 import { escapeHtml } from '../core/dom';
-import { THIRTY_K_SUB_ERAS, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookSearchHaystack, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderLoreRoleBadgesHtml, sortBooksByCatalogMode, tBookSeries, tBookTitle, tEra, tFactionGuide, tOmniTitle, tPath, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
+import { getBookFactionTokens } from '../core/factionTokens';
+import { getOmniArt, getSceneArt } from '../core/art';
+import { THIRTY_K_SUB_ERAS, bookMatchesCueFilter, bookMatchesEraScope, bookMatchesScope, ensureBookVisibleForJump, ensureOmniVisibleForJump, get30kSubEra, getBookLoreCues, getBookLoreRoleSortRank, getBookSearchHaystack, getCrossEraEdgesForBook, is30kPrequelBook, isZh, jumpToCrossEraBook, renderAudioBadgeHtml, renderAudioIconOnlyHtml, renderCrossEraLinkPillsHtml, renderEraBadgeHtml, renderGatewayBadgeHtml, renderLoreRoleBadgesHtml, renderPreBlBadgeHtml, renderTaxonomyEraTextHtml, renderTaxonomyTierBadgeHtml, sortBooksByCatalogMode, tBookSeries, tBookTitle, tEra, tFactionGuide, tOmniTitle, tPath, tPubYear, tSubEra30k, tTrack, ui } from '../core/i18n';
 import { TRACK_TO_GUIDE_TARGET, getActivePathSlice, navigateToGuideTarget, pushAppUrl } from '../core/nav';
 import { updateAllViews, updateStats } from '../core/shell';
 import { ALL_FORMATS, state } from '../core/state';
 import { getOmnibusPageTotals } from './shifts';
+import { FACTION_PILLARS, FACTION_TOKENS, getFactionPillar } from '../core/factionTokens';
 
 function getConnectedSet(startId) {
       const upstream = new Set();
@@ -274,7 +277,6 @@ function getLatestEditionYear(obj) {
 
 function getBookGwStatus(b) {
       if (!b) return 'classic';
-      if (b.gwStatus === 'oop') return 'oop';
       if (b.gwStatus === 'pre-retcon' || b.gwStatus === 'outdated') return 'pre-retcon';
       if (b.gwStatus === 'current' || b.gwStatus === 'classic') return b.gwStatus;
       if ((b.loreRole || []).includes('pre-retcon')) return 'pre-retcon';
@@ -285,7 +287,6 @@ function getBookGwStatus(b) {
 
 function getOmniGwStatus(o) {
       if (!o) return 'classic';
-      if (o.gwStatus === 'oop' || /out of print/i.test(o.status || '')) return 'oop';
       if (o.gwStatus === 'pre-retcon' || o.gwStatus === 'outdated') return 'pre-retcon';
       if (o.gwStatus === 'current' || o.gwStatus === 'classic') return o.gwStatus;
       if (o.era === 'era1' || o.era === 'era2' || o.era === 'era3' || o.era === 'era6' || o.era === 'era7') return 'current';
@@ -299,7 +300,7 @@ function renderGwBadgeHtml(status, showCurrent) {
         return `<span class="gw-badge gw-badge--current" title="${escapeHtml(ui('Post-2017 M42/30K era or recently reprinted edition (editorial classification, not live store stock)', '2017年后现行纪元或近年再版作品（编辑分类，非实时官网库存）'))}">${ui('Current Era (Post-2017)', '现行纪元 (2017+)')}</span>`;
       }
       if (status === 'pre-retcon') return `<span class="gw-badge gw-badge--pre-retcon" title="${escapeHtml(ui('Contains classic lore superseded by later editions (may still be reprinted as a collector edition)', '含已被新版设定覆盖的早期旧设定（仍可能推出纪念再版）'))}">${ui('Pre-Retcon', '旧设定')}</span>`;
-      if (status === 'oop') return `<span class="gw-badge gw-badge--oop" title="${escapeHtml(ui('Discontinued or pulled from active Black Library circulation', '已被黑图书馆停印或移出活跃目录'))}">${ui('Out of Print', '已绝版')}</span>`;
+      if (status === 'oop') return '';
       return `<span class="gw-badge gw-badge--classic" title="${escapeHtml(ui('Classic pre-Rift M41 heritage fiction (valid background, optional for M42)', '大裂隙前经典 M41 作品（背景有效，非 M42 主线前置）'))}">${ui('Classic', '经典')}</span>`;
     }
 
@@ -322,7 +323,6 @@ function renderGwFilterBarHtml(counts, activeFilter, dataAttr, labelEn, labelZh)
         ${pill('current', 'Current Era (Post-2017)', '现行纪元 (2017+)')}
         ${pill('classic', 'Classic (Pre-Rift)', '经典（裂隙前）')}
         ${pill('pre-retcon', 'Pre-Retcon', '旧设定')}
-        ${pill('oop', 'Out of Print', '已绝版')}
       `;
     }
 
@@ -371,9 +371,12 @@ function renderOmnibusShelf() {
         : baseOmnis;
 
       if (countBadge) {
-        countBadge.textContent = visibleOmnis.length === eraScopeOmnis.length
+        delete countBadge.dataset.isFiltered;
+        const baseText = visibleOmnis.length === eraScopeOmnis.length
           ? ui(`${eraScopeOmnis.length} editions`, `${eraScopeOmnis.length} 部合集`)
           : ui(`${visibleOmnis.length} of ${eraScopeOmnis.length}`, `${visibleOmnis.length} / ${eraScopeOmnis.length}`);
+        countBadge.textContent = baseText;
+        countBadge.dataset.baseCount = baseText;
       }
 
       if (!visibleOmnis.length) {
@@ -391,30 +394,34 @@ function renderOmnibusShelf() {
         const omniAuthor = o.author.includes(',') ? o.author.split(',')[0].trim() + '+' : o.author;
         const relBg = isNew ? 'color-mix(in srgb, var(--warning) 24%, transparent)' : 'color-mix(in srgb, var(--primary) 22%, transparent)';
         const relFg = isNew ? 'var(--warning)' : 'var(--primary)';
+        const oArt = getOmniArt(o);
+        const omniFactions = o.bookIds.flatMap(bid => BOOK_MAP[bid]?.factions || []);
         return `
-          <button type="button" data-omni-card="${escapeHtml(o.id)}" class="omni-card" style="border-left: 5px solid ${accent};" aria-pressed="${state.drawerOpen && state.pinnedOmniId === o.id ? 'true' : 'false'}">
-            <div class="flex items-center justify-between gap-2 w-full">
-              <span class="inline-flex items-center gap-1.5 text-[14px] font-extrabold tracking-wide leading-none" style="color: ${accent};" title="${isNew ? ui('New or recently announced omnibus edition', '新作或近期公布的合集版本') : ui('Boxed omnibus collection — bundles multiple works (best value)', '系列合集版本 —— 打包收录多部作品（高性价比）')}">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background: ${accent};"></span>
-                ${isNew ? ui('NEW', '新作') : ui('OMNI', '合集')}
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[15px] font-mono tabular-nums font-extrabold leading-tight" style="background: ${relBg}; color: ${relFg};" title="${ui('Release date', '出版年份')}">${escapeHtml(yearLabel)}</span>
+          <article role="button" tabindex="0" data-omni-card="${escapeHtml(o.id)}" class="omni-card tcg-card" style="--tcg-accent: ${accent};" aria-pressed="${state.drawerOpen && state.pinnedOmniId === o.id ? 'true' : 'false'}">
+            <div class="card-cover-stage tcg-art-window">
+              ${oArt.src ? `<img src="${oArt.src}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-[10px]" />` : ''}
             </div>
-            <div class="flex-1 flex flex-col justify-between gap-2.5 w-full min-w-0 pt-1">
-              <div class="space-y-1.5 min-w-0">
-                <div class="text-[20px] font-extrabold text-[var(--foreground)] leading-tight line-clamp-3">${escapeHtml(tOmniTitle(o))}</div>
-                <div class="text-[16px] font-bold text-[var(--secondary-foreground)] leading-snug line-clamp-1">${escapeHtml(omniAuthor)}</div>
-                <div class="pt-0.5">${renderGwBadgeHtml(getOmniGwStatus(o))}</div>
+            <div class="card-details-below tcg-meta-box">
+              <div class="tcg-top-row">
+                <span class="tcg-kind-tag" style="color: ${accent};" title="${isNew ? ui('New or recently announced omnibus edition', '新作或近期公布的合集版本') : ui('Boxed omnibus collection — bundles multiple works (best value)', '系列合集版本 —— 打包收录多部作品（高性价比）')}">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: ${accent};"></span>
+                  ${isNew ? ui('NEW', '新作') : ui('OMNI', '合集')}
+                </span>
+                <span class="tcg-year-pill" style="background: ${relBg}; color: ${relFg};" title="${ui('Release date', '出版年份')}">${escapeHtml(yearLabel)}</span>
               </div>
-              <div class="pt-2 border-t border-[var(--card-border)] space-y-1">
-                <div class="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--secondary-foreground)]">
+              <div class="tcg-title line-clamp-2">${escapeHtml(tOmniTitle(o))}</div>
+              <div class="tcg-author line-clamp-1">${escapeHtml(omniAuthor)}</div>
+              ${renderFactionChipsHtml(omniFactions, 3)}
+              <div class="tcg-badges">${renderPreBlBadgeHtml(o)}${renderGwBadgeHtml(getOmniGwStatus(o))}</div>
+              <div class="tcg-footer tcg-footer--omni">
+                <div class="flex items-center justify-between gap-2 w-full">
                   <span class="truncate">${escapeHtml(era ? era.short : '')}</span>
-                  <span class="font-mono font-bold tabular-nums shrink-0 text-[var(--foreground)]">${cntLabel}</span>
+                  <span class="font-mono font-extrabold tabular-nums shrink-0 text-[var(--foreground)]">${cntLabel}</span>
                 </div>
-                ${omniPages ? `<div class="flex items-center justify-between gap-2 text-[13px] font-mono tabular-nums text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}"><span>${omniPages.verified ? ui('Pages', '页数') : ui('Pages (sum)', '页数合计')}</span><span class="font-bold text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span></div>` : ''}
+                ${omniPages ? `<div class="flex items-center justify-between gap-2 w-full font-mono tabular-nums text-[var(--muted-foreground)]" title="${escapeHtml(ui(omniPages.noteEn, omniPages.noteZh))}"><span>${omniPages.verified ? ui('Pages', '页数') : ui('Pages (sum)', '页数合计')}</span><span class="font-extrabold text-[var(--foreground)]">${escapeHtml(omniPages.label)}</span></div>` : ''}
               </div>
             </div>
-          </button>
+          </article>
         `;
       }).join('');
 
@@ -429,8 +436,16 @@ function renderOmnibusShelf() {
           applyHighlightClasses();
         });
         card.addEventListener('click', (ev) => {
+          if (ev.target.closest('a, button')) return;
           ev.stopPropagation();
           toggleOmniSelection(oid);
+        });
+        card.addEventListener('keydown', (ev) => {
+          if (ev.target !== card) return;
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleOmniSelection(oid);
+          }
         });
       });
     }
@@ -510,8 +525,16 @@ function renderFactionTracks() {
         }
         container.querySelectorAll('[data-book-card]').forEach(card => {
           card.addEventListener('click', (ev) => {
+            if (ev.target.closest('[data-open-pdf], [data-copy-pdf-path], [data-cover-zoom], a, button')) return;
             ev.stopPropagation();
             toggleBookSelection(card.dataset.bookCard);
+          });
+          card.addEventListener('keydown', (ev) => {
+            if (ev.target !== card) return;
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              toggleBookSelection(card.dataset.bookCard);
+            }
           });
         });
         return;
@@ -674,8 +697,16 @@ function renderFactionTracks() {
           }
         });
         card.addEventListener('click', (ev) => {
+          if (ev.target.closest('[data-open-pdf], [data-copy-pdf-path], [data-cover-zoom], a, button')) return;
           ev.stopPropagation();
           toggleBookSelection(bid);
+        });
+        card.addEventListener('keydown', (ev) => {
+          if (ev.target !== card) return;
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleBookSelection(bid);
+          }
         });
       });
 
@@ -685,6 +716,193 @@ function renderFactionTracks() {
           if (state.layoutMode === 'horizontal') scheduleDrawConnections();
         }, { passive: true });
       });
+    }
+
+const factionSlugCache = new Map();
+
+function getCardFactionSlugs(kind, id) {
+      const key = `${kind}:${id}`;
+      let set = factionSlugCache.get(key);
+      if (set) return set;
+      set = new Set();
+      const addFrom = (factions) => getBookFactionTokens(factions, 99).tokens.forEach(t => { if (t.slug !== 'default') set.add(t.slug); });
+      if (kind === 'omni') {
+        const o = OMNI_MAP[id];
+        if (o) o.bookIds.forEach(bid => addFrom(BOOK_MAP[bid]?.factions));
+      } else {
+        addFrom(BOOK_MAP[id]?.factions);
+      }
+      factionSlugCache.set(key, set);
+      return set;
+    }
+
+function isGraphFactionFilterActive() {
+      return Boolean(state.graphFactionFilter && state.graphFactionFilter.size > 0);
+    }
+
+function cardMatchesGraphFactionFilter(kind, id) {
+      if (!isGraphFactionFilterActive()) return true;
+      const slugs = getCardFactionSlugs(kind, id);
+      for (const s of state.graphFactionFilter) if (slugs.has(s)) return true;
+      return false;
+    }
+
+let expandedGffPillar = null;
+
+function renderGraphFactionFilter() {
+      const host = document.getElementById('graph-faction-filter');
+      if (!host) return;
+      const counts = new Map();
+      const meta = new Map();
+      const pillarBookCounts = { imperium: 0, chaos: 0, xenos: 0 };
+      getFilteredBooks().forEach(b => {
+        const seenPillars = new Set();
+        getBookFactionTokens(b.factions, 99).tokens.forEach(t => {
+          if (t.slug === 'default') return;
+          counts.set(t.slug, (counts.get(t.slug) || 0) + 1);
+          meta.set(t.slug, t);
+          seenPillars.add(getFactionPillar(t));
+        });
+        seenPillars.forEach(p => { pillarBookCounts[p]++; });
+      });
+      // Keep any selected faction visible even if the current scope hides all its books
+      state.graphFactionFilter.forEach(s => { if (!meta.has(s) && FACTION_TOKENS[s]) { meta.set(s, FACTION_TOKENS[s]); counts.set(s, 0); } });
+      const sorted = [...counts.keys()].sort((a, b) => (counts.get(b) - counts.get(a)) || a.localeCompare(b));
+      const PILLAR_META = {
+        imperium: { camp: 'camp-imperium', en: 'Imperium', zh: '帝国' },
+        chaos: { camp: 'camp-chaos', en: 'Chaos', zh: '混沌' },
+        xenos: { camp: 'camp-xenos', en: 'Xenos', zh: '异形' }
+      };
+      const byPillar = { imperium: [], chaos: [], xenos: [] };
+      sorted.forEach(s => byPillar[getFactionPillar(meta.get(s))].push(s));
+      const visiblePillars = FACTION_PILLARS.filter(p => byPillar[p].length);
+      if (expandedGffPillar && !visiblePillars.includes(expandedGffPillar)) expandedGffPillar = null;
+      const chipHtml = (s) => {
+        const t = meta.get(s);
+        const name = (isZh() ? t.zhLabel : t.label) + (s.startsWith('camp-') ? ui(' (general)', '（泛指）') : '');
+        return `<button type="button" class="gff-chip" data-faction="${escapeHtml(s)}" data-gff="${escapeHtml(s)}" aria-pressed="false" title="${escapeHtml(name)}"><span class="faction-glyph-dot" aria-hidden="true">${t.glyph}</span><span>${escapeHtml(name)}</span><span class="gff-count">${counts.get(s)}</span></button>`;
+      };
+      host.innerHTML = `<div class="gff-pillars-bar">
+          <span class="gff-label">${ui('Faction filter:', '阵营筛选：')}</span>
+          ${visiblePillars.map(p => {
+            const pm = PILLAR_META[p];
+            const ct = FACTION_TOKENS[pm.camp];
+            const isOpen = expandedGffPillar === p;
+            const pLabel = isZh() ? pm.zh : pm.en;
+            return `<div class="gff-pillar-group" data-faction="${pm.camp}" data-gff-pillar-group="${p}" data-expanded="${isOpen ? 'true' : 'false'}">
+              <button type="button" class="gff-pillar" data-faction="${pm.camp}" data-gff-pillar="${p}" aria-pressed="false" title="${escapeHtml(ui(`Toggle all ${pLabel} (${byPillar[p].length} factions)`, `切换全部${pLabel}（${byPillar[p].length} 个子阵营）`))}"><span class="faction-glyph-dot" aria-hidden="true">${ct.glyph}</span><span>${escapeHtml(pLabel)}</span><span class="gff-count">${pillarBookCounts[p]}</span><span class="gff-partial" data-gff-partial="${p}" hidden></span></button>
+              <button type="button" class="gff-expand" data-gff-expand="${p}" aria-expanded="${isOpen ? 'true' : 'false'}" aria-controls="gff-drawer-${p}" title="${escapeHtml(ui(`Show ${pLabel} factions (${byPillar[p].length})`, `展开${pLabel}子阵营（${byPillar[p].length}）`))}"><span aria-hidden="true">${isOpen ? '▴' : '▾'}</span></button>
+            </div>`;
+          }).join('')}
+          <button type="button" class="gff-clear" data-gff-clear hidden>${ui('Clear', '清除')}</button>
+        </div>
+        ${visiblePillars.map(p => {
+          const pm = PILLAR_META[p];
+          const pLabel = isZh() ? pm.zh : pm.en;
+          const isOpen = expandedGffPillar === p;
+          return `<div id="gff-drawer-${p}" class="gff-drawer" data-gff-pillar-row="${p}" ${isOpen ? '' : 'hidden'}>
+            <div class="gff-drawer-head">
+              <span class="gff-drawer-title">${escapeHtml(pLabel)} · ${byPillar[p].length} ${ui('factions', '个阵营')}</span>
+              <button type="button" class="gff-drawer-close" data-gff-close="${p}">${ui('Collapse ▴', '收起 ▴')}</button>
+            </div>
+            <div class="gff-row">${byPillar[p].map(chipHtml).join('')}</div>
+          </div>`;
+        }).join('')}`;
+
+      const syncDrawerOpen = () => {
+        visiblePillars.forEach(p => {
+          const isOpen = expandedGffPillar === p;
+          const grp = host.querySelector(`[data-gff-pillar-group="${p}"]`);
+          const exp = host.querySelector(`[data-gff-expand="${p}"]`);
+          const drw = host.querySelector(`[data-gff-pillar-row="${p}"]`);
+          if (grp) grp.setAttribute('data-expanded', isOpen ? 'true' : 'false');
+          if (exp) {
+            exp.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            const ic = exp.querySelector('span');
+            if (ic) ic.textContent = isOpen ? '▴' : '▾';
+          }
+          if (drw) drw.hidden = !isOpen;
+        });
+      };
+
+      host.querySelectorAll('[data-gff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.gff;
+          if (state.graphFactionFilter.has(s)) state.graphFactionFilter.delete(s);
+          else state.graphFactionFilter.add(s);
+          applyHighlightClasses();
+        });
+      });
+      host.querySelectorAll('[data-gff-pillar]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const members = byPillar[btn.dataset.gffPillar];
+          const allOn = members.every(s => state.graphFactionFilter.has(s));
+          members.forEach(s => { if (allOn) state.graphFactionFilter.delete(s); else state.graphFactionFilter.add(s); });
+          applyHighlightClasses();
+        });
+      });
+      host.querySelectorAll('[data-gff-expand]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.gffExpand;
+          expandedGffPillar = expandedGffPillar === p ? null : p;
+          syncDrawerOpen();
+        });
+      });
+      host.querySelectorAll('[data-gff-close]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          expandedGffPillar = null;
+          syncDrawerOpen();
+        });
+      });
+      const clr = host.querySelector('[data-gff-clear]');
+      if (clr) clr.addEventListener('click', () => { state.graphFactionFilter.clear(); applyHighlightClasses(); });
+    }
+
+function applyGraphFactionFilter() {
+      const active = isGraphFactionFilterActive();
+      const host = document.getElementById('graph-faction-filter');
+      if (host) {
+        host.querySelectorAll('[data-gff]').forEach(btn => {
+          const on = state.graphFactionFilter.has(btn.dataset.gff);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+          btn.classList.toggle('is-off', active && !on);
+        });
+        host.querySelectorAll('[data-gff-pillar-row]').forEach(row => {
+          const p = row.dataset.gffPillarRow;
+          const chips = [...row.querySelectorAll('[data-gff]')];
+          const onCount = chips.filter(c => state.graphFactionFilter.has(c.dataset.gff)).length;
+          const pbtn = host.querySelector(`[data-gff-pillar="${p}"]`);
+          const grp = host.querySelector(`[data-gff-pillar-group="${p}"]`);
+          const partial = host.querySelector(`[data-gff-partial="${p}"]`);
+          const mode = chips.length && onCount === chips.length ? 'true' : (onCount ? 'mixed' : 'false');
+          if (pbtn) pbtn.setAttribute('aria-pressed', mode);
+          if (grp) grp.setAttribute('data-state', mode);
+          if (partial) {
+            partial.hidden = mode !== 'mixed';
+            if (mode === 'mixed') partial.textContent = `${onCount}/${chips.length}`;
+          }
+        });
+        const clr = host.querySelector('[data-gff-clear]');
+        if (clr) clr.hidden = !active;
+      }
+      document.querySelectorAll('[data-omni-card], [data-book-card]').forEach(el => {
+        const isOmni = el.hasAttribute('data-omni-card');
+        const id = isOmni ? el.dataset.omniCard : el.dataset.bookCard;
+        const blur = active && !cardMatchesGraphFactionFilter(isOmni ? 'omni' : 'book', id);
+        el.classList.toggle('is-faction-blurred', blur);
+        if (active) {
+          // Spotlight mode: drop relationship tints/badges so the filtered view stays calm
+          el.classList.remove('is-dimmed', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-related-parallel', 'is-edge-hover', 'is-path-required', 'is-path-context');
+          el.removeAttribute('data-rel-badge');
+        }
+      });
+    }
+
+function renderFactionChipsHtml(factions, max = 3) {
+      const fc = getBookFactionTokens(factions, max);
+      const allFc = fc.extra ? getBookFactionTokens(factions, 99) : fc;
+      const allNames = allFc.tokens.map(t => (isZh() ? t.zhLabel : t.label)).join(' · ');
+      return `<div class="tcg-factions" title="${escapeHtml(allNames)}">${fc.tokens.map(t => `<span class="tcg-faction-chip" data-faction="${escapeHtml(t.slug)}"><span class="faction-glyph-dot" aria-hidden="true">${t.glyph}</span><span class="tcg-faction-name">${escapeHtml(isZh() ? t.zhLabel : t.label)}</span></span>`).join('')}${fc.extra ? `<span class="tcg-faction-more">+${fc.extra}</span>` : ''}</div>`;
     }
 
 function buildBookCardHtml(b, currentTrack, activePathObj) {
@@ -718,31 +936,32 @@ function buildBookCardHtml(b, currentTrack, activePathObj) {
             ? `<span class="text-[14px] font-extrabold leading-none whitespace-nowrap" title="${ui('Cross-Faction Link', '跨阵营联动')}" style="color: var(--chart-3);">⇄</span>`
             : (omniCount ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" title="${ui('Collected in omnibus edition', '已收录于合集版本')}" style="background: var(--chart-6);"></span>` : '')));
 
+      const bArt = getSceneArt(b);
       return `
-        <button type="button" data-book-card="${escapeHtml(b.id)}" class="book-card ${modClass}" style="border-left: 5px solid ${leftColor};" aria-pressed="${state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id ? 'true' : 'false'}">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="px-2.5 py-0.5 rounded-full text-[15px] font-mono tabular-nums font-extrabold leading-tight" style="background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--link);" title="${ui('Release date', '出版年份')}">${escapeHtml(tPubYear(b.pubYear))}</span>
-              ${renderEraBadgeHtml(b)}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${topRightCue}
-            </div>
+        <article role="button" tabindex="0" data-book-card="${escapeHtml(b.id)}" class="book-card tcg-card ${modClass}" style="--tcg-accent: ${leftColor};" aria-pressed="${state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id ? 'true' : 'false'}">
+          <div class="card-cover-stage tcg-art-window">
+            ${bArt.src ? `<img src="${bArt.src}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-[10px]" />` : ''}
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 w-full min-w-0">
-            ${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}<div class="mt-1 flex flex-wrap items-center gap-1">${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}</div>
-          </div>
-          <div class="flex-1 flex flex-col justify-between gap-2.5 w-full min-w-0">
-            <div class="space-y-1.5 min-w-0">
-              <div class="${isShort ? 'text-[18px]' : 'text-[21px]'} font-extrabold text-[var(--foreground)] leading-tight line-clamp-3">${escapeHtml(cleanTitle)}</div>
-              <div class="text-[16px] font-bold text-[var(--secondary-foreground)] leading-snug line-clamp-1">${escapeHtml(writerLabel)}</div>
+          <div class="card-details-below tcg-meta-box">
+            <div class="tcg-top-row">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="tcg-year-pill" style="background: color-mix(in srgb, var(--primary) 22%, transparent); color: var(--link);" title="${ui('Release date', '出版年份')}">${escapeHtml(tPubYear(b.pubYear))}</span>
+                ${renderEraBadgeHtml(b)}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">${topRightCue}</div>
             </div>
-            <div class="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--secondary-foreground)] pt-2 border-t border-[var(--card-border)] min-w-0">
+            <div class="tcg-title ${isShort ? 'is-short' : ''} line-clamp-2">${escapeHtml(cleanTitle)}</div>
+            <div class="tcg-author line-clamp-1">${escapeHtml(writerLabel)}</div>
+            ${renderFactionChipsHtml(b.factions, 3)}
+            <div class="tcg-badges">
+              ${renderPreBlBadgeHtml(b)}${renderTaxonomyTierBadgeHtml(b, { compact: true, hideStandard: true })}${renderTaxonomyEraTextHtml(b, { compact: true })}${renderLoreRoleBadgesHtml(b, { compact: true, max: 2 })}${renderGwBadgeHtml(getBookGwStatus(b))}${renderAudioBadgeHtml(b, { compact: true })}
+            </div>
+            <div class="tcg-footer">
               ${metaLeft}
-              <span class="font-mono font-bold tabular-nums truncate">${escapeHtml(b.inUniverseDate)}</span>
+              <span class="font-mono font-extrabold tabular-nums truncate">${escapeHtml(b.inUniverseDate)}</span>
             </div>
           </div>
-        </button>
+        </article>
       `;
     }
 
@@ -770,12 +989,65 @@ function applyHighlightClasses() {
 
       const omniCards = document.querySelectorAll('[data-omni-card]');
       const bookCards = document.querySelectorAll('[data-book-card]');
+      const omniShelf = document.getElementById('omnibus-shelf');
+      const omniCountBadge = document.getElementById('omni-count-badge');
 
-      // Clear transient highlight classes first
+      // Visually remove non-matching omnibus cards when a book or omnibus is clicked/selected
+      // (hover alone never collapses the shelf so mouseover stays rock-steady).
+      const selectedBookFocusId = (!state.pinnedOmniId && state.focusedGraphId && BOOK_MAP[state.focusedGraphId])
+        ? state.focusedGraphId
+        : null;
+      const selectedOmniFocusId = (state.pinnedOmniId && OMNI_MAP[state.pinnedOmniId])
+        ? state.pinnedOmniId
+        : null;
+      const keepOmniIds = selectedBookFocusId
+        ? new Set((BOOK_TO_OMNIS[selectedBookFocusId] || []).map(o => o.id))
+        : (selectedOmniFocusId ? new Set([selectedOmniFocusId]) : null);
+
+      const anchorEl = selectedBookFocusId
+        ? document.querySelector(`[data-book-card="${selectedBookFocusId}"]`)
+        : (selectedOmniFocusId ? document.querySelector(`[data-omni-card="${selectedOmniFocusId}"]`) : null);
+      const anchorTopBefore = anchorEl ? anchorEl.getBoundingClientRect().top : null;
+
+      let shownOmniCount = 0;
       omniCards.forEach(el => {
-        el.classList.remove('is-selected', 'is-dimmed');
+        el.classList.remove('is-selected', 'is-dimmed', 'is-hidden-by-selection');
         el.setAttribute('aria-pressed', 'false');
+        const oid = el.dataset.omniCard;
+        if (keepOmniIds && !keepOmniIds.has(oid)) {
+          el.classList.add('is-hidden-by-selection');
+        } else {
+          shownOmniCount++;
+        }
       });
+      if (omniShelf) {
+        if (keepOmniIds) {
+          omniShelf.classList.add('is-omni-filtered');
+          omniShelf.classList.toggle('is-omni-filtered-empty', shownOmniCount === 0);
+        } else {
+          omniShelf.classList.remove('is-omni-filtered', 'is-omni-filtered-empty');
+        }
+      }
+      if (omniCountBadge) {
+        if (keepOmniIds) {
+          if (!omniCountBadge.dataset.isFiltered) {
+            omniCountBadge.dataset.baseCount = omniCountBadge.textContent || '';
+            omniCountBadge.dataset.isFiltered = '1';
+          }
+          omniCountBadge.textContent = ui(`${shownOmniCount} selected`, `已筛选 ${shownOmniCount} 部`);
+        } else if (omniCountBadge.dataset.isFiltered) {
+          delete omniCountBadge.dataset.isFiltered;
+          if (omniCountBadge.dataset.baseCount) omniCountBadge.textContent = omniCountBadge.dataset.baseCount;
+        }
+      }
+      // Keep the clicked card anchored in the viewport when collapsing/expanding the Omnibus shelf above it
+      if (anchorEl && anchorTopBefore !== null && state.activeTab === 'graph' && state.layoutMode !== 'horizontal') {
+        const anchorTopAfter = anchorEl.getBoundingClientRect().top;
+        const deltaY = anchorTopAfter - anchorTopBefore;
+        if (Math.abs(deltaY) > 1) {
+          window.scrollBy({ top: deltaY, behavior: 'instant' });
+        }
+      }
       bookCards.forEach(el => {
         el.classList.remove('is-selected', 'is-related-omni', 'is-related-trace', 'is-related-upstream', 'is-related-parallel', 'is-edge-hover', 'is-dimmed', 'is-starter-glow', 'is-starter-glow-primary', 'is-path-required', 'is-path-context');
         el.style.removeProperty('--glow-color');
@@ -1059,6 +1331,7 @@ function applyHighlightClasses() {
         clearBtn.setAttribute('aria-hidden', String(!canClear));
       }
 
+      applyGraphFactionFilter();
       scheduleDrawConnections();
     }
 
@@ -1119,7 +1392,7 @@ function buildCurvePath(r1, r2, sameTrack, fanIdx, fanTotal) {
 
 function appendAnimatedEdge(group, d, color, sw, markerId, delayMs) {
       const halo = connSvgEl('path', {
-        d, stroke: color, 'stroke-width': String(sw + 3.2),
+        d, stroke: color, 'stroke-width': String(sw + 5.5),
         class: 'conn-halo', style: `animation-delay: ${delayMs}ms;`
       });
       const line = connSvgEl('path', {
@@ -1176,7 +1449,7 @@ function attachEdgeInteractions(group, d, visPath, baseSw, baseOpacity, fromId, 
         : (state.focusedGraphId === fromId ? toId : (state.focusedGraphId === toId ? fromId : toId));
 
       hit.addEventListener('mouseenter', (ev) => {
-        visPath.setAttribute('stroke-width', String(baseSw + 1.6));
+        visPath.setAttribute('stroke-width', String(baseSw + 2.4));
         visPath.setAttribute('opacity', '1');
         if (!isOmniArc) {
           const el1 = document.querySelector(`[data-book-card="${fromId}"]`);
@@ -1218,6 +1491,15 @@ function attachEdgeInteractions(group, d, visPath, baseSw, baseOpacity, fromId, 
     }
 
 function drawConnections() {
+      if (isGraphFactionFilterActive()) {
+        // Faction spotlight mode: no animated links (too noisy across many cards)
+        const s = document.getElementById('connections-svg');
+        if (s) s.innerHTML = '';
+        const h = document.getElementById('horiz-edges-svg');
+        if (h) h.innerHTML = '';
+        hideEdgeTooltip();
+        return;
+      }
       if (state.layoutMode === 'horizontal') {
         drawHorizontalEdges();
         return;
@@ -1244,10 +1526,11 @@ function drawConnections() {
       const defs = connSvgEl('defs');
       const addMarker = (id, color) => {
         const m = connSvgEl('marker', {
-          id, viewBox: '0 0 10 10', refX: '8.5', refY: '5',
-          markerWidth: '5.5', markerHeight: '5.5', orient: 'auto-start-reverse'
+          id, viewBox: '0 0 18 18', refX: '14', refY: '9',
+          markerUnits: 'userSpaceOnUse',
+          markerWidth: '18', markerHeight: '18', orient: 'auto-start-reverse'
         });
-        m.appendChild(connSvgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: color }));
+        m.appendChild(connSvgEl('path', { d: 'M 1 2 L 16 9 L 1 16 z', fill: color }));
         defs.appendChild(m);
       };
       addMarker('conn-solid', 'var(--foreground)');
@@ -1311,11 +1594,11 @@ function drawConnections() {
           const isHard = e.weight === 'hard_prereq';
           const color = isHard ? 'var(--primary)' : 'var(--warning)';
           const marker = isHard ? 'url(#conn-active)' : 'url(#conn-upstream)';
-          const sw = isHard ? 2.9 : 2.1;
+          const sw = isHard ? 5.6 : 4.2;
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, sliceEdges.length);
           const p = appendAnimatedEdge(activeGroup, d, color, sw, marker, staggerIdx++ * 45);
-          if (!isHard) p.setAttribute('stroke-dasharray', '6 4');
-          attachEdgeInteractions(activeGroup, d, p, sw, 0.95, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
+          if (!isHard) p.setAttribute('stroke-dasharray', '12 8');
+          attachEdgeInteractions(activeGroup, d, p, sw, 1, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
         });
       } else if (activeOmniId && OMNI_MAP[activeOmniId]) {
         const omniObj = OMNI_MAP[activeOmniId];
@@ -1332,8 +1615,8 @@ function drawConnections() {
           const b1 = BOOK_MAP[e.from];
           const b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, intraEdges.length);
-          const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 2.4, 'url(#conn-omni)', staggerIdx++ * 45);
-          attachEdgeInteractions(activeGroup, d, p, 2.4, 0.94, e.from, e.to, e.type === 'solid' ? ui('Omnibus · Sequel', '合集 · 正传续作') : ui('Omnibus · Lore link', '合集 · 背景关联'), 'var(--chart-6)', false);
+          const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 4.6, 'url(#conn-omni)', staggerIdx++ * 45);
+          attachEdgeInteractions(activeGroup, d, p, 4.6, 1, e.from, e.to, e.type === 'solid' ? ui('Omnibus · Sequel', '合集 · 正传续作') : ui('Omnibus · Lore link', '合集 · 背景关联'), 'var(--chart-6)', false);
         });
 
         // Fanned violet arcs from the omnibus card to each collected book
@@ -1352,8 +1635,8 @@ function drawConnections() {
               const by = rb.top;
               const dy = Math.max(44, Math.min(220, (by - oy) * 0.42)) + idx * 18;
               const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
-              const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 2.2, 'url(#conn-omni)', staggerIdx++ * 45);
-              attachEdgeInteractions(activeGroup, d, p, 2.2, 0.94, activeOmniId, bid, ui(`Included in ${omniObj.title}`, `收录于合集《${tOmniTitle(omniObj)}》`), 'var(--chart-6)', true);
+              const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 4.6, 'url(#conn-omni)', staggerIdx++ * 45);
+              attachEdgeInteractions(activeGroup, d, p, 4.6, 1, activeOmniId, bid, ui(`Included in ${omniObj.title}`, `收录于合集《${tOmniTitle(omniObj)}》`), 'var(--chart-6)', true);
             });
           }
         }
@@ -1368,8 +1651,8 @@ function drawConnections() {
           const r1 = bookRects[e.from], r2 = bookRects[e.to];
           const b1 = BOOK_MAP[e.from], b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, spineSteps.length);
-          const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', 3.0, 'url(#conn-active)', staggerIdx++ * 45);
-          attachEdgeInteractions(activeGroup, d, p, 3.0, 0.95, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
+          const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', 5.8, 'url(#conn-active)', staggerIdx++ * 45);
+          attachEdgeInteractions(activeGroup, d, p, 5.8, 1, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
         });
         if (state.showParallelTracks) {
           const parEdges = [];
@@ -1382,10 +1665,10 @@ function drawConnections() {
             const r1 = bookRects[en.anchorBookId], r2 = bookRects[en.bookId];
             const b1 = BOOK_MAP[en.anchorBookId], b2 = BOOK_MAP[en.bookId];
             const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, parEdges.length);
-            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 1.8, 'url(#conn-parallel)', staggerIdx++ * 28);
-            p.setAttribute('stroke-dasharray', '5 4');
-            p.setAttribute('opacity', '0.78');
-            attachEdgeInteractions(activeGroup, d, p, 1.8, 0.78, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 3.6, 'url(#conn-parallel)', staggerIdx++ * 28);
+            p.setAttribute('stroke-dasharray', '10 7');
+            p.setAttribute('opacity', '0.9');
+            attachEdgeInteractions(activeGroup, d, p, 3.6, 0.9, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
           });
         }
       } else if (state.activePathId && !activeBookId) {
@@ -1403,8 +1686,8 @@ function drawConnections() {
             const b1 = BOOK_MAP[e.from];
             const b2 = BOOK_MAP[e.to];
             const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, steps.length);
-            const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', 2.8, 'url(#conn-active)', staggerIdx++ * 55);
-            attachEdgeInteractions(activeGroup, d, p, 2.8, 0.94, e.from, e.to, ui('Reading Path Step', '阅读路线指引'), 'var(--primary)', false);
+            const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', 5.4, 'url(#conn-active)', staggerIdx++ * 55);
+            attachEdgeInteractions(activeGroup, d, p, 5.4, 1, e.from, e.to, ui('Reading Path Step', '阅读路线指引'), 'var(--primary)', false);
           });
         }
       } else if (activeBookId && BOOK_MAP[activeBookId]) {
@@ -1426,11 +1709,11 @@ function drawConnections() {
           const b1 = BOOK_MAP[e.from];
           const b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, inEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.1;
+          const sw = e.type === 'solid' ? 5.6 : 4.2;
           const lbl = e.type === 'solid' ? ui('Before · Direct prequel', '前置 · 直接前作') : ui('Before · Lore context', '前置 · 背景铺垫');
           const p = appendAnimatedEdge(activeGroup, d, 'var(--warning)', sw, 'url(#conn-upstream)', staggerIdx++ * 50);
-          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
-          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--warning)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '12 8'); p.setAttribute('opacity', '0.92'); }
+          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 1 : 0.92, e.from, e.to, lbl, 'var(--warning)', false);
         });
 
         outEdges.forEach((e, idx) => {
@@ -1440,11 +1723,11 @@ function drawConnections() {
           const b1 = BOOK_MAP[e.from];
           const b2 = BOOK_MAP[e.to];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, outEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.1;
+          const sw = e.type === 'solid' ? 5.6 : 4.2;
           const lbl = e.type === 'solid' ? ui('Next · Direct sequel', '后续 · 直接续作') : ui('Next · Lore consequence', '后续 · 背景延展');
           const p = appendAnimatedEdge(activeGroup, d, 'var(--primary)', sw, 'url(#conn-active)', staggerIdx++ * 50);
-          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
-          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--primary)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '12 8'); p.setAttribute('opacity', '0.92'); }
+          attachEdgeInteractions(activeGroup, d, p, sw, e.type === 'solid' ? 1 : 0.92, e.from, e.to, lbl, 'var(--primary)', false);
         });
 
         const parInfo = PARALLEL_ENTRY_MAP[activeBookId];
@@ -1452,10 +1735,10 @@ function drawConnections() {
           const r1 = bookRects[parInfo.entry.anchorBookId], r2 = bookRects[activeBookId];
           const b1 = BOOK_MAP[parInfo.entry.anchorBookId], b2 = BOOK_MAP[activeBookId];
           const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), 0, 1);
-          const p = appendAnimatedEdge(activeGroup, d, parInfo.track.accent, 1.9, 'url(#conn-parallel)', staggerIdx++ * 40);
-          p.setAttribute('stroke-dasharray', '5 4');
-          p.setAttribute('opacity', '0.82');
-          attachEdgeInteractions(activeGroup, d, p, 1.9, 0.82, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
+          const p = appendAnimatedEdge(activeGroup, d, parInfo.track.accent, 3.8, 'url(#conn-parallel)', staggerIdx++ * 40);
+          p.setAttribute('stroke-dasharray', '10 7');
+          p.setAttribute('opacity', '0.92');
+          attachEdgeInteractions(activeGroup, d, p, 3.8, 0.92, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
         }
         if (state.showParallelTracks && PARALLEL_BY_ANCHOR[activeBookId]) {
           const branches = PARALLEL_BY_ANCHOR[activeBookId].filter(x => bookRects[x.entry.bookId] && !drawnPairs.has(activeBookId + '->' + x.entry.bookId));
@@ -1463,10 +1746,10 @@ function drawConnections() {
             const r1 = bookRects[activeBookId], r2 = bookRects[en.bookId];
             const b1 = BOOK_MAP[activeBookId], b2 = BOOK_MAP[en.bookId];
             const d = buildCurvePath(r1, r2, Boolean(b1 && b2 && b1.track === b2.track), idx, branches.length);
-            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 1.8, 'url(#conn-parallel)', staggerIdx++ * 35);
-            p.setAttribute('stroke-dasharray', '5 4');
-            p.setAttribute('opacity', '0.78');
-            attachEdgeInteractions(activeGroup, d, p, 1.8, 0.78, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+            const p = appendAnimatedEdge(activeGroup, d, tr.accent, 3.6, 'url(#conn-parallel)', staggerIdx++ * 35);
+            p.setAttribute('stroke-dasharray', '10 7');
+            p.setAttribute('opacity', '0.9');
+            attachEdgeInteractions(activeGroup, d, p, 3.6, 0.9, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
           });
         }
 
@@ -1484,8 +1767,8 @@ function drawConnections() {
             const by = rb.top;
             const dy = Math.max(44, Math.min(200, (by - oy) * 0.42)) + idx * 18;
             const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
-            const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 2.4, 'url(#conn-omni)', staggerIdx++ * 50);
-            attachEdgeInteractions(activeGroup, d, p, 2.4, 0.94, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
+            const p = appendAnimatedEdge(activeGroup, d, 'var(--chart-6)', 4.8, 'url(#conn-omni)', staggerIdx++ * 50);
+            attachEdgeInteractions(activeGroup, d, p, 4.8, 1, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
           });
         }
       }
@@ -1493,19 +1776,157 @@ function drawConnections() {
       svg.appendChild(activeGroup);
     }
 
+function renderStoryTimelineTable() {
+      const wrap = document.getElementById('story-timeline-table-wrap');
+      if (!wrap) return;
+      const filtered = getFilteredBooks().slice();
+      const sortKey = state.graphTableSortKey || 'order';
+      const sortDir = state.graphTableSortDir === 'desc' ? -1 : 1;
+      filtered.sort((a, b) => {
+        if (sortKey === 'title') return sortDir * tBookTitle(a, true).localeCompare(tBookTitle(b, true));
+        if (sortKey === 'author') return sortDir * String(a.author || '').localeCompare(String(b.author || ''));
+        if (sortKey === 'pubYearNum') return sortDir * ((a.pubYearNum || 0) - (b.pubYearNum || 0)) || (a.order - b.order);
+        if (sortKey === 'era') return sortDir * (ERA_MAP[a.era].index - ERA_MAP[b.era].index) || (a.order - b.order);
+        if (sortKey === 'track') return sortDir * String(a.track || '').localeCompare(String(b.track || '')) || (a.order - b.order);
+        if (sortKey === 'role') {
+          return sortDir * (getBookLoreRoleSortRank(a) - getBookLoreRoleSortRank(b)) || (a.order - b.order);
+        }
+        return sortDir * (a.order - b.order);
+      });
+      const arrow = (k) => sortKey === k ? (sortDir === 1 ? ' ▲' : ' ▼') : '';
+      const rowsHtml = filtered.length ? filtered.map(b => {
+        const bArt = getSceneArt(b);
+        const era = tEra(ERA_MAP[b.era]);
+        const track = tTrack(TRACK_MAP[b.track]);
+        const dispTitle = tBookTitle(b, true);
+        const seriesLine = tBookSeries(b);
+        const isSel = state.drawerOpen && !state.pinnedOmniId && state.selectedId === b.id;
+        return `
+          <tr data-st-row="${escapeHtml(b.id)}" class="table-row-item cursor-pointer transition-colors hover:bg-[var(--content)] ${isSel ? 'table-row-selected' : ''}">
+            <td class="col-num text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)]">${b.order}</td>
+            <td class="col-title text-left">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${bArt.src ? `<img src="${bArt.src}" alt="" width="44" height="32" loading="lazy" decoding="async" class="w-11 h-8 rounded-md object-cover shrink-0 border border-[var(--card-border)]" />` : ''}
+                <div class="table-title-cell">
+                  <div class="table-book-title">${escapeHtml(dispTitle)}</div>
+                  <div class="table-book-series" title="${escapeHtml(seriesLine)}">${escapeHtml(seriesLine)} · ${escapeHtml(getBookFormat(b))}</div>
+                </div>
+              </div>
+            </td>
+            <td class="col-author text-left text-xs sm:text-sm text-[var(--foreground)] break-words" title="${escapeHtml(b.author)}">${escapeHtml(b.author)}</td>
+            <td class="col-role text-left">
+              <div class="flex flex-col items-start gap-1">
+                <div class="flex flex-wrap gap-1">${renderPreBlBadgeHtml(b)}${renderTaxonomyTierBadgeHtml(b, { compact: true })}${renderGatewayBadgeHtml(b, { compact: true, short: true })}${renderAudioBadgeHtml(b, { compact: true })}</div>
+                ${renderLoreRoleBadgesHtml(b, { compact: true, max: 1 })}
+              </div>
+            </td>
+            <td class="col-pub text-right font-mono tabular-nums text-xs text-[var(--muted-foreground)]">${escapeHtml(tPubYear(b.pubYear))}</td>
+            <td class="col-era text-left text-xs text-[var(--muted-foreground)]">
+              <div class="flex flex-col items-start gap-0.5">
+                <div class="flex items-center gap-1">${renderEraBadgeHtml(b)}<span class="font-medium text-[var(--foreground)]">${escapeHtml(era.short)}</span></div>
+                ${renderTaxonomyEraTextHtml(b, { compact: true })}
+                <span class="font-mono text-[11px]">${escapeHtml(b.inUniverseDate)}</span>
+              </div>
+            </td>
+            <td class="col-track text-left text-xs">
+              <span class="inline-flex items-center gap-1.5 text-[var(--foreground)]"><span class="w-2 h-2 rounded-full shrink-0" style="background:${track.colorVar};"></span><span>${escapeHtml(track.name)}</span></span>
+            </td>
+            <td class="col-actions text-right whitespace-nowrap">
+              <button type="button" data-st-inspect="${escapeHtml(b.id)}" class="px-2 h-7 rounded-md text-[11px] font-semibold bg-[var(--content)] text-[var(--link)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer transition-colors">${ui('Inspect', '详情')}</button>
+            </td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="8" class="px-4 py-8 text-center text-sm text-[var(--muted-foreground)]">${ui('No books match your current filters.', '当前筛选条件下暂无匹配书目。')}</td></tr>`;
+
+      wrap.innerHTML = `
+        <div class="px-4 py-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--content)]">
+          <div class="space-y-0.5">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">${ui('Story Timeline — Compact Book Table', '故事时间线 — 紧凑书目表')}</h2>
+            <p class="text-[11.5px] text-[var(--muted-foreground)]">${ui('Click any row to open full lore details and story connections.', '点击任意行查看完整设定详情与故事关联。')}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-mono tabular-nums">
+            <span class="px-2 py-0.5 rounded-full bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--card-border)]">${filtered.length} ${ui('rows', '行')}</span>
+          </div>
+        </div>
+        <div class="w-full table-scroll-wrap custom-scroll">
+          <table class="books-data-table timeline-cover-table w-full text-left border-collapse">
+            <thead>
+              <tr class="text-xs uppercase tracking-wider text-[var(--muted-foreground)]">
+                <th data-st-sort="order" class="col-num text-right cursor-pointer select-none whitespace-nowrap">#${arrow('order')}</th>
+                <th data-st-sort="title" class="col-title text-left cursor-pointer select-none">${ui('Title & Series', '书名与系列')}${arrow('title')}</th>
+                <th data-st-sort="author" class="col-author text-left cursor-pointer select-none">${ui('Author', '作者')}${arrow('author')}</th>
+                <th data-st-sort="role" class="col-role text-left cursor-pointer select-none whitespace-nowrap">${ui('Role & Taxonomy', '地位与分类')}${arrow('role')}</th>
+                <th data-st-sort="pubYearNum" class="col-pub text-right cursor-pointer select-none whitespace-nowrap">${ui('Pub', '出版')}${arrow('pubYearNum')}</th>
+                <th data-st-sort="era" class="col-era text-left cursor-pointer select-none">${ui('Era', '纪元')}${arrow('era')}</th>
+                <th data-st-sort="track" class="col-track text-left cursor-pointer select-none">${ui('Track', '阵营线')}${arrow('track')}</th>
+                <th class="col-actions text-right whitespace-nowrap">${ui('View', '操作')}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--card-border)] text-xs sm:text-sm">${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      wrap.querySelectorAll('[data-st-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const k = th.dataset.stSort;
+          if (state.graphTableSortKey === k) state.graphTableSortDir = state.graphTableSortDir === 'asc' ? 'desc' : 'asc';
+          else { state.graphTableSortKey = k; state.graphTableSortDir = 'asc'; }
+          renderStoryTimelineTable();
+        });
+      });
+      wrap.querySelectorAll('[data-st-row]').forEach(tr => {
+        tr.addEventListener('click', () => toggleBookSelection(tr.dataset.stRow));
+      });
+      wrap.querySelectorAll('[data-st-inspect]').forEach(btn => {
+        btn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleBookSelection(btn.dataset.stInspect); });
+      });
+    }
+
 function renderGraph() {
       const vertStage = document.getElementById('graph-conn-stage');
       const horizScroll = document.getElementById('horiz-node-scroll');
+      const stTable = document.getElementById('story-timeline-table-wrap');
+      const stickyHud = document.getElementById('graph-sticky-hud');
+      const jumpBar = document.getElementById('track-jump-bar');
+      const linksBtn = document.getElementById('toggle-links-btn');
+      const legendBtn = document.getElementById('toggle-legend-btn');
+      const startBanner = document.getElementById('start-here-banner');
       if (state.layoutMode === 'horizontal') {
         if (vertStage) vertStage.classList.add('hidden');
+        if (stTable) stTable.classList.add('hidden');
         if (horizScroll) horizScroll.classList.remove('hidden');
+        if (stickyHud) stickyHud.classList.remove('hidden');
+        if (jumpBar) jumpBar.classList.remove('hidden');
+        if (linksBtn) linksBtn.classList.remove('hidden');
+        if (legendBtn) legendBtn.classList.remove('hidden');
+        if (startBanner) startBanner.classList.remove('hidden');
         renderHorizontalNodeGraph();
+      } else if (state.layoutMode === 'table') {
+        if (vertStage) vertStage.classList.add('hidden');
+        if (horizScroll) horizScroll.classList.add('hidden');
+        if (stTable) stTable.classList.remove('hidden');
+        if (stickyHud) stickyHud.classList.add('hidden');
+        if (jumpBar) jumpBar.classList.add('hidden');
+        if (linksBtn) linksBtn.classList.add('hidden');
+        if (legendBtn) legendBtn.classList.add('hidden');
+        if (startBanner) startBanner.classList.add('hidden');
+        renderStoryTimelineTable();
       } else {
         if (vertStage) vertStage.classList.remove('hidden');
         if (horizScroll) horizScroll.classList.add('hidden');
+        if (stTable) stTable.classList.add('hidden');
+        if (stickyHud) stickyHud.classList.remove('hidden');
+        if (jumpBar) jumpBar.classList.remove('hidden');
+        if (linksBtn) linksBtn.classList.remove('hidden');
+        if (legendBtn) legendBtn.classList.remove('hidden');
+        if (startBanner) startBanner.classList.remove('hidden');
         renderOmnibusShelf();
         renderFactionTracks();
       }
+      renderGraphFactionFilter();
+      const gffHost = document.getElementById('graph-faction-filter');
+      if (gffHost) gffHost.classList.toggle('hidden', state.layoutMode === 'table');
       applyHighlightClasses();
     }
 
@@ -1793,7 +2214,7 @@ function renderHorizontalNodeGraph() {
               <div class="${isShort ? 'text-[14px]' : 'text-[16px]'} font-extrabold text-[var(--foreground)] leading-tight line-clamp-2">${escapeHtml(cleanTitle)}</div>
               <div class="text-[13px] font-bold text-[var(--secondary-foreground)] truncate leading-snug">${escapeHtml(writerLabel)}</div>
             </div>
-            <div class="flex items-center gap-1 w-full overflow-hidden">${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}${renderAudioIconOnlyHtml(b)}</div>
+            <div class="flex items-center gap-1 w-full overflow-hidden">${renderPreBlBadgeHtml(b)}${renderLoreRoleBadgesHtml(b, { compact: true, max: 2, micro: true })}${renderAudioIconOnlyHtml(b)}</div>
           </button>
         `;
       });
@@ -1828,8 +2249,16 @@ function renderHorizontalNodeGraph() {
           }
         });
         card.addEventListener('click', (ev) => {
+          if (ev.target.closest('[data-open-pdf], [data-copy-pdf-path], [data-cover-zoom], a, button')) return;
           ev.stopPropagation();
           toggleBookSelection(bid);
+        });
+        card.addEventListener('keydown', (ev) => {
+          if (ev.target !== card) return;
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleBookSelection(bid);
+          }
         });
       });
 
@@ -1873,6 +2302,7 @@ function drawHorizontalEdges() {
       if (!svg) return;
       svg.innerHTML = '';
       if (!state.showConnections) return;
+      if (isGraphFactionFilterActive()) return;
       if (state.catalogSort && state.catalogSort !== 'chronological') return;
 
       const { nodePos, omniPos } = horizLayout;
@@ -1886,10 +2316,11 @@ function drawHorizontalEdges() {
       const defs = connSvgEl('defs');
       const addMarker = (id, color) => {
         const m = connSvgEl('marker', {
-          id, viewBox: '0 0 10 10', refX: '8.5', refY: '5',
-          markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse'
+          id, viewBox: '0 0 14 14', refX: '11', refY: '7',
+          markerUnits: 'userSpaceOnUse',
+          markerWidth: '14', markerHeight: '14', orient: 'auto-start-reverse'
         });
-        m.appendChild(connSvgEl('path', { d: 'M 0 1.5 L 10 5 L 0 8.5 z', fill: color }));
+        m.appendChild(connSvgEl('path', { d: 'M 1 1.5 L 12.5 7 L 1 12.5 z', fill: color }));
         defs.appendChild(m);
       };
       addMarker('h-active', 'var(--primary)');
@@ -1908,11 +2339,11 @@ function drawHorizontalEdges() {
           const isHard = e.weight === 'hard_prereq';
           const color = isHard ? 'var(--primary)' : 'var(--warning)';
           const marker = isHard ? 'url(#h-active)' : 'url(#h-upstream)';
-          const sw = isHard ? 2.9 : 2.1;
+          const sw = isHard ? 4.4 : 3.4;
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, sliceEdges.length);
           const p = appendAnimatedEdge(actG, d, color, sw, marker, staggerIdx++ * 45);
-          if (!isHard) p.setAttribute('stroke-dasharray', '6 4');
-          attachEdgeInteractions(actG, d, p, sw, 0.95, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
+          if (!isHard) p.setAttribute('stroke-dasharray', '10 7');
+          attachEdgeInteractions(actG, d, p, sw, 1, e.from, e.to, isHard ? ui('Required prerequisite', '必读前置') : ui('Optional context', '选读背景'), color, false);
         });
       } else if (activeOmniId && OMNI_MAP[activeOmniId]) {
         const omniObj = OMNI_MAP[activeOmniId];
@@ -1924,8 +2355,8 @@ function drawHorizontalEdges() {
         );
         intraEdges.forEach((e, idx) => {
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, intraEdges.length);
-          const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 2.4, 'url(#h-omni)', staggerIdx++ * 45);
-          attachEdgeInteractions(actG, d, p, 2.4, 0.94, e.from, e.to, e.type === 'solid' ? ui('Omnibus · Sequel', '合集 · 正传续作') : ui('Omnibus · Lore link', '合集 · 背景关联'), 'var(--chart-6)', false);
+          const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 4.0, 'url(#h-omni)', staggerIdx++ * 45);
+          attachEdgeInteractions(actG, d, p, 4.0, 1, e.from, e.to, e.type === 'solid' ? ui('Omnibus · Sequel', '合集 · 正传续作') : ui('Omnibus · Lore link', '合集 · 背景关联'), 'var(--chart-6)', false);
         });
 
         if (state.showOmniLinks && omniPos[activeOmniId]) {
@@ -1940,8 +2371,8 @@ function drawHorizontalEdges() {
             const by = pb.y;
             const dy = Math.max(48, Math.min(240, (by - oy) * 0.42)) + idx * 20;
             const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
-            const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 2.2, 'url(#h-omni)', staggerIdx++ * 45);
-            attachEdgeInteractions(actG, d, p, 2.2, 0.94, activeOmniId, bid, ui(`Included in ${omniObj.title}`, `收录于合集《${tOmniTitle(omniObj)}》`), 'var(--chart-6)', true);
+            const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 4.0, 'url(#h-omni)', staggerIdx++ * 45);
+            attachEdgeInteractions(actG, d, p, 4.0, 1, activeOmniId, bid, ui(`Included in ${omniObj.title}`, `收录于合集《${tOmniTitle(omniObj)}》`), 'var(--chart-6)', true);
           });
         }
       } else if (state.activePathId === 'm42-core-spine' && !activeBookId) {
@@ -1952,8 +2383,8 @@ function drawHorizontalEdges() {
         }
         spineSteps.forEach((e, idx) => {
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, spineSteps.length);
-          const p = appendAnimatedEdge(actG, d, 'var(--primary)', 3.0, 'url(#h-active)', staggerIdx++ * 45);
-          attachEdgeInteractions(actG, d, p, 3.0, 0.95, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
+          const p = appendAnimatedEdge(actG, d, 'var(--primary)', 4.8, 'url(#h-active)', staggerIdx++ * 45);
+          attachEdgeInteractions(actG, d, p, 4.8, 1, e.from, e.to, ui('M42 Core Spine', 'M42 核心主线'), 'var(--primary)', false);
         });
         if (state.showParallelTracks) {
           const parEdges = [];
@@ -1964,10 +2395,10 @@ function drawHorizontalEdges() {
           });
           parEdges.forEach(({ tr, en }, idx) => {
             const d = buildHorizNodePath(nodePos[en.anchorBookId], nodePos[en.bookId], idx, parEdges.length);
-            const p = appendAnimatedEdge(actG, d, tr.accent, 1.8, 'url(#h-parallel)', staggerIdx++ * 28);
-            p.setAttribute('stroke-dasharray', '5 4');
-            p.setAttribute('opacity', '0.78');
-            attachEdgeInteractions(actG, d, p, 1.8, 0.78, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+            const p = appendAnimatedEdge(actG, d, tr.accent, 3.0, 'url(#h-parallel)', staggerIdx++ * 28);
+            p.setAttribute('stroke-dasharray', '9 6');
+            p.setAttribute('opacity', '0.9');
+            attachEdgeInteractions(actG, d, p, 3.0, 0.9, en.anchorBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
           });
         }
       } else if (state.activePathId && !activeBookId) {
@@ -1980,8 +2411,8 @@ function drawHorizontalEdges() {
           }
           steps.forEach((e, idx) => {
             const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, steps.length);
-            const p = appendAnimatedEdge(actG, d, 'var(--primary)', 2.8, 'url(#h-active)', staggerIdx++ * 55);
-            attachEdgeInteractions(actG, d, p, 2.8, 0.94, e.from, e.to, ui('Reading Path Step', '阅读路线指引'), 'var(--primary)', false);
+            const p = appendAnimatedEdge(actG, d, 'var(--primary)', 4.4, 'url(#h-active)', staggerIdx++ * 55);
+            attachEdgeInteractions(actG, d, p, 4.4, 1, e.from, e.to, ui('Reading Path Step', '阅读路线指引'), 'var(--primary)', false);
           });
         }
       } else if (activeBookId && BOOK_MAP[activeBookId]) {
@@ -1998,39 +2429,39 @@ function drawHorizontalEdges() {
         inEdges.forEach((e, idx) => {
           drawnPairs.add(e.from + '->' + e.to);
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, inEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.1;
+          const sw = e.type === 'solid' ? 4.4 : 3.4;
           const lbl = e.type === 'solid' ? ui('Before · Direct prequel', '前置 · 直接前作') : ui('Before · Lore context', '前置 · 背景铺垫');
           const p = appendAnimatedEdge(actG, d, 'var(--warning)', sw, 'url(#h-upstream)', staggerIdx++ * 50);
-          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
-          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--warning)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '10 7'); p.setAttribute('opacity', '0.92'); }
+          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 1 : 0.92, e.from, e.to, lbl, 'var(--warning)', false);
         });
 
         outEdges.forEach((e, idx) => {
           drawnPairs.add(e.from + '->' + e.to);
           const d = buildHorizNodePath(nodePos[e.from], nodePos[e.to], idx, outEdges.length);
-          const sw = e.type === 'solid' ? 2.8 : 2.1;
+          const sw = e.type === 'solid' ? 4.4 : 3.4;
           const lbl = e.type === 'solid' ? ui('Next · Direct sequel', '后续 · 直接续作') : ui('Next · Lore consequence', '后续 · 背景延展');
           const p = appendAnimatedEdge(actG, d, 'var(--primary)', sw, 'url(#h-active)', staggerIdx++ * 50);
-          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '6 4'); p.setAttribute('opacity', '0.82'); }
-          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 0.94 : 0.82, e.from, e.to, lbl, 'var(--primary)', false);
+          if (e.type !== 'solid') { p.setAttribute('stroke-dasharray', '10 7'); p.setAttribute('opacity', '0.92'); }
+          attachEdgeInteractions(actG, d, p, sw, e.type === 'solid' ? 1 : 0.92, e.from, e.to, lbl, 'var(--primary)', false);
         });
 
         const parInfo = PARALLEL_ENTRY_MAP[activeBookId];
         if (parInfo && nodePos[parInfo.entry.anchorBookId] && nodePos[activeBookId] && !drawnPairs.has(parInfo.entry.anchorBookId + '->' + activeBookId)) {
           const d = buildHorizNodePath(nodePos[parInfo.entry.anchorBookId], nodePos[activeBookId], 0, 1);
-          const p = appendAnimatedEdge(actG, d, parInfo.track.accent, 1.9, 'url(#h-parallel)', staggerIdx++ * 40);
-          p.setAttribute('stroke-dasharray', '5 4');
-          p.setAttribute('opacity', '0.82');
-          attachEdgeInteractions(actG, d, p, 1.9, 0.82, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
+          const p = appendAnimatedEdge(actG, d, parInfo.track.accent, 3.2, 'url(#h-parallel)', staggerIdx++ * 40);
+          p.setAttribute('stroke-dasharray', '9 6');
+          p.setAttribute('opacity', '0.92');
+          attachEdgeInteractions(actG, d, p, 3.2, 0.92, parInfo.entry.anchorBookId, activeBookId, `${ui('Parallel Anchor', '并行主线锚点')} · #${parInfo.anchorStep}`, parInfo.track.accent, false);
         }
         if (state.showParallelTracks && PARALLEL_BY_ANCHOR[activeBookId]) {
           const branches = PARALLEL_BY_ANCHOR[activeBookId].filter(x => nodePos[x.entry.bookId] && !drawnPairs.has(activeBookId + '->' + x.entry.bookId));
           branches.forEach(({ track: tr, entry: en }, idx) => {
             const d = buildHorizNodePath(nodePos[activeBookId], nodePos[en.bookId], idx, branches.length);
-            const p = appendAnimatedEdge(actG, d, tr.accent, 1.8, 'url(#h-parallel)', staggerIdx++ * 35);
-            p.setAttribute('stroke-dasharray', '5 4');
-            p.setAttribute('opacity', '0.78');
-            attachEdgeInteractions(actG, d, p, 1.8, 0.78, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
+            const p = appendAnimatedEdge(actG, d, tr.accent, 3.0, 'url(#h-parallel)', staggerIdx++ * 35);
+            p.setAttribute('stroke-dasharray', '9 6');
+            p.setAttribute('opacity', '0.9');
+            attachEdgeInteractions(actG, d, p, 3.0, 0.9, activeBookId, en.bookId, `${ui('Parallel Track', '并行支线')} · ${isZh() ? tr.zhShortLabel : tr.shortLabel}`, tr.accent, false);
           });
         }
 
@@ -2047,8 +2478,8 @@ function drawHorizontalEdges() {
             const by = pb.y;
             const dy = Math.max(48, Math.min(220, (by - oy) * 0.42)) + idx * 18;
             const d = `M ${ox} ${oy} C ${ox} ${oy + dy}, ${bx} ${by - dy}, ${bx} ${by}`;
-            const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 2.4, 'url(#h-omni)', staggerIdx++ * 50);
-            attachEdgeInteractions(actG, d, p, 2.4, 0.94, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
+            const p = appendAnimatedEdge(actG, d, 'var(--chart-6)', 4.0, 'url(#h-omni)', staggerIdx++ * 50);
+            attachEdgeInteractions(actG, d, p, 4.0, 1, o.id, activeBookId, escapeHtml(ui(`Included in ${o.title}`, `收录于合集《${tOmniTitle(o)}》`)), 'var(--chart-6)', true);
           });
         }
       }
